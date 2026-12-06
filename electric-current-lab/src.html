@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2a66">
+<title>مختبر التيار الكهربائي – العلوم والحياة ٩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#071a3d; --deep:#0a2a66; --blue:#1565c0; --mid:#1e88e5; --sky:#42a5f5; --ice:#e8f2ff; --line:#cfe1fb;
+  --ink:#0d2346; --muted:#4f6a92; --ok:#16a34a; --bad:#dc2626; --warn:#f59e0b; --gold:#ffc83d;
+  --r:18px; --sh:0 10px 30px rgba(7,26,61,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Tajawal","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:var(--ink);
+  background:#dbe9fb linear-gradient(180deg,#eaf3ff 0%,#d6e7fc 100%);line-height:1.75;font-size:17px}
+img{max-width:100%;display:block}
+svg,canvas{direction:ltr}
+.bench .tag.bot{top:auto;bottom:8px}
+button{font-family:inherit}
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;padding:34px 18px 70px;
+  background:radial-gradient(1200px 500px at 80% -10%,#2f7de0 0%,transparent 60%),linear-gradient(160deg,#061638 0%,#0a2a66 55%,#1356b3 100%)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.13;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Cpath d='M0 30h40v40h40V20h40M20 120V90h50v-20M100 120V80'/%3E%3Ccircle cx='40' cy='30' r='3'/%3E%3Ccircle cx='80' cy='70' r='3'/%3E%3Ccircle cx='70' cy='90' r='3'/%3E%3C/g%3E%3C/svg%3E")}
+.hero-in{position:relative;max-width:1100px;margin:auto;display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.badge{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+  padding:4px 14px;border-radius:99px;font-size:14px;backdrop-filter:blur(6px)}
+.hero h1{font-size:clamp(28px,5.4vw,50px);line-height:1.25;margin:14px 0 10px;font-weight:800;
+  background:linear-gradient(90deg,#fff,#bfe0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{opacity:.92;margin:0 0 18px;max-width:600px}
+.cta{display:inline-block;background:linear-gradient(180deg,#ffd45c,#ffb300);color:#3b2600;font-weight:800;padding:12px 26px;border-radius:14px;
+  text-decoration:none;box-shadow:0 8px 24px rgba(255,190,0,.35)}
+.hero svg{width:100%;height:auto;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
+.wave{position:absolute;bottom:-1px;left:0;width:100%;height:60px}
+@media (max-width:760px){.hero-in{grid-template-columns:1fr}.hero{padding-bottom:60px;text-align:center}.hero p{margin-inline:auto}}
+/* ---------- NAV ---------- */
+nav.chips{position:sticky;top:0;z-index:50;background:rgba(10,42,102,.92);backdrop-filter:blur(10px);box-shadow:0 4px 20px rgba(0,0,0,.2)}
+nav.chips .in{max-width:1100px;margin:auto;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+nav.chips .in::-webkit-scrollbar{display:none}
+nav.chips a{flex:0 0 auto;color:#d9e9ff;text-decoration:none;font-size:15px;padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.18);white-space:nowrap;transition:.2s}
+nav.chips a.on,nav.chips a:hover{background:#fff;color:var(--deep);font-weight:700}
+/* ---------- LAYOUT ---------- */
+main{max-width:1100px;margin:auto;padding:22px 14px 60px}
+section.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);
+  padding:22px clamp(14px,3vw,30px);margin:0 0 26px;scroll-margin-top:70px;opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+section.card.vis{opacity:1;transform:none}
+.sec-h{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.num{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:20px;
+  background:linear-gradient(145deg,var(--sky),var(--blue));box-shadow:0 6px 16px rgba(21,101,192,.4)}
+h2{margin:0;font-size:clamp(21px,3.4vw,28px);color:var(--deep)}
+h3{color:var(--blue);margin:18px 0 6px;font-size:19px}
+.lead{color:var(--muted);margin:4px 0 14px}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.bench{position:relative;border-radius:20px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,#24508f 0%,#0f2d5c 55%,#0a1f44 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 12px 30px rgba(7,26,61,.35)}
+.bench::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.25))}
+.bench svg,.bench canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.bench .tag{position:absolute;top:10px;right:12px;z-index:2;color:#cfe5ff;font-size:13px;background:rgba(0,0,0,.25);padding:2px 10px;border-radius:99px}
+.panel{background:linear-gradient(180deg,#f4f9ff,#e9f2ff);border:1px solid var(--line);border-radius:18px;padding:14px}
+.panel h4{margin:0 0 8px;color:var(--deep);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.btn{border:0;cursor:pointer;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;color:#fff;
+  background:linear-gradient(180deg,#2b8ef0,#1565c0);box-shadow:0 4px 0 #0d4a94,0 8px 16px rgba(21,101,192,.3);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0d4a94}
+.btn.alt{background:linear-gradient(180deg,#fff,#e6effc);color:var(--deep);box-shadow:0 4px 0 #b8cdea}
+.btn.gold{background:linear-gradient(180deg,#ffd45c,#ffb300);color:#3b2600;box-shadow:0 4px 0 #c78a00}
+.btn.sm{padding:7px 12px;font-size:14px}
+.seg{display:inline-flex;background:#dbe8fb;border-radius:12px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer;font-size:14px}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.readout{font-family:ui-monospace,Consolas,monospace;direction:ltr;display:inline-block;background:#0b1730;color:#7dffb0;padding:4px 12px;border-radius:8px;
+  font-size:18px;letter-spacing:1px;box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+.note{border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15.5px}
+.note.i{background:#fff6dc;border:1px dashed #f0b429}
+.note.w{background:#ffe9e9;border:1px solid #f5b5b5;color:#7a1010}
+.note.g{background:#e6f8ec;border:1px solid #9fdcb4;color:#0f5a2a}
+.msg{min-height:26px;font-weight:700;font-size:15px}
+table.obs{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;border:1px solid #b8d0f0;border-radius:12px;overflow:hidden;background:#fff}
+table.obs th{background:linear-gradient(180deg,#2b8ef0,#1565c0);color:#fff;padding:7px;font-weight:700}
+table.obs td{padding:7px;text-align:center;border-top:1px solid #e0ebf9}
+table.obs td.v{font-family:ui-monospace,Consolas,monospace;direction:ltr;color:var(--blue);font-weight:700}
+table.obs tr.hl td{background:#fff8d6;transition:background .6s}
+.qa details{background:#f4f8ff;border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:8px 14px}
+.qa summary{cursor:pointer;font-weight:700;color:var(--deep)}
+.qa details[open]{background:#eef6ff}
+.qa details p{margin:8px 0 2px;color:#123}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+.steps li{counter-increment:s;position:relative;padding:4px 40px 4px 0;margin:4px 0}
+.steps li::before{content:counter(s);position:absolute;right:0;top:4px;width:28px;height:28px;border-radius:50%;background:var(--ice);color:var(--blue);
+  font-weight:800;display:grid;place-items:center;border:1px solid var(--line)}
+.formula{display:flex;align-items:center;justify-content:center;gap:14px;font-size:24px;font-weight:800;color:var(--deep);
+  background:linear-gradient(180deg,#eef6ff,#dcebff);border-radius:16px;padding:12px;margin:10px 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25}
+.frac span:first-child{border-bottom:3px solid var(--deep);padding:0 8px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+input[type=number]{width:110px;padding:8px;border-radius:10px;border:1px solid #b8cdea;font-size:17px;font-family:inherit;text-align:center}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.tool{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(7,26,61,.1);transition:transform .25s}
+.tool:hover{transform:translateY(-4px)}
+.tool .ph{height:180px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}
+.tool .ph img{max-height:180px;object-fit:contain;transition:transform .5s}
+.tool:hover .ph img{transform:scale(1.06)}
+.tool .tx{padding:10px 14px}
+.tool b{color:var(--deep)}
+.tool small{display:block;color:var(--muted)}
+.lb{position:fixed;inset:0;background:rgba(3,12,30,.85);display:none;place-items:center;z-index:99;padding:20px}
+.lb.on{display:grid}
+.lb img{max-height:85vh;border-radius:14px;background:#fff}
+.meter-wrap{max-width:360px;margin:0 auto}
+.meter-wrap svg{width:100%;height:auto;display:block}
+.dmm{width:150px;margin:auto;background:linear-gradient(180deg,#ff8a2a,#e5600a);border-radius:22px;padding:10px;box-shadow:0 10px 20px rgba(0,0,0,.3);border:4px solid #1d7d3b}
+.dmm .lcd{background:linear-gradient(180deg,#b9c9a6,#9fb08a);border-radius:8px;padding:8px 6px;text-align:center;font:700 30px/1 ui-monospace,Consolas,monospace;direction:ltr;color:#1b2414;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.4)}
+.dmm .knob{width:70px;height:70px;margin:12px auto 4px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3fb35f,#17642f);border:4px solid #0e3e1d;position:relative}
+.dmm .knob::after{content:"";position:absolute;left:50%;top:6px;width:6px;height:26px;margin-left:-3px;background:#eee;border-radius:3px}
+.dmm .lbl{color:#fff;font-size:12px;text-align:center;font-weight:700}
+.hyp label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:12px;margin:3px;cursor:pointer}
+.safe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;transition:.3s}
+.sc .b{display:flex;gap:6px}
+.sc.right{border-color:#7fd19b;background:#ecfbf1}
+.sc.wrong{border-color:#f3a3a3;background:#fff0f0;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gauge{position:relative;height:26px;border-radius:13px;overflow:hidden;
+  background:linear-gradient(90deg,#22c55e 0%,#22c55e 25%,#facc15 25%,#facc15 52%,#fb923c 52%,#fb923c 75%,#dc2626 75%)}
+.gauge .pin{position:absolute;top:-4px;width:6px;height:34px;background:#0b1730;border-radius:3px;transition:left .8s cubic-bezier(.3,1.4,.5,1);box-shadow:0 0 0 2px #fff}
+.gl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);direction:ltr}
+.ecg{background:#04140c;border-radius:14px;box-shadow:inset 0 0 0 1px #0f3;display:block;width:100%}
+.quiz .q{background:#f6faff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.quiz .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px}
+.quiz .opts button{border:1px solid #c6d9f3;background:#fff;border-radius:12px;padding:9px;font-size:15.5px;cursor:pointer;text-align:right;font-family:inherit}
+.quiz .opts button.ok{background:#dcfce7;border-color:#22c55e;font-weight:700}
+.quiz .opts button.no{background:#fee2e2;border-color:#ef4444}
+.score{font-size:22px;font-weight:800;color:var(--deep)}
+.prog{height:10px;background:#dbe8fb;border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--blue));transition:width .6s}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:20px}
+.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,200,61,.0),0 0 0 0 rgba(255,200,61,.6)}}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:100;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.click-hint{animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+.mini{font-size:14px;color:var(--muted)}
+.figcap{font-size:13.5px;color:var(--muted);text-align:center;margin-top:4px}
+.photo{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12);background:#fff}
+</style>
+</head>
+<body>
+
+<!-- shared SVG defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="gBat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6b3a"/><stop offset=".25" stop-color="#5fc07a"/><stop offset=".55" stop-color="#1f7a3a"/><stop offset="1" stop-color="#0d3b1b"/></linearGradient>
+  <linearGradient id="gCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a12"/><stop offset=".3" stop-color="#ffd890"/><stop offset=".6" stop-color="#c9862e"/><stop offset="1" stop-color="#5a3308"/></linearGradient>
+  <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d6d6d"/><stop offset=".35" stop-color="#f2f2f2"/><stop offset=".7" stop-color="#9a9a9a"/><stop offset="1" stop-color="#4a4a4a"/></linearGradient>
+  <linearGradient id="gMetalH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d6d6d"/><stop offset=".4" stop-color="#f2f2f2"/><stop offset=".75" stop-color="#9a9a9a"/><stop offset="1" stop-color="#4a4a4a"/></linearGradient>
+  <linearGradient id="gBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#d4a017"/><stop offset="1" stop-color="#7a5a00"/></linearGradient>
+  <radialGradient id="gWood" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#e9c48d"/><stop offset=".6" stop-color="#c08a4a"/><stop offset="1" stop-color="#7a4f22"/></radialGradient>
+  <radialGradient id="gGlass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".35" stop-color="#e9f4ff" stop-opacity=".45"/><stop offset="1" stop-color="#a8c8ee" stop-opacity=".35"/></radialGradient>
+  <radialGradient id="gGlow"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset=".25" stop-color="#ffe680" stop-opacity=".75"/><stop offset=".6" stop-color="#ffb300" stop-opacity=".22"/><stop offset="1" stop-color="#ff9800" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gElec" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8fe3ff"/><stop offset="1" stop-color="#0a7bd6"/></radialGradient>
+  <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#ece6cf"/></linearGradient>
+  <linearGradient id="gCase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".5" stop-color="#1c2026"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
+  <linearGradient id="gGlare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a1e"/><stop offset="1" stop-color="#2f1d0d"/></linearGradient>
+  <filter id="fGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="fShadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".45"/></filter>
+  <filter id="fBlur"><feGaussianBlur stdDeviation="6"/></filter>
+ </defs>
+</svg>
+
+<header class="hero">
+ <div class="hero-in">
+  <div>
+   <span class="badge">⚡ العلوم والحياة – الصف التاسع · الدرس الخامس</span>
+   <h1>مختبر التيار الكهربائي<br>والدارات الكهربائية</h1>
+   <p>هل سبق أن ألقيت نظرة داخل جهاز حاسوب أو تلفاز أو مذياع؟ القطع الصغيرة المربوطة بأسلاك ملوّنة تشكّل <b>دارات كهربائية</b>.
+   في هذا المختبر الافتراضي ستبني الدارات بنفسك، وتقيس شدة التيار وفرق الجهد، وتكتشف شروط سريان التيار.</p>
+   <a class="cta" href="#exp1">ابدأ التجارب ⚡</a>
+  </div>
+  <svg viewBox="0 0 420 300" id="heroSvg" aria-label="دارة كهربائية متحركة"></svg>
+ </div>
+ <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30 C240 70 480 0 720 25 C960 50 1200 10 1440 30 L1440 60 L0 60Z" fill="#eaf3ff"/></svg>
+</header>
+
+<nav class="chips"><div class="in" id="navIn">
+ <a href="#exp1">١ · حركة الإلكترونات</a>
+ <a href="#exp2">٢ · شدة التيار</a>
+ <a href="#exp3">٣ · قياس شدة التيار</a>
+ <a href="#exp4">٤ · قياس فرق الجهد</a>
+ <a href="#exp5">٥ · الصعقة الكهربائية</a>
+ <a href="#exp6">٦ · سؤال الدرس</a>
+ <a href="#tools">أجهزة القياس</a>
+ <a href="#quiz">اختبر نفسك</a>
+</div></nav>
+
+<main>
+
+<!-- ============ EXP 1 ============ -->
+<section class="card" id="exp1">
+ <div class="sec-h"><div class="num">١</div><h2>حركة الإلكترونات الحرة في الموصل</h2></div>
+ <p class="lead">الموصل الفلزي يحتوي على شحنات (إلكترونات) حرّة في حركة مستمرة وعشوائية. ماذا يحدث لها عند وصل طرفَي السلك بالبطارية؟</p>
+ <div class="grid2">
+  <div>
+   <div class="bench"><canvas id="c1"></canvas></div>
+   <div class="figcap">🔍 مشهد مكبّر داخل سلك نحاسي · 🟠 أيونات موجبة (ذرات مادة الموصل) · 🔵 إلكترونات حرّة · الخط المتقطع = مقطع الموصل</div>
+  </div>
+  <div class="panel">
+   <h4>لوحة التحكم</h4>
+   <div class="row"><button class="btn gold" id="e1conn">🔌 صِل البطارية</button><button class="btn alt sm" id="e1trace">✏️ تتبّع إلكتروناً</button></div>
+   <label class="mini">فرق جهد المصدر: <b id="e1vl">1.5</b> فولت</label>
+   <input type="range" id="e1v" min="0.5" max="4.5" step="0.5" value="1.5">
+   <div class="row" style="justify-content:space-between">
+    <span>الإلكترونات العابرة للمقطع خلال ثانية:</span><span class="readout" id="e1rate">0</span>
+   </div>
+   <div class="prog"><i id="e1bar"></i></div>
+   <div class="msg" id="e1msg" style="margin-top:8px;color:var(--blue)">البطارية غير موصولة: حركة عشوائية، محصّلة انتقال الشحنات = صفر.</div>
+   <div class="note i">💡 <b>لاحظ:</b> عند الوصل لا تتوقف الحركة العشوائية، لكن تُضاف إليها حركة <b>محصّلتها في اتجاه محدّد</b> نحو القطب الموجب للبطارية؛ هذه هي <b>التيار الكهربائي</b> الذي ينقل الطاقة من نقطة إلى أخرى عبر الموصل.</div>
+  </div>
+ </div>
+ <div class="qa">
+  <details><summary>❓ لماذا تتجه الإلكترونات نحو القطب الموجب؟</summary><p>لأن الإلكترونات سالبة الشحنة، فتنجذب نحو القطب الموجب وتتنافر مع القطب السالب للبطارية.</p></details>
+  <details><summary>❓ ماذا يحدث لعدد الإلكترونات العابرة عند زيادة فرق جهد المصدر؟</summary><p>يزداد عدد الشحنات التي تعبر مقطع الموصل في الثانية الواحدة، أي تزداد <b>شدة التيار</b>.</p></details>
+ </div>
+</section>
+
+<!-- ============ EXP 2 ============ -->
+<section class="card" id="exp2">
+ <div class="sec-h"><div class="num">٢</div><h2>شدة التيار الكهربائي</h2></div>
+ <p class="lead">يُعبَّر عن كمية الشحنة التي تمر في مقطع موصل كل ثانية بـ<b>شدة التيار الكهربائي Current</b>، ويُرمز لها بالرمز (ت)، وتُقاس بوحدة <b>الأمبير</b> تكريماً للفيزيائي الفرنسي أندريه أمبير.</p>
+ <div class="formula">ت = <span class="frac"><span>Δ ش</span><span>Δ ز</span></span><span class="mini" style="font-weight:500">ش: الشحنة بالكولوم · ز: الزمن بالثانية</span></div>
+ <div class="grid2">
+  <div class="panel">
+   <h4>🧮 حاسبة شدة التيار</h4>
+   <div class="row">الشحنة Δش = <input type="number" id="q2" value="30" min="0" step="any"> كولوم</div>
+   <div class="row">الزمن Δز = <input type="number" id="t2" value="10" min="0.001" step="any"> ثانية</div>
+   <div class="row">شدة التيار ت = <span class="readout" id="i2">3.00 A</span></div>
+   <svg viewBox="0 0 400 70" id="pipe2" style="width:100%;height:auto;margin-top:6px"></svg>
+   <div class="figcap">كلما زادت الشحنة العابرة في الثانية زادت سرعة تدفّقها في الرسم.</div>
+  </div>
+  <div class="panel">
+   <h4>🎯 تحدَّ نفسك</h4>
+   <p id="ch2" style="margin:4px 0"></p>
+   <div class="row"><input type="number" id="ans2" step="any" placeholder="؟"> أمبير <button class="btn sm" id="chk2">تحقّق</button><button class="btn alt sm" id="new2">سؤال جديد</button></div>
+   <div class="msg" id="msg2"></div>
+   <h4 style="margin-top:12px">📊 مقارنة من الرزمة</h4>
+   <div class="mini">معظم الأجهزة الكهربائية في بيتك تعمل بتيار أقل من <b>15 أمبير</b>، بينما محطة توليد الكهرباء تُنتج <b>آلاف الأمبيرات</b>.</div>
+   <div style="margin-top:8px">
+    <div class="mini">🏠 جهاز منزلي (&lt; 15 A)</div><div class="prog"><i style="width:4%" data-w="4%"></i></div>
+    <div class="mini" style="margin-top:6px">🏭 محطة توليد (آلاف الأمبيرات)</div><div class="prog"><i style="width:100%;background:linear-gradient(90deg,#ffb300,#dc2626)" data-w="100%"></i></div>
+   </div>
+   <div class="mini" style="margin-top:8px">ويتم نقل التيار عبر <b>الموصلات</b>، وهي عادة أسلاك معدنية نحاسية.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ EXP 3 ============ -->
+<section class="card" id="exp3">
+ <div class="sec-h"><div class="num">٣</div><h2>نشاط (١): قياس شدة التيار الكهربائي</h2></div>
+ <p class="lead"><b>سؤال:</b> هل تختلف شدة التيار المتدفق خلال الدارة الكهربائية في نقاطٍ مختلفة من الدارة؟</p>
+ <div class="panel hyp" style="margin-bottom:14px">
+  <h4>💭 الفرضية: شدة التيار في النقاط (ب)، (ج)، (د) مقارنةً بالنقطة (أ) بعد إغلاق الدارة ستكون:</h4>
+  <label><input type="radio" name="hyp3" value="more"> أعلى</label>
+  <label><input type="radio" name="hyp3" value="less"> أقل</label>
+  <label><input type="radio" name="hyp3" value="eq"> مساوية</label>
+ </div>
+ <div class="grid2">
+  <div>
+   <div class="bench"><span class="tag">اضغط على المفتاح لفتحه وإغلاقه · اضغط على نقطة لوصل الأميتر</span><svg id="s3" viewBox="0 0 800 480"></svg></div>
+   <div class="meter-wrap" id="m3" style="margin-top:12px"></div>
+   <div style="text-align:center">القراءة: <span class="readout" id="r3">0.00 A</span></div>
+   <div class="msg" id="msg3" style="text-align:center"></div>
+  </div>
+  <div>
+   <div class="panel">
+    <h4>🔧 الإجراءات</h4>
+    <ol class="steps">
+     <li>ركّب دارة كهربائية بسيطة: بطارية، مفتاح، مصباح، أسلاك.</li>
+     <li>صِل الأميتر على <b>التوالي</b> (الموجب مع الموجب) واختر التدريج المناسب.</li>
+     <li>قِس شدة التيار عند النقطة (أ) والدارة مفتوحة ثم مغلقة، وسجّل القراءة.</li>
+     <li>أعِد القياس عند النقاط (ب)، (ج)، (د).</li>
+    </ol>
+    <div class="row"><span class="mini">موقع الأميتر:</span><div class="seg" id="pt3"><button data-p="a" class="on">أ</button><button data-p="b">ب</button><button data-p="c">ج</button><button data-p="d">د</button></div></div>
+    <div class="row"><span class="mini">التدريج:</span><div class="seg" id="rg3"><button data-r="A1" class="on"><bdi dir="ltr">0–1 A</bdi></button><button data-r="A5"><bdi dir="ltr">0–5 A</bdi></button><button data-r="G">جلفانومتر <bdi dir="ltr">µA</bdi></button></div></div>
+    <div class="row"><span class="mini">طريقة الوصل:</span><div class="seg" id="pol3"><button data-v="1" class="on">صحيحة (+ مع +)</button><button data-v="-1">معكوسة</button></div></div>
+    <div class="row"><button class="btn" id="sw3">🔒 أغلق الدارة</button><button class="btn gold" id="rec3">📝 سجّل القراءة</button></div>
+   </div>
+   <h4 style="margin:12px 0 6px;color:var(--deep)">📋 جدول الملاحظات</h4>
+   <table class="obs" id="tb3"><thead><tr><th>موقع الأميتر</th><th>الدارة مفتوحة</th><th>الدارة مغلقة</th></tr></thead>
+    <tbody><tr data-p="a"><td>( أ )</td><td class="v"></td><td class="v"></td></tr><tr data-p="b"><td>(ب)</td><td class="v"></td><td class="v"></td></tr>
+    <tr data-p="c"><td>(ج)</td><td class="v"></td><td class="v"></td></tr><tr data-p="d"><td>(د)</td><td class="v"></td><td class="v"></td></tr></tbody></table>
+   <div class="msg" id="hyp3res"></div>
+  </div>
+ </div>
+ <h3>🔍 التحليل والتفسير</h3>
+ <div class="qa">
+  <details><summary>قارِن بين شدة التيار في النقطتين (أ، د)، وفسّر ملاحظاتك.</summary><p>القراءتان متساويتان؛ لأن الدارة البسيطة لها <b>مسار واحد</b>، فالشحنات التي تخرج من البطارية هي نفسها التي تعود إليها، ولا تُفقد الشحنات في الدارة.</p></details>
+  <details><summary>قارِن بين التيار على جانبي المصباح في النقاط (ب، ج).</summary><p>التيار متساوٍ على جانبي المصباح؛ المصباح لا يستهلك التيار (الشحنات) بل يحوّل <b>الطاقة الكهربائية</b> التي تحملها الشحنات إلى ضوء وحرارة.</p></details>
+  <details><summary>ما أثر فتح الدارة (المفتاح) وإغلاقها على قيمة التيار؟</summary><p>عند فتح الدارة ينقطع المسار فتصبح قراءة الأميتر <b>صفراً</b> في جميع النقاط ويُطفأ المصباح، وعند إغلاقها يسري التيار ويضيء المصباح.</p></details>
+  <details><summary>🧩 الاستنتاج والتطبيق: ما الشروط اللازمة لسريان التيار الكهربائي؟</summary><p>١) وجود <b>مصدر جهد</b> (بطارية) ينتج فرق جهد. ٢) وجود <b>مسار مغلق</b> من مواد موصلة (دارة مغلقة).</p></details>
+  <details><summary>⚠️ لماذا لا نستخدم الجلفانومتر في هذه الدارة؟</summary><p>لأن الجلفانومتر يُستخدم لقياس <b>التيارات الضعيفة</b> جداً (ميكروأمبير)، وتيار هذه الدارة أكبر بكثير من مداه فيتجاوز المؤشر نهاية التدريج وقد يتلف الجهاز.</p></details>
+ </div>
+</section>
+
+<!-- ============ EXP 4 ============ -->
+<section class="card" id="exp4">
+ <div class="sec-h"><div class="num">٤</div><h2>الجزء الثاني: قياس فرق الجهد</h2></div>
+ <p class="lead">التفاعلات الكيميائية في البطارية تدفع الإلكترونات لتتجمع على أحد قطبيها فيصبح سالباً والآخر موجباً، فينشأ <b>فرق جهد</b> يُكسب الشحنات طاقة تُستخدم لإضاءة مصباح. يُقاس فرق الجهد بـ<b>الفولتميتر</b> بوحدة <b>الفولت</b> (نسبةً إلى العالم الإيطالي أليساندرو فولتا)، ويوصل على <b>التوازي</b> مع العنصر المراد قياس فرق الجهد بين طرفيه.</p>
+ <div class="grid2">
+  <div>
+   <div class="bench"><span class="tag">مصباحان متماثلان على التوالي</span><svg id="s4" viewBox="0 0 800 480"></svg></div>
+   <div class="row" style="justify-content:center;gap:18px;margin-top:12px;align-items:center">
+    <div class="meter-wrap" id="m4" style="width:min(320px,62%)"></div>
+    <div class="dmm" id="dmm4" style="display:none"><div class="lcd" id="lcd4">0.00</div><div class="knob"></div><div class="lbl">Digital Multimeter<br>V⎓</div></div>
+   </div>
+   <div style="text-align:center">القراءة: <span class="readout" id="r4">0.00 V</span></div>
+   <div class="msg" id="msg4" style="text-align:center"></div>
+  </div>
+  <div>
+   <div class="panel">
+    <h4>🔧 الإجراءات</h4>
+    <ol class="steps">
+     <li>ابنِ الدارة باستخدام مصباحين متماثلين.</li>
+     <li>صِل الفولتميتر على <b>التوازي</b> (موجبه مع جهة الموجب).</li>
+     <li>قِس فرق الجهد بين طرفي البطارية (أ) والدارة مغلقة.</li>
+     <li>أعِد القياس لطرفي المصباح الأول (ب) والثاني (ج) والمصباحين معاً.</li>
+     <li>استبدل أحد المصباحين بمصباح مختلف (د) وقارن الإضاءة.</li>
+     <li>انزع المصباحين، وقِس فرق الجهد عند طرفي المنطقة (و) بعد إغلاق الدارة.</li>
+    </ol>
+    <div class="row"><span class="mini">أين تضع الفولتميتر؟</span></div>
+    <div class="seg" id="tg4"><button data-t="bat" class="on">أ · البطارية</button><button data-t="l1">ب · المصباح ١</button><button data-t="l2">ج · المصباح ٢</button><button data-t="both">المصباحان معاً</button><button data-t="gap">و · المنطقة (و)</button></div>
+    <div class="row" style="margin-top:8px"><span class="mini">المصباح الثاني:</span><div class="seg" id="lt4"><button data-l="same" class="on">مماثل</button><button data-l="diff">مختلف (د)</button></div></div>
+    <div class="row"><span class="mini">جهاز القياس:</span><div class="seg" id="dv4"><button data-d="an" class="on">فولتميتر تناظري</button><button data-d="dg">مقياس متعدد رقمي</button></div></div>
+    <div class="row"><button class="btn" id="sw4">🔒 أغلق الدارة</button><button class="btn alt" id="rm4">🔧 انزع المصباحين</button><button class="btn gold" id="rec4">📝 سجّل</button></div>
+   </div>
+   <h4 style="margin:12px 0 6px;color:var(--deep)">📋 جدول الملاحظات</h4>
+   <table class="obs" id="tb4"><thead><tr><th>موقع الفولتميتر</th><th>قراءة الفولتميتر</th></tr></thead><tbody>
+    <tr data-k="a"><td>(أ) البطارية</td><td class="v"></td></tr>
+    <tr data-k="b"><td>(ب) المصباح الأول</td><td class="v"></td></tr>
+    <tr data-k="c"><td>(ج) المصباح الثاني</td><td class="v"></td></tr>
+    <tr data-k="bc"><td>المصباحان معاً</td><td class="v"></td></tr>
+    <tr data-k="d"><td>(د) مصباح مختلف</td><td class="v"></td></tr>
+    <tr data-k="w"><td>(و) بدون مصابيح</td><td class="v"></td></tr>
+   </tbody></table>
+  </div>
+ </div>
+ <h3>🔍 التحليل والتفسير</h3>
+ <div class="qa">
+  <details><summary>أيُّ جزء في الدارة يزوّد بالطاقة الكهربائية؟ وأيها يستهلكها؟</summary><p><b>البطارية</b> تزوّد الشحنات بالطاقة (مصدر الجهد)، و<b>المصابيح</b> تستهلك الطاقة الكهربائية وتحوّلها إلى ضوء وحرارة.</p></details>
+  <details><summary>هل يختلف فرق الجهد بين طرفي المصباحين (ب، ج) عن فرق الجهد في المنطقة (و)؟</summary><p>مجموع فرقي الجهد على المصباحين يساوي تقريباً فرق الجهد بين طرفي البطارية، ويساوي تقريباً فرق الجهد في المنطقة (و) عند نزع المصباحين؛ أي أن طاقة المصدر تتوزّع على المصابيح.</p></details>
+  <details><summary>🧩 كيف اختلفت إضاءة المصباحين المختلفين؟ استخدم قراءاتك لتفسير الفرق.</summary><p>المصباح الذي يكون فرق الجهد بين طرفيه أكبر يضيء أكثر؛ لأن التيار نفسه يمرّ في المصباحين (توالٍ)، فالمصباح ذو فرق الجهد الأكبر يحوّل طاقة كهربائية أكبر إلى ضوء.</p></details>
+  <details><summary>🧩 كيف اختلف فرق الجهد في (و) عندما أُزيلت المصابيح؟ فسّر السبب.</summary><p>أصبح مساوياً تقريباً لفرق الجهد الكامل للبطارية؛ لأنه لا يوجد عنصر يستهلك الطاقة ولا يسري تيار في الدارة، فيظهر كامل فرق جهد المصدر بين طرفي الفجوة (و).</p></details>
+ </div>
+</section>
+
+<!-- ============ EXP 5 ============ -->
+<section class="card" id="exp5">
+ <div class="sec-h"><div class="num">٥</div><h2>الصعقة الكهربائية</h2></div>
+ <div class="grid2">
+  <div>
+   <p class="lead" style="margin-top:0">تُغطّى أسلاك الكهرباء عادةً بمادة بلاستيكية عازلة، لكن كثيراً ما تتقطّع هذه الأسلاك أو تحترق المادة العازلة، فيجد التيار مساراً غير متوقع عند ملامستها جسم ما، كأنّ شخصاً يُكمل الدارة بجسمه! وتتوقف الخطورة على: <b>فرق الجهد</b> و<b>شدة التيار</b>.</p>
+   <div class="photo"><img src="{{wire}}" alt="سلك كهربائي تالف العزل"></div>
+   <div class="figcap">سلك تالف العزل – صورة من الرزمة التعليمية</div>
+  </div>
+  <div class="panel">
+   <h4>🧪 محاكاة: ماذا لو لمس شخص سلكاً مكشوفاً؟</h4>
+   <div class="row"><span class="mini">المصدر:</span><div class="seg" id="src5"><button data-v="1.5" class="on">بطارية 1.5 V</button><button data-v="12">بطارية سيارة 12 V</button><button data-v="220">كهرباء المنزل 220 V</button></div></div>
+   <div class="row"><span class="mini">حالة الجلد:</span><div class="seg" id="skin5"><button data-r="100000" class="on">جافّة</button><button data-r="1000">مبلّلة 💧</button></div></div>
+   <div class="row" style="justify-content:space-between"><span>التيار المار في الجسم ≈</span><span class="readout" id="i5">0.000015 A</span></div>
+   <div class="gauge"><div class="pin" id="pin5" style="left:2%"></div></div>
+   <div class="gl"><span>0.00001</span><span>0.001</span><span>0.015</span><span>0.1</span><span>1 A</span></div>
+   <canvas class="ecg" id="ecg5" height="110" style="margin-top:10px"></canvas>
+   <div class="msg" id="msg5"></div>
+   <div class="note i"><b>إضاءة (من الرزمة):</b> إذا مرّ تيار قيمته 0.001 أمبير في جسمك ربما لن تشعر به، لكن إذا تراوح بين 0.015 و 0.020 أمبير فإنك ستشعر بألم الصدمة أو تفقد السيطرة على بعض العضلات. وكمية أكبر من التيار قد تؤدي إلى الحرق أو تدمير القلب، فتيار قليل بمعدل 0.1 أمبير قد يكون مميتاً.</div>
+   <div class="mini">* قيم مقاومة الجسم تقريبية لأغراض التوضيح. لاحظ أثر <b>فرق الجهد</b> و<b>البلل</b> على شدة التيار.</div>
+  </div>
+ </div>
+ <h3>✍️ اقترح طرقاً لتفادي حدوث صعقات كهربائية في بيتك – صنّف كل تصرّف:</h3>
+ <div class="safe-grid" id="safe5"></div>
+ <div class="msg" id="safemsg" style="margin-top:8px"></div>
+</section>
+
+<!-- ============ EXP 6 ============ -->
+<section class="card" id="exp6">
+ <div class="sec-h"><div class="num">٦</div><h2>أسئلة الدرس: تحقّق بالتجربة</h2></div>
+ <p class="lead">في الشكل المجاور ما صحة العبارة الآتية: «شدة التيار في النقطة (د) تكون أقل من شدة التيار في النقاط (أ) و(ب) و(ج)». فسّر إجابتك.</p>
+ <div class="grid2">
+  <div><div class="bench"><span class="tag click-hint">اضغط على النقاط أ ، ب ، ج ، د لقياس التيار</span><svg id="s6" viewBox="0 0 800 460"></svg></div></div>
+  <div class="panel">
+   <h4>القراءات</h4>
+   <table class="obs" id="tb6"><thead><tr><th>النقطة</th><th>أ</th><th>ب</th><th>ج</th><th>د</th></tr></thead><tbody><tr><td>ت (A)</td><td class="v"></td><td class="v"></td><td class="v"></td><td class="v"></td></tr></tbody></table>
+   <div class="row" style="margin-top:10px"><span>العبارة:</span><button class="btn sm" data-a="t">صحيحة</button><button class="btn alt sm" data-a="f">خاطئة</button></div>
+   <div class="msg" id="msg6"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section class="card" id="tools">
+ <div class="sec-h"><div class="num">🔬</div><h2>أجهزة القياس الكهربائية</h2></div>
+ <p class="lead">صور حقيقية من الرزمة التعليمية – اضغط على الصورة لتكبيرها.</p>
+ <div class="tools">
+  <div class="tool"><div class="ph"><img src="{{ammeter}}" alt="أميتر"></div><div class="tx"><b>الأميتر Ammeter</b><small>يقيس شدة التيار بالأمبير. يوصل على <b>التوالي</b> بحيث يتصل طرفه الموجب مع القطب الموجب للبطارية.</small></div></div>
+  <div class="tool"><div class="ph"><img src="{{galvano}}" alt="جلفانومتر"></div><div class="tx"><b>الجلفانومتر Galvanometer</b><small>يقيس <b>التيارات الضعيفة</b> جداً. التدريج في الصورة: 20 ميكروأمبير لكل قسم.</small></div></div>
+  <div class="tool"><div class="ph"><img src="{{voltmeter}}" alt="فولتميتر"></div><div class="tx"><b>الفولتميتر Voltmeter</b><small>يقيس فرق الجهد بالفولت، ويوصل على <b>التوازي</b> مع العنصر المراد القياس بين طرفيه.</small></div></div>
+  <div class="tool"><div class="ph"><img src="{{multimeter}}" alt="مقياس متعدد رقمي"></div><div class="tx"><b>المقياس المتعدد الرقمي Digital Multimeter</b><small>يُستعاض به عن الأميتر والفولتميتر؛ يقيس فرق الجهد وشدة التيار وخصائص أخرى كالمقاومة.</small></div></div>
+  <div class="tool"><div class="ph"><img src="{{circuit1}}" alt="دارة كهربائية بسيطة"></div><div class="tx"><b>الدارة الكهربائية البسيطة</b><small>بطارية (مصدر جهد)، مفتاح كهربائي، مصباح كهربائي، وأسلاك توصيل.</small></div></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="card quiz" id="quiz">
+ <div class="sec-h"><div class="num">✓</div><h2>اختبر نفسك</h2></div>
+ <div class="row" style="justify-content:space-between"><span class="score" id="qscore">0 / 0</span><button class="btn alt sm" id="qreset">↺ إعادة</button></div>
+ <div class="prog"><i id="qbar"></i></div>
+ <div id="qbox"></div>
+</section>
+
+</main>
+<footer>مختبر افتراضي مبني على الرزمة التعليمية «العلوم والحياة – الصف التاسع» · الدرس الخامس: التيار الكهربائي والدارات الكهربائية</footer>
+<div class="lb" id="lb"><img alt=""></div>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function el(tag,a,p){const e=document.createElementNS(NS,tag);if(a)for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ar=n=>String(n);
+function lerpC(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+function segBind(id,cb){const s=$(id);s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;s.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));cb(b.dataset,b)})}
+function segSet(id,key,val){$(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset[key]===val))}
+const tickers=[];let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;tickers.forEach(f=>f(dt,t/1000));requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ================= COMPONENT BUILDERS ================= */
+function wire(svg,d,color){
+  const g=el("g",{},svg);
+  el("path",{d,fill:"none",stroke:"#0b0b0b","stroke-width":9,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.85},g);
+  el("path",{d,fill:"none",stroke:color,"stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+  el("path",{d,fill:"none",stroke:"#fff","stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.35,transform:"translate(-1,-1.5)"},g);
+  return g;
+}
+function battery(svg,x1,x2,y,label){
+  const g=el("g",{filter:"url(#fShadow)"},svg);
+  const h=46,cap=34;
+  el("rect",{x:x1+8,y:y-h/2,width:x2-x1-8-cap,height:h,rx:6,fill:"url(#gBat)"},g);
+  el("rect",{x:x2-cap,y:y-h/2,width:cap,height:h,rx:4,fill:"url(#gCap)"},g);
+  el("rect",{x:x2,y:y-9,width:9,height:18,rx:3,fill:"url(#gMetal)"},g);
+  el("rect",{x:x1,y:y-h/2+3,width:10,height:h-6,rx:3,fill:"url(#gMetal)"},g);
+  el("rect",{x:x1+12,y:y-h/2+6,width:x2-x1-cap-18,height:6,rx:3,fill:"#fff",opacity:.25},g);
+  const t=el("text",{x:(x1+x2-cap)/2+4,y:y+7,"text-anchor":"middle",fill:"#eaffef","font-size":19,"font-weight":800,"font-family":"Tajawal,sans-serif"},g);t.textContent=label;
+  const p=el("text",{x:x2-cap/2,y:y+7,"text-anchor":"middle",fill:"#4a2a00","font-size":22,"font-weight":800},g);p.textContent="+";
+  const m=el("text",{x:x1+24,y:y+8,"text-anchor":"middle",fill:"#eaffef","font-size":24,"font-weight":800},g);m.textContent="−";
+  return g;
+}
+function lamp(svg,cx,y,opt={}){
+  const g=el("g",{},svg);
+  const halo=el("circle",{cx,cy:y-70,r:opt.halo||120,fill:"url(#gGlow)",opacity:0,style:"mix-blend-mode:screen"},g);
+  el("ellipse",{cx,cy:y+14,rx:52,ry:15,fill:"#3d2610"},g);
+  el("ellipse",{cx,cy:y+8,rx:52,ry:15,fill:"url(#gWood)"},g);
+  el("circle",{cx:cx-34,cy:y+6,r:5,fill:"url(#gBrass)",stroke:"#5a4000","stroke-width":1},g);
+  el("circle",{cx:cx+34,cy:y+6,r:5,fill:"url(#gBrass)",stroke:"#5a4000","stroke-width":1},g);
+  el("rect",{x:cx-15,y:y-26,width:30,height:30,rx:3,fill:"url(#gMetalH)"},g);
+  for(let i=0;i<4;i++)el("line",{x1:cx-15,y1:y-22+i*7,x2:cx+15,y2:y-20+i*7,stroke:"#555","stroke-width":1.2,opacity:.6},g);
+  const bulb=el("path",{d:`M${cx-12} ${y-26} C${cx-12} ${y-44} ${cx-38} ${y-52} ${cx-38} ${y-78} A38 38 0 1 1 ${cx+38} ${y-78} C${cx+38} ${y-52} ${cx+12} ${y-44} ${cx+12} ${y-26}Z`,fill:"url(#gGlass)",stroke:"#cfe3ff","stroke-width":1.5,"stroke-opacity":.7},g);
+  const tint=el("path",{d:bulb.getAttribute("d"),fill:"#ffd54a",opacity:0},g);
+  el("path",{d:`M${cx-6} ${y-28} L${cx-12} ${y-70} M${cx+6} ${y-28} L${cx+12} ${y-70}`,stroke:"#8a8a8a","stroke-width":1.6,fill:"none"},g);
+  let fd=`M${cx-12} ${y-70}`;for(let i=0;i<8;i++){fd+=` L${cx-12+i*3+1.5} ${y-(i%2?66:74)}`}fd+=` L${cx+12} ${y-70}`;
+  const fil=el("path",{d:fd,stroke:"#555","stroke-width":2,fill:"none","stroke-linejoin":"round"},g);
+  const filG=el("path",{d:fd,stroke:"#fff6c8","stroke-width":5,fill:"none",opacity:0,filter:"url(#fGlow)"},g);
+  el("path",{d:`M${cx-24} ${y-98} Q${cx-30} ${y-80} ${cx-22} ${y-62}`,stroke:"#fff","stroke-width":4,fill:"none",opacity:.55,"stroke-linecap":"round"},g);
+  let b=0,tb=0;
+  const api={g,set(v){tb=v},get b(){return b},
+    tick(dt){b+= (tb-b)*Math.min(1,dt*7);const f=b>0.02?b*(0.97+Math.random()*0.03):0;
+      halo.setAttribute("opacity",clamp(f*1.05,0,1));halo.setAttribute("r",(opt.halo||120)*(0.55+0.55*f));
+      tint.setAttribute("opacity",clamp(f*0.55,0,.6));filG.setAttribute("opacity",clamp(f*1.4,0,1));
+      const c=f<0.5?lerpC([85,85,85],[255,110,20],f*2):lerpC([255,110,20],[255,250,210],(f-.5)*2);
+      fil.setAttribute("stroke",`rgb(${c})`);filG.setAttribute("stroke",`rgb(${c})`)}};
+  tickers.push(api.tick);return api;
+}
+function knifeSwitch(svg,x1,x2,y,onToggle){
+  const g=el("g",{style:"cursor:pointer"},svg);
+  el("rect",{x:x1-14,y:y-12,width:x2-x1+28,height:30,rx:6,fill:"url(#gBoard)",filter:"url(#fShadow)"},g);
+  el("rect",{x:x1-14,y:y-12,width:x2-x1+28,height:5,rx:3,fill:"#fff",opacity:.12},g);
+  el("circle",{cx:x1,cy:y,r:7,fill:"url(#gBrass)"},g);
+  el("rect",{x:x2-8,y:y-12,width:5,height:14,fill:"url(#gMetal)"},g);el("rect",{x:x2+3,y:y-12,width:5,height:14,fill:"url(#gMetal)"},g);
+  el("circle",{cx:x2,cy:y,r:6,fill:"url(#gBrass)"},g);
+  const lev=el("g",{style:`transform-origin:${x1}px ${y}px;transition:transform .35s cubic-bezier(.4,1.6,.5,1);transform:rotate(-38deg)`},g);
+  el("rect",{x:x1,y:y-3.5,width:x2-x1+6,height:7,rx:3,fill:"url(#gMetal)"},lev);
+  el("rect",{x:x2-4,y:y-26,width:10,height:24,rx:4,fill:"#c62828",stroke:"#5a0d0d"},lev);
+  el("circle",{cx:x1,cy:y,r:4,fill:"#333"},lev);
+  const spark=el("circle",{cx:x2,cy:y,r:16,fill:"url(#gGlow)",opacity:0},g);
+  el("rect",{x:x1-30,y:y-60,width:x2-x1+60,height:90,fill:"transparent"},g);
+  let closed=false;
+  const api={g,get closed(){return closed},set(c){closed=c;lev.style.transform=c?"rotate(0deg)":"rotate(-38deg)";
+      if(c){spark.animate?spark.animate([{opacity:1},{opacity:0}],{duration:350,delay:150}):0}}};
+  g.addEventListener("click",()=>{api.set(!closed);onToggle&&onToggle(closed)});
+  return api;
+}
+function electronFlow(svg,d,n){
+  const path=el("path",{d,fill:"none",stroke:"none"},svg);
+  const g=el("g",{},svg);const L=path.getTotalLength();
+  const es=[];for(let i=0;i<n;i++){const c=el("circle",{r:4.2,fill:"url(#gElec)",filter:"url(#fGlow)"},g);es.push({c,s:i*L/n,j:Math.random()*6})}
+  const api={g,speed:0,visible:true,tick(dt,t){g.style.display=api.visible?"":"none";if(!api.visible)return;
+    es.forEach((e,i)=>{e.s=(e.s+api.speed*dt+L)%L;const p=path.getPointAtLength(e.s);
+      const jx=Math.sin(t*9+i*1.7)*1.3,jy=Math.cos(t*11+i*2.3)*1.3;e.c.setAttribute("cx",p.x+jx);e.c.setAttribute("cy",p.y+jy)})}};
+  tickers.push(api.tick);return api;
+}
+function pointMarker(svg,x,y,label,onClick,dx=0,dy=-28){
+  const g=el("g",{style:"cursor:pointer"},svg);
+  const ring=el("circle",{cx:x,cy:y,r:11,fill:"#fff",stroke:"#1565c0","stroke-width":3},g);
+  el("circle",{cx:x,cy:y,r:4,fill:"#1565c0"},g);
+  el("circle",{cx:x+dx,cy:y+dy,r:15,fill:"#ffc83d",stroke:"#7a5200","stroke-width":1.5},g);
+  const t=el("text",{x:x+dx,y:y+dy+6,"text-anchor":"middle","font-size":18,"font-weight":800,fill:"#3b2600","font-family":"Tajawal,sans-serif"},g);t.textContent=label;
+  el("circle",{cx:x,cy:y,r:26,fill:"transparent"},g);
+  if(onClick)g.addEventListener("click",onClick);
+  return {g,ring};
+}
+
+/* ================= ANALOG METER ================= */
+class Meter{
+  constructor(box,cfg){
+    const s=el("svg",{viewBox:"0 0 300 232"});box.appendChild(s);this.s=s;
+    el("rect",{x:2,y:6,width:296,height:224,rx:20,fill:"#000",opacity:.25,filter:"url(#fBlur)"},s);
+    el("rect",{x:4,y:2,width:292,height:222,rx:18,fill:"url(#gCase)"},s);
+    el("rect",{x:18,y:16,width:264,height:156,rx:8,fill:"url(#gFace)",stroke:"#999"},s);
+    this.scale=el("g",{},s);
+    this.letter=el("text",{x:150,y:150,"text-anchor":"middle","font-size":30,"font-weight":800,fill:"#222","font-family":"serif"},s);
+    this.unitT=el("text",{x:150,y:166,"text-anchor":"middle","font-size":11,fill:"#555"},s);
+    this.needle=el("g",{},s);
+    el("line",{x1:150,y1:182,x2:150,y2:44,stroke:"#111","stroke-width":2.4,"stroke-linecap":"round"},this.needle);
+    el("line",{x1:150,y1:60,x2:150,y2:40,stroke:"#c62828","stroke-width":1.6},this.needle);
+    el("path",{d:"M108 182 A42 42 0 0 1 192 182 Z",fill:"#15181d"},s);
+    el("circle",{cx:150,cy:182,r:7,fill:"url(#gMetal)"},s);
+    el("rect",{x:18,y:16,width:264,height:156,rx:8,fill:"url(#gGlare)"},s);
+    el("rect",{x:4,y:190,width:292,height:34,rx:0,fill:"#1d3a8a",opacity:.9},s);
+    el("circle",{cx:90,cy:207,r:12,fill:"#111",stroke:"#555","stroke-width":2},s);el("circle",{cx:90,cy:203,r:5,fill:"#444"},s);
+    el("circle",{cx:210,cy:207,r:12,fill:"#c62828",stroke:"#ff8a80","stroke-width":2},s);el("circle",{cx:210,cy:203,r:5,fill:"#ff5252"},s);
+    const tm=el("text",{x:62,y:213,fill:"#fff","font-size":18,"font-weight":800},s);tm.textContent="−";
+    const tp=el("text",{x:230,y:213,fill:"#fff","font-size":18,"font-weight":800},s);tp.textContent="+";
+    this.a=0;this.w=0;this.target=0;this.onAngle=null;this.over=false;
+    this.setRange(cfg);tickers.push(dt=>this.tick(dt));
+  }
+  setRange(cfg){
+    this.cfg=cfg;const g=this.scale;g.innerHTML="";
+    const cx=150,cy=182,R=118,span=50;
+    el("path",{d:arc(cx,cy,R,-span,span),fill:"none",stroke:"#222","stroke-width":1.5},g);
+    el("path",{d:arc(cx,cy,R-16,-span,span),fill:"none",stroke:"#bbb","stroke-width":5,opacity:.7},g);
+    const lab=cfg.labels,minV=cfg.zero?-cfg.max:0,N=(lab.length-1)*5;
+    for(let i=0;i<=N;i++){const ang=-span+i*2*span/N,maj=i%5==0;const p1=pol(cx,cy,R,ang),p2=pol(cx,cy,R-(maj?14:7),ang);
+      el("line",{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:"#222","stroke-width":maj?1.8:1},g)}
+    lab.forEach((v,i)=>{const ang=-span+i*2*span/(lab.length-1),p=pol(cx,cy,R+12,ang);
+      const t=el("text",{x:p.x,y:p.y+4,"text-anchor":"middle","font-size":12,fill:"#222","font-weight":700},g);t.textContent=v});
+    this.letter.textContent=cfg.letter;this.unitT.textContent=cfg.unitName||"";
+  }
+  set(v){this.target=v}
+  angleOf(v){const c=this.cfg;return c.zero?(v/c.max)*50:-50+(v/c.max)*100}
+  tick(dt){const ta=clamp(this.angleOf(this.target),-58,58);
+    this.over=Math.abs(this.angleOf(this.target))>56;
+    const acc=55*(ta-this.a)-8.5*this.w;this.w+=acc*dt;this.a+=this.w*dt;
+    if(this.a>58){this.a=58;this.w*=-.35}if(this.a<-58){this.a=-58;this.w*=-.35}
+    const jit=this.over?Math.sin(performance.now()/30)*0.6:0;
+    this.needle.setAttribute("transform",`rotate(${this.a+jit} 150 182)`);if(this.onAngle)this.onAngle(this.a+jit)}
+}
+function pol(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return {x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)}}
+function arc(cx,cy,r,a1,a2){const p1=pol(cx,cy,r,a1),p2=pol(cx,cy,r,a2);return `M${p1.x} ${p1.y} A${r} ${r} 0 0 1 ${p2.x} ${p2.y}`}
+
+/* mini meter drawn on the bench */
+function miniMeter(svg,letter){
+  const g=el("g",{style:"transition:transform .5s cubic-bezier(.4,1.4,.5,1)",filter:"url(#fShadow)"},svg);
+  const leadA=el("path",{fill:"none",stroke:"#c62828","stroke-width":4,"stroke-linecap":"round"},svg);
+  const leadB=el("path",{fill:"none",stroke:"#111","stroke-width":4,"stroke-linecap":"round"},svg);
+  svg.insertBefore(leadA,g);svg.insertBefore(leadB,g);
+  const inner=el("g",{},g);
+  el("rect",{x:-34,y:-28,width:68,height:54,rx:8,fill:"url(#gCase)",stroke:"#000"},inner);
+  el("rect",{x:-28,y:-23,width:56,height:30,rx:3,fill:"url(#gFace)"},inner);
+  el("path",{d:arc(0,8,24,-50,50),fill:"none",stroke:"#333","stroke-width":1},inner);
+  const nd=el("line",{x1:0,y1:8,x2:0,y2:-18,stroke:"#111","stroke-width":1.8},inner);
+  const t=el("text",{x:0,y:4,"text-anchor":"middle","font-size":11,"font-weight":800,fill:"#333"},inner);t.textContent=letter;
+  el("circle",{cx:-18,cy:17,r:5,fill:"#111",stroke:"#666"},inner);el("circle",{cx:18,cy:17,r:5,fill:"#d32f2f",stroke:"#ff8a80"},inner);
+  return {g,leadA,leadB,setAngle(a){nd.setAttribute("transform",`rotate(${a} 0 8)`)},move(x,y){g.style.transform=`translate(${x}px,${y}px)`}};
+}
+
+/* ================= HERO ================= */
+(function(){
+  const s=$("#heroSvg");
+  el("rect",{x:20,y:30,width:380,height:250,rx:24,fill:"rgba(255,255,255,.05)",stroke:"rgba(255,255,255,.15)"},s);
+  const d="M90 235 L60 235 L60 120 L182 120 L238 120 L360 120 L360 235 L290 235 L230 235 L170 235";
+  wire(s,"M90 235 L60 235 L60 120 L182 120",'#222');wire(s,"M238 120 L360 120 L360 235 L290 235",'#c62828');wire(s,"M230 235 L172 235",'#c62828');
+  const f=electronFlow(s,d,16);f.speed=70;
+  battery(s,90,172,235,"3V");
+  const sw=knifeSwitch(s,232,288,235);sw.set(true);
+  const L=lamp(s,210,130,{halo:110});L.set(1);
+})();
+
+/* ================= EXP 1: electrons canvas ================= */
+(function(){
+  const cv=$("#c1"),ctx=cv.getContext("2d");let W=600,H=300,dpr=1;
+  let connected=false,V=1.5,trace=false;const trail=[];
+  const ions=[],els=[];
+  function size(){const w=cv.parentElement.clientWidth;dpr=Math.min(2,window.devicePixelRatio||1);W=w;H=Math.max(230,Math.round(w*0.52));
+    cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+"px";ctx.setTransform(dpr,0,0,dpr,0,0);build()}
+  let top,bot,xl,xr;
+  function build(){top=H*0.36;bot=H*0.9;xl=26;xr=W-26;ions.length=0;
+    const cols=Math.round((xr-xl)/52),rows=3;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)ions.push({x:xl+28+c*(xr-xl-56)/(cols-1)+(r%2?12:0),y:top+(bot-top)*(r+0.5)/rows,p:Math.random()*6});
+    if(!els.length)for(let i=0;i<30;i++){const a=Math.random()*6.28;els.push({x:0,y:0,vx:Math.cos(a)*70,vy:Math.sin(a)*70})}
+    els.forEach(e=>{e.x=xl+Math.random()*(xr-xl);e.y=top+12+Math.random()*(bot-top-24)})}
+  window.addEventListener("resize",size);size();
+  let count=0,hist=[],tAcc=0;const mid=()=> (xl+xr)/2;
+  $("#e1conn").onclick=()=>{connected=!connected;$("#e1conn").textContent=connected?"✂️ افصل البطارية":"🔌 صِل البطارية";hist=[];
+    $("#e1msg").textContent=connected?"البطارية موصولة: إضافةً للحركة العشوائية، تتحرك الإلكترونات بمحصّلة نحو القطب الموجب ← تيار كهربائي.":"البطارية غير موصولة: حركة عشوائية، محصّلة انتقال الشحنات = صفر."};
+  $("#e1trace").onclick=()=>{trace=!trace;trail.length=0;$("#e1trace").textContent=trace?"✖ إلغاء التتبّع":"✏️ تتبّع إلكتروناً"};
+  $("#e1v").oninput=e=>{V=+e.target.value;$("#e1vl").textContent=V};
+  function sphere(x,y,r,c1,c2,sign){const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,"#fff");g.addColorStop(.3,c1);g.addColorStop(1,c2);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font=`800 ${r*1.3}px sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(sign,x,y+1)}
+  tickers.push((dt,t)=>{
+    const drift=connected?-V*26:0;
+    els.forEach((e,i)=>{if(Math.random()<dt*3){const a=Math.random()*6.28,sp=55+Math.random()*40;e.vx=Math.cos(a)*sp;e.vy=Math.sin(a)*sp}
+      const ox=e.x;e.x+=(e.vx+drift)*dt;e.y+=e.vy*dt;
+      if(e.y<top+10){e.y=top+10;e.vy=Math.abs(e.vy)}if(e.y>bot-10){e.y=bot-10;e.vy=-Math.abs(e.vy)}
+      let wrapped=false;if(e.x<xl){e.x+=xr-xl;wrapped=true}if(e.x>xr){e.x-=xr-xl;wrapped=true}
+      if(!wrapped){const m=mid();if(ox>=m&&e.x<m)count++;else if(ox<m&&e.x>=m)count--}
+      if(i===0&&trace){if(wrapped)trail.push(null);trail.push([e.x,e.y]);if(trail.length>500)trail.shift()}});
+    tAcc+=dt;if(tAcc>=0.5){hist.push(count);count=0;tAcc=0;if(hist.length>6)hist.shift();
+      const rate=hist.length?hist.reduce((a,b)=>a+b,0)/(hist.length*0.5):0;const r=Math.max(0,Math.round(rate));
+      $("#e1rate").textContent=r;$("#e1bar").style.width=clamp(r/60*100,0,100)+"%"}
+    // draw
+    ctx.clearRect(0,0,W,H);
+    // battery at top
+    const bx=W/2,by=H*0.14,bw=Math.min(220,W*0.42);
+    ctx.lineWidth=6;ctx.lineCap="round";ctx.strokeStyle=connected?"#c62828":"rgba(200,60,60,.35)";
+    ctx.beginPath();ctx.moveTo(bx-bw/2,by);ctx.lineTo(xl-4,by);ctx.lineTo(xl-4,connected?top+20:top-20);ctx.stroke();
+    ctx.strokeStyle=connected?"#222":"rgba(30,30,30,.4)";ctx.beginPath();ctx.moveTo(bx+bw/2,by);ctx.lineTo(xr+4,by);ctx.lineTo(xr+4,connected?top+20:top-20);ctx.stroke();
+    let g=ctx.createLinearGradient(0,by-20,0,by+20);g.addColorStop(0,"#2d6b3a");g.addColorStop(.3,"#5fc07a");g.addColorStop(1,"#0d3b1b");
+    ctx.fillStyle=g;roundRect(bx-bw/2+30,by-20,bw-30,40,6);ctx.fill();
+    g=ctx.createLinearGradient(0,by-20,0,by+20);g.addColorStop(0,"#7a4a12");g.addColorStop(.35,"#ffd890");g.addColorStop(1,"#5a3308");
+    ctx.fillStyle=g;roundRect(bx-bw/2,by-20,32,40,4);ctx.fill();ctx.fillStyle="#bbb";ctx.fillRect(bx-bw/2-7,by-7,8,14);
+    ctx.fillStyle="#fff";ctx.font="800 18px Tajawal,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(V+" V",bx+15,by+1);ctx.fillStyle="#4a2a00";ctx.fillText("+",bx-bw/2+16,by+1);ctx.fillStyle="#fff";ctx.fillText("−",bx+bw/2-14,by+1);
+    ctx.fillStyle="#ffd5d5";ctx.font="700 14px Tajawal,sans-serif";ctx.fillText("القطب الموجب",xl+50,by-28<8?by+30:by-28);
+    ctx.fillStyle="#dbe8ff";ctx.fillText("القطب السالب",xr-50,by-28<8?by+30:by-28);
+    // copper wire
+    g=ctx.createLinearGradient(0,top,0,bot);g.addColorStop(0,"#6b3410");g.addColorStop(.12,"#e7a06a");g.addColorStop(.3,"#b8652d");g.addColorStop(.8,"#8a4519");g.addColorStop(1,"#4a1f08");
+    ctx.fillStyle=g;roundRect(xl,top,xr-xl,bot-top,18);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.18)";roundRect(xl+10,top+4,xr-xl-20,6,3);ctx.fill();
+    // section plane
+    ctx.setLineDash([6,6]);ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mid(),top-6);ctx.lineTo(mid(),bot+6);ctx.stroke();ctx.setLineDash([]);
+    // ions
+    ions.forEach(o=>{const ax=Math.sin(t*14+o.p)*1.6,ay=Math.cos(t*12+o.p*2)*1.6;sphere(o.x+ax,o.y+ay,11,"#ffb347","#d35400","+")});
+    // trail
+    if(trace&&trail.length>1){ctx.strokeStyle="#ffe14d";ctx.lineWidth=2;ctx.beginPath();let mv=true;trail.forEach(p=>{if(!p){mv=true;return}mv?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]);mv=false});ctx.stroke()}
+    // electrons
+    els.forEach((e,i)=>{sphere(e.x,e.y,8,"#4fc3ff","#0a4fa3","−");
+      const vx=e.vx+drift,vy=e.vy,m=Math.hypot(vx,vy)||1;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(e.x+vx/m*10,e.y+vy/m*10);ctx.lineTo(e.x+vx/m*19,e.y+vy/m*19);ctx.stroke();
+      if(i===0&&trace){ctx.strokeStyle="#ffe14d";ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,12,0,7);ctx.stroke()}});
+    if(connected){ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="700 14px Tajawal,sans-serif";ctx.fillText("◀◀ محصّلة حركة الإلكترونات",W/2,bot+ (H-bot)/2+2>H-6?H-8:bot+14)}
+  });
+  function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+})();
+
+/* ================= EXP 2: formula ================= */
+(function(){
+  const s=$("#pipe2");
+  const g=el("linearGradient",{id:"gPipe",x1:0,y1:0,x2:0,y2:1},s);
+  [["0","#6b3410"],[".2","#e7a06a"],[".5","#b8652d"],["1","#4a1f08"]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},g));
+  el("rect",{x:10,y:15,width:380,height:40,rx:20,fill:"url(#gPipe)"},s);
+  el("line",{x1:200,y1:8,x2:200,y2:62,stroke:"#fff","stroke-width":2,"stroke-dasharray":"5 4"},s);
+  const dots=[];for(let i=0;i<14;i++)dots.push({c:el("circle",{r:6,fill:"url(#gElec)"},s),x:20+i*27,y:25+(i%3)*10});
+  let I=3;
+  function calc(){const q=+$("#q2").value,t=+$("#t2").value;if(t>0){I=q/t;$("#i2").textContent=(Math.round(I*1000)/1000)+" A"}else $("#i2").textContent="—"}
+  $("#q2").oninput=calc;$("#t2").oninput=calc;calc();
+  tickers.push(dt=>{const sp=clamp(I,0,40)*14;dots.forEach(d=>{d.x-=sp*dt;if(d.x<22)d.x+=360;d.c.setAttribute("cx",d.x);d.c.setAttribute("cy",d.y)})});
+  let cur;
+  function nq(){const I=[0.5,1,2,2.5,3,4,5,6,8,10][Math.floor(Math.random()*10)],t=[2,4,5,10,20,30,60][Math.floor(Math.random()*7)];
+    cur={I,q:I*t,t};$("#ch2").innerHTML=`مرّت شحنة مقدارها <b>${cur.q}</b> كولوم في مقطع موصل خلال <b>${t}</b> ثانية. احسب شدة التيار.`;$("#ans2").value="";$("#msg2").textContent=""}
+  $("#new2").onclick=nq;
+  $("#chk2").onclick=()=>{const a=+$("#ans2").value;const ok=Math.abs(a-cur.I)<0.01;$("#msg2").innerHTML=ok?`<span style="color:var(--ok)">✔ أحسنت! ت = ${cur.q} ÷ ${cur.t} = ${cur.I} أمبير</span>`:`<span style="color:var(--bad)">✘ حاول مجدداً: اقسم الشحنة على الزمن.</span>`;if(ok)confetti(24)};
+  nq();
+})();
+
+/* ================= EXP 3: measuring current ================= */
+(function(){
+  const s=$("#s3");
+  // bench surface
+  el("rect",{x:0,y:440,width:800,height:40,fill:"rgba(0,0,0,.2)"},s);
+  const path="M110 395 L80 395 L80 175 L366 175 L434 175 L700 175 L700 395 L586 395 L480 395 L300 395";
+  wire(s,"M110 395 L80 395 L80 175 L366 175",'#1a1a1a');
+  wire(s,"M434 175 L700 175 L700 395 L594 395",'#c62828');
+  wire(s,"M466 395 L300 395",'#c62828');
+  const flow=electronFlow(s,path,26);
+  battery(s,110,300,395,"3 V");
+  const L=lamp(s,400,170);
+  const sw=knifeSwitch(s,480,580,395,c=>update());
+  const pts={a:{x:380,y:395,dir:[-1,0]},b:{x:700,y:285,dir:[0,1]},c:{x:230,y:175,dir:[1,0]},d:{x:80,y:300,dir:[0,-1]}};
+  const names={a:"أ",b:"ب",c:"ج",d:"د"};
+  const offs={a:[0,-40],b:[38,0],c:[0,-36],d:[-38,0]};
+  const mm=miniMeter(s,"A");
+  const plus=el("g",{},s),minus=el("g",{},s);
+  el("circle",{r:10,fill:"#d32f2f",stroke:"#fff","stroke-width":1.5},plus);const tp=el("text",{y:5,"text-anchor":"middle",fill:"#fff","font-size":15,"font-weight":800},plus);tp.textContent="+";
+  el("circle",{r:10,fill:"#111",stroke:"#fff","stroke-width":1.5},minus);const tm=el("text",{y:5,"text-anchor":"middle",fill:"#fff","font-size":15,"font-weight":800},minus);tm.textContent="−";
+  Object.keys(pts).forEach(k=>{const p=pts[k];pts[k].m=pointMarker(s,p.x,p.y,names[k],()=>{choose(k)},offs[k][0],offs[k][1])});
+  const meter=new Meter($("#m3"),RANGES().A1);
+  meter.onAngle=a=>mm.setAngle(a);
+  let P="a",R="A1",pol=1;
+  function RANGES(){return{A1:{letter:"A",max:1,labels:[0,.2,.4,.6,.8,1],unitName:"Ammeter 0–1 A"},
+    A5:{letter:"A",max:5,labels:[0,1,2,3,4,5],unitName:"Ammeter 0–5 A"},
+    G:{letter:"G",max:600,zero:true,labels:[-600,-400,-200,0,200,400,600],unitName:"Galvanometer µA"}}}
+  const I0=3/(6+0.3);
+  function current(){return sw.closed?I0:0}
+  function choose(k){P=k;segSet("#pt3","p",k);update()}
+  function update(){
+    const p=pts[P];mm.move(p.x,p.y);
+    Object.values(pts).forEach(q=>q.m.g.style.display=q===p?"none":"");
+    const d=p.dir;const a=[p.x+d[0]*46,p.y+d[1]*46],b=[p.x-d[0]*46,p.y-d[1]*46];
+    const [pp,mn]=pol>0?[a,b]:[b,a];plus.setAttribute("transform",`translate(${pp[0]+(d[1]?16:0)},${pp[1]+(d[0]?20:0)})`);minus.setAttribute("transform",`translate(${mn[0]+(d[1]?16:0)},${mn[1]+(d[0]?20:0)})`);
+    const I=current();
+    L.set(I>0?1:0);flow.speed=I>0?95:0;
+    $("#sw3").textContent=sw.closed?"🔓 افتح الدارة":"🔒 أغلق الدارة";
+    const v=pol*(R==="G"?I*1e6:I);meter.set(v);
+    const rd=$("#r3"),msg=$("#msg3");
+    if(R==="G"&&I>0){rd.textContent="> 600 µA";msg.innerHTML='<span style="color:var(--bad)">⚠️ تجاوز المؤشر نهاية التدريج! الجلفانومتر للتيارات الضعيفة فقط.</span>'}
+    else if(pol<0&&I>0){rd.textContent="—";msg.innerHTML='<span style="color:var(--bad)">⚠️ المؤشر انحرف بالاتجاه المعاكس! صِل الطرف الموجب للأميتر مع جهة القطب الموجب للبطارية.</span>'}
+    else{rd.textContent=R==="G"?"0 µA":(R==="A5"?(Math.round(I*10)/10).toFixed(1):I.toFixed(2))+" A";
+      msg.innerHTML=R==="A5"&&I>0?'<span style="color:var(--warn)">ℹ️ الانحراف صغير على هذا التدريج والقراءة أقل دقة؛ اختر التدريج المناسب <bdi dir="ltr">0–1 A</bdi>.</span>':(I>0?'<span style="color:var(--ok)">✔ المصباح مضيء والتيار يسري في الدارة المغلقة.</span>':'الدارة مفتوحة: لا يسري تيار.')}
+  }
+  segBind("#pt3",d=>choose(d.p));
+  segBind("#rg3",d=>{R=d.r;meter.setRange(RANGES()[R]);update()});
+  segBind("#pol3",d=>{pol=+d.v;update()});
+  $("#sw3").onclick=()=>{sw.set(!sw.closed);update()};
+  $("#rec3").onclick=()=>{const I=current();const msg=$("#msg3");
+    if(R==="G"&&I>0){msg.innerHTML='<span style="color:var(--bad)">لا يمكن التسجيل: القراءة خارج مدى الجلفانومتر. اختر <bdi dir="ltr">0–1 A</bdi>.</span>';return}
+    if(pol<0&&I>0){msg.innerHTML='<span style="color:var(--bad)">صحّح طريقة وصل الأميتر أولاً.</span>';return}
+    const tr=$(`#tb3 tr[data-p="${P}"]`);const cell=tr.children[sw.closed?2:1];cell.textContent=I.toFixed(2)+" A";
+    tr.classList.add("hl");setTimeout(()=>tr.classList.remove("hl"),900);
+    const filled=$$("#tb3 td.v").filter(c=>c.textContent).length;
+    msg.innerHTML=`<span style="color:var(--blue)">✔ سُجّلت القراءة (${filled}/8)</span>`;
+    if(filled===8){const h=document.querySelector('input[name=hyp3]:checked');
+      $("#hyp3res").innerHTML='<div class="note g">🎉 اكتمل الجدول! شدة التيار <b>متساوية</b> في جميع النقاط (أ، ب، ج، د) عند إغلاق الدارة، و<b>صفر</b> عند فتحها. '+(h?(h.value==="eq"?"فرضيتك صحيحة 👏":"فرضيتك لم تتحقق — وهذا جزء مهم من التفكير العلمي!"):"")+"</div>";confetti(60)}};
+  update();
+})();
+
+/* ================= EXP 4: voltage ================= */
+(function(){
+  const s=$("#s4");
+  el("rect",{x:0,y:440,width:800,height:40,fill:"rgba(0,0,0,.2)"},s);
+  const path="M110 395 L80 395 L80 175 L246 175 L314 175 L486 175 L554 175 L700 175 L700 395 L586 395 L480 395 L300 395";
+  wire(s,"M110 395 L80 395 L80 175 L250 175",'#1a1a1a');
+  const midW=wire(s,"M310 175 L490 175",'#1565c0');
+  wire(s,"M550 175 L700 175 L700 395 L594 395",'#c62828');
+  wire(s,"M466 395 L300 395",'#c62828');
+  // clips for removed state
+  const clips=el("g",{style:"display:none"},s);
+  [[250,175],[310,175],[490,175],[550,175]].forEach(([x,y])=>{el("rect",{x:x-9,y:y-7,width:18,height:14,rx:3,fill:"url(#gMetal)",stroke:"#333"},clips)});
+  const gapLbl=el("text",{x:400,y:215,"text-anchor":"middle",fill:"#ffe08a","font-size":15,"font-weight":700},clips);gapLbl.textContent="فجوة (و) – بلا مصابيح";
+  const flow=electronFlow(s,path,28);
+  battery(s,110,300,395,"3 V");
+  const L1=lamp(s,280,170,{halo:110}),L2=lamp(s,520,170,{halo:110});
+  const l2tag=el("g",{style:"display:none"},s);el("rect",{x:540,y:52,width:58,height:24,rx:12,fill:"#ff7043"},l2tag);
+  const lt=el("text",{x:569,y:69,"text-anchor":"middle",fill:"#fff","font-size":14,"font-weight":800},l2tag);lt.textContent="مختلف";
+  const sw=knifeSwitch(s,480,580,395,()=>update());
+  const labels=[["أ",205,350],["ب",280,56],["ج",520,56],["و",400,150]];
+  const lab={};labels.forEach(([t,x,y])=>{const g=el("g",{},s);el("circle",{cx:x,cy:y,r:15,fill:"#ffc83d",stroke:"#7a5200"},g);const tx=el("text",{x,y:y+6,"text-anchor":"middle","font-size":17,"font-weight":800,fill:"#3b2600"},g);tx.textContent=t;lab[t]=g});
+  const mm=miniMeter(s,"V");mm.move(400,300);
+  const meter=new Meter($("#m4"),{letter:"V",max:5,labels:[0,1,2,3,4,5],unitName:"Voltmeter 0–5 V"});
+  meter.onAngle=a=>mm.setAngle(a);
+  // probe endpoints [red(+), black(-)]
+  const T={bat:[[300,395],[110,395]],l1:[[310,175],[250,175]],l2:[[550,175],[490,175]],both:[[550,175],[250,175]],gap:[[550,175],[250,175]]};
+  let tgt="bat",diff=false,removed=false,dev="an";
+  function solve(){const E=3,r=0.2,R1=5,R2=diff?10:5;
+    if(removed||!sw.closed)return{I:0,V1:0,V2:0,Vb:E};const I=E/(r+R1+R2);return{I,V1:I*R1,V2:I*R2,Vb:E-I*r}}
+  function reading(){const o=solve();
+    switch(tgt){case"bat":return o.Vb;case"l1":return removed?null:o.V1;case"l2":return removed?null:o.V2;case"both":return removed?null:o.V1+o.V2;
+      case"gap":return removed?(sw.closed?3:0):null}}
+  function lead(pth,from,to){const mx=(from[0]+to[0])/2;pth.setAttribute("d",`M${from[0]} ${from[1]} C${from[0]} ${from[1]+90} ${to[0]} ${to[1]+120} ${to[0]} ${to[1]}`)}
+  function update(){
+    const o=solve();
+    L1.g.style.display=L2.g.style.display=removed?"none":"";clips.style.display=removed?"":"none";midW.style.display=removed?"none":"";
+    l2tag.style.display=diff&&!removed?"":"none";
+    const P0=0.6;L1.set(removed?0:clamp(o.I*o.I*5/P0,0,1));L2.set(removed?0:clamp(o.I*o.I*(diff?10:5)/P0,0,1));
+    flow.speed=o.I>0?o.I*300:0;flow.visible=!removed;
+    $("#sw4").textContent=sw.closed?"🔓 افتح الدارة":"🔒 أغلق الدارة";$("#rm4").textContent=removed?"💡 أعِد المصباحين":"🔧 انزع المصباحين";
+    $$("#tg4 button").forEach(b=>{const t=b.dataset.t;b.disabled=removed?(t!=="gap"&&t!=="bat"):(t==="gap");b.style.opacity=b.disabled?.35:1});
+    if(removed&&tgt!=="gap"&&tgt!=="bat"){tgt="gap";segSet("#tg4","t","gap")}
+    if(!removed&&tgt==="gap"){tgt="bat";segSet("#tg4","t","bat")}
+    const pr=T[tgt];lead(mm.leadA,[418,317],pr[0]);lead(mm.leadB,[382,317],pr[1]);
+    const v=reading();meter.set(v||0);
+    const txt=v==null?"—":v.toFixed(2)+" V";$("#r4").textContent=txt;$("#lcd4").textContent=v==null?"----":v.toFixed(2);
+    let m="";if(!sw.closed&&!removed)m="الدارة مفتوحة: لا يسري تيار، والمصابيح مطفأة.";
+    else if(removed)m=sw.closed?"لا تيار في الدارة، لكن فرق جهد البطارية يظهر كاملاً بين طرفي الفجوة (و).":"أغلق المفتاح ثم قِس فرق الجهد عند (و).";
+    else if(diff)m=`المصباح المختلف عليه ${o.V2.toFixed(2)} V والأول ${o.V1.toFixed(2)} V — قارن الإضاءة!`;
+    else m=`المصباحان متماثلان: فرق الجهد يتوزع بالتساوي (${o.V1.toFixed(2)} V لكلٍّ منهما).`;
+    $("#msg4").textContent=m;
+  }
+  segBind("#tg4",d=>{tgt=d.t;update()});
+  segBind("#lt4",d=>{diff=d.l==="diff";update()});
+  segBind("#dv4",d=>{dev=d.d;$("#m4").style.display=dev==="an"?"":"none";$("#dmm4").style.display=dev==="dg"?"":"none"});
+  $("#sw4").onclick=()=>{sw.set(!sw.closed);update()};
+  $("#rm4").onclick=()=>{removed=!removed;update()};
+  $("#rec4").onclick=()=>{const v=reading();const msg=$("#msg4");
+    if(!sw.closed){msg.innerHTML='<span style="color:var(--bad)">أغلق الدارة أولاً ثم سجّل.</span>';return}
+    let k=null;if(tgt==="bat"&&!removed)k="a";else if(tgt==="l1")k="b";else if(tgt==="l2")k=diff?"d":"c";else if(tgt==="both")k="bc";else if(tgt==="gap")k="w";
+    if(tgt==="bat"&&removed){msg.textContent="سجّل قراءة البطارية والمصابيح موجودة.";return}
+    if(diff&&!removed&&tgt!=="l2"){msg.innerHTML='<span style="color:var(--warn)">في وضع «مصباح مختلف» سجّل قراءة المصباح المختلف (ج).</span>';return}
+    const tr=$(`#tb4 tr[data-k="${k}"]`);tr.children[1].textContent=v.toFixed(2)+" V";tr.classList.add("hl");setTimeout(()=>tr.classList.remove("hl"),900);
+    const f=$$("#tb4 td.v").filter(c=>c.textContent).length;msg.innerHTML=`<span style="color:var(--blue)">✔ سُجّلت (${f}/6)</span>`;if(f===6)confetti(60)};
+  update();
+})();
+
+/* ================= EXP 5: shock ================= */
+(function(){
+  let V=1.5,R=100000,level=0;
+  const cv=$("#ecg5"),ctx=cv.getContext("2d");let W=300,H=110,x=0,prevY=null;
+  function size(){W=cv.clientWidth;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle="#04140c";ctx.fillRect(0,0,W,H);x=0;prevY=null}
+  addEventListener("resize",size);setTimeout(size,50);
+  let ph=0;
+  function ecg(t){const bp=level>=2?0.45:0.85;ph+=t/bp;const p=ph%1;
+    if(level>=3)return Math.sin(ph*31)*14+Math.sin(ph*53)*9+(Math.random()-.5)*10;
+    let y=0;const gs=(c,w,a)=>a*Math.exp(-((p-c)**2)/(2*w*w));
+    y+=gs(.18,.03,6)+gs(.36,.008,-8)+gs(.40,.012,42)+gs(.44,.01,-12)+gs(.66,.05,10);
+    if(level===2)y+=(Math.random()-.5)*8;return y}
+  tickers.push(dt=>{if(!W)return;const sp=90;const steps=Math.max(1,Math.round(sp*dt));
+    for(let i=0;i<steps;i++){ctx.fillStyle="#04140c";ctx.fillRect(x,0,14,H);
+      ctx.strokeStyle="rgba(0,255,120,.08)";for(let gy=0;gy<H;gy+=18){ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x+1,gy);ctx.stroke()}
+      const y=H*0.62-ecg(1/sp);ctx.strokeStyle=level>=3?"#ff5252":"#39ff88";ctx.lineWidth=2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=6;
+      if(prevY!=null){ctx.beginPath();ctx.moveTo(x-1,prevY);ctx.lineTo(x,y);ctx.stroke()}ctx.shadowBlur=0;prevY=y;x++;if(x>W){x=0;prevY=null}}});
+  function upd(){const I=V/R;$("#i5").textContent=(I<0.001?I.toPrecision(2):I.toFixed(3))+" A";
+    const lg=clamp((Math.log10(I)+5)/5,0,1);$("#pin5").style.left=`calc(${lg*100}% - 3px)`;
+    let m,c;if(I<0.001){level=0;m="✅ ربما لن تشعر به.";c="var(--ok)"}
+    else if(I<0.015){level=1;m="🙂 إحساس خفيف بالوخز.";c="#a16207"}
+    else if(I<0.1){level=2;m="⚠️ ألم الصدمة وفقدان السيطرة على بعض العضلات، وقد يسبب حروقاً.";c="#c2410c"}
+    else{level=3;m="☠️ خطر شديد! تيار بهذا المقدار قد يدمّر القلب ويكون مميتاً.";c="var(--bad)"}
+    $("#msg5").innerHTML=`<span style="color:${c}">${m}</span>`}
+  segBind("#src5",d=>{V=+d.v;upd()});segBind("#skin5",d=>{R=+d.r;upd()});upd();
+  const items=[["تغطية الأسلاك التالفة بشريط عازل أو استبدالها",1],["لمس المفاتيح الكهربائية بيدين مبلّلتين",0],["فصل التيار الكهربائي قبل إصلاح أي جهاز",1],
+    ["إدخال أجسام معدنية في المقبس الكهربائي",0],["استخدام أغطية حماية للمقابس لحماية الأطفال",1],["سحب القابس من المقبس بشدّ السلك",0],
+    ["تحميل مقبس واحد بأجهزة كثيرة في آن واحد",0],["إبعاد الأجهزة الكهربائية عن الماء والأماكن الرطبة",1]];
+  const box=$("#safe5");let done=0,right=0;
+  items.sort(()=>Math.random()-.5).forEach(([t,ok])=>{const d=document.createElement("div");d.className="sc";d.innerHTML=`<div>${t}</div><div class="b"><button class="btn sm">✔ تصرّف آمن</button><button class="btn alt sm">✘ تصرّف خطِر</button></div>`;
+    const [b1,b2]=d.querySelectorAll("button");const ans=v=>{if(d.dataset.done)return;d.dataset.done=1;const good=(v===ok);d.classList.add(good?"right":"wrong");done++;if(good)right++;
+      d.querySelector(".b").innerHTML=`<b style="color:${good?"var(--ok)":"var(--bad)"}">${good?"✔ صحيح":"✘ خطأ"}: هذا تصرّف ${ok?"آمن":"خطِر"}</b>`;
+      if(done===items.length){$("#safemsg").innerHTML=`نتيجتك: ${right} / ${items.length} ${right===items.length?"🏆 ممتاز!":""}`;if(right>=6)confetti(50)}};
+    b1.onclick=()=>ans(1);b2.onclick=()=>ans(0);box.appendChild(d)});
+})();
+
+/* ================= EXP 6: lesson question ================= */
+(function(){
+  const s=$("#s6");
+  const path="M110 400 L60 400 L60 140 L196 140 L254 140 L376 140 L434 140 L556 140 L614 140 L740 140 L740 400 L300 400";
+  wire(s,"M110 400 L60 400 L60 140 L200 140",'#1a1a1a');wire(s,"M250 140 L380 140",'#1565c0');wire(s,"M430 140 L560 140",'#1565c0');wire(s,"M610 140 L740 140 L740 400 L300 400",'#c62828');
+  const f=electronFlow(s,path,30);f.speed=90;
+  battery(s,110,300,400,"3 V");
+  [225,405,585].forEach(x=>lamp(s,x,135,{halo:95}).set(0.7));
+  const I=0.20;const pts=[["أ",130,140],["ب",315,140],["ج",495,140],["د",520,400]];
+  const mm=miniMeter(s,"A");mm.move(-200,-200);let ang=-50,ta=-50;
+  tickers.push(dt=>{ang+=(ta-ang)*Math.min(1,dt*6);mm.setAngle(ang)});
+  pts.forEach(([n,x,y],i)=>{const m=pointMarker(s,x,y,n,()=>{mm.move(x,y);ta=-50;setTimeout(()=>ta=-50+I/0.5*100,250);
+    const c=$$("#tb6 td.v")[i];c.textContent=I.toFixed(2);c.parentElement.classList.add("hl");setTimeout(()=>c.parentElement.classList.remove("hl"),700)},0,y>300?36:-34)});
+  $$("#exp6 [data-a]").forEach(b=>b.onclick=()=>{const ok=b.dataset.a==="f";
+    $("#msg6").innerHTML=ok?'<div class="note g">✔ إجابة صحيحة: العبارة <b>خاطئة</b>؛ لأن المصابيح موصولة على <b>التوالي</b> في مسار واحد، فشدة التيار متساوية في جميع النقاط (أ، ب، ج، د). المصابيح تستهلك الطاقة لا الشحنات.</div>':'<div class="note w">✘ قِس التيار في النقاط الأربع وقارن القراءات، ثم أعد المحاولة.</div>';if(ok)confetti(40)});
+})();
+
+/* ================= QUIZ ================= */
+(function(){
+  const Q=[["وحدة قياس شدة التيار الكهربائي هي:",["الفولت","الأمبير","الأوم","الكولوم"],1],
+    ["يوصل الأميتر في الدارة الكهربائية على:",["التوالي","التوازي","أي طريقة","طرفي البطارية فقط"],0],
+    ["يوصل الفولتميتر مع العنصر المراد قياس فرق الجهد بين طرفيه على:",["التوالي","التوازي","التوالي مع البطارية","لا يوصل"],1],
+    ["يُستخدم الجلفانومتر لقياس:",["المقاومة الكهربائية","الجهد الكهربائي","التيار الكهربائي الضعيف","الشحنة الكهربائية"],2],
+    ["مرّت شحنة مقدارها 20 كولوم في موصل خلال 4 ثوانٍ، فإن شدة التيار:",["80 أمبير","0.2 أمبير","5 أمبير","24 أمبير"],2],
+    ["في دارة بسيطة مغلقة فيها مصباح واحد، شدة التيار في النقاط (أ، ب، ج، د):",["تقل بعد المصباح","متساوية","تزداد قرب البطارية","صفر"],1],
+    ["عند فتح المفتاح في الدارة الكهربائية تصبح قراءة الأميتر:",["أكبر","مساوية لجهد البطارية","صفراً","لا تتغير"],2],
+    ["يتولد فرق الجهد بين قطبي البطارية بسبب:",["التفاعلات الكيميائية داخلها","حرارة الأسلاك","المصباح","المفتاح"],0],
+    ["جهاز يقيس فرق الجهد وشدة التيار والمقاومة:",["الأميتر","الجلفانومتر","المقياس المتعدد","الفولتميتر"],2],
+    ["تيار يمر في جسم الإنسان شدته 0.1 أمبير:",["لا يشعر به","قد يكون مميتاً","مفيد للعضلات","يضيء مصباحاً فقط"],1],
+    ["إذا أُزيلت المصابيح من الدارة وقيس فرق الجهد بين طرفي الفجوة فإن القراءة:",["صفر","تساوي تقريباً فرق جهد البطارية","نصف جهد البطارية","سالبة"],1]];
+  let sc=0,ans=0;
+  function render(){const box=$("#qbox");box.innerHTML="";sc=0;ans=0;upd();
+    Q.forEach(([q,o,c],i)=>{const d=document.createElement("div");d.className="q";d.innerHTML=`<b>${i+1}. ${q}</b><div class="opts"></div>`;
+      const op=d.querySelector(".opts");o.forEach((t,j)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;ans++;
+        if(j===c){b.classList.add("ok");sc++}else{b.classList.add("no");op.children[c].classList.add("ok")}upd();if(ans===Q.length&&sc>=Q.length-1)confetti(90)};op.appendChild(b)});box.appendChild(d)})}
+  function upd(){$("#qscore").textContent=`${sc} / ${Q.length}`;$("#qbar").style.width=(ans/Q.length*100)+"%"}
+  $("#qreset").onclick=render;render();
+})();
+
+/* ================= misc: confetti, reveal, nav, lightbox ================= */
+function confetti(n){const cols=["#1e88e5","#42a5f5","#ffc83d","#22c55e","#ffffff","#0a2a66"];
+  for(let i=0;i<n;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+"s";c.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("vis")}),{threshold:.08});
+$$("section.card").forEach(s=>io.observe(s));
+const navLinks=$$("#navIn a");
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>{const on=a.getAttribute("href")==="#"+e.target.id;a.classList.toggle("on",on);if(on)a.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})})}}),{rootMargin:"-45% 0px -50% 0px"});
+$$("section.card").forEach(s=>io2.observe(s));
+$$(".tool .ph img").forEach(im=>im.onclick=()=>{$("#lb img").src=im.src;$("#lb").classList.add("on")});
+$("#lb").onclick=()=>$("#lb").classList.remove("on");
+</script>
+</body>
+</html>
