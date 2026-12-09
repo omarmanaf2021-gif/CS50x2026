@@ -20,6 +20,9 @@ button { font: inherit; }
 .logo { width: 22px; height: 22px; border-radius: 5px;
   background: conic-gradient(var(--R) 0 25%, var(--F) 0 50%, var(--B) 0 75%, var(--D) 0); }
 .tabs { display: flex; gap: 4px; background: var(--panel); padding: 4px; border-radius: 10px; }
+.ti { display: none; }
+.mobile-only { display: none; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tab { border: 0; background: transparent; color: var(--muted); padding: 6px 14px; border-radius: 7px; cursor: pointer; }
 .tab.active { background: var(--accent); color: #fff; }
 
@@ -89,3 +92,71 @@ main { max-width: 1100px; margin: 0 auto; padding: 16px; }
 .history li button { background: none; border: 0; color: var(--muted); cursor: pointer; }
 body.timing .top, body.timing .scramble, body.timing #btn-new-scramble, body.timing .hint,
 body.timing .check, body.timing .stats, body.timing .history, body.timing .row { visibility: hidden; }
+
+/* ================= phone layout ================= */
+html, body { overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; }
+@media (max-width: 820px) {
+  :root { --nav-h: 62px; }
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .top { position: static; backdrop-filter: none; background: var(--bg); padding: calc(8px + env(safe-area-inset-top)) 14px 8px; }
+  .brand { font-size: 18px; }
+  /* tabs become a bottom navigation bar */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding: 6px 24px env(safe-area-inset-bottom); border-radius: 0; background: #171a24; border-top: 1px solid var(--line);
+    justify-content: space-around; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; border-radius: 12px; }
+  .tab .ti { display: block; font-size: 19px; line-height: 1; }
+  .tab.active { background: transparent; color: var(--accent); }
+  .puzzlebar { flex: none; padding: 8px 12px 0; width: 100%; scrollbar-width: none; }
+  .puzzlebar::-webkit-scrollbar { display: none; }
+  .pz { padding: 7px 14px; font-size: 14px; }
+
+  main { flex: 1; min-height: 0; width: 100%; padding: 10px 12px calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); overflow-y: auto; }
+  .view.active { display: flex; flex-direction: column; min-height: 100%; }
+  .panel { padding: 14px 12px; border-radius: 14px; }
+  .panel h2 { font-size: 16px; }
+  .mobile-only { display: inline-block; }
+
+  /* solver: one step at a time */
+  #view-solver.active { gap: 0; }
+  #player-panel { display: none; }
+  body.step-play #editor-panel { display: none; }
+  body.step-play #player-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  body.step-play main { overflow: hidden; display: flex; flex-direction: column; }
+  body.step-play #view-solver.active { flex: 1; min-height: 0; }
+  #stage { flex: 1; min-height: 180px; aspect-ratio: auto; margin-top: 8px; }
+  .move-big { font-size: 34px; margin-top: 4px; }
+  .moves { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 2px 2px 6px; scrollbar-width: none; direction: ltr; }
+  .moves::-webkit-scrollbar { display: none; }
+  .mv { flex: none; padding: 6px 10px; font-size: 15px; }
+  .controls { margin: 8px 0 4px; flex-wrap: nowrap; }
+  .controls .btn.icon { flex: 1; min-width: 0; padding: 12px 0; font-size: 17px; }
+  #player-panel .hint { font-size: 12px; margin: 4px 0 0; }
+  .speed { margin-top: 2px; }
+
+  /* editor */
+  .palette { gap: 8px; }
+  .swatch { width: 40px; height: 40px; }
+  .net { max-height: 46dvh; }
+  #editor-panel .row { flex-wrap: nowrap; }
+  #editor-panel .row .btn { flex: 1; padding: 10px 4px; font-size: 14px; }
+
+  /* timer fills the screen and the whole area is the touch pad */
+  #view-timer .timer-panel { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  .scramble { font-size: 18px; }
+  .clock { margin: auto 0 6px; }
+  .stats { gap: 8px; }
+  .stats div { padding: 6px 10px; }
+  .history { width: 100%; max-height: 22dvh; padding: 0 12px; }
+  body.timing .tabs, body.timing .puzzlebar { visibility: hidden; }
+}
+@media (max-width: 820px) and (max-height: 640px) {
+  .net { max-height: 36dvh; }
+  .palette .swatch { width: 34px; height: 34px; }
+  #player-panel .hint, .move-desc { display: none; }
+  .move-big { font-size: 26px; }
+  .panel h2 { font-size: 15px; }
+  #editor-hint { display: none; }
+  .clock { font-size: 64px; }
+}

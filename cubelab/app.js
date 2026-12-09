@@ -46,6 +46,7 @@ function selectPuzzle(id) {
   selected = P.faces[0].key;
   state = P.solved.slice();
   $('hold-hint').textContent = HOLD_HINT[id] + ' اسحب المجسّم لتدويره.';
+  document.body.classList.remove('step-play');
   buildPalette(); buildNet(); build3D(); onEdit();
   newScramble(); renderTimes();
 }
@@ -202,7 +203,10 @@ function gotSolution(moves) {
   setMsg(`تم! الحل في ${moves.length} حركة.`, 'ok');
   view = reqState.slice(); paint3D();
   solution = moves; step = 0; playing = false; renderMoves();
+  document.body.classList.add('step-play');
+  resizeRenderer();
 }
+$('btn-edit').onclick = () => { playing = false; document.body.classList.remove('step-play'); };
 
 $('btn-solve').onclick = () => {
   const err = validateCounts() || (puzzleId === 'cube3' ? validate3x3(state.join('')) : null);
@@ -373,6 +377,7 @@ function renderMoves() {
   const cur = solution[step];
   $('move-big').textContent = solution.length ? cur || '✓' : '—';
   $('move-desc').textContent = solution.length ? (cur ? `${step + 1}/${solution.length} — ${describe(cur)}` : 'تم الحل!') : '';
+  $('moves').querySelector('.cur')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   ['btn-first', 'btn-prev'].forEach((b) => ($(b).disabled = !solution.length || step === 0));
   ['btn-next', 'btn-last', 'btn-play'].forEach((b) => ($(b).disabled = !solution.length || step >= solution.length));
   $('btn-play').textContent = playing ? '⏸' : '▶';
