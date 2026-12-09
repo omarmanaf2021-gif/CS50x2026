@@ -48,15 +48,14 @@ main { max-width: 1100px; margin: 0 auto; padding: 16px; }
 .swatch { width: 38px; height: 38px; border-radius: 10px; border: 3px solid transparent; cursor: pointer; }
 .swatch.sel { border-color: var(--accent); box-shadow: 0 0 0 3px #fff3; transform: scale(1.08); }
 
-.net { display: grid; grid-template-columns: repeat(4, auto); grid-template-rows: repeat(3, auto);
-  gap: 5px; justify-content: center; }
-.face { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: #0b0c11; border-radius: 6px; }
-.st { width: clamp(20px, 6.2vw, 30px); aspect-ratio: 1; border-radius: 4px; cursor: pointer; border: 0; padding: 0; }
-.st.center { cursor: default; position: relative; }
-.st.center::after { content: attr(data-f); position: absolute; inset: 0; display: grid; place-items: center;
-  font-size: 11px; font-weight: 800; color: #0008; }
-.st.empty { background: #3a3f52 !important; }
-
+.net { width: 100%; max-height: 340px; display: block; margin: 0 auto; touch-action: manipulation; }
+.net polygon { stroke: #0b0c11; stroke-width: .06; stroke-linejoin: round; cursor: pointer; }
+.net polygon.locked { cursor: default; }
+.net polygon.empty { fill: #3a3f52; }
+.puzzlebar { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 0; max-width: 1100px; margin: 0 auto; }
+.pz { flex: none; border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 8px 16px;
+  border-radius: 999px; cursor: pointer; font-weight: 700; }
+.pz.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 .counts { display: flex; justify-content: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--muted); }
 .counts span.bad { color: var(--warn); font-weight: 700; }
 .msg { margin-top: 10px; min-height: 22px; text-align: center; font-size: 14px; line-height: 1.6; }

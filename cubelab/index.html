@@ -19,14 +19,15 @@
     </nav>
   </header>
 
+  <div class="puzzlebar" id="puzzlebar"></div>
   <main>
     <!-- ================= SOLVER ================= -->
     <section id="view-solver" class="view active">
       <div class="panel" id="editor-panel">
-        <h2>١. لوّن المكعب</h2>
-        <p class="hint">اختر لوناً ثم اضغط على المربعات. المربع الأوسط في كل وجه ثابت ويحدد لون الوجه.</p>
+        <h2>١. لوّن اللغز</h2>
+        <p class="hint" id="editor-hint">اختر لوناً ثم اضغط على القطع في المخطط أو على المجسّم مباشرة.</p>
         <div class="palette" id="palette"></div>
-        <div class="net" id="net" dir="ltr"></div>
+        <svg class="net" id="net"></svg>
         <div class="counts" id="counts" dir="ltr"></div>
         <div class="row">
           <button id="btn-random" class="btn">حالة عشوائية</button>
@@ -51,7 +52,7 @@
           <button id="btn-last" class="btn icon" title="النهاية">⏭</button>
         </div>
         <label class="speed">السرعة <input type="range" id="speed" min="0.3" max="3" step="0.1" value="1" /></label>
-        <p class="hint">اسحب المكعب لتدويره. امسك المكعب والوجه الأبيض للأعلى والأخضر باتجاهك.</p>
+        <p class="hint" id="hold-hint"></p>
       </div>
     </section>
 

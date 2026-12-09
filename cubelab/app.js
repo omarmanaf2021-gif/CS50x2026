@@ -1,94 +1,136 @@
 import * as THREE from 'three';
-
-/* ======================================================================
-   Facelet model (Kociemba order: U R F D L B, 9 stickers each)
-   ====================================================================== */
-const FACES = ['U', 'R', 'F', 'D', 'L', 'B'];
-const COLORS = { U: '#ffffff', R: '#e5332a', F: '#1fae52', D: '#ffd500', L: '#ff8a00', B: '#1f5fe0' };
-const FACE_NAMES_AR = { U: 'الأعلى', R: 'اليمين', F: 'الأمام', D: 'الأسفل', L: 'اليسار', B: 'الخلف' };
-const SOLVED = FACES.map((f) => f.repeat(9)).join('');
-
-let facelets = SOLVED.split('');   // letters, or '' for empty
-let selected = 'U';
+import { getPuzzle, PUZZLE_LIST, applyPerm, applyMoves, inverseMove, randomMoves, vec } from './puzzles.js';
 
 const $ = (id) => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
 
-/* ---------- tabs ---------- */
+const HOLD_HINT = {
+  cube3: 'امسك المكعب والوجه الأبيض للأعلى والأخضر باتجاهك.',
+  cube2: 'امسك المكعب كما لوّنته: الوجه الأمامي في المخطط هو الوجه المقابل لك.',
+  pyraminx: 'امسك الهرم والوجه الأوسط في المخطط باتجاهك والرأس للأعلى. الأحرف الصغيرة (u l r b) تعني الرؤوس الصغيرة فقط.',
+  skewb: 'امسك المكعب والوجه الأمامي في المخطط باتجاهك. كل حركة تدير نصف المكعب حول زاوية (R U L B).',
+};
+const FACE_AR = {
+  cube: { U: 'الأعلى', R: 'اليمين', F: 'الأمام', D: 'الأسفل', L: 'اليسار', B: 'الخلف' },
+  skewb: { R: 'الزاوية السفلية اليمنى الخلفية', U: 'الزاوية العلوية اليسرى الخلفية', L: 'الزاوية السفلية اليسرى الأمامية', B: 'الزاوية السفلية اليسرى الخلفية' },
+  pyraminx: { U: 'الرأس العلوي', L: 'الرأس الأيسر', R: 'الرأس الأيمن', B: 'الرأس الخلفي' },
+};
+
+let puzzleId = localStorage.getItem('cubelab-puzzle') || 'cube3';
+if (!PUZZLE_LIST.some((x) => x.id === puzzleId)) puzzleId = 'cube3';
+let P, meta, state, locked, selected;
+
+/* ---------------- tabs ---------------- */
 document.querySelectorAll('.tab').forEach((t) =>
   t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
-    document.querySelectorAll('.view').forEach((v) =>
-      v.classList.toggle('active', v.id === 'view-' + t.dataset.view));
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + t.dataset.view));
     if (t.dataset.view === 'solver') resizeRenderer();
   }));
 
-/* ---------- palette ---------- */
-FACES.forEach((f) => {
-  const s = document.createElement('button');
-  s.className = 'swatch' + (f === selected ? ' sel' : '');
-  s.style.background = COLORS[f];
-  s.title = FACE_NAMES_AR[f];
-  s.onclick = () => {
-    selected = f;
-    document.querySelectorAll('.swatch').forEach((x) => x.classList.toggle('sel', x === s));
-  };
-  $('palette').appendChild(s);
+/* ---------------- puzzle bar ---------------- */
+PUZZLE_LIST.forEach((x) => {
+  const b = document.createElement('button');
+  b.className = 'pz'; b.textContent = x.name; b.dataset.id = x.id;
+  b.onclick = () => selectPuzzle(x.id);
+  $('puzzlebar').appendChild(b);
 });
 
-/* ---------- unfolded net:      U
-                              L  F  R  B
-                                 D        ---------- */
-const NET_POS = { U: [1, 2], L: [2, 1], F: [2, 2], R: [2, 3], B: [2, 4], D: [3, 2] };
-const stickerEls = [];
-FACES.forEach((f, fi) => {
-  const face = document.createElement('div');
-  face.className = 'face';
-  face.style.gridRow = NET_POS[f][0];
-  face.style.gridColumn = NET_POS[f][1];
-  for (let i = 0; i < 9; i++) {
-    const idx = fi * 9 + i;
-    const st = document.createElement('button');
-    st.className = 'st' + (i === 4 ? ' center' : '');
-    if (i === 4) st.dataset.f = f;
-    else st.onclick = () => { facelets[idx] = selected; onEdit(); };
-    stickerEls[idx] = st;
-    face.appendChild(st);
-  }
-  $('net').appendChild(face);
-});
+function selectPuzzle(id) {
+  puzzleId = id; localStorage.setItem('cubelab-puzzle', id);
+  P = getPuzzle(id); meta = PUZZLE_LIST.find((x) => x.id === id);
+  document.querySelectorAll('.pz').forEach((b) => b.classList.toggle('active', b.dataset.id === id));
+  // stickers that no move can ever move (3x3 centres) are fixed reference colours
+  const all = Object.values(P.moves);
+  locked = P.stickers.map((_, i) => all.every((m) => m.perm[i] === i));
+  selected = P.faces[0].key;
+  state = P.solved.slice();
+  $('hold-hint').textContent = HOLD_HINT[id] + ' اسحب المجسّم لتدويره.';
+  buildPalette(); buildNet(); build3D(); onEdit();
+  newScramble(); renderTimes();
+}
 
-function renderNet() {
-  facelets.forEach((c, i) => {
-    const el = stickerEls[i];
-    el.classList.toggle('empty', !c);
-    el.style.background = c ? COLORS[c] : '';
+/* ---------------- palette & net editor ---------------- */
+const colorOf = (k) => (k ? P.faces.find((f) => f.key === k).color : '');
+
+function buildPalette() {
+  $('palette').innerHTML = '';
+  P.faces.forEach((f) => {
+    const s = document.createElement('button');
+    s.className = 'swatch' + (f.key === selected ? ' sel' : '');
+    s.style.background = f.color;
+    s.onclick = () => { selected = f.key; document.querySelectorAll('.swatch').forEach((x) => x.classList.toggle('sel', x === s)); };
+    $('palette').appendChild(s);
   });
-  const counts = Object.fromEntries(FACES.map((f) => [f, 0]));
-  facelets.forEach((c) => c && counts[c]++);
-  $('counts').innerHTML = FACES.map((f) =>
-    `<span class="${counts[f] > 9 ? 'bad' : ''}" style="border-bottom:3px solid ${COLORS[f]}">${counts[f]}/9</span>`).join('');
+}
+
+let netEls = [];
+function buildNet() {
+  const svg = $('net');
+  svg.innerHTML = '';
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  netEls = P.stickers.map((s, i) => {
+    const c = s.net.reduce((a, [x, y]) => [a[0] + x / s.net.length, a[1] + y / s.net.length], [0, 0]);
+    const pts = s.net.map(([x, y]) => [c[0] + (x - c[0]) * 0.9, c[1] + (y - c[1]) * 0.9]);
+    pts.forEach(([x, y]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
+    const poly = document.createElementNS(SVGNS, 'polygon');
+    poly.setAttribute('points', pts.map((p) => p.join(',')).join(' '));
+    if (locked[i]) poly.classList.add('locked');
+    else poly.addEventListener('click', () => paint(i));
+    svg.appendChild(poly);
+    return poly;
+  });
+  const pad = 0.15;
+  svg.setAttribute('viewBox', `${minX - pad} ${minY - pad} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad}`);
+}
+
+function paint(i) {
+  if (locked[i] || animating) return;
+  state[i] = selected;
+  onEdit();
+}
+
+function renderEditor() {
+  state.forEach((k, i) => {
+    netEls[i].style.fill = colorOf(k);
+    netEls[i].classList.toggle('empty', !k);
+  });
+  const counts = {};
+  state.forEach((k) => k && (counts[k] = (counts[k] || 0) + 1));
+  $('counts').innerHTML = P.faces.map((f) => {
+    const n = counts[f.key] || 0, need = P.faceSize[f.key];
+    return `<span class="${n > need ? 'bad' : ''}" style="border-bottom:3px solid ${f.color}">${n}/${need}</span>`;
+  }).join('');
 }
 
 function setMsg(text, kind = '') { $('msg').textContent = text; $('msg').className = 'msg ' + kind; }
 
 function onEdit() {
-  renderNet();
+  renderEditor();
   setMsg('');
   clearSolution();
-  build3D(facelets.join(''));
+  view = state.slice();
+  paint3D();
 }
 
-$('btn-reset').onclick = () => { facelets = SOLVED.split(''); onEdit(); };
-$('btn-clear').onclick = () => { facelets = facelets.map((c, i) => (i % 9 === 4 ? c : '')); onEdit(); };
-$('btn-random').onclick = () => { facelets = Cube.random().asString().split(''); onEdit(); };
+$('btn-reset').onclick = () => { state = P.solved.slice(); onEdit(); };
+$('btn-clear').onclick = () => { state = state.map((k, i) => (locked[i] ? k : '')); onEdit(); };
+$('btn-random').onclick = () => {
+  if (puzzleId === 'cube3') state = Cube.random().asString().split('');
+  else state = applyMoves(P, P.solved, randomMoves(P, Object.values(P.moves).map((m) => m.base), 40));
+  onEdit();
+};
 
-/* ---------- validation ---------- */
-function validate(str) {
-  if (str.length !== 54 || str.includes('_')) return 'يوجد مربعات غير ملوّنة.';
-  for (const f of FACES) {
-    const n = [...str].filter((c) => c === f).length;
-    if (n !== 9) return `لون ${FACE_NAMES_AR[f]} مستخدم ${n} مرات بدل 9.`;
+/* ---------------- validation ---------------- */
+function validateCounts() {
+  if (state.some((k) => !k)) return 'يوجد قطع غير ملوّنة.';
+  for (const f of P.faces) {
+    const n = state.filter((k) => k === f.key).length;
+    if (n !== P.faceSize[f.key]) return `أحد الألوان مستخدم ${n} مرات بدل ${P.faceSize[f.key]}.`;
   }
+  return null;
+}
+function validate3x3(str) {
   let cube;
   try { cube = Cube.fromString(str); } catch { return 'حالة المكعب غير صحيحة.'; }
   if (cube.asString() !== str) return 'بعض القطع غير موجودة في مكعب حقيقي — تأكد من الألوان.';
@@ -100,39 +142,88 @@ function validate(str) {
   return null;
 }
 
-/* ---------- solver worker ---------- */
-const worker = new Worker('solver-worker.js');
-let solverReady = false, pendingSolve = null, solveId = 0;
-worker.postMessage({ cmd: 'init' });
-worker.onmessage = (e) => {
+/* ---------------- solvers ---------------- */
+let kociemba;
+try { kociemba = new Worker('solver-worker.js'); kociemba.postMessage({ cmd: 'init' }); }
+catch { kociemba = { postMessage() {}, onmessage: null, onerror: null, broken: true }; }
+let kReady = false, kPending = null;
+let generic = null;
+try { generic = new Worker('puzzle-worker.js', { type: 'module' }); } catch { generic = null; }
+let reqId = 0, reqPuzzle = null, reqState = null;
+
+kociemba.onmessage = (e) => {
   const d = e.data;
-  if (d.cmd === 'ready') {
-    solverReady = true;
-    if (pendingSolve) { worker.postMessage(pendingSolve); }
-  } else if (d.cmd === 'solved' && d.id === solveId) {
-    $('btn-solve').disabled = false;
-    const moves = d.solution.trim() ? d.solution.trim().split(/\s+/) : [];
-    if (!moves.length) { setMsg('المكعب محلول بالفعل!', 'ok'); return; }
-    setMsg(`تم! الحل في ${moves.length} حركة.`, 'ok');
-    loadSolution(moves);
-  } else if (d.cmd === 'error' && d.id === solveId) {
-    $('btn-solve').disabled = false;
-    setMsg('تعذّر الحل: ' + d.message, 'err');
+  if (d.cmd === 'ready') { kReady = true; if (kPending) kociemba.postMessage(kPending); kPending = null; }
+  else if (d.cmd === 'solved' && d.id === reqId) gotSolution(d.solution.trim() ? d.solution.trim().split(/\s+/) : []);
+  else if (d.cmd === 'error' && d.id === reqId) { $('btn-solve').disabled = false; setMsg('تعذّر الحل: ' + d.message, 'err'); }
+};
+function onGeneric(d) {
+  if (d.reqId !== reqId) return;
+  if (d.error) { $('btn-solve').disabled = false; setMsg('خطأ: ' + d.error, 'err'); return; }
+  if (!d.solution) { $('btn-solve').disabled = false; setMsg('هذه الحالة مستحيلة — تأكد من الألوان.', 'err'); return; }
+  gotSolution(d.solution);
+}
+// Fallback: if workers are unavailable (some WebViews), solve on the main thread.
+async function solveOnMainThread(msg) {
+  const { solve } = await import('./solver-core.js');
+  setTimeout(() => {
+    try { onGeneric({ reqId: msg.reqId, solution: solve(msg.id, msg.state) }); }
+    catch (err) { onGeneric({ reqId: msg.reqId, error: String(err) }); }
+  }, 30);
+}
+if (generic) {
+  generic.onmessage = (e) => onGeneric(e.data);
+  generic.onerror = (e) => { e.preventDefault?.(); generic = null; if (lastGenericMsg) solveOnMainThread(lastGenericMsg); };
+}
+let lastGenericMsg = null;
+let kFallback = false;
+kociemba.onerror = async (e) => {
+  e.preventDefault?.();
+  if (kFallback) return;
+  kFallback = true;
+  await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/solve.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  setTimeout(() => {
+    Cube.initSolver(); kReady = true;
+    if (kPending) runKociembaLocally(kPending);
+  }, 30);
+};
+if (kociemba.broken) kociemba.onerror({});
+function runKociembaLocally(msg) {
+  setTimeout(() => {
+    try { kociemba.onmessage({ data: { cmd: 'solved', id: msg.id, solution: Cube.fromString(msg.facelets).solve() } }); }
+    catch (err) { kociemba.onmessage({ data: { cmd: 'error', id: msg.id, message: String(err) } }); }
+  }, 30);
+}
+
+function gotSolution(moves) {
+  $('btn-solve').disabled = false;
+  if (reqPuzzle !== puzzleId) return;
+  if (!moves.length) { setMsg('محلول بالفعل!', 'ok'); return; }
+  setMsg(`تم! الحل في ${moves.length} حركة.`, 'ok');
+  view = reqState.slice(); paint3D();
+  solution = moves; step = 0; playing = false; renderMoves();
+}
+
+$('btn-solve').onclick = () => {
+  const err = validateCounts() || (puzzleId === 'cube3' ? validate3x3(state.join('')) : null);
+  if (err) { setMsg(err, 'err'); return; }
+  $('btn-solve').disabled = true;
+  reqId++; reqPuzzle = puzzleId; reqState = state.slice();
+  if (puzzleId === 'cube3') {
+    setMsg(kReady ? 'جاري الحساب…' : 'جاري تجهيز الخوارزمية (أول مرة فقط)…');
+    const msg = { cmd: 'solve', facelets: state.join(''), id: reqId };
+    if (kFallback && kReady) runKociembaLocally(msg);
+    else if (kReady) kociemba.postMessage(msg);
+    else kPending = msg;
+  } else {
+    setMsg('جاري الحساب…');
+    lastGenericMsg = { id: puzzleId, state: state.slice(), reqId };
+    if (generic) generic.postMessage(lastGenericMsg); else solveOnMainThread(lastGenericMsg);
   }
 };
 
-$('btn-solve').onclick = () => {
-  const str = facelets.map((c) => c || '_').join('');
-  const err = validate(str);
-  if (err) { setMsg(err, 'err'); return; }
-  $('btn-solve').disabled = true;
-  setMsg(solverReady ? 'جاري الحساب…' : 'جاري تجهيز الخوارزمية (أول مرة فقط)…');
-  const msg = { cmd: 'solve', facelets: str, id: ++solveId };
-  if (solverReady) worker.postMessage(msg); else pendingSolve = msg;
-};
-
 /* ======================================================================
-   3D cube
+   3D renderer (generic: one mesh per sticker, recoloured after each move)
    ====================================================================== */
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -143,141 +234,132 @@ const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
 camera.position.set(0, 0, 11);
 scene.add(new THREE.AmbientLight(0xffffff, 2.2));
 const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(4, 6, 8); scene.add(dl);
-
 const root = new THREE.Group();
 root.rotation.set(0.5, -0.65, 0);
 scene.add(root);
+let content = null, stickerGroups = [], stickerMeshes = [], view = [];
 
 function resizeRenderer() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+  camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 new ResizeObserver(resizeRenderer).observe(stage);
 
-// Facelet index -> cubie position + outward normal
-function faceletPos(face, i) {
-  const r = Math.floor(i / 3), c = i % 3;
-  switch (face) {
-    case 'U': return { p: [c - 1, 1, r - 1], n: [0, 1, 0] };
-    case 'R': return { p: [1, 1 - r, 1 - c], n: [1, 0, 0] };
-    case 'F': return { p: [c - 1, 1 - r, 1], n: [0, 0, 1] };
-    case 'D': return { p: [c - 1, -1, 1 - r], n: [0, -1, 0] };
-    case 'L': return { p: [-1, 1 - r, c - 1], n: [-1, 0, 0] };
-    case 'B': return { p: [1 - c, 1 - r, -1], n: [0, 0, -1] };
-  }
+function polyGeometry(pts) {
+  const pos = [];
+  for (let i = 1; i < pts.length - 1; i++) pos.push(...pts[0], ...pts[i], ...pts[i + 1]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
 }
+const backMat = new THREE.MeshStandardMaterial({ color: 0x0d0e12, roughness: 0.6, side: THREE.DoubleSide });
+const emptyMat = new THREE.MeshStandardMaterial({ color: 0x3a3f52, roughness: 0.6, side: THREE.DoubleSide });
+let faceMats = {};
 
-const bodyGeo = new THREE.BoxGeometry(0.96, 0.96, 0.96);
-const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0d0e12, roughness: 0.6 });
-const stickerGeo = new THREE.PlaneGeometry(0.82, 0.82);
-const stickerMats = Object.fromEntries(Object.entries(COLORS).map(([k, v]) =>
-  [k, new THREE.MeshStandardMaterial({ color: v, roughness: 0.35 })]));
-stickerMats[''] = new THREE.MeshStandardMaterial({ color: 0x3a3f52, roughness: 0.6 });
-let cubies = [];
-
-function build3D(str) {
-  cubies.forEach((c) => root.remove(c));
-  cubies = [];
-  const map = new Map();
-  for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+function build3D() {
+  if (content) root.remove(content);
+  content = new THREE.Group();
+  const s = 2.15 / P.radius;
+  content.scale.set(s, s, s);
+  root.add(content);
+  faceMats = Object.fromEntries(P.faces.map((f) => [f.key, new THREE.MeshStandardMaterial({ color: f.color, roughness: 0.35, side: THREE.DoubleSide })]));
+  const eps = 0.004 * P.radius;
+  stickerGroups = []; stickerMeshes = [];
+  P.stickers.forEach((st, i) => {
     const g = new THREE.Group();
-    g.position.set(x, y, z);
-    g.add(new THREE.Mesh(bodyGeo, bodyMat));
-    root.add(g); cubies.push(g); map.set(`${x},${y},${z}`, g);
+    g.add(new THREE.Mesh(polyGeometry(st.poly), backMat));
+    const inset = st.poly.map((v) => vec.add(vec.add(st.c, vec.mul(vec.sub(v, st.c), 0.86)), vec.mul(st.normal, eps)));
+    const m = new THREE.Mesh(polyGeometry(inset), emptyMat);
+    m.userData.index = i;
+    g.add(m);
+    content.add(g);
+    stickerGroups.push(g); stickerMeshes.push(m);
+  });
+  // inner core so gaps look solid while a layer turns
+  let core;
+  if (P.core.type === 'box') core = new THREE.Mesh(new THREE.BoxGeometry(P.core.size * 0.985, P.core.size * 0.985, P.core.size * 0.985), backMat);
+  else {
+    const v = P.core.verts.map((x) => vec.mul(x, 0.985));
+    const tris = [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]].flatMap((t) => t.map((k) => v[k]));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(), 3));
+    core = new THREE.Mesh(g, backMat);
   }
-  FACES.forEach((f, fi) => {
-    for (let i = 0; i < 9; i++) {
-      const { p, n } = faceletPos(f, i);
-      const ch = str[fi * 9 + i];
-      const m = new THREE.Mesh(stickerGeo, stickerMats[ch === '_' ? '' : ch] || stickerMats['']);
-      m.position.set(n[0] * 0.485, n[1] * 0.485, n[2] * 0.485);
-      m.lookAt(n[0] * 2, n[1] * 2, n[2] * 2);
-      map.get(p.join(',')).add(m);
-    }
-  });
+  content.add(core);
+  view = state.slice();
+  paint3D();
 }
+function paint3D() { stickerMeshes.forEach((m, i) => (m.material = faceMats[view[i]] || emptyMat)); }
 
-// Move definitions: axis, layer, quarter-turn angle (clockwise looking at face)
-const MOVE_DEF = {
-  U: ['y', 1, -1], D: ['y', -1, 1],
-  R: ['x', 1, -1], L: ['x', -1, 1],
-  F: ['z', 1, -1], B: ['z', -1, 1],
-};
-const AXES = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
-
-function parseMove(m) {
-  const [axis, layer, dir] = MOVE_DEF[m[0]];
-  const turns = m[1] === '2' ? 2 : m[1] === "'" ? -1 : 1;
-  return { axis, layer, angle: dir * turns * Math.PI / 2 };
-}
-
-let anim = null; // {pivot, axis, angle, t, dur, members, resolve}
-function animateMove(m, instant = false) {
+// move animation
+let anim = null, animating = false;
+const speed = () => parseFloat($('speed').value);
+function animateMove(name, instant = false) {
   return new Promise((resolve) => {
-    const { axis, layer, angle } = parseMove(m);
-    const members = cubies.filter((c) => Math.round(c.position[axis]) === layer);
+    const mv = P.moves[name];
+    const finish = () => { view = applyPerm(view, mv.perm); paint3D(); resolve(); };
+    if (instant) { finish(); return; }
     const pivot = new THREE.Group();
-    root.add(pivot);
-    members.forEach((c) => pivot.attach(c));
-    const dur = instant ? 0 : (Math.abs(angle) > 2 ? 520 : 340) / speed();
-    anim = { pivot, axis, angle, start: performance.now(), dur, members, resolve };
-    if (instant) finishAnim();
+    content.add(pivot);
+    const members = P.stickers.map((s, i) => (mv.test(s.c) ? i : -1)).filter((i) => i >= 0);
+    members.forEach((i) => pivot.add(stickerGroups[i]));
+    const quarter = Math.abs(mv.angle) > Math.PI * 0.6 && P.kind === 'cube' ? 1.45 : 1;
+    anim = {
+      pivot, members, axis: new THREE.Vector3(...mv.axis), angle: mv.angle,
+      start: performance.now(), dur: (340 * quarter) / speed(),
+      done: () => { members.forEach((i) => content.add(stickerGroups[i])); content.remove(pivot); finish(); },
+    };
   });
-}
-function finishAnim() {
-  const a = anim; anim = null;
-  a.pivot.rotation[a.axis] = a.angle;
-  a.pivot.updateMatrixWorld();
-  a.members.forEach((c) => {
-    root.attach(c);
-    c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z));
-    const e = new THREE.Euler().setFromQuaternion(c.quaternion);
-    const snap = (v) => Math.round(v / (Math.PI / 2)) * (Math.PI / 2);
-    c.rotation.set(snap(e.x), snap(e.y), snap(e.z));
-  });
-  root.remove(a.pivot);
-  a.resolve();
 }
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-
 function loop(now) {
   if (anim) {
     const t = Math.min(1, (now - anim.start) / anim.dur);
-    anim.pivot.rotation[anim.axis] = anim.angle * ease(t);
-    if (t >= 1) finishAnim();
+    anim.pivot.quaternion.setFromAxisAngle(anim.axis, anim.angle * ease(t));
+    if (t >= 1) { const a = anim; anim = null; a.done(); }
   }
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-// drag to rotate view
+// drag to rotate, tap to paint
 let drag = null;
-stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; stage.setPointerCapture(e.pointerId); });
+const raycaster = new THREE.Raycaster();
+stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; stage.setPointerCapture(e.pointerId); });
 stage.addEventListener('pointermove', (e) => {
   if (!drag) return;
   root.rotation.y += (e.clientX - drag.x) * 0.01;
-  root.rotation.x = Math.max(-1.4, Math.min(1.4, root.rotation.x + (e.clientY - drag.y) * 0.01));
-  drag = { x: e.clientX, y: e.clientY };
+  root.rotation.x = Math.max(-1.5, Math.min(1.5, root.rotation.x + (e.clientY - drag.y) * 0.01));
+  drag.x = e.clientX; drag.y = e.clientY;
 });
-stage.addEventListener('pointerup', () => (drag = null));
+stage.addEventListener('pointerup', (e) => {
+  if (drag && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6 && !solution.length) {
+    const r = stage.getBoundingClientRect();
+    raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+    const hit = raycaster.intersectObjects(stickerMeshes)[0];
+    if (hit) paint(hit.object.userData.index);
+  }
+  drag = null;
+});
 
 /* ======================================================================
    Solution player
    ====================================================================== */
 let solution = [], step = 0, playing = false, busy = false;
-const speed = () => parseFloat($('speed').value);
 
 function describe(m) {
-  const face = FACE_NAMES_AR[m[0]];
-  if (m[1] === '2') return `أدر وجه ${face} نصف دورة (180°)`;
-  if (m[1] === "'") return `أدر وجه ${face} ربع دورة عكس عقارب الساعة`;
-  return `أدر وجه ${face} ربع دورة مع عقارب الساعة`;
+  const names = FACE_AR[P.kind];
+  const tip = P.kind === 'pyraminx' && m[0] === m[0].toLowerCase();
+  const base = names[m[0].toUpperCase()];
+  const what = P.kind === 'cube' ? `وجه ${base}` : tip ? `طرف ${base} فقط` : base;
+  if (m[1] === '2') return `أدر ${what} نصف دورة (180°)`;
+  if (m[1] === "'") return `أدر ${what} عكس عقارب الساعة`;
+  return `أدر ${what} مع عقارب الساعة`;
 }
-const invert = (m) => (m[1] === '2' ? m : m[1] === "'" ? m[0] : m[0] + "'");
 
 function renderMoves() {
   $('moves').innerHTML = '';
@@ -289,26 +371,25 @@ function renderMoves() {
     $('moves').appendChild(s);
   });
   const cur = solution[step];
-  $('move-big').textContent = solution.length ? (cur || '✓') : '—';
-  $('move-desc').textContent = solution.length ? (cur ? `${step + 1}/${solution.length} — ${describe(cur)}` : 'تم حل المكعب!') : '';
+  $('move-big').textContent = solution.length ? cur || '✓' : '—';
+  $('move-desc').textContent = solution.length ? (cur ? `${step + 1}/${solution.length} — ${describe(cur)}` : 'تم الحل!') : '';
   ['btn-first', 'btn-prev'].forEach((b) => ($(b).disabled = !solution.length || step === 0));
   ['btn-next', 'btn-last', 'btn-play'].forEach((b) => ($(b).disabled = !solution.length || step >= solution.length));
   $('btn-play').textContent = playing ? '⏸' : '▶';
 }
-
 function clearSolution() { solution = []; step = 0; playing = false; renderMoves(); }
-function loadSolution(moves) { build3D(facelets.join('')); solution = moves; step = 0; playing = false; renderMoves(); }
 
 async function next(instant = false) {
   if (busy || step >= solution.length) return;
-  busy = true; await animateMove(solution[step], instant); step++; busy = false; renderMoves();
+  busy = animating = true; await animateMove(solution[step], instant); step++; busy = animating = false; renderMoves();
 }
 async function prev(instant = false) {
   if (busy || step <= 0) return;
-  busy = true; step--; await animateMove(invert(solution[step]), instant); busy = false; renderMoves();
+  busy = animating = true; step--; await animateMove(inverseMove(P, solution[step]), instant); busy = animating = false; renderMoves();
 }
 async function goTo(i) {
   playing = false;
+  while (busy) await new Promise((r) => setTimeout(r, 30));
   while (step < i) await next(true);
   while (step > i) await prev(true);
   renderMoves();
@@ -327,75 +408,61 @@ $('btn-first').onclick = () => goTo(0);
 $('btn-last').onclick = () => goTo(solution.length);
 $('btn-play').onclick = play;
 
-renderNet();
-build3D(SOLVED);
-renderMoves();
-
 /* ======================================================================
    Speedcubing timer
    ====================================================================== */
-const MOVE_FACES = ['U', 'D', 'R', 'L', 'F', 'B'];
-const AXIS_OF = { U: 0, D: 0, R: 1, L: 1, F: 2, B: 2 };
-function genScramble(n = 20) {
-  const out = [];
-  while (out.length < n) {
-    const f = MOVE_FACES[Math.floor(Math.random() * 6)];
-    const last = out[out.length - 1], prev2 = out[out.length - 2];
-    if (last && last[0] === f) continue;
-    if (last && prev2 && AXIS_OF[last[0]] === AXIS_OF[f] && prev2[0] === f) continue;
-    out.push(f + ['', "'", '2'][Math.floor(Math.random() * 3)]);
+function genScramble() {
+  if (puzzleId === 'cube3') return randomMoves(P, ['U', 'D', 'R', 'L', 'F', 'B'], 20).join(' ');
+  if (puzzleId === 'pyraminx') {
+    const main = randomMoves(P, ['U', 'L', 'R', 'B'], 11);
+    const tips = ['u', 'l', 'r', 'b'].map((t) => [null, t, t + "'"][Math.floor(Math.random() * 3)]).filter(Boolean);
+    return [...main, ...tips].join(' ');
   }
-  return out.join(' ');
+  return randomMoves(P, meta.solverGens, meta.scrambleLen).join(' ');
 }
 
-let times = JSON.parse(localStorage.getItem('cubelab-times') || '[]');
-let tState = 'idle'; // idle | hold | ready | inspect | running
-let tStart = 0, holdTimer = null, raf = null, inspectStart = 0;
+let times = JSON.parse(localStorage.getItem('cubelab-times') || '[]').map((t) => ({ puzzle: 'cube3', ...t }));
+let tState = 'idle', tStart = 0, holdTimer = null, inspectStart = 0;
 const clock = $('clock');
-const fmt = (ms) => (ms == null ? '—' : ms === Infinity ? 'DNF' : (ms / 1000).toFixed(2));
+const fmt = (ms) => (ms == null ? '—' : (ms / 1000).toFixed(2));
+const mine = () => times.filter((t) => t.puzzle === puzzleId);
 
 function newScramble() { $('scramble').textContent = genScramble(); }
-
-function avg(n) {
-  if (times.length < n) return null;
-  const last = times.slice(-n).map((t) => t.ms).sort((a, b) => a - b);
-  const mid = last.slice(1, -1);
+function avg(list, n) {
+  if (list.length < n) return null;
+  const mid = list.slice(-n).map((t) => t.ms).sort((a, b) => a - b).slice(1, -1);
   return mid.reduce((a, b) => a + b, 0) / mid.length;
 }
 function renderTimes() {
   localStorage.setItem('cubelab-times', JSON.stringify(times));
-  const best = times.length ? Math.min(...times.map((t) => t.ms)) : null;
-  $('stats').innerHTML = [['best', best], ['ao5', avg(5)], ['ao12', avg(12)], ['solves', times.length]]
+  const list = mine();
+  const best = list.length ? Math.min(...list.map((t) => t.ms)) : null;
+  $('stats').innerHTML = [['best', best], ['ao5', avg(list, 5)], ['ao12', avg(list, 12)], ['solves', list.length]]
     .map(([k, v]) => `<div><small>${k}</small><b>${k === 'solves' ? v : fmt(v)}</b></div>`).join('');
   $('history').innerHTML = '';
-  times.slice().reverse().forEach((t, ri) => {
-    const i = times.length - 1 - ri;
+  list.slice().reverse().forEach((t) => {
     const li = document.createElement('li');
     li.innerHTML = `<span>${fmt(t.ms)}</span><span style="color:var(--muted);font-size:12px">${t.scramble.slice(0, 26)}…</span>`;
     const del = document.createElement('button'); del.textContent = '✕';
-    del.onclick = () => { times.splice(i, 1); renderTimes(); };
+    del.onclick = () => { times.splice(times.indexOf(t), 1); renderTimes(); };
     li.appendChild(del);
     $('history').appendChild(li);
   });
 }
-
 function tick() {
   if (tState === 'running') clock.textContent = fmt(performance.now() - tStart);
-  else if (tState === 'inspect' || tState === 'hold' || tState === 'ready') {
-    if (inspectStart) clock.textContent = Math.max(0, 15 - Math.floor((performance.now() - inspectStart) / 1000));
-  }
-  raf = requestAnimationFrame(tick);
+  else if (inspectStart && tState !== 'idle') clock.textContent = Math.max(0, 15 - Math.floor((performance.now() - inspectStart) / 1000));
+  requestAnimationFrame(tick);
 }
-
 function press() {
   if (tState === 'running') {
     const ms = performance.now() - tStart;
     tState = 'idle'; inspectStart = 0;
     document.body.classList.remove('timing');
     clock.className = 'clock'; clock.textContent = fmt(ms);
-    times.push({ ms, scramble: $('scramble').textContent, at: Date.now() });
+    times.push({ puzzle: puzzleId, ms, scramble: $('scramble').textContent, at: Date.now() });
     renderTimes(); newScramble();
-    return;
+    return 'consumed';
   }
   if (tState === 'idle' && $('inspection').checked) {
     tState = 'inspect'; inspectStart = performance.now(); clock.className = 'clock inspect';
@@ -425,16 +492,18 @@ function down() { if (press() === 'consumed') skipRelease = true; }
 document.addEventListener('keydown', (e) => {
   if (!timerActive() || e.repeat) return;
   if (e.code === 'Space') { e.preventDefault(); down(); }
-  else if (tState === 'running') press();
+  else if (tState === 'running') down();
 });
 document.addEventListener('keyup', (e) => { if (timerActive() && e.code === 'Space') release(); });
 const tp = document.querySelector('.timer-panel');
-tp.addEventListener('pointerdown', (e) => { if (e.target.closest('button,input,label,.history')) return; e.preventDefault(); down(); });
-tp.addEventListener('pointerup', (e) => { if (e.target.closest('button,input,label,.history')) return; release(); });
-
+const isControl = (e) => e.target.closest('button,input,label,.history');
+tp.addEventListener('pointerdown', (e) => { if (isControl(e)) return; e.preventDefault(); down(); });
+tp.addEventListener('pointerup', (e) => { if (isControl(e)) return; release(); });
 $('btn-new-scramble').onclick = newScramble;
-$('btn-clear-times').onclick = () => { if (confirm('مسح كل الأوقات؟')) { times = []; renderTimes(); } };
-newScramble(); renderTimes(); tick();
+$('btn-clear-times').onclick = () => { if (confirm('مسح كل أوقات هذا اللغز؟')) { times = times.filter((t) => t.puzzle !== puzzleId); renderTimes(); } };
+
+selectPuzzle(puzzleId);
+tick();
 
 // test hook
-window.__cubelab = { getCubies: () => cubies, root, goTo, getSolution: () => solution };
+window.__cubelab = { get P() { return P; }, get view() { return view; }, get solution() { return solution; }, goTo, selectPuzzle };
