@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#12141c" />
+  <title>CubeLab — حلّال المكعب</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo"></span> CubeLab</div>
+    <nav class="tabs">
+      <button class="tab active" data-view="solver">الحل</button>
+      <button class="tab" data-view="timer">المؤقّت</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= SOLVER ================= -->
+    <section id="view-solver" class="view active">
+      <div class="panel" id="editor-panel">
+        <h2>١. لوّن المكعب</h2>
+        <p class="hint">اختر لوناً ثم اضغط على المربعات. المربع الأوسط في كل وجه ثابت ويحدد لون الوجه.</p>
+        <div class="palette" id="palette"></div>
+        <div class="net" id="net" dir="ltr"></div>
+        <div class="counts" id="counts" dir="ltr"></div>
+        <div class="row">
+          <button id="btn-random" class="btn">حالة عشوائية</button>
+          <button id="btn-clear" class="btn">مسح</button>
+          <button id="btn-reset" class="btn">مكعب محلول</button>
+        </div>
+        <button id="btn-solve" class="btn primary big">احسب الحل</button>
+        <div id="msg" class="msg"></div>
+      </div>
+
+      <div class="panel" id="player-panel">
+        <h2>٢. نفّذ الحل</h2>
+        <div id="stage"></div>
+        <div class="move-big" id="move-big">—</div>
+        <div class="move-desc" id="move-desc"></div>
+        <div class="moves" id="moves" dir="ltr"></div>
+        <div class="row controls" dir="ltr">
+          <button id="btn-first" class="btn icon" title="البداية">⏮</button>
+          <button id="btn-prev" class="btn icon" title="السابق">◀</button>
+          <button id="btn-play" class="btn icon primary" title="تشغيل">▶</button>
+          <button id="btn-next" class="btn icon" title="التالي">▶▶</button>
+          <button id="btn-last" class="btn icon" title="النهاية">⏭</button>
+        </div>
+        <label class="speed">السرعة <input type="range" id="speed" min="0.3" max="3" step="0.1" value="1" /></label>
+        <p class="hint">اسحب المكعب لتدويره. امسك المكعب والوجه الأبيض للأعلى والأخضر باتجاهك.</p>
+      </div>
+    </section>
+
+    <!-- ================= TIMER ================= -->
+    <section id="view-timer" class="view">
+      <div class="panel timer-panel">
+        <div class="scramble" id="scramble" dir="ltr"></div>
+        <button id="btn-new-scramble" class="btn small">خلطة جديدة</button>
+        <div class="clock" id="clock" dir="ltr">0.00</div>
+        <p class="hint" id="timer-hint">اضغط مطولاً على الشاشة (أو المسافة) حتى يصبح الرقم أخضر، ثم اترك للبدء.</p>
+        <label class="check"><input type="checkbox" id="inspection" /> فحص 15 ثانية</label>
+        <div class="stats" id="stats" dir="ltr"></div>
+        <div class="row">
+          <button id="btn-clear-times" class="btn small">مسح السجل</button>
+        </div>
+        <ol class="history" id="history" dir="ltr" reversed></ol>
+      </div>
+    </section>
+  </main>
+
+  <script src="vendor/cube.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
