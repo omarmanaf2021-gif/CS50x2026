@@ -65,6 +65,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 16px; }
 .msg.err { color: var(--warn); }
 .msg.ok { color: var(--ok); }
 
+#stage canvas { display: block; width: 100% !important; height: 100% !important; }
 #stage { width: 100%; aspect-ratio: 1 / .85; border-radius: 12px; overflow: hidden;
   background: radial-gradient(circle at 50% 40%, #262a3b, #12141c); touch-action: none; cursor: grab; }
 .move-big { text-align: center; font-size: 40px; font-weight: 800; margin-top: 8px; direction: ltr; }
