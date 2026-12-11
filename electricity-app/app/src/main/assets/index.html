@@ -40,10 +40,14 @@
 <script>
 var KEY = 'kahraba-simple';
 var st = JSON.parse(localStorage.getItem(KEY) || 'null') || { price: '', people: [], history: [] };
-var input = { main: '', use: {} };
+// ترحيل بيانات النسخة الأولى إن وجدت
+if (!st.people.length) { try { var old = JSON.parse(localStorage.getItem('kahraba-v1'));
+  if (old && old.people) { st.people = old.people.filter(function (p) { return p.active !== false; }).map(function (p) { return { name: p.name, fund: p.fund || 0 }; });
+    if (old.settings && old.settings.price) st.price = old.settings.price; } } catch (e) {} }
+var input = st.input || { main: '', use: {} };
 var result = null, view = 'main';
 
-function save() { localStorage.setItem(KEY, JSON.stringify(st)); }
+function save() { st.input = input; localStorage.setItem(KEY, JSON.stringify(st)); }
 function $(s) { return document.querySelector(s); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
 function num(v) {
@@ -73,20 +77,35 @@ function renderMain() {
   if (!st.people.length) h += '<div class="lbl" style="text-align:center;padding:10px">أضف أسماء المشتركين 👇</div>';
   st.people.forEach(function (p, i) {
     h += '<div class="p"><button class="x" onclick="del(' + i + ')">✕</button>' +
-      '<div class="name">' + esc(p.name) + (p.fund > 0 ? '<small>صندوقه: ' + m(p.fund) + '</small>' : '') + '</div>' +
+      '<div class="name">' + esc(p.name) + '</div>' +
       '<input inputmode="decimal" data-i="' + i + '" value="' + esc(input.use[p.name] || '') + '" placeholder="0"></div>';
   });
   h += '<div class="add"><input id="newName" placeholder="اسم مشترك جديد"><button onclick="addP()">إضافة</button></div></div>';
   h += '<button class="go" onclick="calc()">احسب</button>';
-  if (st.history.length) h += '<button class="link" onclick="view=\'history\';render()">الفواتير السابقة (' + st.history.length + ')</button>';
+  h += fundCard();
+  h += '<button class="link" onclick="view=\'history\';render()">📁 الفواتير المحفوظة (' + st.history.length + ')</button>';
   $('#app').innerHTML = h;
 
   $('#price').oninput = function () { st.price = this.value; save(); };
-  $('#main').oninput = function () { input.main = this.value; };
+  $('#main').oninput = function () { input.main = this.value; save(); };
   document.querySelectorAll('[data-i]').forEach(function (el) {
-    el.oninput = function () { input.use[st.people[+el.dataset.i].name] = el.value; };
+    el.oninput = function () { input.use[st.people[+el.dataset.i].name] = el.value; save(); };
   });
   $('#newName').onkeydown = function (e) { if (e.key === 'Enter') addP(); };
+}
+function fundCard() {
+  if (!st.people.length) return '';
+  var tot = st.people.reduce(function (a, p) { return a + (p.fund || 0); }, 0);
+  var h = '<div class="card fund" style="margin-top:12px"><div class="tot"><b>💰 صندوق الفائض</b><b style="color:#16a34a;font-size:22px">' + m(tot) + '</b></div>';
+  st.people.forEach(function (p, i) {
+    h += '<div class="tot" onclick="editFund(' + i + ')" style="cursor:pointer;border-top:1px solid #f1f5f9"><span>' + esc(p.name) + '</span><span>' + m(p.fund || 0) + ' ✎</span></div>';
+  });
+  return h + '<div class="lbl" style="margin-top:6px">اضغط على الاسم لتعديل رصيده</div></div>';
+}
+function editFund(i) {
+  var p = st.people[i], v = prompt('رصيد ' + p.name + ' في صندوق الفائض (شيكل)', p.fund || 0);
+  if (v == null) return; var n = num(v); if (isNaN(n)) return toast('رقم غير صحيح');
+  p.fund = Math.round(n * 100) / 100; save(); renderMain();
 }
 function addP() {
   var n = $('#newName').value.trim();
@@ -122,6 +141,7 @@ function renderResult() {
     if (r.lossCost) d += ' + فاقد ' + m(r.lossCost);
     if (r.fromFund) d += ' − من صندوقه ' + m(r.fromFund);
     if (r.surplusAdd) d += ' · لصندوقه +' + m(r.surplusAdd);
+    d += '<br>💰 صندوقه: ' + m(r.fundBefore) + ' ← يصبح ' + m(r.fundAfter);
     h += '<div class="res"><div><b style="font-size:18px">' + esc(r.name) + '</b><small>' + d + '</small></div><b>' + m(r.due) + '</b></div>';
   });
   h += '<div class="tot" style="margin-top:8px"><span>المجموع</span><b>' + m(c.totals.due) + '</b></div>';
@@ -141,14 +161,14 @@ function noteText(c) {
 }
 function text(c) {
   var t = '⚡ فاتورة الكهرباء ' + new Date().toLocaleDateString('ar') + '\nسعر الكيلو: ' + c.price + ' ₪\n\n';
-  c.rows.forEach(function (r) { t += '👤 ' + r.name + ': ' + m(r.due) + '  (' + k(r.kwh) + ' كيلو)\n'; });
+  c.rows.forEach(function (r) { t += '👤 ' + r.name + ': ' + m(r.due) + '  (' + k(r.kwh) + ' كيلو)  💰 صندوقه ' + m(r.fundAfter) + '\n'; });
   t += '\nالمجموع: ' + m(c.totals.due) + '\n' + noteText(c).replace(/<br>/g, '\n').replace(/<\/?b>/g, '');
   return t;
 }
 function saveBill() {
   result.rows.forEach(function (r) { var p = st.people.find(function (x) { return x.name === r.name; }); if (p) p.fund = r.fundAfter; });
   st.history.unshift({ date: new Date().toISOString(), calc: result });
-  save(); input = { main: '', use: {} }; result = null; view = 'main';
+  input = { main: '', use: {} }; save(); result = null; view = 'main';
   toast('تم الحفظ ✔'); render();
 }
 
@@ -157,7 +177,7 @@ function renderHistory() {
   var h = '<button class="link" onclick="view=\'main\';render()">→ رجوع</button>';
   st.history.forEach(function (b, i) {
     h += '<div class="card"><div class="tot"><b>' + new Date(b.date).toLocaleDateString('ar') + '</b><b>' + m(b.calc.totals.due) + '</b></div>';
-    b.calc.rows.forEach(function (r) { h += '<div class="tot"><span>' + esc(r.name) + '</span><span>' + m(r.due) + '</span></div>'; });
+    b.calc.rows.forEach(function (r) { h += '<div class="tot"><span>' + esc(r.name) + '</span><span>' + m(r.due) + ' <small style="color:#16a34a">(صندوق ' + m(r.fundAfter) + ')</small></span></div>'; });
     h += '<button class="link" onclick="share(text(st.history[' + i + '].calc))">مشاركة</button></div>';
   });
   $('#app').innerHTML = h;
