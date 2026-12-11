@@ -5,463 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>كهرباء المشتركين</title>
 <style>
-  :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --mute:#64748b; --line:#e2e8f0;
-          --pri:#1e293b; --acc:#f59e0b; --ok:#16a34a; --bad:#dc2626; --info:#2563eb; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:system-ui,"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--ink); font-size:15px; padding-bottom:72px; }
-  header { background:var(--pri); color:#fff; padding:14px 16px; font-size:18px; font-weight:700; position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; }
-  header .bolt { color:var(--acc); font-size:22px; }
-  main { padding:12px; max-width:720px; margin:auto; }
-  .card { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
-  .card h3 { margin:0 0 10px; font-size:16px; }
-  label { display:block; font-size:13px; color:var(--mute); margin-bottom:4px; }
-  input, select, textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:16px; background:#fff; color:var(--ink); font-family:inherit; }
-  input:focus, select:focus, textarea:focus { outline:2px solid var(--acc); border-color:transparent; }
-  .row { display:flex; gap:8px; } .row > * { flex:1; min-width:0; }
-  .mt { margin-top:10px; }
-  button { font-family:inherit; font-size:15px; border:0; border-radius:8px; padding:11px 14px; cursor:pointer; background:var(--line); color:var(--ink); }
-  button.pri { background:var(--pri); color:#fff; } button.acc { background:var(--acc); color:#111; font-weight:700; }
-  button.ok { background:var(--ok); color:#fff; } button.bad { background:#fee2e2; color:var(--bad); }
-  button.sm { padding:6px 10px; font-size:13px; }
-  button.block { width:100%; }
-  nav { position:fixed; bottom:0; left:0; right:0; background:#fff; display:flex; border-top:1px solid var(--line); z-index:5; }
-  nav button { flex:1; background:none; border-radius:0; padding:8px 0 10px; color:var(--mute); font-size:12px; display:flex; flex-direction:column; align-items:center; gap:2px; }
-  nav button span { font-size:20px; }
-  nav button.on { color:var(--pri); font-weight:700; box-shadow:inset 0 3px 0 var(--acc); }
-  .person { border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px; }
-  .person .nm { font-weight:700; margin-bottom:6px; display:flex; justify-content:space-between; gap:6px; align-items:center; }
-  .muted { color:var(--mute); font-size:13px; }
-  .pill { display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; background:var(--line); }
-  .pill.ok { background:#dcfce7; color:var(--ok); } .pill.bad { background:#fee2e2; color:var(--bad); } .pill.info { background:#dbeafe; color:var(--info); }
-  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .stat { background:var(--bg); border-radius:10px; padding:10px; }
-  .stat b { display:block; font-size:18px; margin-top:2px; }
-  .stat.loss b { color:var(--bad); } .stat.gain b { color:var(--ok); }
-  .bill { border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px; }
-  .bill .top { display:flex; justify-content:space-between; align-items:center; font-weight:700; }
-  .bill .due { font-size:20px; color:var(--pri); }
-  .bill dl { display:grid; grid-template-columns:auto auto; gap:2px 10px; margin:8px 0 0; font-size:13px; }
-  .bill dt { color:var(--mute); } .bill dd { margin:0; text-align:left; direction:ltr; }
-  .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-  .list-item { display:flex; justify-content:space-between; align-items:center; padding:12px 4px; border-bottom:1px solid var(--line); gap:8px; }
-  .list-item:last-child { border-bottom:0; }
-  .empty { text-align:center; color:var(--mute); padding:24px 8px; }
-  .modal { position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:20; display:flex; align-items:flex-end; justify-content:center; }
-  .modal .sheet { background:var(--bg); width:100%; max-width:720px; max-height:92vh; overflow:auto; border-radius:16px 16px 0 0; padding:14px; }
-  .modal .head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:700; font-size:17px; }
-  .total-line { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line); }
-  .total-line:last-child { border:0; } .total-line b { direction:ltr; }
-  .toast { position:fixed; bottom:84px; left:50%; transform:translateX(-50%); background:#111; color:#fff; padding:10px 16px; border-radius:99px; z-index:30; font-size:14px; }
-  .bar { height:6px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:6px; }
-  .bar i { display:block; height:100%; background:var(--acc); }
-  .hint { background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px; font-size:13px; line-height:1.7; }
+  body { margin:0; font-family:system-ui,Tahoma,sans-serif; background:#f1f5f9; color:#0f172a; font-size:17px; }
+  header { background:#1e293b; color:#fff; padding:16px; font-size:20px; font-weight:700; text-align:center; }
+  main { padding:12px; max-width:600px; margin:auto; }
+  .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; }
+  .lbl { font-size:14px; color:#64748b; margin-bottom:6px; }
+  input { width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:10px; font-size:18px; font-family:inherit; }
+  input:focus { outline:2px solid #f59e0b; border-color:transparent; }
+  .two { display:flex; gap:10px; } .two > div { flex:1; }
+  .p { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #f1f5f9; }
+  .p .name { flex:1; font-weight:700; }
+  .p .name small { display:block; font-weight:400; color:#16a34a; font-size:13px; }
+  .p input { width:110px; text-align:center; }
+  .x { background:none; border:0; color:#cbd5e1; font-size:22px; padding:4px 6px; }
+  button { font-family:inherit; font-size:18px; border:0; border-radius:12px; padding:14px; width:100%; cursor:pointer; }
+  .go { background:#f59e0b; font-weight:800; font-size:20px; }
+  .save { background:#16a34a; color:#fff; } .share { background:#1e293b; color:#fff; }
+  .add { display:flex; gap:8px; margin-top:10px; } .add button { width:auto; padding:0 18px; background:#e2e8f0; }
+  .res { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f1f5f9; }
+  .res b { font-size:22px; }
+  .res small { display:block; color:#64748b; font-size:13px; }
+  .note { background:#fffbeb; border-radius:10px; padding:10px; font-size:15px; line-height:1.7; margin-top:10px; }
+  .tot { display:flex; justify-content:space-between; padding:6px 0; font-size:16px; }
+  .link { background:none; color:#2563eb; font-size:15px; padding:8px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#111; color:#fff; padding:10px 18px; border-radius:99px; }
 </style>
 </head>
 <body>
-<header><span class="bolt">⚡</span><span id="title">كهرباء المشتركين</span></header>
-<main id="view"></main>
-<nav>
-  <button data-tab="bill" class="on"><span>🧾</span>فاتورة جديدة</button>
-  <button data-tab="people"><span>👥</span>المشتركون</button>
-  <button data-tab="history"><span>📚</span>السجل</button>
-  <button data-tab="fund"><span>💰</span>صندوق الفائض</button>
-</nav>
-<div id="modalRoot"></div>
+<header>⚡ كهرباء المشتركين</header>
+<main id="app"></main>
 
 <script src="calc.js"></script>
 <script>
-var KEY = 'kahraba-v1';
-var state = load();
-var tab = 'bill';
-var draft = null;      // نموذج الفاتورة الحالي (غير محفوظ)
-var lastCalc = null;   // نتيجة آخر حساب
+var KEY = 'kahraba-simple';
+var st = JSON.parse(localStorage.getItem(KEY) || 'null') || { price: '', people: [], history: [] };
+var input = { main: '', use: {} };
+var result = null, view = 'main';
 
-function load() {
-  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.people) return s; } catch (e) {}
-  return { settings: { price: '', rounding: 0, mainLast: 0 }, people: [], periods: [], nextId: 1 };
-}
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
-function uid() { return state.nextId++; }
-function $(s, el) { return (el || document).querySelector(s); }
-function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+function save() { localStorage.setItem(KEY, JSON.stringify(st)); }
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
 function num(v) {
-  if (typeof v === 'number') return v;
-  v = String(v || '').trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
-    .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[٫,]/g, '.');
+  v = String(v || '').trim().replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[٫,]/g, '.');
   var n = parseFloat(v); return isNaN(n) ? NaN : n;
 }
-function money(x) { return (Math.round(x * 100) / 100).toFixed(2) + ' ₪'; }
-function kw(x) { return (Math.round(x * 100) / 100).toLocaleString('en-US') + ' ك.و.س'; }
-function pct(x) { return (Math.round(x * 10) / 10) + '%'; }
-function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
-function share(text) {
-  if (window.Android && Android.share) Android.share(text);
-  else if (navigator.share) navigator.share({ text: text }).catch(function () {});
-  else if (navigator.clipboard) { navigator.clipboard.writeText(text); toast('تم النسخ'); }
+function m(x) { return (Math.round(x * 100) / 100).toFixed(2) + ' ₪'; }
+function k(x) { return Math.round(x * 100) / 100; }
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2000); }
+function share(t) {
+  if (window.Android) Android.share(t);
+  else if (navigator.share) navigator.share({ text: t }).catch(function () {});
+  else { navigator.clipboard.writeText(t); toast('تم النسخ'); }
 }
-function activePeople() { return state.people.filter(function (p) { return p.active !== false; }); }
-function person(id) { return state.people.find(function (p) { return p.id === id; }); }
-function latestPeriod() { return state.periods[state.periods.length - 1] || null; }
-function monthLabel() { return new Date().toLocaleDateString('ar', { month: 'long', year: 'numeric' }); }
+window.handleBack = function () { if (view !== 'main') { view = 'main'; render(); return true; } return false; };
 
-// متأخرات المشترك = متأخرات مسجلة + فاتورته في آخر دورة إن لم تُدفع
-function arrearsOf(p) {
-  var a = +p.arrears || 0, lp = latestPeriod();
-  if (lp) { var r = lp.rows.find(function (x) { return x.id === p.id; }); if (r && r.paid == null && !r.carried) a += r.due; }
-  return Math.round(a * 100) / 100;
-}
+function render() { (view === 'main' ? renderMain : view === 'result' ? renderResult : renderHistory)(); window.scrollTo(0, 0); }
 
-/* ================= التبويبات ================= */
-$$('nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
-function go(t) {
-  tab = t;
-  $$('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
-  ({ bill: renderBill, people: renderPeople, history: renderHistory, fund: renderFund })[t]();
-  window.scrollTo(0, 0);
-}
-window.handleBack = function () {
-  if ($('#modalRoot').innerHTML) { closeModal(); return true; }
-  if (tab !== 'bill') { go('bill'); return true; }
-  return false;
-};
+/* ===== الشاشة الرئيسية ===== */
+function renderMain() {
+  var h = '<div class="card"><div class="two">' +
+    '<div><div class="lbl">سعر الكيلو (شيكل)</div><input id="price" inputmode="decimal" value="' + esc(st.price) + '" placeholder="0.6"></div>' +
+    '<div><div class="lbl">الساعة الرئيسية (كيلو)</div><input id="main" inputmode="decimal" value="' + esc(input.main) + '" placeholder="0"></div>' +
+    '</div></div>';
 
-/* ================= فاتورة جديدة ================= */
-function newDraft() {
-  return {
-    label: monthLabel(), price: state.settings.price, rounding: state.settings.rounding || 0,
-    mainPrev: state.settings.mainLast || 0, mainCur: '',
-    rows: activePeople().map(function (p) { return { id: p.id, prev: p.lastReading || 0, cur: '' }; })
-  };
-}
-function renderBill() {
-  var ap = activePeople();
-  if (!ap.length) {
-    $('#view').innerHTML = '<div class="card empty">لا يوجد مشتركون بعد.<br><br><button class="acc" onclick="go(\'people\')">➕ أضف المشتركين</button></div>' + howItWorks();
-    return;
-  }
-  if (!draft || draft.rows.length !== ap.length || draft.rows.some(function (r, i) { return r.id !== ap[i].id; })) { draft = newDraft(); lastCalc = null; }
-  var h = '<div class="card"><h3>بيانات الفاتورة</h3>' +
-    '<label>اسم الدورة</label><input id="f_label" value="' + esc(draft.label) + '">' +
-    '<div class="row mt"><div><label>سعر الكيلو واط (₪)</label><input id="f_price" inputmode="decimal" value="' + esc(draft.price) + '" placeholder="مثال: 0.6"></div>' +
-    '<div><label>تقريب المبلغ</label><select id="f_round">' +
-      [[0, 'بدون تقريب'], [0.5, 'لأقرب نصف شيكل'], [1, 'لأقرب شيكل'], [5, 'لأقرب 5 شيكل']].map(function (o) {
-        return '<option value="' + o[0] + '"' + (+draft.rounding === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
-    '</select></div></div>' +
-    '<div class="muted mt">فرق التقريب يذهب لرصيد المشترك في صندوق الفائض.</div></div>';
-
-  h += '<div class="card"><h3>🔌 الساعة الرئيسية</h3><div class="row">' +
-    '<div><label>القراءة السابقة</label><input id="m_prev" inputmode="decimal" value="' + esc(draft.mainPrev) + '"></div>' +
-    '<div><label>القراءة الحالية</label><input id="m_cur" inputmode="decimal" value="' + esc(draft.mainCur) + '"></div></div>' +
-    '<div class="muted mt" id="m_use"></div></div>';
-
-  h += '<div class="card"><h3>👥 الساعات الفرعية</h3>';
-  draft.rows.forEach(function (r, i) {
-    var p = person(r.id), arr = arrearsOf(p);
-    h += '<div class="person"><div class="nm"><span>' + esc(p.name) + '</span>' +
-      '<span>' + (p.fund > 0 ? '<span class="pill ok">صندوق ' + money(p.fund) + '</span> ' : '') +
-      (arr > 0 ? '<span class="pill bad">متأخرات ' + money(arr) + '</span>' : '') + '</span></div>' +
-      '<div class="row"><div><label>السابقة</label><input data-i="' + i + '" data-k="prev" inputmode="decimal" value="' + esc(r.prev) + '"></div>' +
-      '<div><label>الحالية</label><input data-i="' + i + '" data-k="cur" inputmode="decimal" value="' + esc(r.cur) + '"></div></div>' +
-      '<div class="muted mt" id="use_' + i + '"></div></div>';
+  h += '<div class="card"><div class="lbl">كم سحب كل مشترك (كيلو)</div>';
+  if (!st.people.length) h += '<div class="lbl" style="text-align:center;padding:10px">أضف أسماء المشتركين 👇</div>';
+  st.people.forEach(function (p, i) {
+    h += '<div class="p"><button class="x" onclick="del(' + i + ')">✕</button>' +
+      '<div class="name">' + esc(p.name) + (p.fund > 0 ? '<small>صندوقه: ' + m(p.fund) + '</small>' : '') + '</div>' +
+      '<input inputmode="decimal" data-i="' + i + '" value="' + esc(input.use[p.name] || '') + '" placeholder="0"></div>';
   });
-  h += '<button class="acc block" id="btnCalc">احسب الفاتورة</button></div><div id="result"></div>';
-  $('#view').innerHTML = h;
+  h += '<div class="add"><input id="newName" placeholder="اسم مشترك جديد"><button onclick="addP()">إضافة</button></div></div>';
+  h += '<button class="go" onclick="calc()">احسب</button>';
+  if (st.history.length) h += '<button class="link" onclick="view=\'history\';render()">الفواتير السابقة (' + st.history.length + ')</button>';
+  $('#app').innerHTML = h;
 
-  $('#f_label').oninput = function () { draft.label = this.value; };
-  $('#f_price').oninput = function () { draft.price = this.value; lastCalc = null; $('#result').innerHTML = ''; };
-  $('#f_round').onchange = function () { draft.rounding = +this.value; lastCalc = null; $('#result').innerHTML = ''; };
-  $('#m_prev').oninput = function () { draft.mainPrev = this.value; updUse(); };
-  $('#m_cur').oninput = function () { draft.mainCur = this.value; updUse(); };
-  $$('[data-k]').forEach(function (inp) { inp.oninput = function () { draft.rows[+inp.dataset.i][inp.dataset.k] = inp.value; updUse(); }; });
-  $('#btnCalc').onclick = doCalc;
-  updUse();
-  if (lastCalc) showResult();
+  $('#price').oninput = function () { st.price = this.value; save(); };
+  $('#main').oninput = function () { input.main = this.value; };
+  document.querySelectorAll('[data-i]').forEach(function (el) {
+    el.oninput = function () { input.use[st.people[+el.dataset.i].name] = el.value; };
+  });
+  $('#newName').onkeydown = function (e) { if (e.key === 'Enter') addP(); };
 }
-function useText(prev, cur) {
-  var a = num(prev), b = num(cur);
-  if (cur === '' || isNaN(b)) return '';
-  if (isNaN(a)) return '<span style="color:var(--bad)">القراءة السابقة غير صحيحة</span>';
-  if (b < a) return '<span style="color:var(--bad)">الحالية أقل من السابقة!</span>';
-  return 'الاستهلاك: <b>' + kw(b - a) + '</b>';
+function addP() {
+  var n = $('#newName').value.trim();
+  if (!n) return;
+  if (st.people.some(function (p) { return p.name === n; })) return toast('الاسم موجود');
+  st.people.push({ name: n, fund: 0 }); save(); renderMain(); $('#newName').focus();
 }
-function updUse() {
-  $('#m_use').innerHTML = useText(draft.mainPrev, draft.mainCur);
-  draft.rows.forEach(function (r, i) { $('#use_' + i).innerHTML = useText(r.prev, r.cur); });
-  lastCalc = null; $('#result').innerHTML = '';
+function del(i) {
+  var p = st.people[i];
+  if (!confirm('حذف ' + p.name + '؟' + (p.fund > 0 ? '\nرصيده في الصندوق ' + m(p.fund) : ''))) return;
+  st.people.splice(i, 1); save(); renderMain();
 }
-function doCalc() {
-  var price = num(draft.price);
-  if (!(price > 0)) return toast('أدخل سعر الكيلو واط');
-  var mp = num(draft.mainPrev), mc = num(draft.mainCur);
-  if (isNaN(mp) || isNaN(mc) || mc < mp) return toast('راجع قراءات الساعة الرئيسية');
+function calc() {
+  var price = num(st.price), main = num(input.main);
+  if (!(price > 0)) return toast('أدخل سعر الكيلو');
+  if (!(main >= 0)) return toast('أدخل قراءة الساعة الرئيسية');
+  if (!st.people.length) return toast('أضف المشتركين');
   var people = [];
-  for (var i = 0; i < draft.rows.length; i++) {
-    var r = draft.rows[i], p = person(r.id), a = num(r.prev), b = num(r.cur);
-    if (isNaN(a) || isNaN(b) || b < a) return toast('راجع قراءات: ' + p.name);
-    people.push({ id: p.id, name: p.name, kwh: b - a, fund: +p.fund || 0, arrears: arrearsOf(p) });
+  for (var i = 0; i < st.people.length; i++) {
+    var p = st.people[i], u = num(input.use[p.name] || 0);
+    if (isNaN(u) || u < 0) return toast('راجع رقم ' + p.name);
+    people.push({ id: i, name: p.name, kwh: u, fund: p.fund || 0 });
   }
-  lastCalc = calcBill({ price: price, mainKwh: mc - mp, rounding: draft.rounding, people: people });
-  showResult();
-  $('#result').scrollIntoView({ behavior: 'smooth' });
+  result = calcBill({ price: price, mainKwh: main, people: people });
+  view = 'result'; render();
 }
-function summaryHtml(c) {
-  var L = c.lossKwh, cls = L > 0 ? 'loss' : (L < 0 ? 'gain' : '');
-  return '<div class="stats">' +
-    '<div class="stat"><span class="muted">الساعة الرئيسية</span><b>' + kw(c.mainKwh) + '</b></div>' +
-    '<div class="stat"><span class="muted">مجموع الفرعية</span><b>' + kw(c.subKwh) + '</b></div>' +
-    '<div class="stat ' + cls + '"><span class="muted">' + (L >= 0 ? 'الفاقد' : 'الفائض') + '</span><b>' + kw(Math.abs(L)) + ' <small>(' + pct(Math.abs(c.lossPct)) + ')</small></b></div>' +
-    '<div class="stat"><span class="muted">فاتورة الرئيسية</span><b>' + money(c.mainBill) + '</b></div></div>';
-}
-function rowHtml(r, c) {
-  var h = '<dl>' +
-    '<dt>الاستهلاك (' + pct(r.weight * 100) + ')</dt><dd>' + kw(r.kwh) + '</dd>' +
-    '<dt>ثمن الاستهلاك</dt><dd>' + money(r.base) + '</dd>';
-  if (r.lossCost) h += '<dt>حصته من الفاقد (' + kw(r.lossKwh) + ')</dt><dd>+ ' + money(r.lossCost) + '</dd>';
-  if (r.fromFund) h += '<dt>مدفوع من صندوقه</dt><dd style="color:var(--ok)">− ' + money(r.fromFund) + '</dd>';
-  if (r.arrears) h += '<dt>متأخرات سابقة</dt><dd style="color:var(--bad)">+ ' + money(r.arrears) + '</dd>';
-  if (r.roundAdd) h += '<dt>فرق التقريب ← صندوقه</dt><dd>+ ' + money(r.roundAdd) + '</dd>';
-  if (r.surplusAdd) h += '<dt>حصته من الفائض ← صندوقه</dt><dd style="color:var(--ok)">+ ' + money(r.surplusAdd) + '</dd>';
-  h += '<dt>رصيده في الصندوق (كان ' + money(r.fundBefore) + ')</dt><dd>' + money(r.fundAfter) + '</dd></dl>';
-  return h;
-}
-function totalsHtml(c) {
-  var t = c.totals, h = '<div class="card"><h3>المجاميع</h3>';
-  [['مجموع المطلوب من المشتركين', money(t.due)], ['فاتورة الساعة الرئيسية', money(c.mainBill)],
-   ['ثمن الفاقد الكلي', money(t.lossCost)], ['المدفوع من صندوق الفائض', money(t.fromFund)],
-   ['الفاقد المتبقي على المشتركين', money(t.lossCost - t.fromFund)],
-   ['يضاف للصندوق (فائض + تقريب)', money(t.surplusAdd + t.roundAdd)], ['متأخرات محصلة ضمن الفاتورة', money(t.arrears)],
-   ['رصيد الصندوق قبل الفاتورة', money(t.fundBefore)], ['رصيد الصندوق بعد الفاتورة', money(t.fundAfter)]
-  ].forEach(function (x) { h += '<div class="total-line"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; });
-  return h + '</div>';
-}
-function showResult() {
-  var c = lastCalc, h = '<div class="card"><h3>النتيجة</h3>' + summaryHtml(c);
-  if (c.lossKwh > 0 && c.totals.fromFund > 0) h += '<div class="hint mt">تم تغطية ' + money(c.totals.fromFund) + ' من الفاقد من صندوق الفائض (كل مشترك من رصيده)، والباقي ' + money(c.totals.lossCost - c.totals.fromFund) + ' وُزّع حسب نسبة السحب.</div>';
-  if (c.lossKwh < 0) h += '<div class="hint mt">مجموع الساعات الفرعية أكبر من الرئيسية، الفرق ' + money(c.totals.surplusAdd) + ' يُضاف لصندوق الفائض موزعاً حسب نسبة السحب.</div>';
-  h += '</div><div class="card"><h3>المبلغ المطلوب من كل مشترك</h3>';
+
+/* ===== النتيجة ===== */
+function renderResult() {
+  var c = result, L = c.lossKwh, h = '<div class="card">';
   c.rows.forEach(function (r) {
-    h += '<div class="bill"><div class="top"><span>' + esc(r.name) + '</span><span class="due">' + money(r.due) + '</span></div>' + rowHtml(r, c) + '</div>';
+    var d = k(r.kwh) + ' كيلو';
+    if (r.lossCost) d += ' + فاقد ' + m(r.lossCost);
+    if (r.fromFund) d += ' − من صندوقه ' + m(r.fromFund);
+    if (r.surplusAdd) d += ' · لصندوقه +' + m(r.surplusAdd);
+    h += '<div class="res"><div><b style="font-size:18px">' + esc(r.name) + '</b><small>' + d + '</small></div><b>' + m(r.due) + '</b></div>';
   });
-  h += '</div>' + totalsHtml(c) +
-    '<div class="row" style="margin-bottom:12px"><button class="ok" id="btnSave">💾 حفظ الفاتورة</button><button class="pri" id="btnShare">📤 مشاركة</button></div>';
-  $('#result').innerHTML = h;
-  $('#btnSave').onclick = saveBill;
-  $('#btnShare').onclick = function () { share(billText(draft.label, c)); };
+  h += '<div class="tot" style="margin-top:8px"><span>المجموع</span><b>' + m(c.totals.due) + '</b></div>';
+  h += '<div class="note">' + noteText(c) + '</div></div>';
+  h += '<div class="two"><div><button class="save" onclick="saveBill()">حفظ</button></div><div><button class="share" onclick="share(text(result))">مشاركة</button></div></div>';
+  h += '<button class="link" onclick="view=\'main\';render()">→ رجوع للتعديل</button>';
+  $('#app').innerHTML = h;
+}
+function noteText(c) {
+  var L = c.lossKwh, t = 'الرئيسية ' + k(c.mainKwh) + ' كيلو · المشتركين ' + k(c.subKwh) + ' كيلو<br>';
+  if (L > 0) {
+    t += 'الفاقد <b>' + k(L) + ' كيلو</b> = ' + m(c.totals.lossCost) + ' وُزّع حسب سحب كل واحد';
+    if (c.totals.fromFund) t += '، دُفع منه ' + m(c.totals.fromFund) + ' من صندوق الفائض';
+  } else if (L < 0) t += 'يوجد فائض <b>' + k(-L) + ' كيلو</b> = ' + m(c.totals.surplusAdd) + ' يدخل صندوق الفائض';
+  else t += 'لا يوجد فاقد';
+  return t + '<br>صندوق الفائض بعد الفاتورة: <b>' + m(c.totals.fundAfter) + '</b>';
+}
+function text(c) {
+  var t = '⚡ فاتورة الكهرباء ' + new Date().toLocaleDateString('ar') + '\nسعر الكيلو: ' + c.price + ' ₪\n\n';
+  c.rows.forEach(function (r) { t += '👤 ' + r.name + ': ' + m(r.due) + '  (' + k(r.kwh) + ' كيلو)\n'; });
+  t += '\nالمجموع: ' + m(c.totals.due) + '\n' + noteText(c).replace(/<br>/g, '\n').replace(/<\/?b>/g, '');
+  return t;
 }
 function saveBill() {
-  var c = lastCalc;
-  if (!confirm('حفظ الفاتورة؟ سيتم تحديث القراءات وأرصدة الصندوق.')) return;
-  var lp = latestPeriod(), before = {};
-  state.people.forEach(function (p) { before[p.id] = { fund: p.fund || 0, arrears: p.arrears || 0, lastReading: p.lastReading || 0 }; });
-  var carried = [];
-  if (lp) lp.rows.forEach(function (r) { if (r.paid == null && !r.carried) { r.carried = true; carried.push(r.id); } });
-  var period = {
-    id: uid(), date: new Date().toISOString(), label: draft.label || monthLabel(),
-    mainPrev: num(draft.mainPrev), mainCur: num(draft.mainCur), calc: c,
-    rows: c.rows.map(function (r, i) {
-      return Object.assign({}, r, { prev: num(draft.rows[i].prev), cur: num(draft.rows[i].cur), paid: null });
-    }),
-    before: before, beforeMainLast: state.settings.mainLast || 0, carriedIds: carried
-  };
-  period.rows.forEach(function (r) { var p = person(r.id); p.fund = r.fundAfter; p.arrears = 0; p.lastReading = r.cur; });
-  state.settings.mainLast = period.mainCur;
-  state.settings.price = draft.price; state.settings.rounding = draft.rounding;
-  state.periods.push(period); save();
-  draft = null; lastCalc = null;
-  toast('تم حفظ الفاتورة ✔');
-  go('history'); openPeriod(period.id);
-}
-function billText(label, c) {
-  var L = c.lossKwh;
-  var t = '⚡ فاتورة كهرباء — ' + label + '\n' +
-    'سعر الكيلو: ' + c.price + ' ₪\n' +
-    'الساعة الرئيسية: ' + kw(c.mainKwh) + '\nمجموع الفرعية: ' + kw(c.subKwh) + '\n' +
-    (L >= 0 ? 'الفاقد: ' : 'الفائض: ') + kw(Math.abs(L)) + ' (' + pct(Math.abs(c.lossPct)) + ')\n' +
-    '━━━━━━━━━━━━\n';
-  c.rows.forEach(function (r) { t += personLine(r) + '\n'; });
-  t += '━━━━━━━━━━━━\nالمجموع المطلوب: ' + money(c.totals.due) +
-    '\nفاتورة الرئيسية: ' + money(c.mainBill) +
-    (c.totals.fromFund ? '\nمن صندوق الفائض: ' + money(c.totals.fromFund) : '') +
-    '\nرصيد الصندوق: ' + money(c.totals.fundAfter);
-  return t;
-}
-function personLine(r) {
-  var t = '👤 ' + r.name + ': ' + money(r.due) + '\n   استهلاك ' + kw(r.kwh) + ' = ' + money(r.base);
-  if (r.lossCost) t += ' | فاقد ' + money(r.lossCost);
-  if (r.fromFund) t += ' | من صندوقه −' + money(r.fromFund);
-  if (r.arrears) t += ' | متأخرات ' + money(r.arrears);
-  return t;
-}
-function personText(label, r) {
-  return '⚡ فاتورة كهرباء — ' + label + '\n' + personLine(r) + '\nرصيدك في صندوق الفائض: ' + money(r.fundAfter);
+  result.rows.forEach(function (r) { var p = st.people.find(function (x) { return x.name === r.name; }); if (p) p.fund = r.fundAfter; });
+  st.history.unshift({ date: new Date().toISOString(), calc: result });
+  save(); input = { main: '', use: {} }; result = null; view = 'main';
+  toast('تم الحفظ ✔'); render();
 }
 
-/* ================= المشتركون ================= */
-function renderPeople() {
-  var h = '<div class="card"><h3>➕ إضافة مشترك</h3>' +
-    '<label>الاسم</label><input id="p_name" placeholder="اسم المشترك">' +
-    '<div class="row mt"><div><label>قراءة ساعته الحالية</label><input id="p_read" inputmode="decimal" value="0"></div>' +
-    '<div><label>رصيد افتتاحي بالصندوق ₪</label><input id="p_fund" inputmode="decimal" value="0"></div></div>' +
-    '<button class="acc block mt" id="p_add">إضافة</button></div>';
-  var ap = state.people;
-  h += '<div class="card"><h3>المشتركون (' + activePeople().length + ')</h3>';
-  if (!ap.length) h += '<div class="empty">لم تتم إضافة أي مشترك</div>';
-  ap.forEach(function (p) {
-    var arr = arrearsOf(p);
-    h += '<div class="list-item"><div><b>' + esc(p.name) + '</b>' + (p.active === false ? ' <span class="pill">موقوف</span>' : '') +
-      '<div class="muted">آخر قراءة: ' + (p.lastReading || 0) + ' · صندوق: ' + money(p.fund || 0) + (arr ? ' · متأخرات: ' + money(arr) : '') + '</div></div>' +
-      '<button class="sm" onclick="editPerson(' + p.id + ')">تعديل</button></div>';
-  });
-  h += '</div>';
-  h += '<div class="card"><h3>🔌 الساعة الرئيسية</h3><div class="muted">آخر قراءة محفوظة: ' + (state.settings.mainLast || 0) + '</div>' +
-    '<button class="sm mt" onclick="editMain()">تعديل القراءة</button></div>';
-  h += '<div class="card"><h3>🗄️ نسخة احتياطية</h3><div class="row"><button onclick="exportData()">📤 تصدير</button><button onclick="importData()">📥 استيراد</button></div></div>';
-  $('#view').innerHTML = h;
-  $('#p_add').onclick = function () {
-    var name = $('#p_name').value.trim(), rd = num($('#p_read').value), f = num($('#p_fund').value);
-    if (!name) return toast('أدخل الاسم');
-    if (isNaN(rd) || rd < 0) return toast('القراءة غير صحيحة');
-    state.people.push({ id: uid(), name: name, lastReading: rd, fund: isNaN(f) ? 0 : f, arrears: 0, active: true });
-    save(); draft = null; toast('تمت إضافة ' + name); renderPeople(); $('#p_name').focus();
-  };
-}
-function editPerson(id) {
-  var p = person(id);
-  modal('تعديل: ' + esc(p.name),
-    '<div class="card"><label>الاسم</label><input id="e_name" value="' + esc(p.name) + '">' +
-    '<div class="row mt"><div><label>آخر قراءة</label><input id="e_read" inputmode="decimal" value="' + (p.lastReading || 0) + '"></div>' +
-    '<div><label>رصيد الصندوق ₪</label><input id="e_fund" inputmode="decimal" value="' + (p.fund || 0) + '"></div></div>' +
-    '<label class="mt">متأخرات مسجلة ₪</label><input id="e_arr" inputmode="decimal" value="' + (p.arrears || 0) + '">' +
-    '<button class="ok block mt" id="e_save">حفظ</button></div>' +
-    '<div class="row"><button id="e_toggle">' + (p.active === false ? '▶️ تفعيل' : '⏸️ إيقاف مؤقت') + '</button>' +
-    '<button class="bad" id="e_del">🗑️ حذف</button></div>');
-  $('#e_save').onclick = function () {
-    var n = $('#e_name').value.trim(), rd = num($('#e_read').value), f = num($('#e_fund').value), a = num($('#e_arr').value);
-    if (!n || isNaN(rd) || isNaN(f) || isNaN(a)) return toast('راجع البيانات');
-    p.name = n; p.lastReading = rd; p.fund = f; p.arrears = a; save(); draft = null; closeModal(); renderPeople();
-  };
-  $('#e_toggle').onclick = function () { p.active = p.active === false; save(); draft = null; closeModal(); renderPeople(); };
-  $('#e_del').onclick = function () {
-    var used = state.periods.some(function (pr) { return pr.rows.some(function (r) { return r.id === id; }); });
-    if (used) { if (!confirm('هذا المشترك موجود في السجل، سيتم إيقافه بدل حذفه. متابعة؟')) return; p.active = false; }
-    else { if (!confirm('حذف ' + p.name + '؟')) return; state.people = state.people.filter(function (x) { return x.id !== id; }); }
-    save(); draft = null; closeModal(); renderPeople();
-  };
-}
-function editMain() {
-  var v = prompt('آخر قراءة للساعة الرئيسية', state.settings.mainLast || 0);
-  if (v == null) return; var n = num(v); if (isNaN(n)) return toast('قيمة غير صحيحة');
-  state.settings.mainLast = n; save(); draft = null; renderPeople();
-}
-function exportData() { share(JSON.stringify(state)); }
-function importData() {
-  modal('استيراد نسخة احتياطية', '<div class="card"><label>الصق نص النسخة الاحتياطية</label><textarea id="imp" rows="8" dir="ltr"></textarea>' +
-    '<button class="acc block mt" id="impGo">استيراد (يستبدل البيانات الحالية)</button></div>');
-  $('#impGo').onclick = function () {
-    try { var s = JSON.parse($('#imp').value); if (!s.people || !s.periods) throw 0;
-      if (!confirm('سيتم استبدال كل البيانات الحالية. متابعة؟')) return;
-      state = s; save(); draft = null; closeModal(); toast('تم الاستيراد'); go('people');
-    } catch (e) { toast('النص غير صالح'); }
-  };
-}
-
-/* ================= السجل ================= */
+/* ===== الفواتير السابقة ===== */
 function renderHistory() {
-  var h = '<div class="card"><h3>الفواتير السابقة</h3>';
-  if (!state.periods.length) h += '<div class="empty">لا توجد فواتير محفوظة</div>';
-  state.periods.slice().reverse().forEach(function (pr) {
-    var paid = pr.rows.filter(function (r) { return r.paid != null; }).length;
-    h += '<div class="list-item" onclick="openPeriod(' + pr.id + ')" style="cursor:pointer"><div><b>' + esc(pr.label) + '</b>' +
-      '<div class="muted">' + new Date(pr.date).toLocaleDateString('ar') + ' · ' + (pr.calc.lossKwh >= 0 ? 'فاقد ' : 'فائض ') + kw(Math.abs(pr.calc.lossKwh)) + '</div></div>' +
-      '<div style="text-align:left"><b>' + money(pr.calc.totals.due) + '</b><div><span class="pill ' + (paid === pr.rows.length ? 'ok' : 'info') + '">دفع ' + paid + '/' + pr.rows.length + '</span></div></div></div>';
+  var h = '<button class="link" onclick="view=\'main\';render()">→ رجوع</button>';
+  st.history.forEach(function (b, i) {
+    h += '<div class="card"><div class="tot"><b>' + new Date(b.date).toLocaleDateString('ar') + '</b><b>' + m(b.calc.totals.due) + '</b></div>';
+    b.calc.rows.forEach(function (r) { h += '<div class="tot"><span>' + esc(r.name) + '</span><span>' + m(r.due) + '</span></div>'; });
+    h += '<button class="link" onclick="share(text(st.history[' + i + '].calc))">مشاركة</button></div>';
   });
-  $('#view').innerHTML = h + '</div>';
-}
-function openPeriod(id) {
-  var pr = state.periods.find(function (x) { return x.id === id; }), c = pr.calc, isLast = pr === latestPeriod();
-  var collected = pr.rows.reduce(function (a, r) { return a + (r.paid || 0); }, 0);
-  var h = '<div class="card">' + summaryHtml(c) +
-    '<div class="total-line mt"><span>المطلوب</span><b>' + money(c.totals.due) + '</b></div>' +
-    '<div class="total-line"><span>المحصّل</span><b>' + money(collected) + '</b></div>' +
-    '<div class="bar"><i style="width:' + Math.min(100, c.totals.due ? collected / c.totals.due * 100 : 100) + '%"></i></div></div>';
-  pr.rows.forEach(function (r, i) {
-    var st = r.paid != null ? '<span class="pill ok">دفع ' + money(r.paid) + '</span>' : (r.carried ? '<span class="pill bad">رُحّل للفاتورة التالية</span>' : '<span class="pill">لم يدفع</span>');
-    h += '<div class="bill" style="background:#fff"><div class="top"><span>' + esc(r.name) + '</span><span class="due">' + money(r.due) + '</span></div>' +
-      '<div class="mt">' + st + '</div>' + rowHtml(r, c) +
-      '<div class="muted">القراءة السابقة ' + r.prev + ' · الحالية ' + r.cur + '</div><div class="actions">' +
-      (isLast ? '<button class="ok sm" onclick="pay(' + pr.id + ',' + i + ')">💵 تسجيل دفع</button>' : '') +
-      '<button class="sm" onclick="sharePerson(' + pr.id + ',' + i + ')">📤 إرسال له</button></div></div>';
-  });
-  h += totalsHtml(c) + '<div class="row"><button class="pri" onclick="sharePeriod(' + pr.id + ')">📤 مشاركة الفاتورة</button>' +
-    (isLast ? '<button class="bad" onclick="deletePeriod(' + pr.id + ')">🗑️ حذف</button>' : '') + '</div>';
-  if (isLast) h += '<div class="muted mt">💡 من يدفع أكثر يذهب الزائد لصندوقه، ومن يدفع أقل يُرحّل الباقي كمتأخرات. من لم يُسجّل دفعه تُضاف فاتورته للفاتورة التالية.</div>';
-  modal(esc(pr.label), h);
-}
-function periodById(id) { return state.periods.find(function (x) { return x.id === id; }); }
-function sharePeriod(id) { var pr = periodById(id); share(billText(pr.label, pr.calc)); }
-function sharePerson(id, i) { var pr = periodById(id); share(personText(pr.label, pr.rows[i])); }
-function pay(id, i) {
-  var pr = periodById(id), r = pr.rows[i], p = person(r.id);
-  var v = prompt('المبلغ الذي دفعه ' + r.name + ' (المطلوب ' + money(r.due) + ')\nاتركه فارغاً لإلغاء الدفع', r.paid != null ? r.paid : r.due);
-  if (v == null) return;
-  // إلغاء أثر الدفع السابق
-  if (r.payEffect) { p.fund = Math.round((p.fund - r.payEffect.fund) * 100) / 100; p.arrears = Math.round((p.arrears - r.payEffect.arrears) * 100) / 100; r.payEffect = null; }
-  if (String(v).trim() === '') { r.paid = null; }
-  else {
-    var a = num(v); if (isNaN(a) || a < 0) { save(); return toast('مبلغ غير صحيح'); }
-    var d = Math.round((a - r.due) * 100) / 100;
-    r.paid = a; r.payEffect = { fund: d > 0 ? d : 0, arrears: d < 0 ? -d : 0 };
-    p.fund = Math.round((p.fund + r.payEffect.fund) * 100) / 100;
-    p.arrears = Math.round(((p.arrears || 0) + r.payEffect.arrears) * 100) / 100;
-    if (d > 0) toast('الزائد ' + money(d) + ' أضيف لصندوق ' + r.name);
-    else if (d < 0) toast('الباقي ' + money(-d) + ' سُجّل متأخرات');
-  }
-  save(); openPeriod(id);
-}
-function deletePeriod(id) {
-  var pr = periodById(id);
-  if (!confirm('حذف فاتورة "' + pr.label + '"؟ سيتم إرجاع القراءات والأرصدة كما كانت قبلها.')) return;
-  state.people.forEach(function (p) { var b = pr.before[p.id]; if (b) { p.fund = b.fund; p.arrears = b.arrears; p.lastReading = b.lastReading; } });
-  state.settings.mainLast = pr.beforeMainLast;
-  state.periods.pop();
-  var lp = latestPeriod();
-  if (lp) lp.rows.forEach(function (r) { if (pr.carriedIds.indexOf(r.id) >= 0) r.carried = false; });
-  save(); draft = null; closeModal(); toast('تم الحذف'); renderHistory();
+  $('#app').innerHTML = h;
 }
 
-/* ================= صندوق الفائض ================= */
-function renderFund() {
-  var ps = state.people.filter(function (p) { return (p.fund || 0) !== 0 || p.active !== false; });
-  var total = ps.reduce(function (a, p) { return a + (p.fund || 0); }, 0);
-  var h = '<div class="card" style="text-align:center"><div class="muted">إجمالي صندوق الفائض</div><div style="font-size:32px;font-weight:800;margin:6px 0">' + money(total) + '</div>' +
-    '<div class="muted">كل مشترك له رصيده الخاص حسب نسبة سحبه</div></div><div class="card"><h3>أرصدة المشتركين</h3>';
-  if (!ps.length) h += '<div class="empty">لا يوجد مشتركون</div>';
-  ps.forEach(function (p) {
-    var share = total > 0 ? Math.max(0, p.fund || 0) / total * 100 : 0;
-    h += '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between"><b>' + esc(p.name) + '</b><b dir="ltr">' + money(p.fund || 0) + '</b></div>' +
-      '<div class="bar"><i style="width:' + share + '%"></i></div><div class="muted">' + pct(share) + ' من الصندوق</div></div>';
-  });
-  h += '</div>' + howItWorks();
-  $('#view').innerHTML = h;
-}
-function howItWorks() {
-  return '<div class="card"><h3>❓ طريقة الحساب</h3><div class="hint">' +
-    '١. استهلاك كل مشترك = القراءة الحالية − السابقة، ويدفع ثمنه بسعر الكيلو.<br>' +
-    '٢. الفاقد = استهلاك الساعة الرئيسية − مجموع الساعات الفرعية.<br>' +
-    '٣. يُوزّع الفاقد على المشتركين حسب نسبة سحب كل واحد.<br>' +
-    '٤. حصة كل مشترك من الفاقد تُدفع أولاً من رصيده في صندوق الفائض، وإن لم يكفِ يدفع الباقي.<br>' +
-    '٥. إذا كانت الفرعية أكبر من الرئيسية فالفرق فائض يُضاف لصندوق كل مشترك حسب نسبة سحبه.<br>' +
-    '٦. فرق التقريب والمبالغ الزائدة عند الدفع تُضاف لصندوق صاحبها.</div></div>';
-}
-
-/* ================= النافذة ================= */
-function modal(title, body) {
-  $('#modalRoot').innerHTML = '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="head"><span>' + title + '</span><button class="sm" onclick="closeModal()">✕</button></div>' + body + '</div></div>';
-}
-function closeModal() { $('#modalRoot').innerHTML = ''; if (tab === 'history') renderHistory(); }
-
-go('bill');
+render();
 </script>
 </body>
 </html>
