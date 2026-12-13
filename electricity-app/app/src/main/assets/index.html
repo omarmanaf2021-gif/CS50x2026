@@ -163,7 +163,7 @@
   <header>
     <div class="logo"><svg viewBox="0 0 24 24" fill="#111"><path d="M13.5 1.5 3.8 13.6h6.6L9 22.5l10.2-12.6h-6.7z"/></svg></div>
     <h1>كهرباء المشتركين</h1>
-    <button onclick="changePin()">🔑</button>
+    <button onclick="settings()">⚙️</button>
     <button onclick="lockNow()">🔒</button>
   </header>
   <main id="view"></main>
@@ -177,6 +177,7 @@ var st = JSON.parse(localStorage.getItem(KEY) || 'null') || { price: '', people:
 if (!st.people.length) { try { var old = JSON.parse(localStorage.getItem('kahraba-v1'));
   if (old && old.people) { st.people = old.people.filter(function (p) { return p.active !== false; }).map(function (p) { return { name: p.name, fund: p.fund || 0 }; });
     if (old.settings && old.settings.price) st.price = old.settings.price; } } catch (e) {} }
+if (!st.v5) { st.v5 = true; st.input = null; if (!st.unit) st.unit = 0.1; }
 var input = st.input || { main: '', use: {} };
 var result = null, view = 'main';
 var COLORS = ['#ffd60a', '#4cc9f0', '#2ee59d', '#ff9f1c', '#c77dff', '#ff4d6d', '#90e0ef', '#f72585'];
@@ -296,34 +297,73 @@ function doWipe() {
 /* ================= الشاشة الرئيسية ================= */
 function render() { (view === 'main' ? renderMain : view === 'result' ? renderResult : renderHistory)(); window.scrollTo(0, 0); }
 
-function renderMain() {
-  var h = '<div class="card" style="--d:0"><div class="title"><span class="em">⚙️</span>بيانات الفاتورة</div><div class="two">' +
-    '<div><div class="lbl">سعر الكيلو (شيكل)</div><input id="price" inputmode="decimal" value="' + esc(st.price) + '" placeholder="0.6"></div>' +
-    '<div><div class="lbl">الساعة الرئيسية (كيلو)</div><input id="main" inputmode="decimal" value="' + esc(input.main) + '" placeholder="0"></div>' +
-    '</div></div>';
+var UNITS = [[0.001, '1 واط'], [0.01, '10 واط'], [0.1, '100 واط'], [1, '1 كيلو واط'], [10, '10 كيلو واط']];
+function unit() { return st.unit || 0.1; }
+function unitName() { var u = UNITS.find(function (x) { return x[0] === unit(); }); return u ? u[1] : '100 واط'; }
+function has(v) { return v !== undefined && v !== null && v !== ''; }
+// نص الفرق بين القراءتين
+function diffText(prev, cur) {
+  if (!has(prev)) return '<span style="color:var(--r)">اضغط لتسجيل القراءة السابقة</span>';
+  var c = num(cur);
+  if (!has(cur) || isNaN(c)) return 'السابقة: <b>' + prev + '</b>';
+  if (c < prev) return '<span style="color:var(--r)">الجديدة أقل من السابقة (' + prev + ')</span>';
+  var d = k(c - prev);
+  return 'السابقة ' + prev + ' · السحب <b style="color:var(--y)">' + d + '</b> = ' + k(d * unit()) + ' كيلو';
+}
 
-  h += '<div class="card" style="--d:1"><div class="title"><span class="em">👥</span>كم سحب كل مشترك (كيلو)</div>';
-  if (!st.people.length) h += '<div class="empty">أضف أسماء المشتركين 👇</div>';
+function renderMain() {
+  var h = '<div class="card" style="--d:0"><div class="title"><span class="em">⚙️</span>بيانات الفاتورة' +
+    '<span class="chip" style="margin-right:auto;font-size:12px" onclick="settings()">الوحدة: ' + unitName() + '</span></div><div class="two">' +
+    '<div><div class="lbl">سعر الكيلو واط (شيكل)</div><input id="price" inputmode="decimal" value="' + esc(st.price) + '" placeholder="0.6"></div>' +
+    '<div><div class="lbl">الرئيسية: القراءة الجديدة</div><input id="main" inputmode="decimal" value="' + esc(input.main) + '" placeholder="' + (has(st.mainReading) ? st.mainReading : '0') + '"></div>' +
+    '</div><div class="lbl" id="mainDiff" style="margin-top:8px;cursor:pointer" onclick="editMain()"></div></div>';
+
+  h += '<div class="card" style="--d:1"><div class="title"><span class="em">👥</span>القراءة الجديدة لكل مشترك</div>';
+  if (!st.people.length) h += '<div class="empty">أضف المشتركين مع قراءة ساعاتهم الحالية 👇</div>';
   st.people.forEach(function (p, i) {
-    h += '<div class="p" style="--d:' + i + '">' + av(p.name, i) + '<div class="name">' + esc(p.name) + '</div>' +
-      '<input inputmode="decimal" data-i="' + i + '" value="' + esc(input.use[p.name] || '') + '" placeholder="0">' +
+    h += '<div class="p" style="--d:' + i + '">' + av(p.name, i) +
+      '<div class="name" onclick="editPerson(' + i + ')" style="cursor:pointer">' + esc(p.name) + '<div class="lbl" id="d' + i + '" style="margin:0;white-space:normal;font-size:12px"></div></div>' +
+      '<input inputmode="decimal" data-i="' + i + '" value="' + esc(input.use[p.name] || '') + '" placeholder="' + (has(p.reading) ? p.reading : 'الجديدة') + '">' +
       '<button class="x" onclick="del(' + i + ')">✕</button></div>';
   });
-  h += '<div class="add"><input id="newName" placeholder="اسم مشترك جديد"><button onclick="addP()">+</button></div></div>';
+  h += '<div class="lbl" style="margin-top:12px">➕ مشترك جديد</div><div class="add" style="margin-top:0"><input id="newName" placeholder="الاسم">' +
+    '<input id="newRead" inputmode="decimal" placeholder="قراءة ساعته" style="width:120px;flex-shrink:0"><button onclick="addP()">+</button></div></div>';
   h += '<button class="btn go" onclick="calc(this)">⚡ احسب</button>';
   h += fundCard(2);
   h += '<button class="btn link" onclick="view=\'history\';render()">📁 الفواتير المحفوظة (' + st.history.length + ')</button>';
   $('#view').innerHTML = h;
 
   $('#price').oninput = function () { st.price = this.value; save(); };
-  $('#main').oninput = function () { input.main = this.value; save(); };
+  $('#main').oninput = function () { input.main = this.value; save(); diffs(); };
   document.querySelectorAll('[data-i]').forEach(function (el) {
-    el.oninput = function () { input.use[st.people[+el.dataset.i].name] = el.value; save(); };
+    el.oninput = function () { input.use[st.people[+el.dataset.i].name] = el.value; save(); diffs(); };
   });
-  $('#newName').onkeydown = function (e) { if (e.key === 'Enter') addP(); };
+  $('#newRead').onkeydown = $('#newName').onkeydown = function (e) { if (e.key === 'Enter') addP(); };
+  diffs();
   countUp($('#view'));
   setTimeout(function () { document.querySelectorAll('.meter i').forEach(function (b) { b.style.width = b.dataset.w + '%'; }); }, 150);
 }
+function diffs() {
+  $('#mainDiff').innerHTML = '🔌 ' + diffText(st.mainReading, input.main);
+  st.people.forEach(function (p, i) { $('#d' + i).innerHTML = diffText(p.reading, input.use[p.name]); });
+}
+function editMain() {
+  modal('<h3>🔌 الساعة الرئيسية</h3><div class="lbl">القراءة السابقة (آخر قراءة محفوظة)</div><input id="mr" inputmode="decimal" value="' + (has(st.mainReading) ? st.mainReading : '') + '">' +
+    '<div class="two" style="margin-top:14px"><div><button class="btn save" id="ms">حفظ</button></div><div><button class="btn share" onclick="closeModal()">إلغاء</button></div></div>');
+  $('#ms').onclick = function () { var n = num($('#mr').value); if (isNaN(n) || n < 0) return toast('رقم غير صحيح');
+    st.mainReading = n; save(); closeModal(); renderMain(); };
+}
+function settings() {
+  var h = '<h3>⚙️ الإعدادات</h3><div class="lbl">وحدة عدّاد الساعة (كل رقم في القراءة يساوي)</div><div class="units">';
+  UNITS.forEach(function (u) {
+    h += '<button class="btn ' + (u[0] === unit() ? 'save' : 'share') + '" style="padding:10px;font-size:16px;margin-bottom:6px" onclick="setUnit(' + u[0] + ')">' + u[1] + '</button>';
+  });
+  h += '</div><button class="btn share" style="margin-top:10px;font-size:16px" onclick="closeModal();editMain()">🔌 تعديل قراءة الساعة الرئيسية</button>' +
+    '<button class="btn share" style="margin-top:8px;font-size:16px" onclick="closeModal();changePin()">🔑 تغيير كلمة السر</button>' +
+    '<button class="btn link" onclick="closeModal()">إغلاق</button>';
+  modal(h);
+}
+function setUnit(u) { st.unit = u; save(); toast('الوحدة: ' + unitName()); settings(); renderMain(); }
 function fundCard(d) {
   if (!st.people.length) return '';
   var tot = st.people.reduce(function (a, p) { return a + (p.fund || 0); }, 0);
@@ -336,18 +376,29 @@ function fundCard(d) {
   });
   return h + '</div>';
 }
-function editFund(i) {
+function editFund(i) { editPerson(i); }
+function editPerson(i) {
   var p = st.people[i];
-  modal('<h3>💰 رصيد ' + esc(p.name) + '</h3><div class="lbl">الرصيد في صندوق الفائض (شيكل)</div><input id="fv" inputmode="decimal" value="' + (p.fund || 0) + '">' +
-    '<div class="two" style="margin-top:14px"><div><button class="btn save" id="fs">حفظ</button></div><div><button class="btn share" onclick="closeModal()">إلغاء</button></div></div>');
-  $('#fs').onclick = function () { var n = num($('#fv').value); if (isNaN(n)) return toast('رقم غير صحيح');
-    p.fund = Math.round(n * 100) / 100; save(); closeModal(); renderMain(); };
+  modal('<h3>✎ ' + esc(p.name) + '</h3><div class="lbl">الاسم</div><input id="en" value="' + esc(p.name) + '">' +
+    '<div class="lbl" style="margin-top:10px">آخر قراءة لساعته</div><input id="er" inputmode="decimal" value="' + (has(p.reading) ? p.reading : '') + '">' +
+    '<div class="lbl" style="margin-top:10px">رصيده في صندوق الفائض (شيكل)</div><input id="ef" inputmode="decimal" value="' + (p.fund || 0) + '">' +
+    '<div class="two" style="margin-top:14px"><div><button class="btn save" id="es">حفظ</button></div><div><button class="btn share" onclick="closeModal()">إلغاء</button></div></div>');
+  $('#es').onclick = function () {
+    var n = $('#en').value.trim(), r = num($('#er').value), f = num($('#ef').value);
+    if (!n) return toast('أدخل الاسم');
+    if (isNaN(r) || r < 0) return toast('القراءة غير صحيحة');
+    if (isNaN(f)) return toast('الرصيد غير صحيح');
+    if (n !== p.name) { if (st.people.some(function (x) { return x !== p && x.name === n; })) return toast('الاسم موجود');
+      input.use[n] = input.use[p.name]; delete input.use[p.name]; p.name = n; }
+    p.reading = r; p.fund = Math.round(f * 100) / 100; save(); closeModal(); renderMain();
+  };
 }
 function addP() {
-  var n = $('#newName').value.trim();
-  if (!n) return;
+  var n = $('#newName').value.trim(), r = num($('#newRead').value);
+  if (!n) return toast('أدخل الاسم');
+  if (isNaN(r) || r < 0) return toast('أدخل قراءة ساعته الحالية');
   if (st.people.some(function (p) { return p.name === n; })) return toast('الاسم موجود');
-  st.people.push({ name: n, fund: 0 }); save(); renderMain(); $('#newName').focus();
+  st.people.push({ name: n, fund: 0, reading: r }); save(); renderMain(); $('#newName').focus();
 }
 function del(i) {
   var p = st.people[i];
@@ -356,18 +407,22 @@ function del(i) {
     '<div><button class="btn share" onclick="closeModal()">إلغاء</button></div></div>');
 }
 function calc(btn) {
-  var price = num(st.price), main = num(input.main);
+  var price = num(st.price), mc = num(input.main), u = unit();
   if (!(price > 0)) return toast('أدخل سعر الكيلو');
-  if (!(main >= 0)) return toast('أدخل قراءة الساعة الرئيسية');
+  if (!has(st.mainReading)) { toast('سجّل القراءة السابقة للساعة الرئيسية'); return editMain(); }
+  if (isNaN(mc) || mc < st.mainReading) return toast('راجع قراءة الساعة الرئيسية الجديدة');
   if (!st.people.length) return toast('أضف المشتركين');
-  var people = [];
+  var people = [], reads = [];
   for (var i = 0; i < st.people.length; i++) {
-    var p = st.people[i], u = num(input.use[p.name] || 0);
-    if (isNaN(u) || u < 0) return toast('راجع رقم ' + p.name);
-    people.push({ id: i, name: p.name, kwh: u, fund: p.fund || 0 });
+    var p = st.people[i], c = num(input.use[p.name]);
+    if (!has(p.reading)) { toast('سجّل القراءة السابقة لـ ' + p.name); return editPerson(i); }
+    if (isNaN(c) || c < p.reading) return toast('راجع القراءة الجديدة لـ ' + p.name);
+    reads.push({ prev: p.reading, cur: c });
+    people.push({ id: i, name: p.name, kwh: (c - p.reading) * u, fund: p.fund || 0 });
   }
   // جبر كسور كل فرد إلى 1 شيكل، والفرق يذهب لصندوقه
-  result = calcBill({ price: price, mainKwh: main, rounding: 1, people: people });
+  result = calcBill({ price: price, mainKwh: (mc - st.mainReading) * u, rounding: 1, people: people });
+  result.reads = reads; result.mainPrev = st.mainReading; result.mainCur = mc; result.unit = u;
   sparks(btn); buzz(25);
   setTimeout(function () { view = 'result'; render(); }, 250);
 }
@@ -381,7 +436,8 @@ function renderResult() {
   h += '<div class="card" style="--d:1"><div class="title"><span class="em">🧾</span>المبلغ على كل مشترك</div>';
   c.rows.forEach(function (r, i) {
     h += '<div class="res" style="--d:' + i + '"><div class="top">' + av(r.name, i) + '<span class="n">' + esc(r.name) + '</span><span class="amt" data-count="' + r.due + '">0</span></div>' +
-      '<div class="det"><span class="tag">' + k(r.kwh) + ' كيلو = ' + m(r.base) + '</span>' +
+      '<div class="det">' + (c.reads ? '<span class="tag">📟 ' + c.reads[i].prev + ' ← ' + c.reads[i].cur + '</span>' : '') +
+      '<span class="tag">' + k(r.kwh) + ' كيلو = ' + m(r.base) + '</span>' +
       (r.lossCost ? '<span class="tag r">فاقد +' + m(r.lossCost) + '</span>' : '') +
       (r.fromFund ? '<span class="tag g">من صندوقه −' + m(r.fromFund) + '</span>' : '') +
       (r.roundAdd ? '<span class="tag y">جبر الكسر +' + m(r.roundAdd) + ' للصندوق</span>' : '') +
@@ -407,11 +463,13 @@ function noteText(c) {
 }
 function text(c) {
   var s = '⚡ فاتورة الكهرباء ' + new Date().toLocaleDateString('ar') + '\nسعر الكيلو: ' + c.price + ' ₪\n\n';
-  c.rows.forEach(function (r) { s += '👤 ' + r.name + ': ' + m(r.due) + '  (' + k(r.kwh) + ' كيلو)  💰 صندوقه ' + m(r.fundAfter) + '\n'; });
+  c.rows.forEach(function (r, i) { s += '👤 ' + r.name + ': ' + m(r.due) + '  (' + k(r.kwh) + ' كيلو' + (c.reads ? ' · العداد ' + c.reads[i].prev + ' ← ' + c.reads[i].cur : '') + ')  💰 صندوقه ' + m(r.fundAfter) + '\n'; });
   return s + '\nالمجموع: ' + m(c.totals.due) + '\n' + noteText(c).replace(/<br>/g, '\n').replace(/<\/?b>/g, '');
 }
 function saveBill(btn) {
-  result.rows.forEach(function (r) { var p = st.people.find(function (x) { return x.name === r.name; }); if (p) p.fund = r.fundAfter; });
+  result.rows.forEach(function (r, i) { var p = st.people.find(function (x) { return x.name === r.name; });
+    if (p) { p.fund = r.fundAfter; if (result.reads) p.reading = result.reads[i].cur; } });
+  if (has(result.mainCur)) st.mainReading = result.mainCur;
   st.history.unshift({ date: new Date().toISOString(), calc: result });
   input = { main: '', use: {} }; save(); result = null;
   sparks(btn); buzz(30); toast('تم الحفظ ✔');
