@@ -1,21 +1,25 @@
 plugins { id 'com.android.application' }
 
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+
 android {
     namespace 'com.kahraba.app'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.kahraba.app'
+        applicationId 'com.kahrabati.meter'
         minSdk 26
         targetSdk 34
         versionCode 1
-        versionName '1.0'
+        versionName '1.1'
     }
     signingConfigs {
         release {
-            storeFile file('../kahraba-release.keystore')
-            storePassword 'kahraba123'
-            keyAlias 'kahraba'
-            keyPassword 'kahraba123'
+            storeFile rootProject.file(ksProps['storeFile'])
+            storePassword ksProps['storePassword']
+            keyAlias ksProps['keyAlias']
+            keyPassword ksProps['keyPassword']
         }
     }
     buildTypes {
