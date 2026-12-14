@@ -94,10 +94,15 @@ table.obs tr.hl td{background:#fff8d6;transition:background .6s}
 .steps li{counter-increment:s;position:relative;padding:4px 40px 4px 0;margin:4px 0}
 .steps li::before{content:counter(s);position:absolute;right:0;top:4px;width:28px;height:28px;border-radius:50%;background:var(--ice);color:var(--blue);
   font-weight:800;display:grid;place-items:center;border:1px solid var(--line)}
-.formula{display:flex;align-items:center;justify-content:center;gap:14px;font-size:24px;font-weight:800;color:var(--deep);
-  background:linear-gradient(180deg,#eef6ff,#dcebff);border-radius:16px;padding:12px;margin:10px 0}
-.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25}
-.frac span:first-child{border-bottom:3px solid var(--deep);padding:0 8px}
+.formula{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--deep);
+  background:linear-gradient(180deg,#eef6ff,#dcebff);border:1px solid var(--line);border-radius:16px;padding:14px 12px;margin:10px 0}
+.formula .eq{display:inline-flex;align-items:center;gap:14px;white-space:nowrap;font-size:30px;font-weight:800;line-height:1}
+.formula .op{color:var(--blue)}
+.frac{display:inline-flex;flex-direction:column;align-items:stretch}
+.frac>span{display:flex;justify-content:center;padding:6px 12px}
+.frac>span:first-child{border-bottom:3px solid var(--deep)}
+.fx{gap:3px}.fx i{font-style:normal}.fx i:first-child{color:var(--blue)}
+.formula .legend{font-size:14px;color:var(--muted);text-align:center}
 input[type=range]{width:100%;accent-color:var(--blue)}
 input[type=number]{width:110px;padding:8px;border-radius:10px;border:1px solid #b8cdea;font-size:17px;font-family:inherit;text-align:center}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
@@ -120,7 +125,14 @@ input[type=number]{width:110px;padding:8px;border-radius:10px;border:1px solid #
 .dmm .knob{width:70px;height:70px;margin:12px auto 4px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3fb35f,#17642f);border:4px solid #0e3e1d;position:relative}
 .dmm .knob::after{content:"";position:absolute;left:50%;top:6px;width:6px;height:26px;margin-left:-3px;background:#eee;border-radius:3px}
 .dmm .lbl{color:#fff;font-size:12px;text-align:center;font-weight:700}
-.hyp label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:12px;margin:3px;cursor:pointer}
+.hyp label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);padding:6px 14px;border-radius:12px;margin:3px;cursor:pointer;font-weight:700;transition:.3s}
+.hyp.done label.right{background:#dcfce7;border-color:#22c55e;color:#166534}
+.hyp.done label.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.hyp.done label.right::after{content:" ✔"}.hyp.done label.wrong::after{content:" ✘"}
+.legend1{list-style:none;padding:0;margin:8px 0 0;font-size:15px;color:var(--muted)}
+.legend1 li{display:flex;align-items:center;gap:8px;margin:3px 0}
+.dot{flex:0 0 auto;width:16px;height:16px;border-radius:50%;display:inline-block;box-shadow:inset -2px -2px 4px rgba(0,0,0,.3)}
+.dash{flex:0 0 16px;height:18px;display:flex;justify-content:center}.dash::before{content:"";border-left:2px dashed #4f6a92}
 .safe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .sc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;transition:.3s}
 .sc .b{display:flex;gap:6px}
@@ -210,7 +222,12 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:20px}
  <div class="grid2">
   <div>
    <div class="bench"><canvas id="c1"></canvas></div>
-   <div class="figcap">🔍 مشهد مكبّر داخل سلك نحاسي · 🟠 أيونات موجبة (ذرات مادة الموصل) · 🔵 إلكترونات حرّة · الخط المتقطع = مقطع الموصل</div>
+   <ul class="legend1">
+    <li>🔍 مشهد مكبّر داخل سلك نحاسي</li>
+    <li><span class="dot" style="background:#f39c12"></span> الكرة البرتقالية: أيونات موجبة (ذرات مادة الموصل)</li>
+    <li><span class="dot" style="background:#1e88e5"></span> الكرة الزرقاء: إلكترونات سالبة</li>
+    <li><span class="dash"></span> الخط المتقطع = مقطع الموصل</li>
+   </ul>
   </div>
   <div class="panel">
    <h4>لوحة التحكم</h4>
@@ -235,7 +252,10 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:20px}
 <section class="card" id="exp2">
  <div class="sec-h"><div class="num">٢</div><h2>شدة التيار الكهربائي</h2></div>
  <p class="lead">يُعبَّر عن كمية الشحنة التي تمر في مقطع موصل كل ثانية بـ<b>شدة التيار الكهربائي Current</b>، ويُرمز لها بالرمز (ت)، وتُقاس بوحدة <b>الأمبير</b> تكريماً للفيزيائي الفرنسي أندريه أمبير.</p>
- <div class="formula">ت = <span class="frac"><span>Δ ش</span><span>Δ ز</span></span><span class="mini" style="font-weight:500">ش: الشحنة بالكولوم · ز: الزمن بالثانية</span></div>
+ <div class="formula">
+  <div class="eq"><span>ت</span><span class="op">=</span><span class="frac"><span class="fx"><i>Δ</i><i>ش</i></span><span class="fx"><i>Δ</i><i>ز</i></span></span></div>
+  <div class="legend">ت: شدة التيار بالأمبير · ش: الشحنة بالكولوم · ز: الزمن بالثانية</div>
+ </div>
  <div class="grid2">
   <div class="panel">
    <h4>🧮 حاسبة شدة التيار</h4>
@@ -267,9 +287,10 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:20px}
  <p class="lead"><b>سؤال:</b> هل تختلف شدة التيار المتدفق خلال الدارة الكهربائية في نقاطٍ مختلفة من الدارة؟</p>
  <div class="panel hyp" style="margin-bottom:14px">
   <h4>💭 الفرضية: شدة التيار في النقاط (ب)، (ج)، (د) مقارنةً بالنقطة (أ) بعد إغلاق الدارة ستكون:</h4>
-  <label><input type="radio" name="hyp3" value="more"> أعلى</label>
-  <label><input type="radio" name="hyp3" value="less"> أقل</label>
-  <label><input type="radio" name="hyp3" value="eq"> مساوية</label>
+  <label class="wrong"><input type="radio" name="hyp3" value="more"> أعلى</label>
+  <label class="wrong"><input type="radio" name="hyp3" value="less"> أقل</label>
+  <label class="right"><input type="radio" name="hyp3" value="eq"> مساوية</label>
+  <div class="msg" id="hypmsg"></div>
  </div>
  <div class="grid2">
   <div>
@@ -892,6 +913,8 @@ function miniMeter(svg,letter){
   $("#qreset").onclick=render;render();
 })();
 
+$$('input[name=hyp3]').forEach(r=>r.addEventListener('change',()=>{$('.hyp').classList.add('done');
+  $('#hypmsg').innerHTML=r.value==='eq'?'<span style="color:var(--ok)">✔ فرضية صحيحة: شدة التيار متساوية في جميع نقاط الدارة البسيطة. تحقّق منها بالتجربة!</span>':'<span style="color:var(--bad)">✘ فرضية غير صحيحة: الإجابة الصحيحة «مساوية». أجرِ التجربة لترى السبب.</span>'}));
 /* ================= misc: confetti, reveal, nav, lightbox ================= */
 function confetti(n){const cols=["#1e88e5","#42a5f5","#ffc83d","#22c55e","#ffffff","#0a2a66"];
   for(let i=0;i<n;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];
