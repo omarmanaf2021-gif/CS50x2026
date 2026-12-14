@@ -14,7 +14,7 @@
   --card:rgba(255,255,255,.97);--txt:#0d2350;--muted:#4a6390;--r:20px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
+html{scroll-padding-top:70px}
 body{margin:0;font-family:'Cairo',system-ui,sans-serif;color:var(--txt);line-height:1.8;
   background:radial-gradient(1200px 600px at 80% -10%,#1d6fe0 0,transparent 60%),
              radial-gradient(900px 500px at 0% 30%,#0d47a1 0,transparent 60%),
@@ -51,7 +51,7 @@ body{margin:0;font-family:'Cairo',system-ui,sans-serif;color:var(--txt);line-hei
 .chips a:hover{background:#1e88e5}
 /* ---------- sections ---------- */
 main{max-width:1180px;margin:auto;padding:10px 14px 60px}
-section.exp{margin-top:34px;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}
+section.exp{margin-top:34px;opacity:0;transition:opacity .8s}
 section.exp.vis{opacity:1;transform:none}
 .shead{display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:12px}
 .shead .num{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:1.4rem;
@@ -192,7 +192,7 @@ footer{color:#9ccfff;text-align:center;font-size:.85rem;padding:20px 10px 40px}
   <div class="shead"><div class="num">١</div><h2>تجربة القلم المكسور<small>مفهوم انكسار الضوء — تأمّل الشكل (١)</small></h2></div>
   <div class="card grid2">
     <div>
-      <div class="stage"><canvas id="cv1" data-w="800" data-h="600"></canvas><div class="hint">اسحب القلم لتغيير ميله</div></div>
+      <div class="stage"><canvas id="cv1" data-w="800" data-h="600"></canvas></div>
       <div class="controls">
         <button class="btn" id="pour">💧 صبّ الماء</button>
         <button class="btn alt" id="drain">إفراغ الكأس</button>
@@ -219,7 +219,7 @@ footer{color:#9ccfff;text-align:center;font-size:.85rem;padding:20px 10px 40px}
   <div class="shead"><div class="num">٢</div><h2>العمود المقام وزاويتا السقوط والانكسار<small>قانونا انكسار الضوء — الشكل (٢)</small></h2></div>
   <div class="card grid2">
     <div>
-      <div class="stage"><canvas id="cv2" data-w="800" data-h="560"></canvas><div class="hint">اسحب جهاز الليزر حول نقطة السقوط</div></div>
+      <div class="stage"><canvas id="cv2" data-w="800" data-h="560"></canvas></div>
       <div class="controls">
         <label class="range">زاوية السقوط (هـ) <input type="range" id="ang2" min="0" max="85" value="40"><output id="ang2O"></output></label>
       </div>
@@ -942,12 +942,32 @@ function medium(c,n,x,y,w,h,t,flip){
 $$('[data-reveal]').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.reveal); el.classList.toggle('show');});
 const io=new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.08});
 $$('section.exp').forEach(x=>io.observe(x));
-const links=$$('#nav a');
-window.addEventListener('scroll',()=>{
+const links=$$('#nav a'), nav=$('#nav'), bar=$('.topbar');
+let navLock=0, curId=null;
+function setActive(id){
+  if(id===curId) return; curId=id;
+  links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+  const a=links.find(x=>x.getAttribute('href')==='#'+id);
+  if(a){const ar=a.getBoundingClientRect(), nr=nav.getBoundingClientRect();
+    nav.scrollBy({left:(ar.left+ar.width/2)-(nr.left+nr.width/2),behavior:'smooth'});}
+}
+function goTo(id){
+  const el=document.getElementById(id); if(!el) return;
+  $$('section.exp').forEach(x=>x.classList.add('vis'));
+  const y=el.getBoundingClientRect().top+window.scrollY-bar.offsetHeight-8;
+  navLock=performance.now()+1200; setActive(id);
+  window.scrollTo({top:y,behavior:'smooth'});
+}
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href').slice(1); if(!document.getElementById(id))return; e.preventDefault(); goTo(id);}));
+function onScroll(){
   const h=document.documentElement; $('#prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-  let cur=null; $$('section.exp').forEach(sec=>{if(sec.getBoundingClientRect().top<140)cur=sec.id;});
-  links.forEach(a=>{const on=a.getAttribute('href')==='#'+cur; if(on&&!a.classList.contains('on'))a.scrollIntoView({inline:'center',block:'nearest'}); a.classList.toggle('on',on);});
-},{passive:true});
+  if(performance.now()<navLock) return;
+  let cur=null; const lim=bar.offsetHeight+120;
+  $$('section.exp').forEach(sec=>{if(sec.getBoundingClientRect().top<lim)cur=sec.id;});
+  if(window.innerHeight+window.scrollY>=h.scrollHeight-4) cur='e8';
+  setActive(cur);
+}
+window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
 
 /* ================= quiz ================= */
 const QZ=[
