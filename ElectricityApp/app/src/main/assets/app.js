@@ -1,4 +1,4 @@
-/* كهربتي – تطبيق تنظيم اشتراك الكهرباء */
+/* تقسيم سحب المشتركين – إعداد: عمر مناف الأسطل */
 (function () {
   'use strict';
   var KEY = 'kahraba_v1';
@@ -148,7 +148,7 @@
     for (var i = 0; i < 18; i++) sparks += '<i class="spark" style="left:' + (Math.random() * 100) + '%;bottom:' + (Math.random() * 30) + '%;animation-delay:' + (Math.random() * 3) + 's;animation-duration:' + (2 + Math.random() * 3) + 's"></i>';
     $app.innerHTML = '<div class="splash" id="spl">' + sparks +
       '<div class="bolt"><div class="ring"></div><div class="ring"></div>' + BOLT_SVG + '</div>' +
-      '<div class="brand">كهربتي</div><div class="sub">نظّم اشتراك الكهرباء بذكاء وعدل ⚡</div></div>';
+      '<div class="brand">تقسيم سحب<br>المشتركين</div><div class="sub">نظّم اشتراك الكهرباء بذكاء وعدل ⚡</div><div class="credit splash-credit">إعداد: <b>عمر مناف الأسطل</b></div></div>';
     var done = false;
     function next() { if (done) return; done = true; start(); }
     document.getElementById('spl').onclick = next;
@@ -222,8 +222,8 @@
     if (step === 1) {
       $app.innerHTML = '<div class="screen"><div class="scroll stagger" style="padding-bottom:30px">' + stepsBar(1) +
         '<div style="text-align:center;margin:10px 0 20px"><div class="bolt" style="width:110px;height:110px;margin:auto">' + BOLT_SVG + '</div>' +
-        '<h1 style="font-size:30px;font-weight:900;margin-top:10px">أهلاً بك في <span style="color:var(--y)">كهربتي</span></h1>' +
-        '<p style="color:var(--t2)">كل ما تحتاجه لإدارة اشتراك الكهرباء</p></div>' +
+        '<h1 style="font-size:30px;font-weight:900;margin-top:10px">أهلاً بك في <span style="color:var(--y)">تقسيم سحب المشتركين</span></h1>' +
+        '<p style="color:var(--t2)">كل ما تحتاجه لإدارة اشتراك الكهرباء</p><div class="credit">إعداد: <b>عمر مناف الأسطل</b></div></div>' +
         feat('🔌', 'ساعات متسلسلة', 'الأول ← الثاني ← الثالث ← … ويحسب سحب كل واحد تلقائياً') +
         feat('🧮', 'حساب تلقائي', 'تدخل القراءة الجديدة فقط والتطبيق يحسب الفرق ويحفظها للفاتورة الجاية') +
         feat('🪙', 'صندوق الفائض', 'جبر الكسور لأقرب شيكل والزيادة تُحفظ في رصيد كل مشترك') +
@@ -278,7 +278,8 @@
         '<div class="sumrow"><span>مجموع السحب</span><b>' + kwh(billTotal(last)) + '</b></div></div>';
     }
     if (!S.subs.length) body += '<div class="empty"><div class="e">🔌</div>ابدأ بإضافة المشتركين<br><button class="btn btn-g btn-sm" data-go="subs" style="margin:14px auto 0">إضافة مشترك</button></div>';
-    return shell('home', 'كهرب<span>تي</span> ⚡', 'أهلاً بك 👋', body, '<button class="icbtn" id="gear">' + ic('gear') + '</button>');
+    body += '<div class="credit">إعداد: <b>عمر مناف الأسطل</b></div>';
+    return shell('home', 'تقسيم <span>سحب المشتركين</span>', 'إعداد: عمر مناف الأسطل', body, '<button class="icbtn" id="gear">' + ic('gear') + '</button>');
   };
   A.home = function () {
     document.getElementById('gear').onclick = function () { go('settings'); };
@@ -527,7 +528,7 @@
       '<div class="card"><div class="title" style="margin-top:0">💾 النسخ الاحتياطي</div>' +
       '<div class="row"><button class="btn btn-c btn-sm" id="exp">تصدير</button><button class="btn btn-g btn-sm" id="imp">استيراد</button></div></div>' +
       '<button class="btn btn-r" id="rst">حذف جميع البيانات</button>' +
-      '<p style="text-align:center;color:var(--t2);font-size:12px;margin-top:18px">كهربتي v2.0 ⚡</p>';
+      '<div class="credit">إعداد: <b>عمر مناف الأسطل</b></div><p style="text-align:center;color:var(--t2);font-size:12px;margin-top:6px">تقسيم سحب المشتركين v3.0 ⚡</p>';
     return shell('home', 'الإعدادات', '', body, '<button class="icbtn" data-go="home">' + ic('back') + '</button>');
   };
   A.settings = function () {
