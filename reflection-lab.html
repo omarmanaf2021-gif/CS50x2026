@@ -14,7 +14,7 @@
   --card:#ffffff;--r:20px;--shadow:0 10px 30px rgba(6,26,64,.12),0 2px 6px rgba(6,26,64,.08);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{margin:0;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:#eef5ff;line-height:1.75;font-size:16px}
 img{max-width:100%;display:block}
 button{font-family:inherit}
@@ -28,7 +28,7 @@ button{font-family:inherit}
 @keyframes pulse{50%{box-shadow:0 0 3px 1px rgba(255,40,40,.5)}}
 .nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
 .nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;color:#cfe2ff;text-decoration:none;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);transition:.25s}
+.nav a{flex:none;cursor:pointer;user-select:none;color:#cfe2ff;text-decoration:none;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);transition:.25s}
 .nav a.on,.nav a:hover{background:var(--sky);color:#fff;border-color:var(--sky)}
 .progress{height:3px;background:linear-gradient(90deg,#ff3b3b,#3fa2ff);width:0;transition:width .15s}
 
@@ -57,7 +57,13 @@ button{font-family:inherit}
 .toc span{font-weight:800;font-size:14px}
 
 /* ---------- sections ---------- */
-section.exp{padding:34px 0 10px;scroll-margin-top:56px}
+section.exp{padding:24px 0 10px}
+.page{display:none}.page.active{display:block;animation:pageIn .35s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:22px 0 6px}
+.pager .btn{flex:1;max-width:48%;font-size:14px;padding:10px 12px;min-width:0}
+.pager .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager .sp{flex:1;max-width:48%}
 .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .num{flex:none;width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#1f7cff,#0a3d9e);color:#fff;font-weight:900;font-size:22px;display:grid;place-items:center;box-shadow:0 8px 18px rgba(21,101,216,.35)}
 .sec-head h2{margin:0;font-size:clamp(20px,3.6vw,28px);line-height:1.35;color:var(--deep)}
@@ -187,7 +193,7 @@ footer b{color:#fff}
   <div class="progress" id="prog"></div>
 </div>
 
-<header class="hero" id="intro">
+<header class="hero page" id="intro">
   <canvas id="heroCv"></canvas>
   <div class="wrap">
     <span class="chip">⚡ العلوم والحياة · الدرس (١٤)</span>
@@ -210,7 +216,7 @@ footer b{color:#fff}
 <main class="wrap">
 
 <!-- ===================== 1 ===================== -->
-<section class="exp" id="e1">
+<section class="exp page" id="e1">
   <div class="sec-head"><div class="num">١</div><div><small>شكل (١): انعكاس الضوء عن السطوح المختلفة</small><h2>الانعكاس المنتظم وغير المنتظم</h2></div></div>
   <div class="card">
     <p style="margin-top:0">تعرّفت سابقًا إلى مفهوم <b>انعكاس الضوء</b> وهو ارتداده عن السطح العاكس. معظم السطوح خشنة تحتوي على نقاط (نتوءات) <b>تبعثر الضوء بشكل عشوائي</b>، إلّا أنّ بعضها يكون أملس ومصقولًا كالمرايا والسطوح الفلزية <b>فتعكس الضوء بشكل منتظم</b>.</p>
@@ -239,7 +245,7 @@ footer b{color:#fff}
 </section>
 
 <!-- ===================== 2 ===================== -->
-<section class="exp" id="e2">
+<section class="exp page" id="e2">
   <div class="sec-head"><div class="num">٢</div><div><small>شكل (٢): انعكاس شعاع ضوئي عن سطح مرآة مستوية</small><h2>مصطلحات الانعكاس – ركّب الشكل بنفسك</h2></div></div>
   <div class="grid2">
     <div class="card game">
@@ -265,7 +271,7 @@ footer b{color:#fff}
 </section>
 
 <!-- ===================== 3 ===================== -->
-<section class="exp" id="e3">
+<section class="exp page" id="e3">
   <div class="sec-head"><div class="num">٣</div><div><small>نشاط (٢) من الرزمة</small><h2>قانون انعكاس الضّوء – مختبر الليزر</h2></div></div>
   <div class="card">
     <div class="qbox" style="margin-top:0"><b>سؤال:</b> ما العلاقة بين زاوية السقوط وزاوية الانعكاس؟</div>
@@ -331,7 +337,7 @@ footer b{color:#fff}
 </section>
 
 <!-- ===================== 4 ===================== -->
-<section class="exp" id="e4">
+<section class="exp page" id="e4">
   <div class="sec-head"><div class="num">٤</div><div><small>ملاحظة النشاط (٢): استخدام الدبابيس بدلًا من قلم الليزر</small><h2>تتبّع الأشعة بطريقة الدبابيس</h2></div></div>
   <div class="grid2">
     <div class="card">
@@ -364,7 +370,7 @@ footer b{color:#fff}
 </section>
 
 <!-- ===================== 5 ===================== -->
-<section class="exp" id="e5">
+<section class="exp page" id="e5">
   <div class="sec-head"><div class="num">٥</div><div><small>شكل (٣): زاوية السقوط = زاوية الانعكاس حتى لو كان السطح خشنًا</small><h2>قانون الانعكاس على السطح الخشن</h2></div></div>
   <div class="grid2">
     <div class="card">
@@ -387,7 +393,7 @@ footer b{color:#fff}
 </section>
 
 <!-- ===================== QUIZ ===================== -->
-<section class="exp quiz" id="quiz">
+<section class="exp quiz page" id="quiz">
   <div class="sec-head"><div class="num">✓</div><div><small>من أسئلة الرزمة ومراجعة الدرس</small><h2>قيّم نفسك</h2></div></div>
   <div id="quizBox"></div>
   <div class="score" id="score">النتيجة: ٠ / ٠</div>
@@ -410,14 +416,17 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- generic animated canvas ---------- */
+const DPR=Math.min(matchMedia("(pointer:coarse)").matches?1.5:2,devicePixelRatio||1);
+const STAGES=[];
+function tick(t){for(const S of STAGES){if(S.visible&&S.w&&S.page.classList.contains("active"))S.draw(S.ctx,S.w,S.h,t/1000);}requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
 function stage(cv,draw,onResize){
-  const ctx=cv.getContext("2d");const S={w:0,h:0,ctx,cv,visible:true,dirty:true};
-  function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,devicePixelRatio||1);
+  const ctx=cv.getContext("2d");const S={w:0,h:0,ctx,cv,draw,visible:true,page:cv.closest(".page")};STAGES.push(S);
+  function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;if(Math.abs(r.width-S.w)<.5&&Math.abs(r.height-S.h)<.5)return;const dpr=DPR;
     S.w=r.width;S.h=r.height;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);onResize&&onResize(S);}
   new ResizeObserver(resize).observe(cv);resize();
   new IntersectionObserver(e=>{S.visible=e[0].isIntersecting}).observe(cv);
-  function loop(t){if(S.visible&&S.w)draw(ctx,S.w,S.h,t/1000);requestAnimationFrame(loop)}
-  requestAnimationFrame(loop);return S;
+  return S;
 }
 function ptr(cv,e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 
@@ -432,18 +441,18 @@ function glowLine(ctx,pts,rgb,w=1){
 /* laser on white paper */
 function paperBeam(ctx,a,b,alpha=1){
   ctx.save();ctx.lineCap="round";ctx.globalAlpha=alpha;
-  ctx.shadowColor="rgba(255,0,0,.9)";ctx.shadowBlur=14;ctx.strokeStyle="rgba(255,30,30,.55)";ctx.lineWidth=6;
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-  ctx.shadowBlur=4;ctx.strokeStyle="#ff1414";ctx.lineWidth=2.2;ctx.stroke();
-  ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,225,225,.95)";ctx.lineWidth=.8;ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+  for(const [lw,c] of [[13,"rgba(255,40,40,.08)"],[8,"rgba(255,30,30,.16)"],[4.5,"rgba(255,20,20,.4)"],[2.2,"#ff1414"],[.8,"rgba(255,225,225,.95)"]]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.stroke();}
+  ctx.restore();
 }
-function pulses(ctx,pts,t,rgb,speed=160,gap=90,size=5,light=true){
+const SPR={};function sprite(rgb){if(SPR[rgb])return SPR[rgb];const c=document.createElement("canvas");c.width=c.height=48;const x=c.getContext("2d");
+  const g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(.3,`rgba(${rgb},.8)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,48,48);return SPR[rgb]=c;}
+function pulses(ctx,pts,t,rgb,speed=160,gap=90,size=5,light=true){const sp=sprite(rgb);
   const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
   const tot=L[L.length-1];if(tot<1)return;ctx.save();if(light)ctx.globalCompositeOperation="lighter";
   for(let s=(t*speed)%gap;s<tot;s+=gap){let i=1;while(i<L.length-1&&L[i]<s)i++;const f=(s-L[i-1])/((L[i]-L[i-1])||1);
     const x=pts[i-1].x+(pts[i].x-pts[i-1].x)*f,y=pts[i-1].y+(pts[i].y-pts[i-1].y)*f;
-    const g=ctx.createRadialGradient(x,y,0,x,y,size*2.4);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(.3,`rgba(${rgb},.8)`);g.addColorStop(1,`rgba(${rgb},0)`);
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,size*2.4,0,7);ctx.fill();}
+    const r=size*2.4;ctx.drawImage(sp,x-r,y-r,2*r,2*r);}
   ctx.restore();
 }
 function arrowHead(ctx,x,y,ang,col,s=11){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-s,-s*.5);ctx.lineTo(-s*.75,0);ctx.lineTo(-s,s*.5);ctx.closePath();ctx.fill();ctx.restore();}
@@ -463,12 +472,12 @@ const reflect=(d,n)=>{const k=2*(d.x*n.x+d.y*n.y);return{x:d.x-k*n.x,y:d.y-k*n.y
 const norm=v=>{const l=Math.hypot(v.x,v.y)||1;return{x:v.x/l,y:v.y/l}};
 
 /* procedural wood desk + paper (cached) */
-function makeDesk(w,h){
+function makeDesk(w,h,P){
   const c=document.createElement("canvas");const dpr=Math.min(2,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);
   const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#8a5a32");g.addColorStop(.5,"#74461f");g.addColorStop(1,"#5c3517");x.fillStyle=g;x.fillRect(0,0,w,h);
   for(let i=0;i<90;i++){const y=Math.random()*h;x.strokeStyle=`rgba(${Math.random()<.5?"40,20,5":"170,115,60"},${.08+Math.random()*.12})`;x.lineWidth=.6+Math.random()*2.2;x.beginPath();x.moveTo(0,y);
     for(let X=0;X<=w;X+=20)x.lineTo(X,y+Math.sin(X*.012+i)*4+Math.sin(X*.05+i*3)*1.4);x.stroke();}
-  return c;
+  if(P)drawPaper(x,P);return c;
 }
 function drawPaper(ctx,P){
   ctx.save();ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=18;ctx.shadowOffsetY=6;ctx.fillStyle="#fbfbf8";ctx.fillRect(P.x,P.y,P.w,P.h);ctx.restore();
@@ -661,7 +670,7 @@ function drawPin(ctx,x,y,col,s=1,ghost=false,label){
     G=geo(w,h);const {P,L,M,R}=G;const now=performance.now()/1000;
     const prog=(k,dur)=>tAnim[k]?clamp((now-tAnim[k])/dur,0,1):0;
     st.thetaShow+=(st.theta-st.thetaShow)*.25;const th=st.thetaShow;const D=dirOf(th);
-    c.drawImage(desk,0,0,w,h);drawPaper(c,P);
+    c.drawImage(desk,0,0,w,h);
     const lp=ease(prog("line",1.1)),mp=ease(prog("mirror",.9)),np=ease(prog("normal",1)),pp=ease(prog("prot",.7));
     // old cases (pencil)
     st.records.forEach((r,i)=>{const d=dirOf(r.i);const A={x:M.x-d.inc.x*R*.95,y:M.y-d.inc.y*R*.95},B={x:M.x+d.ref.x*R*.95,y:M.y+d.ref.y*R*.95};
@@ -706,7 +715,7 @@ function drawPin(ctx,x,y,col,s=1,ghost=false,label){
     if(st.flash>0){c.fillStyle=`rgba(255,255,255,${st.flash})`;c.fillRect(0,0,w,h);st.flash-=.04;}
     // hud
     if(st.step>=7){const s=`📐 زاوية السقوط: ${AR(Math.round(st.theta))}° &nbsp;|&nbsp; زاوية الانعكاس: ${AR(Math.round(st.theta))}°`;if(S.last!==s){S.last=s;$("#read3").innerHTML=s;}}
-  },S=>{desk=makeDesk(S.w,S.h);});
+  },S=>{desk=makeDesk(S.w,S.h,geo(S.w,S.h).P);});
   function segD(p,a,b){const vx=b.x-a.x,vy=b.y-a.y;const t=clamp(((p.x-a.x)*vx+(p.y-a.y)*vy)/(vx*vx+vy*vy),0,1);return Math.hypot(p.x-a.x-vx*t,p.y-a.y-vy*t);}
   const now=()=>performance.now()/1000;
   function setStep(n){st.step=n;$$("#steps3 li").forEach((li,i)=>{li.classList.toggle("done",i<n&&!(i===7&&st.records.length<3));li.classList.toggle("cur",i===n||(n>=7&&i===7&&st.records.length<3));});
@@ -757,7 +766,7 @@ function drawPin(ctx,x,y,col,s=1,ghost=false,label){
   function state(){const i1=imgOf(pins[0]),i2=imgOf(pins[1]);const d3=lineDist(pins[2],i1,i2),d4=lineDist(pins[3],i1,i2);
     const O=hitMirror(pins[0],pins[1]);const ok=d3<7&&d4<7&&Math.abs(pins[2].y-pins[3].y)>15;return{i1,i2,O,ok,err:Math.max(d3,d4)};}
   const S=stage(cv,(c,w,h,t)=>{G=geo(w,h);if(!pins)init(w,h);const {P,ym}=G;
-    c.drawImage(desk,0,0,w,h);drawPaper(c,P);
+    c.drawImage(desk,0,0,w,h);
     c.save();c.strokeStyle="#3d3d3d";c.lineWidth=1.2;c.beginPath();c.moveTo(P.x+8,ym);c.lineTo(P.x+P.w-8,ym);c.stroke();c.restore();
     const s=state();
     // ghost images
@@ -781,11 +790,11 @@ function drawPin(ctx,x,y,col,s=1,ghost=false,label){
     c.font="900 13px Cairo";c.fillStyle="#0a2a66";c.textAlign="center";c.fillText("م",s.O.x,ym+30);
     $("#hud4").innerHTML=s.ok?`<span class="pill g">✓ على استقامة واحدة</span>`:`<span class="pill">انحراف الخط: ${AR(Math.round(s.err))} بكسل</span>`;
     eye(s,t);
-  },S=>{desk=makeDesk(S.w,S.h);pins=null;});
+  },S=>{desk=makeDesk(S.w,S.h,geo(S.w,S.h).P);pins=null;});
   function clipP(O,v,P){let t=1e9;if(v.x>0)t=Math.min(t,(P.x+P.w-O.x)/v.x);if(v.x<0)t=Math.min(t,(P.x-O.x)/v.x);if(v.y<0)t=Math.min(t,(P.y-O.y)/v.y);return{x:O.x+v.x*t,y:O.y+v.y*t};}
   function pencilL(c,a,b){c.save();c.strokeStyle="#333";c.lineWidth=1.5;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore();}
   // eye view
-  const c2=cv2.getContext("2d");let w2=0,h2=0;new ResizeObserver(()=>{const r=cv2.getBoundingClientRect();const dpr=Math.min(2,devicePixelRatio||1);w2=r.width;h2=r.height;cv2.width=w2*dpr;cv2.height=h2*dpr;c2.setTransform(dpr,0,0,dpr,0,0);}).observe(cv2);
+  const c2=cv2.getContext("2d");let w2=0,h2=0;new ResizeObserver(()=>{const r=cv2.getBoundingClientRect();if(!r.width)return;const dpr=DPR;w2=r.width;h2=r.height;cv2.width=w2*dpr;cv2.height=h2*dpr;c2.setTransform(dpr,0,0,dpr,0,0);}).observe(cv2);
   function eye(s,t){if(!w2)return;const c=c2;
     const far=pins[2].y<pins[3].y?pins[2]:pins[3],near=far===pins[2]?pins[3]:pins[2];
     const v=norm({x:near.x-far.x,y:near.y-far.y});const E={x:far.x-v.x*40,y:far.y-v.y*40};
@@ -811,19 +820,20 @@ function drawPin(ctx,x,y,col,s=1,ghost=false,label){
 
 /* =================== EXP 5: rough surface =================== */
 (()=>{
-  const cv=$("#cv5");let hx=.45,a=35,mode="one",soil=null;
+  const cv=$("#cv5");let hx=.45,a=35,mode="one",soil=null,auto=!reduce;
   const surf=(x,w,h)=>{const u=x/w*300;return h*.66+h*.06*(.6*Math.sin(u*.05+.4)+.42*Math.sin(u*.118+2.1)+.25*Math.sin(u*.26+1.2)+.12*Math.sin(u*.5));};
   function mk(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");const g=x.createLinearGradient(0,h*.5,0,h);g.addColorStop(0,"#d4ae8c");g.addColorStop(.5,"#a86f45");g.addColorStop(1,"#7a4523");x.fillStyle=g;x.fillRect(0,0,w,h);
     for(let i=0;i<w*h/60;i++){x.fillStyle=`rgba(${Math.random()<.5?"60,30,10":"255,230,200"},${Math.random()*.15})`;x.fillRect(Math.random()*w,Math.random()*h,2,2);}return c;}
   const nAt=(x,w,h)=>{const d=(surf(x+.6,w,h)-surf(x-.6,w,h))/1.2;return norm({x:d,y:-1});};
   stage(cv,(c,w,h,t)=>{
+    if(auto&&mode==="one")hx=.5+.3*Math.sin(t*.5);
     const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#fdfeff");bg.addColorStop(1,"#e5f0fb");c.fillStyle=bg;c.fillRect(0,0,w,h);
     c.save();c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=2)c.lineTo(x,surf(x,w,h));c.lineTo(w,h);c.closePath();c.clip();c.drawImage(soil,0,0);c.restore();
     c.strokeStyle="#6b3a1c";c.lineWidth=2;c.beginPath();for(let x=0;x<=w;x+=2)c.lineTo(x,surf(x,w,h));c.stroke();
     const d={x:Math.sin(a*D2R),y:Math.cos(a*D2R)};const xs=mode==="one"?[hx*w]:Array.from({length:8},(_,i)=>w*(.1+i*.115));
     const blue="rgba(14,165,233,1)";
     xs.forEach((X,i)=>{const S0={x:X-d.x*h*.9,y:surf(X,w,h)-d.y*h*.9};let H={x:X,y:surf(X,w,h)};for(let k=0;k<2000;k++){const q={x:S0.x+d.x*k*.6,y:S0.y+d.y*k*.6};if(q.y>=surf(q.x,w,h)){H=q;break;}}const n=nAt(H.x,w,h);const r=reflect(d,n);const E={x:H.x+r.x*h*(mode==="one"?.55:.22),y:H.y+r.y*h*(mode==="one"?.55:.22)};
-      c.save();c.strokeStyle=blue;c.lineWidth=mode==="one"?3:2.2;c.shadowColor="rgba(14,165,233,.6)";c.shadowBlur=8;c.beginPath();c.moveTo(S0.x,S0.y);c.lineTo(H.x,H.y);c.lineTo(E.x,E.y);c.stroke();c.restore();
+      c.save();c.strokeStyle=blue;c.lineWidth=mode==="one"?3:2.2;c.beginPath();c.moveTo(S0.x,S0.y);c.lineTo(H.x,H.y);c.lineTo(E.x,E.y);c.stroke();c.strokeStyle="rgba(14,165,233,.18)";c.lineWidth*=3.5;c.stroke();c.restore();
       arrowHead(c,S0.x+(H.x-S0.x)*.55,S0.y+(H.y-S0.y)*.55,Math.atan2(d.y,d.x),blue,12);arrowHead(c,E.x,E.y,Math.atan2(r.y,r.x),blue,12);
       pulses(c,[S0,H,E],t+i*.2,"14,165,233",150,110,3,false);
       c.save();c.strokeStyle="#111";c.lineWidth=2.6;c.beginPath();c.moveTo(H.x,H.y);c.lineTo(H.x+n.x*(mode==="one"?28:22),H.y+n.y*(mode==="one"?28:22));c.stroke();
@@ -842,7 +852,7 @@ function drawPin(ctx,x,y,col,s=1,ghost=false,label){
   cv.addEventListener("pointerup",()=>dr=false);cv.addEventListener("pointercancel",()=>dr=false);
   const rg=$("#ang5");rg.oninput=()=>{a=+rg.value;$("#ang5o").textContent=AR(a)+"°";};
   $$("#mode5 button").forEach(b=>b.onclick=()=>{mode=b.dataset.v;$$("#mode5 button").forEach(x=>x.classList.toggle("on",x===b));});
-  if(!reduce){let tt=0;const auto=setInterval(()=>{if(dr||mode!=="one"){clearInterval(auto);return;}tt+=.02;hx=.5+.3*Math.sin(tt);},40);cv.addEventListener("pointerdown",()=>clearInterval(auto),{once:true});}
+  cv.addEventListener("pointerdown",()=>auto=false);
 })();
 
 /* =================== QUIZ =================== */
@@ -870,11 +880,25 @@ function drawPin(ctx,x,y,col,s=1,ghost=false,label){
       o.appendChild(b);});box.appendChild(d);});
 })();
 
-/* =================== nav highlighting & progress =================== */
-const secs=["intro","e1","e2","e3","e4","e5","quiz"].map(id=>document.getElementById(id));
-addEventListener("scroll",()=>{const y=scrollY+120;let cur=0;secs.forEach((s,i)=>{if(s.offsetTop<=y)cur=i});
-  $$("#nav a").forEach((a,i)=>a.classList.toggle("on",i===cur));
-  const p=scrollY/(document.documentElement.scrollHeight-innerHeight);$("#prog").style.width=(p*100)+"%";},{passive:true});
+/* =================== tabs / navigation =================== */
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+const PAGES=["intro","e1","e2","e3","e4","e5","quiz"];
+const NAMES=["المقدّمة","الانعكاس المنتظم وغير المنتظم","مصطلحات الانعكاس","قانون الانعكاس","طريقة الدبابيس","السطح الخشن","التقويم"];
+PAGES.forEach((id,i)=>{if(i===0)return;const pg=document.createElement("div");pg.className="pager";
+  pg.innerHTML=`<a class="btn light" href="#${PAGES[i-1]}">→ <span>${NAMES[i-1]}</span></a>`+(i<PAGES.length-1?`<a class="btn" href="#${PAGES[i+1]}"><span>التالي: ${NAMES[i+1]}</span> ←</a>`:`<span class="sp"></span>`);
+  const host=document.getElementById(id);(id==="quiz"?host.insertBefore(pg,$("#score")):host.appendChild(pg));});
+let CUR=null;
+function show(id,push){if(!PAGES.includes(id))id="intro";
+  if(id!==CUR){CUR=id;PAGES.forEach(p=>document.getElementById(p).classList.toggle("active",p===id));}
+  const links=$$("#nav a");links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+id));
+  scrollTo(0,0);
+  const a=links.find(a=>a.classList.contains("on")),nav=$("#nav");
+  if(a){const nr=nav.getBoundingClientRect(),ar=a.getBoundingClientRect();nav.scrollBy({left:(ar.left+ar.width/2)-(nr.left+nr.width/2),behavior:"smooth"});}
+  $("#prog").style.width=(PAGES.indexOf(id)/(PAGES.length-1)*100)+"%";
+  if(push&&location.hash!=="#"+id)history.pushState(null,"","#"+id);}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(PAGES.includes(id)){e.preventDefault();show(id,true);}});
+addEventListener("popstate",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
 })();
 </script>
 </body>
