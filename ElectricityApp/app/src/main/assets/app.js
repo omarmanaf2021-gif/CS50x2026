@@ -12,7 +12,7 @@
   /* ---------- التخزين ---------- */
   var S = load();
   function def() {
-    return { onboarded: false, pin: null, unit: 100, price: '', main: { reading: 0 }, subs: [], bills: [], fundLog: [] };
+    return { onboarded: false, pin: null, unit: 100, price: '', subs: [], bills: [], fundLog: [] };
   }
   function load() {
     try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.subs) return Object.assign(def(), d); } catch (e) {}
@@ -152,7 +152,7 @@
     var done = false;
     function next() { if (done) return; done = true; start(); }
     document.getElementById('spl').onclick = next;
-    setTimeout(next, 2600);
+    setTimeout(next, 1400);
   }
   function start() {
     if (!S.onboarded) return onboard(1);
@@ -224,9 +224,9 @@
         '<div style="text-align:center;margin:10px 0 20px"><div class="bolt" style="width:110px;height:110px;margin:auto">' + BOLT_SVG + '</div>' +
         '<h1 style="font-size:30px;font-weight:900;margin-top:10px">أهلاً بك في <span style="color:var(--y)">كهربتي</span></h1>' +
         '<p style="color:var(--t2)">كل ما تحتاجه لإدارة اشتراك الكهرباء</p></div>' +
-        feat('🔌', 'ساعات متسلسلة', 'الرئيسية ← الأول ← الثاني ← … ويحسب سحب كل واحد تلقائياً') +
-        feat('📉', 'توزيع الفاقد', 'فاقد الساعة الرئيسية يوزع حسب نسبة سحب كل مشترك') +
-        feat('🪙', 'صندوق الفائض', 'جبر الكسور لأقرب شيكل والزيادة تُحفظ لكل مشترك وتغطي الفاقد لاحقاً') +
+        feat('🔌', 'ساعات متسلسلة', 'الأول ← الثاني ← الثالث ← … ويحسب سحب كل واحد تلقائياً') +
+        feat('🧮', 'حساب تلقائي', 'تدخل القراءة الجديدة فقط والتطبيق يحسب الفرق ويحفظها للفاتورة الجاية') +
+        feat('🪙', 'صندوق الفائض', 'جبر الكسور لأقرب شيكل والزيادة تُحفظ في رصيد كل مشترك') +
         feat('🔒', 'حماية', 'كلمة سر من 4 أرقام (اختيارية)') +
         '<button class="btn btn-y pulse" id="nx" style="margin-top:10px">لنبدأ ⚡</button></div></div>';
       document.getElementById('nx').onclick = function () { onboard(2); };
@@ -236,13 +236,12 @@
       $app.innerHTML = '<div class="screen"><div class="scroll stagger" style="padding-bottom:30px">' + stepsBar(3) +
         '<h1 style="font-size:26px;font-weight:900;margin:10px 4px">الإعدادات الأساسية</h1><p style="color:var(--t2);margin:0 4px 18px">يمكنك تغييرها لاحقاً من الإعدادات</p>' +
         '<div class="card"><div class="field"><label>وحدة القراءة والسحب</label>' + unitSeg() + '</div></div>' +
-        '<div class="card"><div class="field"><label>قراءة الساعة الرئيسية الحالية</label><div class="suffix"><input class="inp" type="number" inputmode="decimal" id="mr" placeholder="0"><em class="ul">' + unitLabel() + '</em></div></div>' +
-        '<div class="field" style="margin:0"><label>سعر الكيلو واط (شيكل)</label><div class="suffix"><input class="inp" type="number" inputmode="decimal" id="pr" placeholder="مثال: 0.7"><em>₪ / ك.و</em></div></div></div>' +
+        '<div class="card"><div class="field" style="margin:0"><label>سعر الكيلو واط (شيكل)</label><div class="suffix"><input class="inp" type="number" inputmode="decimal" id="pr" placeholder="مثال: 0.7"><em>₪ / ك.و</em></div></div></div>' +
         '<button class="btn btn-y" id="fin">ابدأ وأضف المشتركين</button></div></div>';
-      bindUnitSeg(function () { Array.prototype.forEach.call(document.querySelectorAll('.ul'), function (e) { e.textContent = unitLabel(); }); });
+      bindUnitSeg();
       document.getElementById('fin').onclick = function () {
-        var mr = document.getElementById('mr').value, pr = document.getElementById('pr').value;
-        S.main.reading = mr ? fromU(mr) : 0; S.price = pr || ''; S.onboarded = true; save();
+        var pr = document.getElementById('pr').value;
+        S.price = pr || ''; S.onboarded = true; save();
         go('subs'); setTimeout(function () { subForm(); }, 450);
       };
     }
@@ -268,7 +267,7 @@
       '<div class="big" data-count="' + totalFund() + '" data-dec="2" data-suf=" ₪">0 ₪</div>' +
       '<div style="font-weight:700;opacity:.75">' + S.subs.length + ' مشترك • الوحدة ' + unitLabel() + '</div></div>' +
       '<div class="grid2">' +
-      '<div class="stat" style="--ac:var(--c)"><span>الساعة الرئيسية</span><b>' + showU(S.main.reading) + '</b><span>' + unitLabel() + '</span></div>' +
+      '<div class="stat" style="--ac:var(--c)"><span>سعر الكيلو</span><b>' + (S.price ? num(+S.price, 3) : '—') + '</b><span>شيكل</span></div>' +
       '<div class="stat" style="--ac:var(--g)"><span>عدد الفواتير</span><b data-count="' + S.bills.length + '">0</b><span>فاتورة محفوظة</span></div>' +
       '</div>' +
       '<button class="btn btn-y pulse" data-go="bill" style="margin-bottom:16px">' + ic('bolt', 'style="width:22px;height:22px"') + ' فاتورة جديدة</button>';
@@ -276,8 +275,7 @@
       body += '<div class="title">آخر فاتورة</div><div class="card" id="lastb" style="cursor:pointer">' +
         '<div class="sumrow"><span>التاريخ</span><b>' + new Date(last.date).toLocaleDateString('ar-EG-u-nu-latn') + '</b></div>' +
         '<div class="sumrow"><span>مجموع الدفع</span><b style="color:var(--y)">' + money(last.totalPay) + '</b></div>' +
-        '<div class="sumrow"><span>فاتورة الساعة الرئيسية</span><b>' + money(last.company) + '</b></div>' +
-        '<div class="sumrow"><span>الفاقد</span><b>' + kwh(last.loss) + '</b></div></div>';
+        '<div class="sumrow"><span>مجموع السحب</span><b>' + kwh(billTotal(last)) + '</b></div></div>';
     }
     if (!S.subs.length) body += '<div class="empty"><div class="e">🔌</div>ابدأ بإضافة المشتركين<br><button class="btn btn-g btn-sm" data-go="subs" style="margin:14px auto 0">إضافة مشترك</button></div>';
     return shell('home', 'كهرب<span>تي</span> ⚡', 'أهلاً بك 👋', body, '<button class="icbtn" id="gear">' + ic('gear') + '</button>');
@@ -290,9 +288,6 @@
   // المشتركين
   R.subs = function () {
     var body = '<div class="chain">' +
-      '<div class="node main card"><div class="sub-card"><div class="avatar main">' + ic('bolt', 'style="width:24px"') + '</div>' +
-      '<div class="grow"><b>الساعة الرئيسية</b><small>القراءة: ' + showU(S.main.reading) + ' ' + unitLabel() + '</small></div>' +
-      '<button class="icbtn" id="editMain">' + ic('edit') + '</button></div></div>' +
       S.subs.map(function (s, i) {
         return '<div class="node card"><div class="sub-card"><div class="avatar">' + initial(s.name) + '</div>' +
           '<div class="grow"><b>' + esc(s.name) + '</b><small>القراءة: ' + showU(s.reading) + ' ' + unitLabel() + '</small><br>' +
@@ -300,17 +295,12 @@
           '<button class="icbtn" data-edit="' + s.id + '">' + ic('edit') + '</button></div></div>';
       }).join('') + '</div>';
     if (!S.subs.length) body += '<div class="empty"><div class="e">👥</div>لا يوجد مشتركين بعد</div>';
-    body += '<p style="color:var(--t2);font-size:13px;margin:6px 4px 14px;line-height:1.8">⚡ الكهرباء تمر من الساعة الرئيسية إلى المشترك الأول ثم الثاني ثم الثالث… سحب كل مشترك = فرق ساعته − فرق ساعة المشترك الذي يليه.</p>' +
+    body += '<p style="color:var(--t2);font-size:13px;margin:6px 4px 14px;line-height:1.8">⚡ الكهرباء تمر من المشترك الأول إلى الثاني ثم الثالث… سحب كل مشترك = فرق ساعته − فرق ساعة المشترك الذي يليه.</p>' +
       '<button class="btn btn-y" id="addSub">' + ic('plus', 'style="width:22px"') + ' إضافة مشترك</button>';
     return shell('subs', 'المشتركين', 'ترتيب السلسلة الكهربائية', body);
   };
   A.subs = function () {
     document.getElementById('addSub').onclick = function () { subForm(); };
-    document.getElementById('editMain').onclick = function () {
-      openModal('<h3>الساعة الرئيسية</h3><div class="field"><label>القراءة الحالية</label><div class="suffix"><input class="inp" type="number" inputmode="decimal" id="mv" value="' + toU(S.main.reading) + '"><em>' + unitLabel() + '</em></div></div>' +
-        '<p style="color:var(--t2);font-size:13px;margin-bottom:14px">⚠️ عدّلها فقط لتصحيح خطأ، فالتطبيق يحدّثها تلقائياً بعد كل فاتورة.</p><button class="btn btn-y" id="mok">حفظ</button>',
-        function (m) { m.querySelector('#mok').onclick = function () { var v = m.querySelector('#mv').value; if (v === '' || isNaN(v)) return toast('أدخل قراءة صحيحة'); S.main.reading = fromU(v); save(); toast('تم الحفظ ✓'); go('subs'); }; });
-    };
     Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'), function (b) { b.onclick = function () { subForm(b.getAttribute('data-edit')); }; });
   };
   function subForm(id) {
@@ -347,9 +337,8 @@
   var draft = null;
   R.bill = function () {
     if (!S.subs.length) return shell('bill', 'فاتورة جديدة', '', '<div class="empty"><div class="e">🔌</div>أضف المشتركين أولاً<br><button class="btn btn-y btn-sm" data-go="subs" style="margin:14px auto 0">المشتركين</button></div>');
-    if (!draft) draft = { price: S.price || '', main: '', subs: {} };
-    var body = '<div class="card"><div class="field"><label>سعر الكيلو واط</label><div class="suffix"><input class="inp" type="number" inputmode="decimal" id="bp" value="' + esc(draft.price) + '" placeholder="0.7"><em>₪ / ك.و</em></div></div>' +
-      '<div class="field" style="margin:0"><label>القراءة الجديدة للساعة الرئيسية <span class="badge c">السابقة ' + showU(S.main.reading) + '</span></label><div class="suffix"><input class="inp" type="number" inputmode="decimal" id="bm" value="' + esc(draft.main) + '" placeholder="' + toU(S.main.reading) + '"><em>' + unitLabel() + '</em></div><div class="delta" id="dm"></div></div></div>' +
+    if (!draft) draft = { price: S.price || '', subs: {} };
+    var body = '<div class="card"><div class="field" style="margin:0"><label>سعر الكيلو واط</label><div class="suffix"><input class="inp" type="number" inputmode="decimal" id="bp" value="' + esc(draft.price) + '" placeholder="0.7"><em>₪ / ك.و</em></div></div></div>' +
       '<div class="title">' + ic('users', 'style="width:18px"') + ' القراءات الجديدة للمشتركين</div>' +
       S.subs.map(function (s, i) {
         return '<div class="card"><div class="sub-card" style="margin-bottom:10px"><div class="avatar" style="width:38px;height:38px;font-size:16px">' + initial(s.name) + '</div><div class="grow"><b>' + esc(s.name) + '</b><small>' + ord(i) + ' • السابقة: ' + showU(s.reading) + '</small></div></div>' +
@@ -362,10 +351,7 @@
     if (!S.subs.length) return;
     function upd() {
       draft.price = document.getElementById('bp').value;
-      draft.main = document.getElementById('bm').value;
       Array.prototype.forEach.call(document.querySelectorAll('[data-sid]'), function (i) { draft.subs[i.getAttribute('data-sid')] = i.value; });
-      var dm = document.getElementById('dm');
-      if (draft.main !== '') { var d = fromU(draft.main) - S.main.reading; dm.className = 'delta' + (d < 0 ? ' bad' : ''); dm.textContent = 'الفرق: ' + showU(d) + ' ' + unitLabel() + ' (' + kwh(d) + ')'; } else dm.textContent = '';
       var deltas = S.subs.map(function (s) { var v = draft.subs[s.id]; return v === '' || v == null ? null : fromU(v) - s.reading; });
       S.subs.forEach(function (s, i) {
         var el = document.getElementById('d_' + s.id), d = deltas[i];
@@ -377,17 +363,14 @@
         el.textContent = txt;
       });
     }
-    Array.prototype.forEach.call(document.querySelectorAll('.inp'), function (i) { i.addEventListener('input', upd); });
+    var tm; Array.prototype.forEach.call(document.querySelectorAll('.inp'), function (i) { i.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(upd, 120); }); });
     upd();
     document.getElementById('calc').onclick = function () {
       upd();
       var price = parseFloat(draft.price);
-      var mainNew = draft.main === '' ? NaN : fromU(draft.main);
       var subNew = {};
       S.subs.forEach(function (s) { var v = draft.subs[s.id]; subNew[s.id] = v === '' || v == null ? NaN : fromU(v); });
-      var errs = [];
-      if (isNaN(mainNew)) errs.push('أدخل قراءة الساعة الرئيسية');
-      var res = errs.length ? { ok: false, errors: errs } : Calc.computeBill(S.subs, S.main.reading, mainNew, subNew, price);
+      var res = Calc.computeBill(S.subs, subNew, price);
       if (!res.ok) {
         vib(200);
         openModal('<h3>⚠️ تحقق من البيانات</h3>' + res.errors.map(function (e) { return '<div class="alert r">' + esc(e) + '</div>'; }).join('') + '<button class="btn btn-g" id="ok">حسناً</button>',
@@ -403,18 +386,14 @@
   // عرض النتيجة
   function billBody(b, saved) {
     var maxPay = 0; b.rows.forEach(function (r) { if (r.pay > maxPay) maxPay = r.pay; });
-    var h = (b.warnings || []).map(function (w) { return '<div class="alert w">' + esc(w) + '</div>'; }).join('');
-    h += '<div class="hero"><div class="bg-bolt">' + BOLT_SVG + '</div><h2>المجموع الكامل لجميع المشتركين</h2>' +
+    var h = '<div class="hero"><div class="bg-bolt">' + BOLT_SVG + '</div><h2>المجموع الكامل لجميع المشتركين</h2>' +
       '<div class="big" data-count="' + b.totalPay + '" data-suf=" ₪">0 ₪</div>' +
       '<div style="font-weight:700;opacity:.75">' + new Date(b.date).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }) + '</div></div>';
     h += '<div class="card">' +
-      sr('سحب الساعة الرئيسية', kwh(b.mainDelta)) +
-      sr('مجموع سحب المشتركين', kwh(b.subsTotal)) +
-      sr('الفاقد', '<span style="color:var(--r)">' + kwh(b.loss) + ' = ' + money(b.lossCost) + '</span>') +
+      sr('مجموع السحب', kwh(billTotal(b))) +
       sr('سعر الكيلو واط', money(b.price)) +
-      sr('فاتورة الساعة الرئيسية', money(b.company)) +
-      sr('غُطّي من صندوق الفائض', '<span style="color:var(--c)">' + money(b.fromFund) + '</span>') +
-      sr('فاقد وُزّع على الدفعات', money(b.extraLoss)) +
+      (b.exactTotal != null ? sr('المبلغ الدقيق', money(b.exactTotal)) : '') +
+      sr('المجموع بعد جبر الكسور', '<span style="color:var(--y)">' + money(b.totalPay) + '</span>') +
       sr('أضيف للصندوق (جبر الكسور)', '<span style="color:var(--g)">+' + money(b.toFund) + '</span>') + '</div>';
     h += '<div class="title">' + ic('users', 'style="width:18px"') + ' المطلوب من كل مشترك</div>';
     h += b.rows.map(function (r, i) {
@@ -422,21 +401,21 @@
         '<div class="grow"><b>' + esc(r.name) + '</b><small>' + num(r.ratio * 100, 1) + '% من السحب</small></div>' +
         '<div class="pay" data-count="' + r.pay + '" data-suf=" ₪">0 ₪</div></div>' +
         '<div class="kv">' +
-        kv('القراءة', showU(r.old) + ' ← ' + showU(r.nw)) + kv('السحب', kwh(r.cons)) +
-        kv('ثمن السحب', money(r.energyCost)) + kv('حصة الفاقد', money(r.lossShare)) +
-        kv('من صندوقه', money(r.fromFund)) + kv('المبلغ الدقيق', money(r.exact)) +
+        kv('القراءة', showU(r.old) + ' ← ' + showU(r.nw)) + kv('فرق الساعة', showU(r.delta)) +
+        kv('السحب', kwh(r.cons)) + kv('المبلغ الدقيق', money(r.exact)) +
         kv('للصندوق', '+' + money(r.toFund)) + kv('رصيد صندوقه', money(r.fundAfter)) +
         '</div><div class="bar"><i style="--w:' + (maxPay ? r.pay / maxPay * 100 : 0) + '%"></i></div></div>';
     }).join('');
     return h;
   }
+  function billTotal(b) { return b.total != null ? b.total : (b.subsTotal || 0); }
   function sr(a, b) { return '<div class="sumrow"><span>' + a + '</span><b>' + b + '</b></div>'; }
   function kv(a, b) { return '<div><span>' + a + '</span><b>' + b + '</b></div>'; }
   function shareText(b) {
     var t = '⚡ فاتورة الكهرباء – ' + new Date(b.date).toLocaleDateString('ar-EG-u-nu-latn') + '\n';
-    t += 'سعر الكيلو: ' + num(b.price, 3) + ' ₪\nالفاقد: ' + num(b.loss / 1000, 3) + ' ك.و\n\n';
+    t += 'سعر الكيلو: ' + num(b.price, 3) + ' ₪\n\n';
     b.rows.forEach(function (r) { t += '• ' + r.name + ': ' + r.pay + ' ₪  (سحب ' + num(r.cons / 1000, 3) + ' ك.و)\n'; });
-    t += '\nالمجموع: ' + b.totalPay + ' ₪\nفاتورة الساعة الرئيسية: ' + num(b.company, 2) + ' ₪';
+    t += '\nالمجموع: ' + b.totalPay + ' ₪';
     return t;
   }
   function doShare(b) {
@@ -457,7 +436,7 @@
     document.getElementById('sv').onclick = function () {
       // تطبيق الفاتورة: حفظ القراءات الجديدة وتحديث الصندوق
       b.rows.forEach(function (r) { S.subs.forEach(function (s) { if (s.id === r.id) { s.reading = r.nw; s.fund = r.fundAfter; } }); });
-      S.main.reading = b.mainNew; S.price = String(b.price);
+      S.price = String(b.price);
       b.id = uid(); S.bills.push(b); save(); draft = null; vib(60);
       celebrate(); toast('تم حفظ الفاتورة ✓');
       go('billView', S.bills.length - 1);
@@ -485,7 +464,7 @@
     if (u) u.onclick = function () {
       confirmBox('التراجع عن الفاتورة؟', 'ستعود قراءات الساعات وأرصدة الصندوق كما كانت قبل هذه الفاتورة، وتُحذف من السجل.', 'تراجع', function () {
         b.rows.forEach(function (r) { S.subs.forEach(function (s) { if (s.id === r.id) { s.reading = r.old; s.fund = Calc.r4((s.fund || 0) - r.fundAfter + r.fundBefore); } }); });
-        S.main.reading = b.mainOld; S.bills.pop(); save(); toast('تم التراجع'); go('history');
+        S.bills.pop(); save(); toast('تم التراجع'); go('history');
       }, true);
     };
   };
@@ -494,7 +473,7 @@
   R.fund = function () {
     var tf = totalFund(), mx = 0; S.subs.forEach(function (s) { if (Math.abs(s.fund || 0) > mx) mx = Math.abs(s.fund || 0); });
     var body = '<div class="card fundbig"><div class="coin">🪙</div><b data-count="' + tf + '" data-dec="2" data-suf=" ₪">0 ₪</b><span style="color:var(--t2)">إجمالي صندوق الفائض</span></div>' +
-      '<p style="color:var(--t2);font-size:13px;margin:0 4px 14px;line-height:1.8">الصندوق مقسم على المشتركين: كسور جبر الدفع تُضاف لرصيد كل مشترك، وعند وجود فاقد تُخصم حصته من رصيده أولاً، وما لا يكفي يُضاف إلى دفعته.</p>' +
+      '<p style="color:var(--t2);font-size:13px;margin:0 4px 14px;line-height:1.8">الصندوق مقسم على المشتركين: عند جبر المبلغ لأقرب شيكل يُضاف الفرق لرصيد صاحبه. يمكنك تعديل أي رصيد يدوياً (إضافة أو سحب).</p>' +
       '<div class="title">' + ic('coins', 'style="width:18px"') + ' أرصدة المشتركين</div>' +
       S.subs.map(function (s) {
         return '<div class="card"><div class="sub-card"><div class="avatar">' + initial(s.name) + '</div><div class="grow"><b>' + esc(s.name) + '</b>' +
@@ -528,7 +507,7 @@
     var body = S.bills.length ? S.bills.map(function (b, i) { return i; }).reverse().map(function (i) {
       var b = S.bills[i];
       return '<div class="card sub-card" data-bill="' + i + '" style="cursor:pointer"><div class="avatar" style="font-size:16px">#' + (i + 1) + '</div>' +
-        '<div class="grow"><b>' + new Date(b.date).toLocaleDateString('ar-EG-u-nu-latn', { dateStyle: 'medium' }) + '</b><small>' + b.rows.length + ' مشترك • فاقد ' + kwh(b.loss) + '</small></div>' +
+        '<div class="grow"><b>' + new Date(b.date).toLocaleDateString('ar-EG-u-nu-latn', { dateStyle: 'medium' }) + '</b><small>' + b.rows.length + ' مشترك • سحب ' + kwh(billTotal(b)) + '</small></div>' +
         '<b style="color:var(--y);font-size:18px">' + money(b.totalPay) + '</b></div>';
     }).join('') : '<div class="empty"><div class="e">🧾</div>لا يوجد فواتير بعد</div>';
     return shell('history', 'سجل الفواتير', S.bills.length + ' فاتورة', body);
@@ -548,7 +527,7 @@
       '<div class="card"><div class="title" style="margin-top:0">💾 النسخ الاحتياطي</div>' +
       '<div class="row"><button class="btn btn-c btn-sm" id="exp">تصدير</button><button class="btn btn-g btn-sm" id="imp">استيراد</button></div></div>' +
       '<button class="btn btn-r" id="rst">حذف جميع البيانات</button>' +
-      '<p style="text-align:center;color:var(--t2);font-size:12px;margin-top:18px">كهربتي v1.0 ⚡</p>';
+      '<p style="text-align:center;color:var(--t2);font-size:12px;margin-top:18px">كهربتي v2.0 ⚡</p>';
     return shell('home', 'الإعدادات', '', body, '<button class="icbtn" data-go="home">' + ic('back') + '</button>');
   };
   A.settings = function () {
