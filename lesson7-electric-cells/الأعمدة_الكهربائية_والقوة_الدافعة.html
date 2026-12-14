@@ -400,16 +400,11 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px 10px 4
       <div class="info" id="e4info">الدارة مفتوحة: لا يمر تيار، فيقرأ الفولتميتر <b>القوة الدافعة الكهربائية</b> مباشرة.</div>
     </div>
   </div>
-  <div class="grid2" style="margin-top:14px">
+  <div style="margin-top:14px">
     <div class="panel">
       <h3>جدول القراءات <span class="pill" id="e4cnt">0 قراءة</span></h3>
       <div class="tbl-wrap"><table><thead><tr><th>م خ (Ω)</th><th>ت (A)</th><th>جـ (V)</th><th>ق د − جـ (V)</th></tr></thead><tbody id="e4tb"><tr><td colspan="4" class="note">أغلق المفتاح، غيّر الريوستات، واضغط «سجّل القراءة»</td></tr></tbody></table></div>
-      <div class="info" id="e4fit" style="margin-top:10px">سجّل قراءتين على الأقل ليُرسم الخط ويُحسب ميله.</div>
-    </div>
-    <div class="panel">
-      <h3>الرسم البياني: (ق د − جـ) مقابل ت</h3>
-      <canvas id="e4cv" width="560" height="380"></canvas>
-      <p class="note">الميل = Δ(ق د − جـ) ÷ Δت = <b>م د</b> &nbsp;|&nbsp; جرّب أيضاً: اجعل م د صغيرة جداً مقارنة بـ م خ، ماذا تلاحظ على جـ و ق د؟</p>
+      <div class="info" id="e4fit" style="margin-top:10px">سجّل قراءتين على الأقل ليُحسب الميل Δ(ق د − جـ) ÷ Δت.</div>
     </div>
   </div>
 </section>
@@ -843,26 +838,12 @@ function meter(parent,x,y,letter,color){
     $("#e4tb").innerHTML=data.length?data.map(d=>`<tr><td>${d.R}</td><td>${fmt(d.I)}</td><td>${fmt(d.V)}</td><td>${fmt(d.e-d.V)}</td></tr>`).join(""):
       `<tr><td colspan="4" class="note">أغلق المفتاح، غيّر الريوستات، واضغط «سجّل القراءة»</td></tr>`;
     drawChart();}
-  const cv=$("#e4cv"),cx=cv.getContext("2d");
-  function drawChart(){const W=cv.width,H=cv.height,P={l:56,r:18,t:18,b:46};cx.clearRect(0,0,W,H);
-    const xs=data.map(d=>d.I),ys=data.map(d=>d.e-d.V);
-    const xm=Math.ceil(Math.max(2,...xs)*1.1*2)/2,ym=Math.ceil(Math.max(4,...ys)*1.15);
-    const X=v=>P.l+(v/xm)*(W-P.l-P.r),Y=v=>H-P.b-(v/ym)*(H-P.t-P.b);
-    cx.strokeStyle="#d5e1f3";cx.lineWidth=1;cx.font="13px Arial";cx.fillStyle="#334";
-    for(let i=0;i<=5;i++){const gx=xm*i/5,gy=ym*i/5;cx.beginPath();cx.moveTo(X(gx),Y(0));cx.lineTo(X(gx),Y(ym));cx.stroke();
-      cx.beginPath();cx.moveTo(X(0),Y(gy));cx.lineTo(X(xm),Y(gy));cx.stroke();
-      cx.textAlign="center";cx.fillText(gx.toFixed(1),X(gx),H-P.b+18);cx.textAlign="right";cx.fillText(gy.toFixed(1),P.l-6,Y(gy)+4);}
-    cx.strokeStyle="#0a2a5e";cx.lineWidth=2;cx.beginPath();cx.moveTo(X(0),Y(ym));cx.lineTo(X(0),Y(0));cx.lineTo(X(xm),Y(0));cx.stroke();
-    cx.fillStyle="#0a2a5e";cx.font="bold 14px Tahoma";cx.textAlign="center";cx.fillText("شدة التيار ت (A)",(W+P.l)/2,H-8);
-    cx.save();cx.translate(16,(H-P.b)/2);cx.rotate(-Math.PI/2);cx.fillText("ق د − جـ (V)",0,0);cx.restore();
+  function drawChart(){const xs=data.map(d=>d.I),ys=data.map(d=>d.e-d.V);
     if(data.length>=2){const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
       let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;}
-      const m=sxx?sxy/sxx:0,b=my-m*mx;
-      cx.strokeStyle="#ff4d5e";cx.lineWidth=3;cx.setLineDash([]);cx.beginPath();cx.moveTo(X(0),Y(b));cx.lineTo(X(xm),Y(b+m*xm));cx.stroke();
-      const same=data.every(d=>d.ri===data[0].ri&&d.e===data[0].e);
+      const m=sxx?sxy/sxx:0;const same=data.every(d=>d.ri===data[0].ri&&d.e===data[0].e);
       $("#e4fit").innerHTML=`الميل = Δ(ق د − جـ) ÷ Δت = <b>${fmt(m)} Ω</b> ← وهو يساوي <b>المقاومة الداخلية م د</b>${same?` (القيمة المضبوطة ${fmt(data[0].ri,1)} Ω ✅)`:" (⚠️ غيّرتَ ق د أو م د بين القراءات، امسح الجدول وأعد)"}.<br>المقاومة الخارجية في هذه التجربة <b>متغيّرة</b> (نغيّرها بالريوستات) بينما م د ثابتة.`;
-    }else $("#e4fit").innerHTML="سجّل قراءتين على الأقل ليُرسم الخط ويُحسب ميله.";
-    data.forEach(d=>{cx.fillStyle="#0b52c4";cx.beginPath();cx.arc(X(d.I),Y(d.e-d.V),6,0,7);cx.fill();cx.strokeStyle="#fff";cx.lineWidth=2;cx.stroke();});}
+    }else $("#e4fit").innerHTML="سجّل قراءتين على الأقل ليُحسب الميل Δ(ق د − جـ) ÷ Δت.";}
   upd();drawChart();
 })();
 
