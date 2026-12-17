@@ -55,7 +55,20 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        web = new WebView(this);
+        try {
+            web = new WebView(this);
+        } catch (Throwable t) {
+            new AlertDialog.Builder(this)
+                    .setTitle("مطلوب تحديث")
+                    .setMessage("هذا التطبيق يحتاج \"Android System WebView\" أو Google Chrome. حدّثه من متجر Play ثم أعد فتح التطبيق.")
+                    .setPositiveButton("فتح المتجر", (d, w) -> {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview"))); } catch (Exception ignored) { }
+                        finish();
+                    })
+                    .setNegativeButton("إغلاق", (d, w) -> finish())
+                    .setCancelable(false).show();
+            return;
+        }
         web.setBackgroundColor(Color.parseColor("#07090F"));
         setContentView(web);
 
@@ -66,7 +79,6 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(true);
-        s.setBlockNetworkLoads(false); // only our intercepted origin is ever loaded
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setTextZoom(100);
 
@@ -74,8 +86,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new LocalClient());
         web.setWebChromeClient(new Chrome());
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl(START_URL);
+        web.loadUrl(START_URL);
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
                 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
@@ -86,7 +97,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
     }
 
     @Override
@@ -119,6 +129,13 @@ public class MainActivity extends Activity {
         }
 
         @Override
+        public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+            // Never let a WebView renderer crash take the whole app down: rebuild the screen instead.
+            runOnUiThread(MainActivity.this::recreate);
+            return true;
+        }
+
+        @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
             return !HOST.equals(req.getUrl().getHost());
         }
@@ -131,6 +148,7 @@ public class MainActivity extends Activity {
         if (p.endsWith(".css")) return "text/css";
         if (p.endsWith(".woff2")) return "font/woff2";
         if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".ico")) return "image/x-icon";
         if (p.endsWith(".svg")) return "image/svg+xml";
         return "application/octet-stream";
     }
