@@ -309,6 +309,15 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:24px 10px 4
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .spark{position:absolute;pointer-events:none;z-index:30;width:8px;height:8px;border-radius:50%;background:#ffd54f;box-shadow:0 0 10px #ffd54f}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:760px){.jgrid{grid-template-columns:1fr}}
+.jfig{background:#fff;border-radius:16px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.jfig svg{width:100%;height:auto;display:block;max-height:78vh}
+.jst{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.jst .st{flex:none;opacity:.55}
+#arch .tooth{cursor:pointer}#arch .tb>*{transition:fill .3s}
+.jst .st div{font-size:.9rem;line-height:1.6}
 </style>
 </head>
 <body>
@@ -507,11 +516,10 @@ function labBenedict(host,g){
     samples:[
       {n:'محلول غلوكوز',c:'#eef3f6',after:'#2f74d6',heatSeq:['#3c9a58','#c9b52a','#d9741d','#a8361c'],ppt:'#8a2810',res:'أحمر طوبي',p:'غلوكوز (أحادي)'},
       {n:'عصير عنب',c:'#e3dc9f',after:'#3e7fae',heatSeq:['#4c9b4a','#cdb22b','#d46b1c','#9e3219'],ppt:'#86270f',res:'أحمر طوبي',p:'غلوكوز وفركتوز'},
-      {n:'حليب',c:'#f5f2ea',after:'#9bb9e6',heatSeq:['#9cc48a','#d8cc6a','#e0a24a',null],ppt:'#c77a2c',pptA:.55,res:'برتقالي مصفر',p:'لاكتوز (ثنائي مختزل)'},
       {n:'سكّر المائدة (سكروز)',c:'#eef3f6',after:'#2f74d6',res:'يبقى أزرق',p:0},
       {n:'محلول نشا',c:'#f1eee3',after:'#3a78d0',res:'يبقى أزرق',p:0}],
     row:(s,i,st,t,h)=>[s.n,st.r?sw(s.after):'—',h?sw(t.color)+' '+s.res:'—',h?(s.p?YES(s.p):NO('لا')):'—'],
-    done:'✔ ممتاز! بندكت يكشف عن <b>الغلوكوز</b> وبعض السكريات الثنائية (المالتوز واللاكتوز) فيتحول بالتسخين: أزرق ← أخضر ← أصفر ← برتقالي ← <b>أحمر طوبي</b>، بينما يبقى أزرق مع السكروز والنشا.',
+    done:'✔ ممتاز! بندكت يكشف عن <b>الغلوكوز</b> والسكريات الأحادية فيتحول بالتسخين: أزرق ← أخضر ← أصفر ← برتقالي ← <b>أحمر طوبي</b>، بينما يبقى أزرق مع السكروز والنشا.',
     restart:()=>labBenedict(host,g)});
 }
 
@@ -576,7 +584,7 @@ function labWater(host,g){
      <p style="text-align:center;margin:4px">يفقد جسمك يومياً نحو <b>1.5 لتر</b> = <b>6 أكواب</b> (250 مل) يجب تعويضها:</p>
      <div id="cups" style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>`});
   const st=S.map(()=>({add:0,stir:0}));let added=false,stirred=false;
-  const render=()=>setObs(S.map((s,i)=>[s.n,added?'تتجمع في القاع/السطح':'—',stirred?(s.k=='d'?'اختفت وأصبح المحلول متجانساً':'طبقة منفصلة فوق الماء'):'—',stirred?(s.k=='d'?YES('ذائبة ✔'):NO('غير ذائبة ✘')):'—']));render();
+  const render=()=>setObs(S.map((s,i)=>[s.n,stirred?(s.k=='d'?'اختفت وأصبح المحلول متجانساً':'طبقة منفصلة فوق الماء'):'—',stirred?(s.k=='d'?YES('ذائبة ✔'):NO('غير ذائبة ✘')):'—']));render();
   const bA=L.button('🥄 أضف المواد',async()=>{if(added)return;bA.disabled=true;
     S.forEach((s,i)=>{const P=$(`#bk${i} .parts`,host);
       for(let j=0;j<(s.k=='d'?40:14);j++){const x=rnd(30,110),r=s.k=='d'?rnd(1.6,3):rnd(4,8);
@@ -661,14 +669,13 @@ function labPeri(host,g){
       <path id="pLumen" fill="#4a1018"/><path id="pWallL" fill="url(#musc)"/><path id="pWallR" fill="url(#musc)"/>
       <g id="pRings"></g>
       <ellipse id="pBolus" cx="100" cy="40" rx="15" ry="21" fill="url(#bolusGrad)"/>
-      <text x="100" y="14" text-anchor="middle" fill="#ffcdd2" font-size="13">البلعوم</text>
-      <text x="100" y="430" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">المعدة</text>
+            <text x="100" y="430" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">المعدة</text>
       <text id="pLab" x="150" y="0" fill="#ffd54f" font-size="11">عضلات منقبضة</text>
     </svg>
     <div class="peri-side"><div class="kv">🔴 <b>العضلات الدائرية الملساء</b> في جدار المريء لا إرادية.</div>
       <div class="kv">⬇️ تنقبض <b>خلف</b> اللقمة وتنبسط <b>أمامها</b> على شكل موجة.</div>
       <div class="kv">🐛 تشبه حركة <b>دودة الأرض</b>، ولذلك سُمّيت «الحركة الدودية».</div>
-      <div class="kv" id="pInfo">موقع اللقمة: البلعوم</div></div></div><div class="bench"></div>`});
+      <div class="kv" id="pInfo">موقع اللقمة: أعلى المريء</div></div></div><div class="bench"></div>`});
   const svg=$('#periSvg',host),wl=$('#pWallL',host),wr=$('#pWallR',host),lu=$('#pLumen',host),bol=$('#pBolus',host),rings=$('#pRings',host),lab=$('#pLab',host);
   const TOP=24,BOT=392,R0=9;let by=40,run=false,speed=1,flip=false,swallowed=0;
   const ringY=[],RL=[],RR=[];for(let y=TOP+12;y<BOT-6;y+=16){ringY.push(y);RL.push(svgEl('line',{x1:0,x2:0,y1:y,y2:y,stroke:'#5d0f17','stroke-width':2.2,'stroke-linecap':'round'},rings));RR.push(svgEl('line',{x1:0,x2:0,y1:y,y2:y,stroke:'#5d0f17','stroke-width':2.2,'stroke-linecap':'round'},rings))}
@@ -686,7 +693,7 @@ function labPeri(host,g){
       RL[i].setAttribute('x1',100-r-T);RL[i].setAttribute('x2',100-r);RL[i].setAttribute('stroke',col);
       RR[i].setAttribute('x1',100+r);RR[i].setAttribute('x2',100+r+T);RR[i].setAttribute('stroke',col)});
     bol.setAttribute('cy',by);lab.setAttribute('y',by-30);lab.setAttribute('x',122);lab.style.opacity=run&&by<BOT-10?1:0;
-    $('#pInfo',host).textContent='موقع اللقمة: '+(by<50?'البلعوم':by<BOT-5?'المريء':'المعدة ✔');
+    $('#pInfo',host).textContent='موقع اللقمة: '+(by<50?'أعلى المريء':by<BOT-5?'المريء':'المعدة ✔');
   }
   draw();
   function loop(){if(!alive(g)||!document.body.contains(svg))return;
@@ -781,7 +788,7 @@ function labBile(host,g){
 const UNIT={G:{f:'#ffd54f',s:'hex',t:'غلوكوز'},F:{f:'#ff8a65',s:'pent',t:'فركتوز'},L:{f:'#81d4fa',s:'hex',t:'غلاكتوز'},A:{s:'circ'}};
 const AA=['#ef5350','#66bb6a','#42a5f5','#ab47bc','#ffa726','#26c6da','#8d6e63','#ec407a'];
 const SUBS={
-  'نشا':{u:'GGGGGGGG',e:'أميليز',groups:[[0,1],[2,3],[4,5],[6,7]],prod:'مالتوز (×4)'},
+  'نشا':{u:'GGGGGGGG',e:'أميليز',groups:[[0,1],[2,3],[4,5],[6,7]],prod:'مالتوز'},
   'مالتوز':{u:'GG',e:'مالتيز',groups:[[0],[1]],prod:'غلوكوز + غلوكوز'},
   'سكروز':{u:'GF',e:'سكريز',groups:[[0],[1]],prod:'غلوكوز + فركتوز'},
   'لاكتوز':{u:'GL',e:'لاكتيز',groups:[[0],[1]],prod:'غلوكوز + غلاكتوز'},
@@ -915,36 +922,215 @@ function labVilli(host,g){
   L.button('↺ إعادة العدّ',()=>reset(),'dark');
 }
 
-/* ---------- LAB 12: journey of the bolus ---------- */
+
+/* ================= LAB: THE MOUTH (fig. 8) ================= */
+const TT={I:{n:'القواطع',c:'#42a5f5',k:8,f:'قطع الطعام'},C:{n:'الأنياب',c:'#ffa726',k:4,f:'تمزيق الطعام'},P:{n:'الضواحك',c:'#66bb6a',k:8,f:'سحق الطعام وطحنه'},M:{n:'الأضراس',c:'#ef5350',k:12,f:'طحن الطعام'}};
+function archSVG(){
+  // one side from the middle outward: I I C P P M M M
+  const side=[['I',15],['I',12.5],['C',13],['P',14],['P',14],['M',20],['M',19],['M',17]];
+  const seq=[...side].reverse().concat(side);
+  let out='';const all=[];
+  [['up',38,1],['lo',392,-1]].forEach(([id,y0,dir])=>{
+    const cx=180,a=118,b=140,pts=[];
+    for(let i=0;i<=400;i++){const t=-1.42+2.84*i/400;pts.push([cx+a*Math.sin(t),y0+dir*b*(1-Math.cos(t))])}
+    const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+    const Ltot=cum[cum.length-1],W=seq.reduce((s,x)=>s+x[1],0),sc=Ltot/W;
+    const at=l=>{let j=cum.findIndex(c=>c>=l);if(j<1)j=1;const p=pts[j],q=pts[j-1];return [p[0],p[1],Math.atan2(p[1]-q[1],p[0]-q[0])*180/Math.PI]};
+    const gum=pts.filter((_,i)=>i%8==0).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+    out+=`<path d="${gum}" fill="none" stroke="#c96b7a" stroke-width="40" stroke-linecap="round"/><path d="${gum}" fill="none" stroke="#e89aa5" stroke-width="32" stroke-linecap="round"/>`;
+    let l=0;seq.forEach(([k,w],i)=>{const [x,y,ang]=at(l+w*sc/2);l+=w*sc;const ww=w*sc*.86;
+      let sh;
+      if(k=='I')sh=`<rect x="${-ww/2}" y="-5.5" width="${ww}" height="11" rx="4"/>`;
+      else if(k=='C')sh=`<ellipse rx="${ww/2}" ry="8.5"/>`;
+      else if(k=='P')sh=`<ellipse rx="${ww/2}" ry="10"/>`;
+      else sh=`<rect x="${-ww/2}" y="-11.5" width="${ww}" height="23" rx="7"/>`;
+      const grooves=k=='P'?`<line x1="${-ww/3}" x2="${ww/3}" y1="0" y2="0" stroke="#c9b48c" stroke-width="1.2"/>`:k=='M'?`<path d="M${-ww/3},0 H${ww/3} M0,-8 V8" stroke="#c9b48c" stroke-width="1.2"/>`:'';
+      const idx=all.length;all.push(k);
+      out+=`<g class="tooth" data-k="${k}" data-i="${idx}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)})"><g class="tb" fill="url(#toothG)" stroke="#a8977a" stroke-width="1">${sh}</g>${grooves}<text class="tn" text-anchor="middle" y="4" font-size="10" font-weight="800" fill="#fff" transform="rotate(${(-ang).toFixed(1)})" opacity="0">${idx+1}</text></g>`});
+  });
+  return `<svg id="arch" viewBox="0 0 360 430" style="width:min(380px,92%);display:block;margin:6px auto">
+   <defs><radialGradient id="toothG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fffef8"/><stop offset=".7" stop-color="#f1e7cf"/><stop offset="1" stop-color="#d8c9a6"/></radialGradient>
+   <radialGradient id="tongueG" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#f48fa0"/><stop offset="1" stop-color="#c2485e"/></radialGradient>
+   <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <path d="M95,80 Q180,30 265,80 Q285,150 250,185 Q180,205 110,185 Q75,150 95,80Z" fill="#d9808e" opacity=".85"/>
+   ${[0,1,2,3].map(i=>`<path d="M${150-i*6},${70+i*14} q30,-8 60,0" stroke="#b85b6b" stroke-width="2" fill="none" opacity=".6"/>`).join('')}
+   <text x="180" y="150" text-anchor="middle" font-size="12" fill="#7a1f2e">سقف الحلق</text>
+   <g id="tongue" style="cursor:pointer"><path d="M110,370 Q100,270 180,248 Q260,270 250,370 Q180,392 110,370Z" fill="url(#tongueG)"/>
+     <path d="M180,262 V360" stroke="#a83a50" stroke-width="2.5" opacity=".7"/>
+     ${Array.from({length:40},(_,i)=>`<circle cx="${(130+Math.random()*100).toFixed(1)}" cy="${(275+Math.random()*85).toFixed(1)}" r="1.6" fill="#ffc1cc" opacity=".7"/>`).join('')}
+     <text x="180" y="320" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">اللسان</text></g>
+   ${out}
+   <text x="180" y="22" text-anchor="middle" font-size="11" fill="#ffcdd2">الفك العلوي</text><text x="180" y="425" text-anchor="middle" font-size="11" fill="#ffcdd2">الفك السفلي</text></svg>`;
+}
+function sagittalSVG(){return `<svg id="sag" viewBox="0 0 420 330" style="width:100%;max-width:560px;display:block;margin:auto">
+ <defs><linearGradient id="skinG" x1="0" x2="1"><stop offset="0" stop-color="#f6cdb3"/><stop offset="1" stop-color="#e0a98a"/></linearGradient>
+  <radialGradient id="glandG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#d9a21b"/></radialGradient>
+  <radialGradient id="foodG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f3d39a"/><stop offset=".7" stop-color="#c98d45"/><stop offset="1" stop-color="#8a5622"/></radialGradient>
+  <linearGradient id="tongG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef7d90"/><stop offset="1" stop-color="#b23a52"/></linearGradient></defs>
+ <!-- head -->
+ <path d="M420,0 H60 Q52,30 58,55 L30,92 Q28,100 44,104 L52,112 Q48,122 58,126 L70,128 L300,128 L300,330 H420Z" fill="url(#skinG)"/>
+ <path d="M70,72 Q180,58 300,80 L300,114 Q180,108 72,112Z" fill="#c9737f" opacity=".75"/>
+ <text x="190" y="96" text-anchor="middle" font-size="11" fill="#5d1420" class="lbl">التجويف الأنفي</text>
+ <path d="M70,232 Q110,250 160,252 Q230,258 262,236 L262,330 H120 Q110,280 70,232Z" fill="url(#skinG)"/>
+ <!-- pharynx & oesophagus & trachea -->
+ <path d="M300,96 Q336,100 336,150 L336,330 H304 L304,240 L296,240 L296,330 H262 L262,236 Q270,200 300,170Z" fill="#6b1c28"/>
+ <rect x="262" y="236" width="34" height="94" fill="#d9cfc7"/>${[0,1,2,3,4].map(i=>`<rect x="262" y="${246+i*16}" width="34" height="7" fill="#b9aca1"/>`).join('')}
+ <rect x="304" y="236" width="32" height="94" fill="#c2485e"/>
+ <text x="279" y="326" text-anchor="middle" font-size="9" fill="#333" transform="rotate(-90 279 300)" class="lbl">القصبة الهوائية</text>
+ <text x="320" y="326" text-anchor="middle" font-size="9" fill="#fff" transform="rotate(-90 320 300)" class="lbl">المريء</text>
+ <path id="epi" d="M268,226 Q262,206 276,196" stroke="#f4a3b1" stroke-width="7" fill="none" stroke-linecap="round" style="transform-origin:268px 226px;transition:transform .5s"/>
+ <!-- palate -->
+ <path d="M70,118 Q170,108 250,114 Q285,118 300,140" stroke="#f3e9d2" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <path d="M250,114 Q285,118 298,150" stroke="#e48f9c" stroke-width="10" fill="none" stroke-linecap="round"/>
+ <!-- oral cavity -->
+ <path d="M64,128 L250,124 Q290,128 296,170 L296,200 L70,180Z" fill="#4a1018"/>
+ <!-- upper teeth -->
+ <path d="M66,122 L80,122 L77,146 Q72,150 69,146Z" fill="#fffaf0" stroke="#b8a888"/>
+ ${[0,1,2,3,4].map(i=>{const x=100+i*26,w=i<2?16:22;return `<rect x="${x}" y="121" width="${w}" height="${i<2?17:16}" rx="5" fill="#fffaf0" stroke="#b8a888"/>`}).join('')}
+ <!-- parotid gland (static) -->
+ <path id="dPar" d="M335,92 Q260,96 214,130" fill="none" stroke="#c99a2e" stroke-width="2.5"/>
+ <g class="gland" data-g="1" style="cursor:pointer"><ellipse cx="350" cy="96" rx="34" ry="26" fill="url(#glandG)"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${334+(i%3)*14}" cy="${86+Math.floor(i/3)*16}" r="8" fill="#f0c040" opacity=".55"/>`).join('')}</g>
+ <text x="352" y="134" text-anchor="middle" font-size="10" fill="#5d3a00" class="lbl">الغدة النكفية</text>
+ <!-- lower jaw group -->
+ <g id="jaw" style="transform-origin:300px 128px;transition:transform .28s ease-in-out">
+  <path d="M300,190 L300,330 H262 Q240,262 160,250 Q100,248 82,238 Q60,226 60,200 L56,182 Q46,176 52,168 L64,162 L70,180 L250,200 Z" fill="url(#skinG)"/>
+  <path d="M76,182 Q150,198 250,200 L262,236 Q170,232 92,224 Q76,212 76,182Z" fill="#efe3c8" stroke="#cbb994"/>
+  <text x="170" y="222" text-anchor="middle" font-size="9" fill="#7a6a4a" class="lbl">عظم الفك السفلي</text>
+  <path d="M70,178 L82,178 L80,156 Q75,152 72,156Z" fill="#fffaf0" stroke="#b8a888"/>
+  ${[0,1,2,3,4].map(i=>{const x=100+i*26,w=i<2?16:22;return `<rect x="${x}" y="${160+i*0.5}" width="${w}" height="16" rx="5" fill="#fffaf0" stroke="#b8a888"/>`}).join('')}
+  <g id="tongueS" style="transform-origin:200px 190px;transition:transform .6s ease"><path d="M92,176 Q120,140 200,146 Q262,150 290,176 Q294,200 262,232 Q170,214 96,188Z" fill="url(#tongG)"/>
+   <path d="M120,166 Q190,152 270,172" stroke="#a52f47" stroke-width="2" fill="none" opacity=".6"/><text x="205" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" class="lbl">اللسان</text></g>
+  <path id="dSub" d="M220,242 Q170,214 112,186" fill="none" stroke="#c99a2e" stroke-width="2.2"/>
+  <g class="gland" data-g="2" style="cursor:pointer"><ellipse cx="226" cy="246" rx="24" ry="15" fill="url(#glandG)"/><circle cx="218" cy="243" r="6" fill="#f0c040" opacity=".6"/><circle cx="232" cy="250" r="6" fill="#f0c040" opacity=".6"/></g>
+  <text x="226" y="275" text-anchor="middle" font-size="10" fill="#5d3a00" class="lbl">غدة تحت الفك</text>
+  <path id="dSl" d="M128,206 Q120,196 108,188" fill="none" stroke="#c99a2e" stroke-width="2"/>
+  <g class="gland" data-g="3" style="cursor:pointer"><ellipse cx="138" cy="208" rx="18" ry="8" fill="url(#glandG)"/></g>
+  <text x="128" y="243" text-anchor="middle" font-size="10" fill="#5d3a00" class="lbl">غدة تحت اللسان</text>
+  <g id="saliva"></g>
+ </g>
+ <g id="food"></g>
+ <g id="bolusS"></g>
+ 
+ <text x="84" y="22" font-size="11" fill="#7a3a2a" class="lbl">مقطع جانبي في الفم</text>
+</svg>`}
+function labMouth(host,g){
+  const L=makeLab(host,{title:'الفم: تراكيب الهضم',noRack:true,hint:'① اضغط على أنواع الأسنان أو على اللسان لتتعرّف إليها، ثم اضغط «عُدّ الأسنان».',
+    inner:`<div style="position:relative;z-index:4;text-align:center"><div class="pick" id="tt" style="justify-content:center">
+      ${Object.entries(TT).map(([k,t])=>`<button data-k="${k}" style="border-color:${t.c}">${t.n}</button>`).join('')}<button data-k="T">اللسان</button><button data-k="ALL">🔢 عُدّ الأسنان</button></div>
+      <div id="tcount" style="font-size:1.05rem;margin:8px 0;min-height:30px"></div>${archSVG()}
+      <h4 style="color:#ffcdd2;margin:14px 0 4px">② المضغ وإفراز اللعاب والبلع (مقطع جانبي متحرك)</h4>${sagittalSVG()}</div><div class="bench" style="margin-top:10px"></div>`});
+  const seen={};
+  const render=()=>setObs([...Object.entries(TT).map(([k,t])=>[t.n,seen[k]?t.k:'—',seen[k]?t.f:'—']),
+    ['اللسان',seen.T?'1':'—',seen.T?'مزج الطعام باللعاب ودفعه نحو البلعوم':'—'],['الغدد اللعابية',seen.G?'3 أزواج':'—',seen.G?'إفراز اللعاب الذي يرطّب الطعام ويهضمه جزئياً':'—']]);render();
+  const teeth=$$('.tooth',host),cnt=$('#tcount',host);let counting=false;
+  const clear=()=>teeth.forEach(t=>{$('.tb',t).style.fill='';t.removeAttribute('filter');$('.tn',t).setAttribute('opacity',0)});
+  $$('#tt button',host).forEach(b=>b.onclick=async()=>{if(counting)return;$$('#tt button',host).forEach(x=>x.classList.remove('on'));b.classList.add('on');clear();const k=b.dataset.k;
+    $('#tongue',host).removeAttribute('filter');
+    if(k=='T'){$('#tongue',host).setAttribute('filter','url(#glow)');$('#tongue',host).animate([{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}],{duration:700,iterations:2});
+      seen.T=1;render();cnt.innerHTML='👅 <b>اللسان</b>: عضو عضلي يمزج الطعام باللعاب ويدفع اللقمة نحو البلعوم.';return}
+    if(k=='ALL'){counting=true;cnt.innerHTML='';for(let i=0;i<teeth.length;i++){if(!alive(g))return;const t=teeth[i];$('.tb',t).style.fill=TT[t.dataset.k].c;$('.tn',t).setAttribute('opacity',1);
+        cnt.innerHTML=`عدد الأسنان: <b style="font-size:1.5rem;color:#ffd54f">${i+1}</b>`;await sleep(110)}
+      Object.keys(TT).forEach(x=>seen[x]=1);render();cnt.innerHTML='🦷 عند الإنسان البالغ <b style="color:#ffd54f;font-size:1.3rem">32 سناً</b>: 8 قواطع + 4 أنياب + 8 ضواحك + 12 ضرساً';counting=false;return}
+    const T=TT[k];let n=0;
+    for(const t of teeth.filter(t=>t.dataset.k==k)){$('.tb',t).style.fill=T.c;t.setAttribute('filter','url(#glow)');n++;$('.tn',t).textContent=n;$('.tn',t).setAttribute('opacity',1);
+      cnt.innerHTML=`<b style="color:${T.c}">${T.n}</b>: ${n}`;await sleep(90)}
+    cnt.innerHTML=`<b style="color:${T.c}">${T.n}</b>: <b style="font-size:1.4rem">${T.k}</b> · وظيفتها: ${T.f}`;seen[k]=1;render();
+  });
+  $('#tongue',host).onclick=()=>$('#tt button[data-k="T"]',host).click();
+  /* sagittal animation */
+  const S=$('#sag',host),food=$('#food',host),jaw=$('#jaw',host),sal=$('#saliva',host),bol=$('#bolusS',host);
+  let pieces=[],placed=false,chewed=false,busy=false;
+  function drawPieces(list,wet){food.innerHTML='';pieces=list;list.forEach(p=>svgEl('circle',{cx:p.x,cy:p.y,r:p.r,fill:wet?'#b98245':'url(#foodG)',stroke:'#7a4a1a','stroke-width':.8,opacity:.97},food))}
+  function saliva(on){sal.innerHTML='';$$('#sag > circle.sd',host).forEach(c=>c.remove());if(!on)return;
+    [['dSub',0],['dSl',.4],['dSub',.8],['dSl',1.2]].forEach(([id,d])=>{const c=svgEl('circle',{r:3,fill:'#cfefff',stroke:'#fff','stroke-width':.6},sal);
+      const m=svgEl('animateMotion',{dur:'1.6s',repeatCount:'indefinite',begin:d+'s'},c);svgEl('mpath',{href:'#'+id},m)});
+    [0,.5,1].forEach(d=>{const c=svgEl('circle',{r:3,fill:'#cfefff',stroke:'#fff','stroke-width':.6,class:'sd'});S.insertBefore(c,jaw);
+      const m=svgEl('animateMotion',{dur:'1.5s',repeatCount:'indefinite',begin:d+'s'},c);svgEl('mpath',{href:'#dPar'},m)});
+    seen.G=1;render()}
+  $$('.gland',host).forEach(gl=>gl.onclick=()=>{gl.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:500});
+    L.msg('🟡 <b>الغدد اللعابية</b>: ثلاثة أزواج (النكفية، وتحت الفك، وتحت اللسان) تفرز اللعاب في الفم عبر قنوات.');seen.G=1;render()});
+  const bP=L.button('🍞 ضع قطعة خبز',async()=>{if(busy)return;busy=true;bol.innerHTML='';chewed=false;
+    jaw.style.transform='rotate(-12deg)';await sleep(350);
+    drawPieces([{x:40,y:150,r:15}]);const c=food.firstChild;
+    c.animate([{transform:'translate(0,0)'},{transform:'translate(130px,-4px)'}],{duration:900,easing:'ease-in-out',fill:'forwards'});
+    await sleep(950);drawPieces([{x:170,y:146,r:15}]);jaw.style.transform='rotate(-6deg)';placed=true;busy=false;
+    L.msg('② قطعة الخبز الآن بين الأضراس. اضغط «امضغ» لترى الهضم الميكانيكي.')});
+  const bC=L.button('😬 امضغ',async()=>{if(!placed){L.msg('⚠️ ضع قطعة الخبز أولاً.',1);return}if(busy||chewed)return;busy=true;saliva(true);
+    L.msg('الأسنان تقطع الطعام وتطحنه (هضم ميكانيكي) والغدد اللعابية تفرز اللعاب 💧');
+    let list=[{x:170,y:146,r:15}];
+    for(let k=0;k<6;k++){if(!alive(g))return;jaw.style.transform='rotate(-10deg)';await sleep(300);jaw.style.transform='rotate(-1deg)';await sleep(300);
+      if(k<4){const nl=[];list.forEach(p=>{const r=p.r*.72;nl.push({x:p.x-r*.7+rnd(-3,3),y:p.y+rnd(-3,3),r},{x:p.x+r*.7+rnd(-3,3),y:p.y+rnd(-3,3),r})});list=nl.map(p=>({x:Math.max(120,Math.min(225,p.x)),y:Math.max(138,Math.min(156,p.y)),r:p.r}))}
+      drawPieces(list,k>2)}
+    food.innerHTML='';const e=svgEl('ellipse',{cx:175,cy:148,rx:22,ry:11,fill:'url(#bolusGrad)',stroke:'#5d3412'},bol);e.animate([{transform:'scale(.5)',opacity:.4},{transform:'scale(1)',opacity:1}],{duration:500,fill:'forwards'});
+    e.style.transformBox='fill-box';e.style.transformOrigin='center';
+    jaw.style.transform='rotate(0deg)';chewed=true;busy=false;
+    L.msg('✔ تكوّنت <b>لقمة</b> رطبة ممزوجة باللعاب. اضغط «ابلع» ليدفعها اللسان نحو البلعوم.')});
+  L.button('👅 ابلع',async()=>{if(!chewed){L.msg('⚠️ امضغ الطعام أولاً.',1);return}if(busy)return;busy=true;
+    const e=bol.firstChild,tg=$('#tongueS',host);tg.style.transform='translateY(-10px) rotate(-4deg)';
+    $('#epi',host).style.transform='rotate(-80deg)';
+    const path=[[175,148],[230,146],[275,160],[300,185],[316,215],[320,250],[320,300],[320,345]];
+    for(let i=1;i<path.length;i++){if(!alive(g))return;e.animate([{transform:`translate(${path[i-1][0]-175}px,${path[i-1][1]-148}px) scale(${i>3?.75:1})`},{transform:`translate(${path[i][0]-175}px,${path[i][1]-148}px) scale(${i>3?.7:1})`}],{duration:380,fill:'forwards'});await sleep(380)}
+    tg.style.transform='';$('#epi',host).style.transform='';saliva(false);bol.innerHTML='';chewed=false;placed=false;busy=false;
+    L.msg('✔ دفع <b>اللسان</b> اللقمة نحو البلعوم، وأغلق <b>لسان المزمار</b> القصبة الهوائية فاتجهت اللقمة إلى <b>المريء</b>.')},'gold');
+  L.button('🏷️ الأسماء',()=>$$('.lbl',S).forEach(t=>t.style.display=t.style.display=='none'?'':'none'),'ghost');
+}
+
+/* ================= LAB 12: journey (animated digestive system) ================= */
 function labJourney(host,g){
-  const ST=[{n:'الفم والمريء',h:.3,img:'face',c:'#e53935',d:'هضم ميكانيكي بالأسنان واللسان + أميليز اللعاب (نشا ← مالتوز)، ثم الحركة الدودية.'},
-    {n:'المعدة',h:4,img:'stomach',c:'#fdd835',d:'خضّ بعضلات الجدار + ببسين وحمض HCl ← يتكوّن الكيموس الحمضي.'},
-    {n:'الأمعاء الدقيقة',h:7,img:'villi',c:'#3949ab',d:'العصارة الصفراء + عصارة البنكرياس + عصارة الأمعاء ← إتمام الهضم وامتصاص معظم الغذاء.'},
-    {n:'الأمعاء الغليظة',h:13,img:'colon',c:'#43a047',d:'امتصاص معظم الماء المتبقي، ثم خروج الفضلات من فتحة الشرج.'}];
+  const ST=[{n:'الفم والمريء',h:.3,c:'#e53935',d:'هضم ميكانيكي بالأسنان واللسان + أميليز اللعاب، ثم الحركة الدودية في المريء.',glow:[262,110,60]},
+    {n:'المعدة',h:4,c:'#fdd835',d:'خضّ بعضلات الجدار + ببسين وحمض HCl ← يتكوّن الكيموس الحمضي.',glow:[318,310,55]},
+    {n:'الأمعاء الدقيقة',h:7,c:'#3949ab',d:'العصارة الصفراء + عصارة البنكرياس + عصارة الأمعاء الدقيقة ← إتمام الهضم وامتصاص معظم الغذاء.',glow:[275,500,80]},
+    {n:'الأمعاء الغليظة',h:13,c:'#43a047',d:'امتصاص معظم الماء المتبقي، ثم خروج الفضلات من فتحة الشرج.',glow:[280,560,150]}];
+  const PTS=[
+    [[238,78],[262,64],[283,58],[288,100],[288,170],[290,228],[308,262]],
+    [[330,285],[340,305],[328,328],[300,340],[265,346]],
+    [[242,352],[228,380],[236,405],[270,410],[305,415],[322,440],[318,475],[298,500],[322,528],[306,560],[276,574],[252,548],[240,512],[262,488],[245,470],[222,500],[226,560],[220,598],[206,624]],
+    [[186,612],[170,560],[168,500],[176,462],[220,452],[300,455],[382,456],[395,485],[390,545],[384,602],[368,640],[318,654],[284,680],[272,716]]];
   const total=ST.reduce((a,s)=>a+s.h,0);
-  const L=makeLab(host,{title:'رحلة اللقمة وزمنها',noRack:true,hint:'اضغط «ابدأ الرحلة» لتتبّع لقمة طعام عبر القناة الهضمية.',
-    inner:`<div class="journey"><div class="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#c62828" stroke-width="5"/>
+  const L=makeLab(host,{title:'رحلة اللقمة وزمنها',noRack:true,hint:'اضغط «ابدأ الرحلة» لتتبّع لقمة الطعام من الفم حتى خروج الفضلات.',
+    inner:`<div class="journey"><div class="jgrid">
+      <div class="jfig"><svg id="jsvg" viewBox="0 0 544 760"><image href="${IMG.digestive}" width="544" height="760"/>
+        <circle id="jglow" r="60" fill="url(#jglowG)" opacity="0"/>
+        <defs><radialGradient id="jglowG"><stop offset="0" stop-color="#ff5252" stop-opacity=".45"/><stop offset="1" stop-color="#ff5252" stop-opacity="0"/></radialGradient></defs>
+        <path id="jtrail" fill="none" stroke="#ffb300" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 9" opacity=".9"/>
+        <g id="jbol"><circle r="13" fill="#000" opacity=".25" cx="2" cy="3"/><ellipse id="jbe" rx="15" ry="12" fill="url(#bolusGrad)" stroke="#4a2a0e" stroke-width="1.5"/></g>
+        <g id="jdrops"></g></svg></div>
+      <div><div class="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#c62828" stroke-width="5"/>
       ${[...Array(12)].map((_,i)=>`<line x1="50" y1="8" x2="50" y2="15" stroke="#333" stroke-width="2" transform="rotate(${i*30} 50 50)"/>`).join('')}
       <line id="hh" x1="50" y1="50" x2="50" y2="26" stroke="#7f0000" stroke-width="4" stroke-linecap="round"/><line id="mh" x1="50" y1="50" x2="50" y2="14" stroke="#c62828" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#7f0000"/></svg>
       <div><div class="big"><span id="jh">0.0</span> ساعة</div><div id="jw" style="font-size:.9rem">اللقمة في: —</div></div></div>
-      <div class="track"><i id="jt"></i><div class="bolus" id="jb"></div></div>
-      <div class="stations">${ST.map((s,i)=>`<div class="st" id="st${i}"><img src="${IMG[s.img]}" alt=""><div><b>${s.n}</b><br>${s.d}</div></div>`).join('')}</div>
+      <div class="track"><i id="jt"></i></div>
+      <div class="jst">${ST.map((s,i)=>`<div class="st" id="st${i}"><div><b style="color:${s.c}">● ${s.n}</b> <small>(≈ ${s.h} س)</small><br>${s.d}</div></div>`).join('')}</div></div></div>
       <div style="background:#fff;border-radius:14px;padding:10px;color:#333;margin:6px 4px 14px"><b style="color:#7f0000">الزمن التقريبي لبقاء وجبة الطعام (ساعة)</b>
       <div class="chart">${ST.map((s,i)=>`<div class="b" id="cb${i}" style="background:${s.c}"><em>${s.h}</em></div>`).join('')}</div>
       <div class="chart-l">${ST.map(s=>`<span>${s.n}</span>`).join('')}</div></div></div>`});
-  let run=false;
-  L.button('▶️ ابدأ الرحلة',async()=>{if(run)return;run=true;
+  const bolG=$('#jbol',host),be=$('#jbe',host),trail=$('#jtrail',host),glow=$('#jglow',host);
+  const place=(x,y)=>bolG.setAttribute('transform',`translate(${x},${y})`);place(...PTS[0][0]);
+  // flatten with stage boundaries
+  const segs=PTS.map((p,i)=>i?[PTS[i-1][PTS[i-1].length-1],...p]:p);
+  const lens=segs.map(p=>{const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return c});
+  const pointAt=(si,f)=>{const p=segs[si],c=lens[si],l=f*c[c.length-1];let j=c.findIndex(v=>v>=l);if(j<1)j=1;const k=(l-c[j-1])/((c[j]-c[j-1])||1);return [p[j-1][0]+(p[j][0]-p[j-1][0])*k,p[j-1][1]+(p[j][1]-p[j-1][1])*k]};
+  const look=[{rx:15,ry:12,f:'url(#bolusGrad)'},{rx:19,ry:15,f:'#d8b36a'},{rx:14,ry:11,f:'#a07a3a'},{rx:12,ry:11,f:'#6d4320'}];
+  let run=false,trailPts=[];
+  L.button('▶️ ابدأ الرحلة',async()=>{if(run)return;run=true;trailPts=[];
     ST.forEach((s,i)=>{$('#cb'+i,host).style.height=0;$('#st'+i,host).classList.remove('on')});
     let acc=0;
-    for(let i=0;i<ST.length;i++){const s=ST[i];$$('.st',host).forEach(x=>x.classList.remove('on'));const el=$('#st'+i,host);el.classList.add('on');el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    for(let i=0;i<ST.length;i++){const s=ST[i];$$('.st',host).forEach(x=>x.classList.remove('on'));$('#st'+i,host).classList.add('on');
       $('#jw',host).textContent='اللقمة في: '+s.n;L.msg(`📍 <b>${s.n}</b>: ${s.d}`);
-      const steps=Math.max(8,Math.round(s.h*6));
-      for(let k=1;k<=steps;k++){if(!alive(g))return;const h=acc+s.h*k/steps;
-        $('#jh',host).textContent=h.toFixed(1);const pct=h/total*100;$('#jt',host).style.width=pct+'%';$('#jb',host).style.right=pct+'%';
+      glow.setAttribute('cx',s.glow[0]);glow.setAttribute('cy',s.glow[1]);glow.setAttribute('r',s.glow[2]);glow.setAttribute('opacity',1);
+      const lk=look[i];be.setAttribute('rx',lk.rx);be.setAttribute('ry',lk.ry);be.setAttribute('fill',lk.f);
+      const steps=[50,45,90,110][i];
+      for(let k=1;k<=steps;k++){if(!alive(g))return;const f=k/steps,h=acc+s.h*f;
+        const [x,y]=pointAt(i,f);place(x,y);trailPts.push(x.toFixed(1)+','+y.toFixed(1));trail.setAttribute('d','M'+trailPts.join('L'));
+        const pulse=1+.12*Math.sin(k*.9);be.setAttribute('transform',i==1?`rotate(${k*14}) scale(${pulse},${1/pulse})`:`scale(${pulse},${1/pulse})`);
+        if(i==2&&k%9==0){const d=svgEl('circle',{cx:x,cy:y,r:3,fill:k%18?'#ffd54f':'#e53935'},$('#jdrops',host));d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${rnd(-25,25)}px,${rnd(-25,25)}px)`,opacity:0}],{duration:900}).onfinish=()=>d.remove()}
+        $('#jh',host).textContent=h.toFixed(1);$('#jt',host).style.width=(h/total*100)+'%';
         $('#hh',host).setAttribute('transform',`rotate(${h*30} 50 50)`);$('#mh',host).setAttribute('transform',`rotate(${h*360} 50 50)`);
-        $('#cb'+i,host).style.height=(s.h*k/steps/13*170)+'px';await sleep(55)}
-      acc+=s.h;await sleep(500)}
-    $('#jw',host).textContent='خرجت الفضلات ✔';L.msg(`🏁 انتهت الرحلة في نحو <b>${Math.round(total)} ساعة</b>. أطول مدة في <b>الأمعاء الغليظة</b> (13 ساعة) وأقصرها في الفم والمريء.`);run=false;
+        $('#cb'+i,host).style.height=(s.h*f/13*170)+'px';await sleep(i==1?70:55)}
+      acc+=s.h;await sleep(400)}
+    bolG.animate([{opacity:1},{opacity:0}],{duration:900,fill:'forwards'});glow.setAttribute('opacity',0);
+    $('#jw',host).textContent='خرجت الفضلات من فتحة الشرج ✔';L.msg(`🏁 انتهت الرحلة في نحو <b>${Math.round(total)} ساعة</b>. أطول مدة في <b>الأمعاء الغليظة</b> (13 ساعة) وأقصرها في الفم والمريء.`);
+    await sleep(1000);bolG.getAnimations().forEach(a=>a.cancel());place(...PTS[0][0]);run=false;
   },'gold');
 }
 
@@ -962,10 +1148,10 @@ const EXPS=[
  {title:'الكشف عن السكريات الأحادية بمحلول بندكت',short:'تمييز الغلوكوز عن سكر المائدة والنشا.',img:'carbs',unit:'الكربوهيدرات',lab:labBenedict,
   q:'كيف يمكننا التمييز بين <b>السكريات الأحادية</b> (كالغلوكوز) والسكريات الأخرى؟',
   fig:['fiber','أغذية نباتية غنية بالسكريات والألياف – من الرزمة التعليمية'],
-  tools:['محلول بندكت (أزرق)','حمام مائي ساخن (≈ 90°س)','ملقط أنابيب','محلول غلوكوز','عصير عنب','حليب','محلول سكروز (سكر المائدة)','محلول نشا'],
+  tools:['محلول بندكت (أزرق)','حمام مائي ساخن (≈ 90°س)','ملقط أنابيب','محلول غلوكوز','عصير عنب','محلول سكروز (سكر المائدة)','محلول نشا'],
   steps:['ضع 2 مل من كل عينة في أنبوب مرقّم.','أضف 2 مل من محلول بندكت الأزرق إلى كل أنبوب.','ضع الأنابيب في حمام مائي ساخن مدة 5 دقائق (لا تسخّن على اللهب مباشرة).','راقب تغيّر اللون: أزرق ← أخضر ← أصفر ← برتقالي ← أحمر طوبي.'],
-  obs:['العينة','بعد إضافة بندكت','بعد التسخين','يحتوي سكراً مختزلاً؟'],
-  conclusion:'<p>يكشف محلول بندكت عن <b>الغلوكوز</b> والسكريات الأحادية الأخرى (الفركتوز والغلاكتوز)، وعن المالتوز واللاكتوز أيضاً؛ فيتغير لونه بالتسخين من الأزرق إلى <b>الأحمر الطوبي</b>. ويدل لون الراسب على كمية السكر: (أخضر = قليل، أحمر طوبي = كثير).</p><p>أما <b>السكروز</b> (سكر المائدة) والنشا فلا يتغير معهما لون بندكت. ولا يتفاعل السكروز إلا بعد تحطيمه إلى غلوكوز + فركتوز، وهذا ما يفعله أنزيم <b>السكريز</b> في الأمعاء الدقيقة!</p>',
+  obs:['العينة','بعد إضافة بندكت','بعد التسخين','سكر أحادي؟'],
+  conclusion:'<p>يكشف محلول بندكت عن <b>الغلوكوز</b> والسكريات الأحادية الأخرى (كالفركتوز)؛ فيتغير لونه بالتسخين من الأزرق إلى <b>الأحمر الطوبي</b>. ويدل لون الراسب على كمية السكر: (أخضر = قليل، أحمر طوبي = كثير).</p><p>أما <b>السكروز</b> (سكر المائدة) والنشا فلا يتغير معهما لون بندكت. ولا يتفاعل السكروز إلا بعد تحطيمه إلى غلوكوز + فركتوز، وهذا ما يفعله أنزيم <b>السكريز</b> في الأمعاء الدقيقة!</p>',
   think:[{q:'لماذا نستخدم الحمام المائي بدلاً من اللهب المباشر؟',a:'للسلامة (منع اندفاع المحلول الساخن) ولتسخين جميع الأنابيب بدرجة حرارة متساوية.'},
     {q:'لماذا تُعدّ السكريات الأحادية مصدراً سريعاً للطاقة؟',a:'لأنها لا تحتاج إلى هضم، فيتم امتصاصها سريعاً في القناة الهضمية، والغلوكوز هو مصدر الطاقة المفضّل لخلايا الدماغ.'}]},
  {title:'الكشف عن البروتينات بمحلول بيوريت',short:'اللون البنفسجي يكشف البروتين في البيض والحليب.',img:'protein',unit:'البروتينات',lab:labBiuret,
@@ -988,9 +1174,20 @@ const EXPS=[
   q:'﴿وَجَعَلْنَا مِنَ الْمَاءِ كُلَّ شَيْءٍ حَيٍّ﴾ — لماذا يُعدّ الماء <b>مذيباً</b> مهماً ووسطاً لنقل المواد داخل الجسم؟',
   tools:['ثلاث كؤوس زجاجية','ماء','سكر','ملح طعام','زيت','ساق زجاجية للتحريك'],
   steps:['ضع كمية متساوية من الماء في ثلاث كؤوس.','أضف ملعقة سكر للأولى، وملح للثانية، وزيت للثالثة.','حرّك كل كأس دقيقة كاملة.','لاحظ: هل اختفت المادة؟ هل تكوّنت طبقة منفصلة؟'],
-  obs:['المادة','بعد الإضافة','بعد التحريك','النتيجة'],
+  obs:['المادة','بعد التحريك','النتيجة'],
   conclusion:'<p>يذيب الماء كثيراً من المواد كالسكر والملح، فيصبح وسطاً ممتازاً لنقل المواد الذائبة داخل الجسم (في بلازما الدم وسيتوبلازم الخلايا) ويتيح المجال لحدوث التفاعلات الكيميائية اللازمة. ويشكّل الماء نحو <b>70٪</b> من كتلة الجسم، ويحافظ على اتزانه الحراري.</p><p>يفقد الجسم نحو <b>1.5 لتر</b> يومياً (بالتعرق والتنفس والبول والفضلات)، لذا يجب تعويضه باستمرار.</p>',
   think:[{q:'كيف يفقد جسمك 1.5 لتر من الماء يومياً؟',a:'عن طريق البول والعرق وبخار الماء في هواء الزفير والفضلات الصلبة.'}]},
+ {title:'الفم: الأسنان واللسان والغدد اللعابية',short:'تعرّف تراكيب الهضم في الفم وشاهد المضغ والبلع.',img:'mouth',unit:'الفم',lab:labMouth,
+  q:'تأمّل الشكل (8) ثم أجب: ما التراكيب التي تقوم <b>بالهضم الميكانيكي</b>؟ كم عددها وما أنواعها؟ وما العضو الذي يمزج الطعام باللعاب؟ وكم عدد التراكيب المفرزة للعاب؟',
+  fig:['face','الشكل (8): التراكيب المرتبطة بالهضم في الفم – من الرزمة التعليمية (ص 7)'],
+  tools:['مرآة','قطعة خبز','نموذج الفكين والأسنان','الشكل (8) من الرزمة'],
+  steps:['انظر إلى أسنانك في المرآة وعُدّ أسنان الفك العلوي ثم السفلي.','في المختبر الافتراضي اضغط على كل نوع من الأسنان لتعرف عدده ووظيفته.','اضغط على اللسان والغدد اللعابية لتتعرف إلى وظيفتها.','ضع قطعة خبز وامضغها ثم ابلعها، وراقب ما يحدث للطعام.'],
+  obs:['التركيب','العدد','الوظيفة'],
+  conclusion:'<p>يبدأ الهضم في <b>الفم</b>: تقوم <b>الأسنان</b> بالهضم الميكانيكي فتقطع الطعام وتطحنه إلى قطع صغيرة، ويمزج <b>اللسان</b> الطعام باللعاب ويدفعه نحو البلعوم، وتفرز <b>3 أزواج من الغدد اللعابية</b> اللعاب الذي يرطّب الطعام ويهضمه جزئياً بأنزيم الأميليز.</p>',
+  think:[{q:'1- ما اسم التراكيب التي تقوم بهضم ميكانيكي؟',a:'<b>الأسنان</b> (بمساعدة اللسان).'},
+    {q:'2- كم عددها عند الإنسان البالغ؟ ما أنواعها؟',a:'<b>32 سناً</b>: 8 <b>قواطع</b> لقطع الطعام، و4 <b>أنياب</b> لتمزيقه، و8 <b>ضواحك</b> و12 <b>ضرساً</b> لسحقه وطحنه.'},
+    {q:'3- ما العضو الذي يقوم بمزج الطعام باللعاب ودفعه نحو البلعوم؟',a:'<b>اللسان</b>.'},
+    {q:'4- كم عدد التراكيب المفرزة للّعاب؟',a:'<b>3 أزواج من الغدد اللعابية</b> (6 غدد): النكفية، وتحت الفك، وتحت اللسان.'}]},
  {title:'هضم النشا في الفم: أنزيم الأميليز',short:'ماذا يفعل اللعاب بالنشا؟ وما أثر الحرارة؟',img:'face',unit:'الهضم في الفم',lab:labAmylase,
   q:'ماذا يفعل <b>اللعاب</b> بالنشا؟ وهل يتأثر عمل أنزيم <b>الأميليز</b> بدرجة الحرارة؟',
   fig:['mouth','الشكل (8): التراكيب المرتبطة بالهضم في الفم – من الرزمة التعليمية'],
@@ -1024,8 +1221,8 @@ const EXPS=[
   obs:['الأنبوب','بعد الرج مباشرة','بعد دقيقتين','مستحلب؟'],
   conclusion:'<p>تُفرز <b>العصارة الصفراء</b> من <b>الكبد</b> وتُخزّن في <b>الحويصلة الصفراوية</b> قبل إفرازها في الأمعاء الدقيقة. وهي <b>لا تحتوي أنزيمات</b>، لكنها تحوّل الدهون والزيوت إلى <b>مستحلب دهني</b> (قطيرات صغيرة) فتزيد مساحة السطح وتسهّل هضمها كيميائياً بأنزيم <b>الليبيز</b> البنكرياسي الذي يحطّمها إلى غليسرول وأحماض دهنية.</p>',
   think:[{q:'لماذا يُعدّ هضم الدهون في الأمعاء الدقيقة أسرع بعد الاستحلاب؟',a:'لأن تجزئة الدهن إلى قطيرات صغيرة تزيد مساحة سطحه، فيلتقي به عدد أكبر من جزيئات أنزيم الليبيز في وقت واحد.'}]},
- {title:'مختبر الأنزيمات: البنكرياس والأمعاء',short:'طابق كل أنزيم بمادته وشاهد تحطّم الجزيئات.',img:'digestive',unit:'الإثنا عشر والأمعاء الدقيقة',lab:labEnzyme,
-  q:'تحتوي عصارة البنكرياس وعصارة الأمعاء على أنزيمات هاضمة. <b>ما دور كل منها؟</b> وأكمل معادلتي السكريز واللاكتيز.',
+ {title:'مختبر الأنزيمات: البنكرياس والأمعاء الدقيقة',short:'طابق كل أنزيم بمادته وشاهد تحطّم الجزيئات.',img:'digestive',unit:'الإثنا عشر والأمعاء الدقيقة',lab:labEnzyme,
+  q:'تحتوي عصارة البنكرياس وعصارة الأمعاء الدقيقة على أنزيمات هاضمة. <b>ما دور كل منها؟</b> وأكمل معادلتي السكريز واللاكتيز.',
   fig:['digestive','الشكل (7): القناة الهضمية والغدد الملحقة بها – من الرزمة التعليمية'],
   tools:['مختبر افتراضي','نماذج جزيئات: سكريات، بروتينات، دهون','8 أنزيمات هاضمة'],
   steps:['اختر مادة غذائية (مثل السكروز).','اختر الأنزيم الذي تتوقع أنه يحطّمها.','اضغط «ابدأ التفاعل» وراقب قطع الروابط.','سجّل النواتج ومكان إفراز الأنزيم، وأكمل المعادلات.'],
@@ -1040,9 +1237,8 @@ const EXPS=[
   conclusion:'<p>تتلاءم الأمعاء الدقيقة مع الامتصاص بأنها: <b>طويلة</b> (≈ 6 أمتار)، ومبطّنة بطبقة مخاطية تنثني على شكل بروزات إصبعية تُسمى <b>الخملات</b> (طول الواحدة ≈ 1 ملم)، تغلّف كلاً منها <b>زوائد دقيقة</b>، وفيها <b>شبكة شعيرات دموية</b> و<b>وعاء ليمفي</b>.</p><p>تزيد هذه الخصائص مساحة السطح إلى <b>200–300 م²</b>. يُمتص <b>الغلوكوز والأحماض الأمينية</b> وبعض الأحماض الدهنية والغليسرول عبر الشعيرات الدموية ثم تُنقل إلى <b>الكبد</b>، أما معظم <b>الأحماض الدهنية والغليسرول</b> فتُحمل عبر <b>الشعيرات الليمفية</b> ثم إلى تيار الدم.</p>',
   think:[{q:'لماذا يصل الدم المحمّل بالمواد الغذائية إلى الكبد أولاً؟',a:'لأنه قد يحمل مواد خطرة؛ فالكبد (أكبر عضو داخل الجسم) يقوم <b>بتنقية الدم</b> من السموم، ويُعدّ <b>مخزناً</b> للغلوكوز والحديد والفيتامينات A وD وB، و<b>مصنعاً كيميائياً</b> ينتج العصارة الصفراء.'},
     {q:'ما أهمية الزوائد الدقيقة التي تغلّف كل خملة؟',a:'تزيد مساحة سطح الامتصاص أكثر فأكثر، فيتم امتصاص المواد الغذائية بكفاءة وسرعة.'}]},
- {title:'رحلة اللقمة: كم تستغرق؟',short:'تتبّع وجبتك عبر القناة الهضمية مع ساعة ورسم بياني.',img:'colon',unit:'التخلص من الفضلات',lab:labJourney,
+ {title:'رحلة اللقمة: كم تستغرق؟',short:'تتبّع وجبتك عبر القناة الهضمية مع ساعة ورسم بياني.',img:'digestive',unit:'التخلص من الفضلات',lab:labJourney,
   q:'كم من الوقت تقضي وجبة الطعام في كل جزء من أجزاء القناة الهضمية؟ (سؤال الدرس الأول)',
-  fig:['colon','الشكل (15): الأمعاء الغليظة – من الرزمة التعليمية'],
   tools:['ساعة','الرسم البياني لزمن بقاء الطعام','شريط قياس (للمقارنة: الأمعاء الغليظة ≈ 1.5 م)'],
   steps:['اضغط «ابدأ الرحلة» وتابع اللقمة.','لاحظ ما يحدث في كل محطة.','راقب نمو الرسم البياني.','أجب عن أسئلة الرسم البياني في الأسفل.'],
   conclusion:'<p>يقضي الطعام أطول مدة في <b>الأمعاء الغليظة</b> (≈ 13 ساعة) حيث يُمتص معظم الماء المتبقي، وتتكون من: الأعور والزائدة الدودية والقولون (الصاعد والمستعرض والنازل) والمستقيم. وتخرج المواد التي لا يمكن هضمها من فتحة الشرج على شكل فضلات.</p><p>تساعد <b>الألياف الغذائية</b> عضلات القناة الهضمية على دفع الفضلات بسرعة، فتحمي من الإمساك. أما خروج البراز سائلاً بشكل متكرر فيسمى <b>الإسهال</b> ويُفقد الجسم سوائل كثيرة.</p>',
@@ -1053,7 +1249,6 @@ const EXPS=[
 const QUIZ=[
  ['الكاشف المستخدم للكشف عن النشا هو:',['محلول اليود','محلول بندكت','محلول بيوريت','الماء'],0],
  ['عند تسخين محلول بندكت مع الغلوكوز يتحول لونه إلى:',['أحمر طوبي','بنفسجي','أزرق داكن','عديم اللون'],0],
- ['أيّ السكريات الآتية لا يغيّر لون بندكت؟',['السكروز','الغلوكوز','المالتوز','اللاكتوز'],0],
  ['ظهور اللون البنفسجي مع محلول بيوريت يدل على وجود:',['البروتين','النشا','الدهون','الغلوكوز'],0],
  ['البقعة الشفافة الدائمة على الورق تدل على وجود:',['الدهون','الماء','السكر','البروتين'],0],
  ['الأنزيم الموجود في اللعاب ويحطّم النشا إلى مالتوز:',['الأميليز','الببسين','الليبيز','التربسين'],0],
@@ -1069,8 +1264,8 @@ const QUIZ=[
 
 /* ================= APP ================= */
 const app=$('#app');
-const doneSet=new Set(JSON.parse(localStorage.getItem('nd-done')||'[]'));
-const saveDone=()=>localStorage.setItem('nd-done',JSON.stringify([...doneSet]));
+const doneSet=new Set(JSON.parse(localStorage.getItem('nd-done2')||'[]'));
+const saveDone=()=>localStorage.setItem('nd-done2',JSON.stringify([...doneSet]));
 
 function heroCanvas(cv){const c=cv.getContext('2d');let W,H,P=[];
   const rs=()=>{W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;P=Array.from({length:Math.round(W/22)},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(5,16),v:rnd(.15,.5),a:rnd(0,6),s:Math.random()<.5?6:0}))};rs();addEventListener('resize',rs);
@@ -1085,8 +1280,8 @@ function home(){
   app.innerHTML=`<header class="hero"><canvas></canvas><div class="inner">
     <span class="badge">العلوم والحياة · الصف التاسع · الدرس الأول</span>
     <h1>مختبر المغذيات<br>والجهاز الهضمي</h1>
-    <p>12 تجربة تفاعلية بمحاكاة واقعية مبنية على الرزمة التعليمية: اكشف عن المغذيات، وشاهد الأنزيمات وهي تهضم الطعام، وتتبّع رحلة اللقمة داخل جسمك.</p>
-    <div class="hero-stats"><div><b>12</b><span>تجربة</span></div><div><b id="hsDone">${doneSet.size}</b><span>أنجزتها</span></div><div><b>${QUIZ.length}</b><span>سؤالاً ختامياً</span></div></div></div>
+    <p>${EXPS.length} تجربة تفاعلية بمحاكاة واقعية مبنية على الرزمة التعليمية: اكشف عن المغذيات، وشاهد الأنزيمات وهي تهضم الطعام، وتتبّع رحلة اللقمة داخل جسمك.</p>
+    <div class="hero-stats"><div><b>${EXPS.length}</b><span>تجربة</span></div><div><b id="hsDone">${doneSet.size}</b><span>أنجزتها</span></div><div><b>${QUIZ.length}</b><span>سؤالاً ختامياً</span></div></div></div>
     <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,30 C240,70 480,0 720,25 C960,50 1200,10 1440,35 V60 H0Z" fill="#fff6f5"/></svg></header>
   <main class="wrap">
     <h2 class="section-title">نظرة على المغذيات (من الرزمة)</h2>
