@@ -1,0 +1,50 @@
+{
+  "name": "gaza-interactive-lab",
+  "productName": "المختبر التفاعلي غزة",
+  "version": "3.0.0",
+  "description": "المختبر التفاعلي غزة - تجارب علوم تفاعلية",
+  "author": "Gaza Interactive Lab",
+  "main": "dist/main.js",
+  "private": true,
+  "scripts": {
+    "prep": "node scripts/prepare.js",
+    "dist": "node scripts/prepare.js && electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "ps.gaza.sciencelab.desktop",
+    "productName": "المختبر التفاعلي غزة",
+    "artifactName": "GazaInteractiveLab-${version}.exe",
+    "asar": true,
+    "files": [
+      "dist/main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "secure",
+        "to": "secure"
+      }
+    ],
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "unicode": true
+    },
+    "afterPack": "scripts/afterPack.js"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "javascript-obfuscator": "^4.2.2",
+    "resedit": "^2.0.3"
+  }
+}
