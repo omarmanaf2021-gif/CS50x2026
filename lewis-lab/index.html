@@ -167,6 +167,13 @@ section.sec{scroll-margin-top:110px;margin:34px 0}
 .meter{height:12px;border-radius:12px;background:#FFF3B0;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--y4),var(--cov));transition:width .5s}
 
+.lw{display:inline-flex;align-items:center;direction:ltr;font-family:Arial,sans-serif;vertical-align:middle}
+.lw .br{font-size:2.3em;font-weight:300;line-height:1}
+.lw .at{display:inline-grid;grid-template-columns:auto auto auto;align-items:center;justify-items:center;line-height:.75;margin:0 2px}
+.lw .at i{font-style:normal;font-weight:900;font-size:.85em;color:#0F8A43}
+.lw .at b{font-size:1.15em;padding:0 1px}
+.lw sup{font-weight:900;font-size:.9em;align-self:flex-start;margin-top:.15em}
+.lwm{font-family:Arial,sans-serif;font-weight:900}
 footer{text-align:center;color:var(--muted);font-size:12.5px;padding:24px 14px 40px;max-width:1000px;margin:auto}
 footer details{background:#fff;border-radius:12px;padding:8px 14px;text-align:start;border:1px solid #f3dc85}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--y3);padding:10px 18px;border-radius:14px;font-weight:800;z-index:99;transition:.4s;box-shadow:0 8px 20px #0005;max-width:92vw;text-align:center}
@@ -322,7 +329,6 @@ footer details{background:#fff;border-radius:12px;padding:8px 14px;text-align:st
       <button class="btn w sm" id="lbIon">⚡ أظهر الأيون</button>
       <button class="btn w sm" id="lbReset">↺ إعادة</button>
     </div>
-    <div class="note" id="lbNote"></div>
   </div>
 
   <div class="card reveal">
@@ -346,12 +352,12 @@ footer details{background:#fff;border-radius:12px;padding:8px 14px;text-align:st
   <div class="grid2">
     <div class="card reveal">
       <h4>✍️ ادرس الشكل ثم أجب</h4>
-      <div class="q"><div class="qq">١- كم عدد إلكترونات التكافؤ لكلٍّ من <span class="ltr"><sub>17</sub>Cl ، <sub>12</sub>Mg</span>؟</div><button class="btn w sm">أظهر الإجابة</button><div class="ans">Mg (2، 8، 2) ⟵ <b>2</b> إلكترون تكافؤ. &nbsp; Cl (2، 8، 7) ⟵ <b>7</b> إلكترونات تكافؤ.</div></div>
+      <div class="q"><div class="qq">١- كم عدد إلكترونات التكافؤ لكلٍّ من <span class="ltr"><sub>17</sub>Cl ، <sub>12</sub>Mg</span>؟</div><button class="btn w sm">أظهر الإجابة</button><div class="ans"><span class="ltr">Mg (2, 8, 2)</span> ⟵ <b>2</b> إلكترون تكافؤ. &nbsp; <span class="ltr">Cl (2, 8, 7)</span> ⟵ <b>7</b> إلكترونات تكافؤ.</div></div>
       <div class="q"><div class="qq">٢- صنّف كلًّا من الكلور والمغنيسيوم إلى فلز ولافلز.</div><button class="btn w sm">أظهر الإجابة</button><div class="ans">المغنيسيوم: <b>فلز</b>. الكلور: <b>لافلز</b>.</div></div>
       <div class="q"><div class="qq">٣- كيف يصل كلٌّ من الكلور والمغنيسيوم حالة الثبات؟</div><button class="btn w sm">أظهر الإجابة</button><div class="ans">ذرة Mg <b>تفقد</b> إلكترونيها في المدار الأخير (فتصبح مثل النيون Ne)، وكل ذرة Cl <b>تكسب</b> إلكترونًا واحدًا (فتصبح مثل الأرغون Ar).</div></div>
       <div class="q"><div class="qq">٤- ماذا يُسمّى الكلور والمغنيسيوم بعد وصولهما حالة الثبات؟</div><button class="btn w sm">أظهر الإجابة</button><div class="ans"><b class="ltr">Mg<sup>2+</sup></b> أيون موجب (أيون المغنيسيوم)، و <b class="ltr">Cl<sup>−</sup></b> أيون سالب (أيون الكلوريد).</div></div>
       <div class="q"><div class="qq">٥- ما نوع الرابطة التي تنشأ بينهما؟</div><button class="btn w sm">أظهر الإجابة</button><div class="ans">رابطة <b>أيونية</b> (تجاذب كهربائي بين الأيونات المختلفة في الشحنة).</div></div>
-      <div class="q"><div class="qq">٦- كيف تم تمثيل لويس للمركب الناتج عن اتحادهما؟</div><button class="btn w sm">أظهر الإجابة</button><div class="ans">بتمثيل الأيونات الموجبة والسالبة ووضعها بجانب بعضها: <span class="ltr"><b>[:Cl:]<sup>−</sup> Mg<sup>2+</sup> [:Cl:]<sup>−</sup></b></span> — أيون الكلوريد بين أقواس مع شحنته وحوله 8 نقاط، وأيون Mg<sup>2+</sup> بلا نقاط. الصيغة <b class="ltr">MgCl<sub>2</sub></b>.</div></div>
+      
     </div>
     <div class="card reveal">
       <h4>📘 الشكل في الرزمة</h4>
@@ -503,8 +509,8 @@ footer details{background:#fff;border-radius:12px;padding:8px 14px;text-align:st
   <div class="card reveal">
     <h4>السؤال الأول: اكتب الصيغة الكيميائية الناتجة عن تفاعل كلٍّ من الآتية، ثم حدّد نوع الرابطة:</h4>
     <div class="grid2">
-      <div class="q"><div class="qq ltr" style="text-align:right">أ- <sub>3</sub>Li مع <sub>8</sub>O</div><button class="btn w sm">أظهر الإجابة</button><div class="ans">Li: (2، 1) يفقد 1 ⟵ Li<sup>+</sup> &nbsp; O: (2، 6) يكسب 2 ⟵ O<sup>2−</sup><br>الصيغة: <b class="ltr">Li<sub>2</sub>O</b> — الرابطة <b>أيونية</b>. <a href="#mixer" data-preset="Li,O">⚗️ شاهدها</a></div></div>
-      <div class="q"><div class="qq ltr" style="text-align:right">ب- <sub>6</sub>C مع <sub>9</sub>F</div><button class="btn w sm">أظهر الإجابة</button><div class="ans">C: (2، 4) يحتاج 4 إلكترونات ويتشارك بها، F: (2، 7) يحتاج 1<br>الصيغة: <b class="ltr">CF<sub>4</sub></b> — الرابطة <b>تساهمية</b>. <a href="#mixer" data-preset="C,F">⚗️ شاهدها</a></div></div>
+      <div class="q"><div class="qq">أ. <span class="ltr"><sub>3</sub>Li</span> مع <span class="ltr"><sub>8</sub>O</span></div><button class="btn w sm">أظهر الإجابة</button><div class="ans"><div class="ltr" style="text-align:left;font-weight:700"><sub>3</sub>Li (2,1) → Li<sup>+</sup><br><sub>8</sub>O (2,6) → O<sup>2−</sup></div>الصيغة: <b class="ltr">Li<sub>2</sub>O</b> — الرابطة <b>أيونية</b>. <a href="#mixer" data-preset="Li,O">⚗️ شاهدها</a></div></div>
+      <div class="q"><div class="qq">ب. <span class="ltr"><sub>6</sub>C</span> مع <span class="ltr"><sub>9</sub>F</span></div><button class="btn w sm">أظهر الإجابة</button><div class="ans"><div class="ltr" style="text-align:left;font-weight:700"><sub>6</sub>C (2,4)<br><sub>9</sub>F (2,7)</div>الكربون يحتاج 4 إلكترونات ويتشارك بها، والفلور يحتاج إلكترونًا واحدًا.<br>الصيغة: <b class="ltr">CF<sub>4</sub></b> — الرابطة <b>تساهمية</b>. <a href="#mixer" data-preset="C,F">⚗️ شاهدها</a></div></div>
     </div>
   </div>
   <div class="card reveal">
@@ -564,6 +570,7 @@ function tween(ms, f, tok, ez = ease) {
 }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
 const subNums = s => s.replace(/([A-Za-z\)])(\d+)/g, "$1<sub>$2</sub>");
+const cfg = z => `<span class="ltr">${shellsOf(z).join(", ")}</span>`;
 const fmtCharge = (q) => { const a = Math.abs(q); return (a > 1 ? a : "") + (q > 0 ? "+" : "−"); };
 
 /* visibility-driven animation loops */
@@ -712,7 +719,7 @@ class Bohr {
       a.shellEls.forEach((c, i) => { c.setAttribute("cx", a.x); c.setAttribute("cy", a.y); c.setAttribute("r", this.R(i) * (a.sc || 1)); c.setAttribute("opacity", .55 * a.vis[i] * (a.shellAlpha ?? 1)); });
       const Ro = this.R(this.outer(a));
       a.halo.setAttribute("cx", a.x); a.halo.setAttribute("cy", a.y); a.halo.setAttribute("r", Ro + 10);
-      a.qEl.setAttribute("x", a.x + Ro * .78); a.qEl.setAttribute("y", a.y - Ro * .78);
+      if (!a.qFix) { a.qEl.setAttribute("x", a.x + Ro * .78); a.qEl.setAttribute("y", a.y - Ro * .78); }
       a.nameEl.setAttribute("x", a.x); a.nameEl.setAttribute("y", a.y + Ro + 22);
     }
     for (const L of this.links) { const { el, a, b } = L; el.setAttribute("x1", a.x); el.setAttribute("y1", a.y); el.setAttribute("x2", b.x); el.setAttribute("y2", b.y); el.setAttribute("stroke-dashoffset", -this.t * 30); }
@@ -772,7 +779,7 @@ function buildIonicBohr(host, metals, nonmetals) {
   const ns = nonmetals.map((s, i) => B.addAtom(s, L.n[i][0], L.n[i][1], { label: nonmetals.length > 1 ? "" : E[s].ar, phase: 1 }));
   B.ms = ms; B.ns = ns; B.frame(0);
   const formula = ionicFormula(metals[0], nonmetals[0]);
-  B.st.say(`${E[metals[0]].ar}: ${shellsOf(E[metals[0]].z).join("، ")} &nbsp;|&nbsp; ${E[nonmetals[0]].ar}: ${shellsOf(E[nonmetals[0]].z).join("، ")} — اضغط ▶`);
+  B.st.say(`${E[metals[0]].ar}: ${cfg(E[metals[0]].z)} &nbsp;|&nbsp; ${E[nonmetals[0]].ar}: ${cfg(E[nonmetals[0]].z)} — اضغط ▶`);
   B.play = async () => {
     if (B.busy) return; B.busy = true;
     B.st.say(`${E[metals[0]].ar} (فلز) يفقد إلكترونات مداره الأخير…`);
@@ -1187,7 +1194,7 @@ function showInfo(s) {
   $$(".el").forEach(b => b.classList.toggle("sel", b.dataset.s === s && tblMode === "info"));
   $("#elPh").innerHTML = d.ph ? `<img src="${IMG[d.ph]}" alt="${d.ar}">` : `<span class="big-sym">${s}</span>`;
   let t = `<b style="font-size:20px">${d.ar} <span class="ltr">(<sub>${d.z}</sub>${s})</span></b><br>`;
-  const sh = d.z <= 20 ? `التوزيع الإلكتروني: <b>${shellsOf(d.z).join("، ")}</b> — ` : "";
+  const sh = d.z <= 20 ? `التوزيع الإلكتروني: <b>${cfg(d.z)}</b> — ` : "";
   t += sh + `إلكترونات التكافؤ: <b>${d.v}</b><br>`;
   if (d.cat === "metal") t += `<span class="pill ion">فلز</span> يميل إلى <b>فقد ${d.v}</b> ${d.v > 1 ? "إلكترونات" : "إلكترون"} فيصبح أيونًا موجبًا <b class="ltr">${s}<sup>${fmtCharge(d.v)}</sup></b> (يشبه ${nobleOf(d.z - d.v)})`;
   else if (d.cat === "nonmetal") t += `<span class="pill" style="background:#DCEBFF;color:#1D4ED8">لافلز</span> يميل إلى <b>كسب ${need(s)}</b> ${need(s) > 1 ? "إلكترونات" : "إلكترون"} فيصبح أيونًا سالبًا <b class="ltr">${s}<sup>${fmtCharge(-need(s))}</sup></b> (يشبه ${nobleOf(d.z + need(s))})، أو يتشارك مع لافلز آخر.`;
@@ -1238,8 +1245,7 @@ function initS3() {
     if (B) B.destroy();
     B = new Bohr($("#stLewisB"), { scale: 1.05 });
     const a = B.addAtom(cur, 400, 180, {}); B.a = a; stage = 0; B.frame(0);
-    B.st.say(`${E[cur].ar}: التوزيع ${shellsOf(E[cur].z).join("، ")} — إلكترونات المدار الأخير (التكافؤ) = ${E[cur].v}`);
-    $("#lbNote").innerHTML = `<b>تذكّر:</b> في تمثيل لويس نكتب <b>رمز العنصر</b> ونضع حوله نقاطًا بعدد إلكترونات <b>المدار الأخير فقط</b>؛ نوزّعها على الجهات الأربع منفردة أولًا ثم نكوّن الأزواج.`;
+    B.st.say(`${E[cur].ar}: التوزيع ${cfg(E[cur].z)} — إلكترونات المدار الأخير (التكافؤ) = ${E[cur].v}`);
     $("#lbIon").disabled = true;
   }
   $("#lbGo").onclick = async () => {
@@ -1266,7 +1272,7 @@ function initS3() {
       B.st.say(`الفلز يفقد إلكترونات تكافؤه…`);
       await Promise.all(B.plan.map((q, i) => B.fly(q.e, 760, 40 + i * 30, 1200, -40)));
       B.plan.forEach(q => q.e.el.remove());
-      a.q = E[s].v; a.qEl.setAttribute("x", 445); a.qEl.setAttribute("y", 150); a.qEl.textContent = fmtCharge(a.q); a.qEl.setAttribute("font-size", 30); a.qEl.setAttribute("fill", "#FF7A7F");
+      a.q = E[s].v; a.qFix = true; a.qEl.setAttribute("x", 445); a.qEl.setAttribute("y", 150); a.qEl.setAttribute("text-anchor", "start"); a.qEl.textContent = fmtCharge(a.q); a.qEl.setAttribute("font-size", 30); a.qEl.setAttribute("fill", "#FF7A7F");
       a.halo.setAttribute("r", 60); a.halo.setAttribute("fill", "rgba(229,72,77,.25)"); a.halo.setAttribute("filter", `url(#${B.st.id}soft)`);
       await tween(500, p => { a.qEl.setAttribute("opacity", p); a.halo.setAttribute("opacity", p); }, B.tok);
       a.nameEl.style.display = "none";
@@ -1283,7 +1289,7 @@ function initS3() {
       for (const q of B.plan) { const e = q.e; const sd = Math.abs(e.px) > Math.abs(e.py) ? (e.px > 0 ? "r" : "l") : (e.py > 0 ? "b" : "t"); q.sd = sd; }
       for (const sd of sides) { const g = B.plan.filter(q => q.sd === sd); g.forEach((q, k) => { const [dx, dy] = SIDE[sd]; const al = k ? sep : -sep; q.e.px = dx ? dx * o : al; q.e.py = dx ? al : dy * o; }); }
       const br = S("path", { d: "M352,118 h-12 v124 h12 M448,118 h12 v124 h-12", fill: "none", stroke: "#FFE680", "stroke-width": 3, opacity: 0 }, B.gFx);
-      a.qEl.setAttribute("x", 482); a.qEl.setAttribute("y", 128); a.qEl.textContent = fmtCharge(-n); a.qEl.setAttribute("font-size", 30); a.qEl.setAttribute("fill", "#7FB2FF");
+      a.qFix = true; a.qEl.setAttribute("x", 474); a.qEl.setAttribute("y", 120); a.qEl.setAttribute("text-anchor", "start"); a.qEl.textContent = fmtCharge(-n); a.qEl.setAttribute("font-size", 30); a.qEl.setAttribute("fill", "#7FB2FF");
       a.nameEl.style.display = "none";
       await tween(600, p => { br.setAttribute("opacity", p); a.qEl.setAttribute("opacity", p); }, B.tok);
       B.st.say(`الأيون السالب: نضعه بين [ ] ونكتب شحنته <span class="ltr">${fmtCharge(-n)}</span> — حوله 8 نقاط`);
@@ -1316,7 +1322,7 @@ function initS3() {
     const per = { t: 0, r: 0, b: 0, l: 0 }; slots.forEach(x => x.on && per[x.sd]++);
     const vals = Object.values(per);
     let ok = n === v, msg;
-    if (!ok) msg = `❌ وضعت ${n} ${n === 1 ? "نقطة" : "نقاط"}، لكن عدد إلكترونات التكافؤ لـ ${s} هو ${v} (${shellsOf(E[s].z).join("، ")}).`;
+    if (!ok) msg = `❌ وضعت ${n} ${n === 1 ? "نقطة" : "نقاط"}، لكن عدد إلكترونات التكافؤ لـ ${s} هو ${v} (${cfg(E[s].z)}).`;
     else if (v <= 4 && vals.some(x => x > 1)) { ok = false; msg = "⚠️ العدد صحيح! لكن وزّع النقاط منفردة على الجهات الأربع أولًا قبل تكوين الأزواج."; }
     else if (v > 4 && vals.some(x => x === 0)) { ok = false; msg = "⚠️ العدد صحيح! لكن ضع نقطة في كل جهة أولًا ثم كوّن الأزواج."; }
     else msg = `✅ ممتاز! تمثيل لويس لـ ${s} صحيح (${v} إلكترونات تكافؤ).`;
@@ -1759,7 +1765,7 @@ const QUIZ = [
   ["صيغة المركب الناتج عن تفاعل البوتاسيوم مع الأكسجين:", ["KO", "KO₂", "K₂O", "K₂O₂"], 2],
   ["نوع الرابطة في جزيء N₂:", ["أيونية", "تساهمية أحادية", "تساهمية ثنائية", "تساهمية ثلاثية"], 3],
   ["عند تمثيل الأيون السالب بطريقة لويس:", ["نحذف جميع النقاط", "نضعه بين أقواس [ ] ونكتب شحنته", "نضع نقطة واحدة فقط", "نكتب الشحنة الموجبة"], 1],
-  ["تمثيل لويس الصحيح لكلوريد المغنيسيوم هو:", ["Mg:Cl", "[:Cl:]⁻ Mg²⁺ [:Cl:]⁻", "Mg=Cl₂", "Mg⁺ Cl⁻"], 1],
+  ["تمثيل لويس الصحيح لكلوريد المغنيسيوم هو:", ["Mg:Cl", "<span class=\"lw\"><span class=\"br\">[</span><span class=\"at\"><i></i><i>••</i><i></i><i>:</i><b>Cl</b><i>:</i><i></i><i>••</i><i></i></span><span class=\"br\">]</span><sup>−</sup></span> <span class=\"lwm\">Mg<sup>2+</sup></span> <span class=\"lw\"><span class=\"br\">[</span><span class=\"at\"><i></i><i>••</i><i></i><i>:</i><b>Cl</b><i>:</i><i></i><i>••</i><i></i></span><span class=\"br\">]</span><sup>−</sup></span>", "Mg=Cl₂", "Mg⁺ Cl⁻"], 1],
   ["محلول السكر في الماء:", ["يوصل الكهرباء بقوة", "لا يوصل الكهرباء", "ينصهر عند 801°س", "مركب أيوني"], 1],
   ["أيّ الآتية يحتوي على رابطة تساهمية ثنائية؟", ["Cl₂", "CH₄", "CO₂", "HCl"], 2],
   ["لماذا لا يوصل الملح الصلب الكهرباء بينما يوصلها محلوله؟", ["لأن الأيونات في الصلب مقيّدة وفي المحلول حرة الحركة", "لأن الصلب لا يحتوي على أيونات", "لأن الماء وحده موصل", "لأن الملح جزيئات متعادلة"], 0],
@@ -1774,7 +1780,7 @@ function initQuiz() {
       $("#qzAgain").onclick = () => { i = 0; score = 0; show(); }; if (score >= 8) { markDone("s9"); confettiAt(box); } return;
     }
     const [q, opts, a] = QUIZ[i];
-    box.innerHTML = `<div style="font-weight:900;margin-bottom:6px">س${i + 1}: ${q}</div>` + opts.map((o, j) => `<button class="qz-opt" data-j="${j}">${o}</button>`).join("");
+    box.innerHTML = `<div style="font-weight:900;margin-bottom:6px">س${i + 1}: ${q}</div>` + opts.map((o, j) => `<button class="qz-opt" data-j="${j}">${/[\u0600-\u06FF]/.test(o) ? o : `<span class="ltr" style="display:inline-flex;align-items:center;gap:6px">${o}</span>`}</button>`).join("");
     $$(".qz-opt", box).forEach(b => b.onclick = () => {
       if (box.dataset.lock) return; box.dataset.lock = 1;
       const j = +b.dataset.j; if (j === a) { b.classList.add("right"); score++; } else { b.classList.add("wrong"); $$(".qz-opt", box)[a].classList.add("right"); }
