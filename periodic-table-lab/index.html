@@ -157,7 +157,7 @@ input[type=range]{width:100%;accent-color:var(--y5);height:28px}
 .mcards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:70px}
 .mcard{width:66px;height:76px;border-radius:10px;background:linear-gradient(160deg,#FFFDF2,#F3E3B5);border:2px solid #C9A64A;display:flex;flex-direction:column;align-items:center;justify-content:center;
   font-weight:900;font-family:Georgia,serif;box-shadow:0 4px 0 #B08A2E,0 6px 12px rgba(0,0,0,.2);transition:.3s;cursor:pointer;direction:ltr}
-.mcard .s{font-size:22px}.mcard .m{font-size:13px;color:#7A5200}
+.mcard .s,.mcard .m{font-size:20px;line-height:1.15}.mcard .m{color:#7A5200}
 .mcard.used{opacity:0;transform:scale(.4);pointer-events:none}
 .mcard.wrong{animation:shake .4s;border-color:var(--bad)}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;direction:ltr;max-width:560px;margin:10px auto}
@@ -165,7 +165,7 @@ input[type=range]{width:100%;accent-color:var(--y5);height:28px}
 .mslot.f{border-style:solid;background:linear-gradient(160deg,#FFFDF2,#F3E3B5);animation:drop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes drop{from{transform:translateY(-40px) scale(1.3);opacity:0}}
 .mslot.hl{background:#FFE15A!important;box-shadow:0 0 0 3px #F59E00}
-.mslot .s{font-size:20px}.mslot .m{font-size:12px;color:#7A5200}
+.mslot .s,.mslot .m{font-size:18px;line-height:1.15}.mslot .m{color:#7A5200}
 .paper{background:#F7EBC8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
   border-radius:14px;padding:12px;box-shadow:inset 0 0 40px rgba(120,80,0,.25)}
 
@@ -241,8 +241,8 @@ footer{text-align:center;padding:20px;color:#8A6A10;font-size:13px;font-weight:6
   body{font-size:16px}
   .card{padding:14px}
   .hyp{grid-template-columns:repeat(2,1fr)}
-  .mcard{width:54px;height:64px}.mcard .s{font-size:18px}
-  .mslot .s{font-size:15px}.mslot .m{font-size:10px}
+  .mcard{width:56px;height:66px}.mcard .s,.mcard .m{font-size:17px}
+  .mslot .s,.mslot .m{font-size:13px}
   .econf{font-size:22px}
   .floaty{display:none}
   #cmpBox{grid-template-columns:1fr}
@@ -374,7 +374,7 @@ footer{text-align:center;padding:20px;color:#8A6A10;font-size:13px;font-weight:6
 
 <!-- ================= LAB 2 : MENDELEEV ================= -->
 <section class="lab" id="s2">
-  <div class="sec-head"><div class="sec-ico">📜</div><div><div class="tag">التجربة الثانية · جدول مندليف</div><h2>كن مندليف: رتّب العناصر وتنبأ بالمجهول</h2></div></div>
+  <div class="sec-head"><div class="sec-ico">📜</div><div><div class="tag">التجربة الثانية · جدول مندليف</div><h2>كن مندليف: رتّب العناصر حسب كتلتها الذرية</h2></div></div>
   <div class="grid2">
     <figure class="photo" style="margin:0;max-height:420px"><img src="" data-img="mendeleev" alt="العالم الروسي مندليف"><figcaption>العالم الروسي مندليف (1834–1907) – من الرزمة التعليمية</figcaption></figure>
     <div class="card" style="margin:0">
@@ -386,7 +386,7 @@ footer{text-align:center;padding:20px;color:#8A6A10;font-size:13px;font-weight:6
   </div>
 
   <div class="card" style="margin-top:18px">
-    <h3>🃏 المرحلة 1: رتّب البطاقات حسب تزايد الكتلة الذرية</h3>
+    <h3>🃏 رتّب البطاقات حسب تزايد الكتلة الذرية</h3>
     <p style="margin-top:0">اضغط البطاقات من <b>الأخف إلى الأثقل</b>؛ ستُرصّ تلقائياً في صفوف من 7 أعمدة كما فعل مندليف.</p>
     <div class="paper"><div class="mcards" id="mcards"></div></div>
     <div class="mgrid" id="mgrid"></div>
@@ -395,28 +395,6 @@ footer{text-align:center;padding:20px;color:#8A6A10;font-size:13px;font-weight:6
     <div id="famShow" style="display:none;margin-top:12px" class="grid3"></div>
   </div>
 
-  <div class="card">
-    <h3>❓ المرحلة 2: الفراغ الغامض «?=72»</h3>
-    <p style="margin-top:0">هذا جزء من جدول مندليف الأول. لاحظ علامة <b>؟</b> في العمود IV بين <b class="ltr">Si=28</b> و<b class="ltr">Sn=118</b>. تنبّأ مندليف بكتلة العنصر المجهول بمنطق ذكي: <b>متوسط كتلتي العنصرين فوقه وتحته</b>!</p>
-    <div class="paper" style="overflow-x:auto">
-      <table style="border-collapse:collapse;margin:auto;direction:ltr;font-family:Georgia,serif;font-weight:700;font-size:16px" id="mendTbl"></table>
-    </div>
-    <div class="q" style="margin-top:12px">
-      <div class="qt">🧮 احسب: (Si + Sn) ÷ 2 = (28 + 118) ÷ 2 = ؟</div>
-      <div class="select-row" id="ch5"><button class="chip" data-a="0">58</button><button class="chip" data-a="1">73 ≈ 72</button><button class="chip" data-a="0">90</button><button class="chip" data-a="0">146</button></div>
-      <div class="fb" id="ch5fb"></div>
-    </div>
-    <div id="geReveal" class="reveal">
-      <div class="grid2">
-        <figure class="photo" style="margin:0;aspect-ratio:4/3"><img src="" data-img="Ge" alt="جرمانيوم"><figcaption>عنصر الجرمانيوم Ge – اكتُشف عام 1886</figcaption></figure>
-        <div>
-          <h3>🎉 صدق التنبؤ!</h3>
-          <p>بعد 15 عاماً اكتُشف العنصر وسُمّي <b>الجرمانيوم</b>، وكانت كتلته <b class="ltr">72.6</b> قريبة جداً مما توقّعه مندليف (<b class="ltr">72</b>).</p>
-          <div class="note">قادت معرفة العلماء تركيب الذرة واكتشافهم عناصر جديدة إلى تطوير جدول مندليف حتى تمّ التوصّل إلى <b>الجدول الدوري الحديث</b> المرتّب حسب <b>العدد الذري</b>.</div>
-        </div>
-      </div>
-    </div>
-  </div>
   <div class="card">
     <h3>🖼️ جدول مندليف الأول كما في الرزمة</h3>
     <figure class="photo" style="margin:0;background:#fff"><img src="" data-img="mendtable" alt="جدول مندليف الأول" style="object-fit:contain"></figure>
@@ -777,25 +755,32 @@ function reactRun(){
   const pick=a=>a.elist.filter(e=>e.shell==a.sh.length-1).at(-1);
   const e1=pick(na1),e2=pick(na2);
   const oR=o.radii.at(-1);
-  function fly(e,from,toAng,delay,done){
-    // compute current screen position via getCTM
+  function fly(e,a,side,delay,done){
+    // side=+1: O is to the right of this Na; side=-1: O is to the left
     setTimeout(()=>{const c=e.c;const m=c.getCTM();const sp=s.createSVGPoint();sp.x=+c.getAttribute("cx");sp.y=+c.getAttribute("cy");
-      const vb=s.getScreenCTM().inverse();const p=sp.matrixTransform(m).matrixTransform(vb);
-      c.remove();const nc=svgEl("circle",{cx:p.x,cy:p.y,r:5,fill:"#FFE14D",filter:"url(#glreactSvg)"},s);
-      const tx=o.cx+Math.cos(toAng)*oR,ty=o.cy+Math.sin(toAng)*oR;const t0=performance.now(),D=1400;
-      const trail=svgEl("path",{d:`M${p.x},${p.y}`,stroke:"rgba(255,225,77,.6)","stroke-width":2,fill:"none","stroke-dasharray":"4 4"},s);
-      (function an(t){let k=Math.min(1,(t-t0)/D);const ek=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-        const x=p.x+(tx-p.x)*ek,y=p.y+(ty-p.y)*ek-Math.sin(ek*Math.PI)*90;nc.setAttribute("cx",x);nc.setAttribute("cy",y);
+      const p=sp.matrixTransform(m).matrixTransform(s.getScreenCTM().inverse());
+      c.remove();const rN=a.radii.at(-1);
+      const nc=svgEl("circle",{cx:p.x,cy:p.y,r:6,fill:"#FFE14D",stroke:"#fff","stroke-width":1.5,filter:"url(#glreactSvg)"},s);
+      let th0=Math.atan2(p.y-a.cy,p.x-a.cx), th1=side>0?0:Math.PI;
+      let d=th1-th0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+      const sx=a.cx+side*rN, sy=a.cy, tx=o.cx-side*oR, ty=o.cy;
+      const t0=performance.now(),D1=800,D2=1300;
+      const trail=svgEl("path",{d:`M${sx},${sy}`,stroke:"rgba(255,225,77,.7)","stroke-width":2.5,fill:"none","stroke-dasharray":"5 4"},s);
+      (function an(t){const el=t-t0;
+        if(el<D1){const k=el/D1,ek=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,th=th0+d*ek;   // phase 1: slide to the side facing O
+          nc.setAttribute("cx",a.cx+Math.cos(th)*rN);nc.setAttribute("cy",a.cy+Math.sin(th)*rN);return requestAnimationFrame(an)}
+        const k=Math.min(1,(el-D1)/D2),ek=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;          // phase 2: jump straight across to O
+        const x=sx+(tx-sx)*ek,y=sy-Math.sin(ek*Math.PI)*28;nc.setAttribute("cx",x);nc.setAttribute("cy",y);
         trail.setAttribute("d",trail.getAttribute("d")+` L${x},${y}`);
-        if(k<1)requestAnimationFrame(an);else{beep(990,.15);trail.remove();
-          // attach to O shell rotating group
-          nc.remove();const rg=o.elist.at(-1).rg;svgEl("circle",{cx:tx,cy:ty,r:7*.52*1.4,fill:"#FFE14D",stroke:"#fff","stroke-width":1.5,filter:"url(#glreactSvg)"},rg);done&&done()}})(t0);
+        if(k<1)requestAnimationFrame(an);else{beep(990,.15);trail.animate([{opacity:1},{opacity:0}],{duration:600,fill:"forwards"});
+          nc.setAttribute("cx",tx);nc.setAttribute("cy",ty);nc.setAttribute("r",7*.52*1.3);
+          nc.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:1400,iterations:Infinity});done&&done()}})(t0);
     },delay);
   }
-  steps.innerHTML=`<div class="note" style="margin:0">1️⃣ ذرة الصوديوم الأولى تفقد إلكترون تكافئها…</div>`;
-  fly(e1,na1,Math.PI*0.75,300,()=>{
-    steps.innerHTML+=`<div class="note">2️⃣ ذرة الصوديوم الثانية تفقد إلكترونها…</div>`;
-    fly(e2,na2,Math.PI*0.25,200,()=>{
+  steps.innerHTML=`<div class="note" style="margin:0">1️⃣ ذرة الصوديوم اليسرى تعطي إلكترون تكافئها للأكسجين من جهتها اليسرى…</div>`;
+  fly(e1,na1,1,300,()=>{
+    steps.innerHTML+=`<div class="note">2️⃣ ذرة الصوديوم اليمنى تعطي إلكترونها للأكسجين من جهتها اليمنى…</div>`;
+    fly(e2,na2,-1,200,()=>{
       // fade outer ring of Na
       [na1,na2].forEach(a=>{const r=a.g.querySelectorAll(".shell-ring");r[r.length-1].animate([{opacity:1},{opacity:0}],{duration:800,fill:"forwards"})});
       const lbl=(x,t,c)=>{const tt=svgEl("text",{x,y:95,"text-anchor":"middle","font-size":30,"font-weight":900,fill:c,stroke:"#000","stroke-width":4,"paint-order":"stroke"},s);tt.textContent=t;
@@ -831,16 +816,6 @@ function mFam(){
   box.innerHTML=pair("Li","Na","العمود I: فلزّان ليّنان يُحفظان تحت الزيت لنشاطهما الشديد – صفات متشابهة!")+pair("F","Cl","العمود VII: لافلزان غازيان نشطان لونهما أصفر/مخضر – صفات متشابهة!")+
    `<div class="note" style="margin:0">💡 لاحظ: الصفات <b>تتكرر</b> كل 7 عناصر تقريباً! هذا ما قاد مندليف إلى ترتيب العناصر في صفوف وأعمدة.</div>`;
 }
-function mTable(){
-  const R=[["","I","II","III","IV","V","VI","VII"],["4","K=39","Ca=40","?=44","Ti=48","V=51","Cr=52","Mn=55"],["5","Cu=63","Zn=65","?=68","?=72","As=75","Se=78","Br=80"],["6","Rb=85","Sr=87","Yt=88","Zr=90","Nb=94","Mo=96","?=100"],["7","Ag=108","Cd=112","In=113","Sn=118","Sb=122","Te=125","J=127"]];
-  const t=$("#mendTbl");R.forEach((r,i)=>{const tr=document.createElement("tr");r.forEach((c,j)=>{const td=document.createElement(i?"td":"th");td.textContent=c;
-    td.style.cssText=`border:1px solid #B79A50;padding:6px 8px;${i==0||j==0?"color:#C0392B;":""}${c.startsWith("?")?"background:#FFC8E8;":""}${c=="?=72"?"background:#FF7BC0;color:#fff;animation:glow 1.2s infinite;":""}`;tr.appendChild(td)});t.appendChild(tr)});
-  // note Si above: add a row 3 hint
-  const tr=document.createElement("tr");["3","Na=23","Mg=24","Al=27.3","Si=28","P=31","S=32","Cl=35.5"].forEach((c,j)=>{const td=document.createElement("td");td.textContent=c;td.style.cssText=`border:1px solid #B79A50;padding:6px 8px;${j==0?"color:#C0392B;":""}${c=="Si=28"?"background:#FFE15A;":""}`;tr.appendChild(td)});
-  t.insertBefore(tr,t.children[1]);
-  [...t.querySelectorAll("td")].find(td=>td.textContent=="Sn=118").style.background="#FFE15A";
-}
-
 /* ======= PERIODIC TABLE BUILDER ======= */
 function buildPT(el,onClick,opts={}){
   el.innerHTML="";const cells={};
@@ -1111,10 +1086,9 @@ function quizShow(){
 }
 
 /* ======= INIT ======= */
-fillImgs();buildTabs();updStars();heroAtom();lab1();mInit();mTable();lab3();lab4();lab5();lab6();
+fillImgs();buildTabs();updStars();heroAtom();lab1();mInit();lab3();lab4();lab5();lab6();
 $("#mReset").onclick=mInit;$("#mFam").onclick=mFam;
 $("#reactBtn").onclick=reactRun;$("#reactReset").onclick=reactInit;
-choice("#ch5","#ch5fb","تنبؤ مذهل! (28+118)÷2 = 73 ≈ 72","احسب المتوسط: اجمع الكتلتين ثم اقسم على 2.","ge",()=>{$("#geReveal").classList.add("on");confetti(40)});
 {const h=location.hash.slice(1);show(/^s[1-6]$/.test(h)?h:"s1");}
 </script>
 </body>
