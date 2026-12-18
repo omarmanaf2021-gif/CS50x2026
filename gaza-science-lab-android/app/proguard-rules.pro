@@ -1,0 +1,4 @@
+-keep class ps.gaza.sciencelab.MainActivity { *; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-dontwarn androidx.webkit.**
+-renamesourcefileattribute SourceFile

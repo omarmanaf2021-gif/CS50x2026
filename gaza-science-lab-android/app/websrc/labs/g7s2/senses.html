@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b71c1c">
+<title>تجارب درس المستقبلات الحسية</title>
+<style>
+:root{
+  --red:#c62828; --red-d:#8e0000; --red-l:#ff5f52; --pink:#ffebee; --pink2:#ffcdd2;
+  --ink:#2b1a1a; --muted:#7a5c5c; --ok:#2e7d32; --bad:#c62828; --card:#fff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:Tahoma,"Segoe UI","Noto Naskh Arabic",Arial,sans-serif;background:linear-gradient(180deg,#fff5f5,#ffe9e9);color:var(--ink);line-height:1.8;font-size:16px}
+header{background:linear-gradient(135deg,var(--red-d),var(--red) 60%,var(--red-l));color:#fff;padding:18px 16px 14px;text-align:center;box-shadow:0 3px 12px rgba(140,0,0,.35)}
+header .tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:30px;padding:2px 14px;font-size:13px}
+header h1{margin:6px 0 2px;font-size:25px}
+header p{margin:0;font-size:13px;opacity:.9}
+nav{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 8px rgba(140,0,0,.15);display:flex;gap:8px;overflow-x:auto;padding:9px 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:1.5px solid var(--pink2);background:var(--pink);color:var(--red-d);border-radius:22px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--red);color:#fff;border-color:var(--red)}
+main{max-width:760px;margin:0 auto;padding:14px 12px 50px}
+section.act{display:none;animation:fade .35s}
+section.act.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:18px;padding:15px 15px;margin:0 0 14px;box-shadow:0 3px 14px rgba(160,0,0,.10);border-top:4px solid var(--red)}
+.card h2{margin:0 0 6px;font-size:20px;color:var(--red-d);display:flex;align-items:center;gap:8px}
+.card h3{margin:10px 0 6px;font-size:17px;color:var(--red)}
+.badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 10px;font-size:13px;font-weight:normal}
+.note{background:var(--pink);border-right:4px solid var(--red);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:15px}
+.stage{background:#fffafa;border:2px dashed var(--pink2);border-radius:16px;padding:6px;margin:8px 0;text-align:center;position:relative;overflow:hidden}
+.stage svg{width:100%;height:auto;display:block;direction:ltr}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;justify-content:center}
+.btn{border:none;background:var(--red);color:#fff;border-radius:12px;padding:9px 16px;font:inherit;font-size:15px;cursor:pointer;box-shadow:0 3px 0 var(--red-d);transition:transform .1s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-d)}
+.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red);box-shadow:none}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn.sel{background:var(--red-d)}
+.info{min-height:60px;background:#fff;border:1.5px solid var(--pink2);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:15px}
+.info b{color:var(--red-d)}
+.qa{margin:8px 0}
+.qa details{background:#fff;border:1px solid var(--pink2);border-radius:12px;margin:7px 0;overflow:hidden}
+.qa summary{padding:10px 12px;cursor:pointer;font-weight:bold;color:var(--ink);list-style:none;position:relative;padding-left:34px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";position:absolute;left:12px;top:8px;color:var(--red);font-size:20px}
+.qa details[open] summary::after{content:"−"}
+.qa details[open] summary{background:var(--pink)}
+.qa .ans{padding:9px 13px;border-top:1px dashed var(--pink2);color:#3a2323}
+.part{cursor:pointer;transition:filter .2s, opacity .2s}
+.part.hl{filter:drop-shadow(0 0 5px #ff1744) drop-shadow(0 0 2px #ff1744)}
+.dim .part:not(.hl){opacity:.35}
+.lbl{font-size:11px;fill:#5a0000;font-weight:bold;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:13px}
+.legend span{padding:2px 10px;border-radius:12px;color:#fff}
+.steps{list-style:none;padding:0;margin:8px 0;counter-reset:s}
+.steps li{counter-increment:s;background:#fff;border:1.5px solid var(--pink2);border-radius:11px;margin:5px 0;padding:6px 10px 6px 10px;font-size:15px;transition:.25s;display:flex;gap:8px;align-items:center}
+.steps li::before{content:counter(s);background:var(--pink2);color:var(--red-d);border-radius:50%;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold}
+.steps li.on{background:var(--red);color:#fff;border-color:var(--red);transform:scale(1.02)}
+.steps li.on::before{background:#fff}
+.steps li.done{background:var(--pink);}
+.pool{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0}
+.chip{background:#fff;border:1.5px solid var(--red);color:var(--red-d);border-radius:20px;padding:5px 12px;font-size:14px;cursor:pointer;user-select:none}
+.chip.used{opacity:.3;pointer-events:none}
+.slot{min-height:38px;border:2px dashed var(--pink2);border-radius:11px;margin:5px 0;padding:5px 10px;display:flex;align-items:center;gap:8px;background:#fff;font-size:14px}
+.slot .n{background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto}
+.slot.ok{border-color:var(--ok);background:#e8f5e9}
+.slot.no{border-color:var(--bad);background:#ffebee}
+.fb{text-align:center;font-weight:bold;margin:6px 0;min-height:24px}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+.rangeRow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.tbl th,.tbl td{border:1px solid #e9b4b4;padding:5px 2px;text-align:center}
+.tbl th{background:var(--red);color:#fff;font-weight:normal}
+.tbl td:first-child{background:var(--pink);font-weight:bold;white-space:nowrap;padding:5px 6px}
+.tbl td.c{cursor:pointer;font-size:18px;height:36px;min-width:34px}
+.tbl td.c.x{background:#fff3e0}
+.tbl td.c.good{background:#c8e6c9}
+.tbl td.c.wrong{background:#ffcdd2}
+.tbl td.c.miss{background:#fff59d}
+.tblWrap{overflow-x:auto}
+.mats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.mat{background:#fff;border:2px solid var(--pink2);border-radius:14px;padding:6px 8px;text-align:center;cursor:pointer;width:74px;font-size:13px}
+.mat .e{font-size:30px;display:block;line-height:1.3}
+.mat.on{border-color:var(--red);background:var(--pink)}
+.irisPick{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.irisPick button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--pink2);cursor:pointer}
+.irisPick button.on{box-shadow:0 0 0 3px var(--red)}
+.scene{border-radius:14px;overflow:hidden;transition:filter .3s}
+.quizQ{background:#fff;border:1.5px solid var(--pink2);border-radius:14px;padding:10px 12px;margin:10px 0}
+.quizQ p{margin:0 0 6px;font-weight:bold}
+.opt{display:block;width:100%;text-align:right;background:var(--pink);border:1.5px solid transparent;border-radius:10px;padding:7px 11px;margin:5px 0;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.opt.ok{background:#c8e6c9;border-color:var(--ok)}
+.opt.no{background:#ffcdd2;border-color:var(--bad)}
+.score{font-size:20px;text-align:center;color:var(--red-d);font-weight:bold}
+.smallnote{font-size:12.5px;color:var(--muted);text-align:center}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 25px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.blink{animation:pulse .7s infinite}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <span class="tag">الدرس الثالث</span>
+  <h1>🔴 المستقبلات الحسية</h1>
+  <p>تجارب ونشاطات تفاعلية من الرزمة التعليمية</p>
+</header>
+<nav id="nav">
+  <button data-t="a0" class="on">🏠 البداية</button>
+  <button data-t="a1">👂 اعرف أذنك</button>
+  <button data-t="a2">📢 أنا أسمع جيداً</button>
+  <button data-t="a3">⚖️ أذن واتزان</button>
+  <button data-t="a4">👁️ سحر العيون</button>
+  <button data-t="a5">✋ الإحساس في الجلد</button>
+  <button data-t="a6">👅 الاستقبال الذوقي</button>
+  <button data-t="a7">👃 الاستقبال الشمي</button>
+  <button data-t="a8">📝 أختبر نفسي</button>
+</nav>
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="act on" id="a0">
+  <div class="card">
+    <h2>👋 مرحباً بك</h2>
+    <p>يضم هذا الموقع نشاطات درس <b>المستقبلات الحسية</b> كما وردت في الرزمة التعليمية، محوّلة إلى تجارب تفاعلية. اختر النشاط من الشريط العلوي أو من القائمة:</p>
+    <div class="btns" style="flex-direction:column">
+      <button class="btn" data-go="a1">نشاط (١): اعرف أذنك 👂</button>
+      <button class="btn" data-go="a2">نشاط (٢): أنا أسمع جيداً 📢</button>
+      <button class="btn" data-go="a3">نشاط (٣): أذن واتزان ⚖️</button>
+      <button class="btn" data-go="a4">نشاط (٤): سحر العيون 👁️</button>
+      <button class="btn" data-go="a5">نشاط (٥): مستودع الإحساس في الجلد ✋</button>
+      <button class="btn" data-go="a6">نشاط (٦): اللسان والاستقبال الذوقي 👅</button>
+      <button class="btn" data-go="a7">نشاط (٧): الاستقبال الشمي 👃</button>
+      <button class="btn ghost" data-go="a8">📝 أختبر نفسي</button>
+    </div>
+    <div class="note">💡 الهدف: استخدام نماذج المستقبلات الحسية لتفسير آلية عمل كل منها.</div>
+  </div>
+</section>
+
+<!-- ============ ACT 1 EAR ============ -->
+<section class="act" id="a1">
+  <div class="card">
+    <h2><span class="badge">نشاط (١)</span> اعرف أذنك</h2>
+    <p>المس أي جزء من أجزاء الأذن في النموذج لتتعرف إليه، أو اختر قسماً من أقسام الأذن الثلاثة:</p>
+    <div class="btns">
+      <button class="btn sm ghost" data-zone="outer">الأذن الخارجية</button>
+      <button class="btn sm ghost" data-zone="middle">الأذن الوسطى</button>
+      <button class="btn sm ghost" data-zone="inner">الأذن الداخلية</button>
+      <button class="btn sm ghost" id="lblToggle">إظهار الأسماء</button>
+    </div>
+    <div class="stage" id="ear1"></div>
+    <div class="legend"><span style="background:#e57373">الخارجية</span><span style="background:#7e57c2">الوسطى</span><span style="background:#26a69a">الداخلية</span></div>
+    <div class="info" id="earInfo">👆 المس جزءاً من الأذن…</div>
+  </div>
+  <div class="card">
+    <h3>🔍 تحدَّ نفسك: أين يقع؟</h3>
+    <p class="smallnote">سيظهر اسم جزء، المسه في النموذج أعلاه.</p>
+    <div class="btns"><button class="btn" id="earGame">ابدأ التحدي</button></div>
+    <div class="fb" id="earFb"></div>
+  </div>
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="qa">
+      <details><summary>ما الأجزاء الثلاثة الرئيسة المكونة للأذن؟</summary><div class="ans">الأذن الخارجية، والأذن الوسطى، والأذن الداخلية.</div></details>
+      <details><summary>حدد موقع كل جزء من هذه الأجزاء.</summary><div class="ans"><b>الخارجية:</b> جزء بارز على جانبي الرأس (الصيوان) مع القناة السمعية التي تنتهي بغشاء الطبلة.<br><b>الوسطى:</b> داخل تجويف عظمي في الجمجمة، بعد غشاء الطبلة.<br><b>الداخلية:</b> داخل تجويف عظمي مملوء بسائل ليمفي.</div></details>
+      <details><summary>ما أهمية وجود الأذن الوسطى داخل تجويف الجمجمة؟</summary><div class="ans">لحمايتها، فهي توجد داخل تجويف عظمي في الجمجمة.</div></details>
+      <details><summary>ما أهمية ارتباط عظيمات الأذن الوسطى بعضها ببعض؟</summary><div class="ans">لنقل الاهتزازات من غشاء الطبلة إلى الأذن الداخلية: تتصل المطرقة بغشاء الطبلة، وترتكز على السندان الذي يرتكز على الركاب الذي يتصل بالأذن الداخلية.</div></details>
+      <details><summary>ما طرق المحافظة على صحة وسلامة الأذن؟</summary><div class="ans">تجنّب الأصوات العالية والابتعاد عن مصادرها، وعدم إدخال أجسام حادة في الأذن، وحمايتها من الصدمات، ومراجعة الطبيب عند الشعور بألم.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 2 HEARING ============ -->
+<section class="act" id="a2">
+  <div class="card">
+    <h2><span class="badge">نشاط (٢)</span> أنا أسمع جيداً</h2>
+    <p>يتكلم الطفل عبر مكبر الصوت، فلنتتبع مسار الموجات الصوتية حتى تصل إلى الدماغ:</p>
+    <div class="stage" id="ear2"></div>
+    <div class="btns"><button class="btn" id="playSound">▶️ تشغيل مسار الصوت</button><button class="btn ghost" id="stepSound">خطوة ⬅️</button></div>
+    <ol class="steps" id="soundSteps"></ol>
+  </div>
+  <div class="card">
+    <h3>🧩 رتّب مسار الموجات الصوتية</h3>
+    <p class="smallnote">اضغط على الأجزاء بالترتيب الصحيح من الخارج إلى الدماغ.</p>
+    <div class="pool" id="orderPool"></div>
+    <div id="orderSlots"></div>
+    <div class="fb" id="orderFb"></div>
+    <div class="btns"><button class="btn sm ghost" id="orderReset">إعادة</button></div>
+  </div>
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="qa">
+      <details><summary>١- ما سبب استخدام الطفل لمكبر الصوت؟</summary><div class="ans">ليصل صوته إلى زميله، إذ يتحول صوت الطفل بوساطة مكبر الصوت إلى موجات صوتية في الهواء.</div></details>
+      <details><summary>٢- كيف ستصل موجات صوت الطفل لزميله؟</summary><div class="ans">تنتقل الموجات الصوتية عبر الهواء لتصل صيوان أذن زميله الذي يجمعها ويوجهها عبر القناة السمعية إلى غشاء الطبلة.</div></details>
+      <details><summary>٣- تتبع بمخطط سهمي مسار الموجات الصوتية حتى وصولها إلى سائل القوقعة.</summary><div class="ans">صيوان الأذن ← القناة السمعية ← غشاء الطبلة ← المطرقة ← السندان ← الركاب ← سائل القوقعة.</div></details>
+      <details><summary>٤- كيف يسمع الشخص صوته؟</summary><div class="ans">تصل الاهتزازات إلى سائل القوقعة فتتأثر تشعبات العصب السمعي، الذي ينقل المؤثرات إلى مراكز السمع في الدماغ، وبالتالي نسمع الصوت وندركه.</div></details>
+      <details><summary>٥- ما الإجراءات الواجب اتباعها عند سماعك أصواتاً عالية؟</summary><div class="ans">الابتعاد عن مصدر الصوت، وتغطية الأذنين أو استخدام واقيات الأذن.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 3 BALANCE ============ -->
+<section class="act" id="a3">
+  <div class="card">
+    <h2><span class="badge">نشاط (٣)</span> أذن واتزان</h2>
+    <p>حرّك المؤشر لإمالة اللوح الذي تقف عليه الفتاة، ولاحظ ما يحدث للسائل في القنوات الهلالية:</p>
+    <div class="stage">
+      <svg viewBox="0 0 360 230" id="balSvg">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe0e0"/></linearGradient></defs>
+        <rect width="360" height="230" fill="url(#sky)"/>
+        <!-- semicircular canals panel -->
+        <g transform="translate(270,62)">
+          <rect x="-78" y="-56" width="156" height="112" rx="14" fill="#fff" stroke="#ffcdd2" stroke-width="2"/>
+          <text x="0" y="-40" text-anchor="middle" class="lbl">القنوات الهلالية والدهليز</text>
+          <g id="canals" fill="none" stroke-width="9" stroke-linecap="round">
+            <path d="M-30 20 A28 28 0 1 1 10 20" stroke="#b2dfdb"/>
+            <path d="M-5 25 A26 20 0 1 1 40 15" stroke="#b2dfdb"/>
+            <path d="M-45 10 A22 30 0 0 1 -10 -18" stroke="#b2dfdb"/>
+          </g>
+          <g id="fluid" fill="none" stroke-width="5" stroke-linecap="round" stroke="#26a69a">
+            <path id="fl1" d="M-30 20 A28 28 0 1 1 10 20" stroke-dasharray="25 200"/>
+            <path id="fl2" d="M-5 25 A26 20 0 1 1 40 15" stroke-dasharray="20 200"/>
+            <path id="fl3" d="M-45 10 A22 30 0 0 1 -10 -18" stroke-dasharray="15 200"/>
+          </g>
+          <ellipse cx="-8" cy="28" rx="20" ry="11" fill="#80cbc4"/>
+          <text x="-8" y="32" text-anchor="middle" style="font-size:9px;fill:#004d40">الدهليز</text>
+        </g>
+        <!-- brain + signal -->
+        <g transform="translate(70,48)">
+          <ellipse cx="0" cy="0" rx="46" ry="30" fill="#f8bbd0" stroke="#c2185b"/>
+          <ellipse id="cereb" cx="22" cy="20" rx="20" ry="11" fill="#f48fb1" stroke="#ad1457"/>
+          <text x="-6" y="-2" text-anchor="middle" class="lbl">الدماغ</text>
+          <text x="22" y="23" text-anchor="middle" style="font-size:8px;fill:#4a0026;font-weight:bold">المخيخ</text>
+        </g>
+        <path id="sig1" d="M195 70 Q150 85 108 70" fill="none" stroke="#ff1744" stroke-width="3" stroke-dasharray="6 5" opacity="0"/>
+        <!-- seesaw -->
+        <polygon points="180,215 160,230 200,230" fill="#444"/>
+        <g id="board" transform="rotate(0 180 210)">
+          <rect x="60" y="205" width="240" height="10" rx="3" fill="#8d6e63"/>
+          <g id="girl" transform="translate(180,205)">
+            <g id="girlBody">
+              <circle cx="0" cy="-78" r="11" fill="#ffcc80" stroke="#6d4c41"/>
+              <path d="M-10 -84 Q0 -96 12 -82 L12 -74 Q8 -86 -10 -80Z" fill="#4e342e"/>
+              <line x1="0" y1="-67" x2="0" y2="-32" stroke="#1a237e" stroke-width="7" stroke-linecap="round"/>
+              <line id="armL" x1="0" y1="-60" x2="-26" y2="-50" stroke="#1a237e" stroke-width="5" stroke-linecap="round"/>
+              <line id="armR" x1="0" y1="-60" x2="26" y2="-50" stroke="#1a237e" stroke-width="5" stroke-linecap="round"/>
+              <line x1="0" y1="-32" x2="-12" y2="0" stroke="#37474f" stroke-width="6" stroke-linecap="round"/>
+              <line x1="0" y1="-32" x2="12" y2="0" stroke="#37474f" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+        <text id="balMsg" x="180" y="122" text-anchor="middle" style="font-size:13px;font-weight:bold;fill:#2e7d32">متزنة ✔</text>
+      </svg>
+    </div>
+    <div class="rangeRow">↙️<input type="range" id="tilt" min="-25" max="25" value="0">↘️</div>
+    <div class="btns"><button class="btn" id="autoBal">🧠 دع الدماغ يعيد التوازن</button></div>
+    <ol class="steps" id="balSteps">
+      <li>تتحرك الفتاة فيتأثر السائل في الدهليز والقنوات الهلالية.</li>
+      <li>تتأثر مستقبلات التوازن فيتولد سيال عصبي.</li>
+      <li>ينتقل السيال عبر الألياف العصبية إلى منطقة التوازن في المخيخ.</li>
+      <li>تُترجَم السيالات ويُدرَك وضع الجسم.</li>
+      <li>تصدر الأوامر إلى العضلات المناسبة لتعديل وضع الجسم وإعادة توازنه.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="qa">
+      <details><summary>ما نوع النشاط الذي تقوم به الفتاة؟</summary><div class="ans">نشاط رياضي (حركات توازن على لوح).</div></details>
+      <details><summary>كيف تمكنت هذه الفتاة من المحافظة على توازنها؟</summary><div class="ans">تتأثر مستقبلات التوازن في الدهليز والقنوات الهلالية بحركاتها، فيتولد سيال عصبي ينتقل إلى منطقة التوازن في المخيخ، فيُدرك وضع الجسم وتصدر الأوامر إلى العضلات لتعديل وضعه وإعادة توازنه.</div></details>
+      <details><summary>أيّ من أعضاء الجسم له دور في توازنها؟</summary><div class="ans">الأذن (الداخلية)، والمخيخ في الدماغ، والأعصاب، والعضلات.</div></details>
+      <details><summary>أيّ أجزاء الأذن الداخلية له دور في توازنها؟</summary><div class="ans">الدهليز والقنوات الهلالية.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 4 EYE ============ -->
+<section class="act" id="a4">
+  <div class="card">
+    <h2><span class="badge">نشاط (٤)</span> سحر العيون</h2>
+    <h3>🎨 القزحية ولون العين</h3>
+    <p>اختر لون القزحية، ثم غيّر شدة الضوء ولاحظ حجم البؤبؤ:</p>
+    <div class="stage">
+      <svg viewBox="0 0 300 150" id="eyeFront">
+        <rect width="300" height="150" id="eyeBg" fill="#fff"/>
+        <path d="M20 75 Q150 -15 280 75 Q150 165 20 75Z" fill="#fffaf5" stroke="#6d4c41" stroke-width="3"/>
+        <clipPath id="eyeClip"><path d="M20 75 Q150 -15 280 75 Q150 165 20 75Z"/></clipPath>
+        <g clip-path="url(#eyeClip)">
+          <circle cx="150" cy="75" r="46" id="irisC" fill="#5d9bd5"/>
+          <g stroke="rgba(0,0,0,.18)" stroke-width="1.3" id="irisLines"></g>
+          <circle cx="150" cy="75" r="46" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="3"/>
+          <circle cx="150" cy="75" r="18" id="pupil" fill="#111"/>
+          <circle cx="166" cy="60" r="7" fill="#fff" opacity=".85"/>
+        </g>
+      </svg>
+    </div>
+    <div class="irisPick" id="irisPick">
+      <button style="background:#5d9bd5" data-c="#5d9bd5" class="on"></button>
+      <button style="background:#6d8f4e" data-c="#6d8f4e"></button>
+      <button style="background:#8d5a2b" data-c="#8d5a2b"></button>
+      <button style="background:#3e2414" data-c="#3e2414"></button>
+      <button style="background:#9e9e9e" data-c="#8a9aa6"></button>
+    </div>
+    <div class="rangeRow">🌑<input type="range" id="light" min="0" max="100" value="50">☀️</div>
+    <div class="info" id="pupilInfo"></div>
+  </div>
+
+  <div class="card">
+    <h3>🌗 العصي والمخاريط</h3>
+    <p>خفّض الضوء وارفعه وراقب كيف ترى المشهد:</p>
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 300 140">
+        <rect width="300" height="140" fill="#81d4fa"/>
+        <circle cx="250" cy="30" r="18" fill="#ffeb3b"/>
+        <rect y="95" width="300" height="45" fill="#66bb6a"/>
+        <g transform="translate(60,95)"><line x1="0" y1="0" x2="0" y2="-30" stroke="#2e7d32" stroke-width="3"/><circle cy="-36" r="10" fill="#e53935"/><circle cy="-36" r="4" fill="#ffeb3b"/></g>
+        <g transform="translate(100,95)"><line x1="0" y1="0" x2="0" y2="-24" stroke="#2e7d32" stroke-width="3"/><circle cy="-30" r="9" fill="#8e24aa"/><circle cy="-30" r="3.5" fill="#ffeb3b"/></g>
+        <g transform="translate(140,95)"><line x1="0" y1="0" x2="0" y2="-34" stroke="#2e7d32" stroke-width="3"/><circle cy="-40" r="10" fill="#fb8c00"/><circle cy="-40" r="4" fill="#fff"/></g>
+        <rect x="180" y="55" width="70" height="40" fill="#ef5350"/><polygon points="175,55 215,28 255,55" fill="#5d4037"/><rect x="205" y="70" width="16" height="25" fill="#3949ab"/>
+      </svg>
+    </div>
+    <div class="rangeRow">🌑<input type="range" id="light2" min="0" max="100" value="100">☀️</div>
+    <div class="info" id="rodInfo"></div>
+  </div>
+
+  <div class="card">
+    <h3>🔬 طبقات العين الثلاث</h3>
+    <div class="btns">
+      <button class="btn sm ghost" data-layer="1">الطبقة الخارجية</button>
+      <button class="btn sm ghost" data-layer="2">الطبقة الوسطى</button>
+      <button class="btn sm ghost" data-layer="3">الطبقة الداخلية</button>
+      <button class="btn sm ghost" id="rayBtn">💡 مسار الضوء</button>
+    </div>
+    <div class="stage" id="eyeSec"></div>
+    <div class="info" id="eyeInfo">👆 المس جزءاً من مقطع العين…</div>
+  </div>
+
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="qa">
+      <details><summary>كيف تمكنت من تمييز الألوان؟</summary><div class="ans">بفضل المخاريط في شبكية العين، وهي مستقبلات ضوئية تحتاج لضوء ساطع فتمكّننا من تمييز الألوان.</div></details>
+      <details><summary>ما الذي يعطي العين لونها المميز؟</summary><div class="ans">الخلايا الصبغية الملونة (صبغة الميلانين) في القزحية.</div></details>
+      <details><summary>لماذا تحتوي المشيمية على صبغة سوداء قاتمة؟</summary><div class="ans">لامتصاص الضوء الزائد داخل العين ومنع انعكاسه وتشتته، فتكون الصورة أوضح.</div></details>
+      <details><summary>ما نوعا الخلايا الخاصة بالرؤية في العين؟</summary><div class="ans"><b>العصي:</b> مستقبلات ضوئية عالية الحساسية تمكّننا من الرؤية في الضوء الخافت والظلام باللونين الأبيض والأسود.<br><b>المخاريط:</b> مستقبلات ضوئية تحتاج لضوء ساطع فتمكّننا من تمييز الألوان.</div></details>
+      <details><summary>ما احتياطات السلامة الواجب مراعاتها للمحافظة على صحة وسلامة العين؟</summary><div class="ans">عدم النظر مباشرة إلى الشمس أو الضوء الشديد، والقراءة في إضاءة مناسبة، وعدم فرك العين أو تعريضها لأجسام حادة، ومراجعة الطبيب عند الشكوى.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 5 SKIN ============ -->
+<section class="act" id="a5">
+  <div class="card">
+    <h2><span class="badge">نشاط (٥)</span> مستودع الإحساس في الجلد</h2>
+    <p><b>المواد والأدوات:</b> كأس شاي ساخن، ثلج، حجر، قطعة إسفنج، قطن.</p>
+    <p><b>الخطوة ١:</b> المس كل مادة على حدة، ولاحظ المستقبلات التي تنشط في الجلد:</p>
+    <div class="mats" id="mats">
+      <div class="mat" data-m="tea"><span class="e">☕</span>كأس شاي ساخن</div>
+      <div class="mat" data-m="ice"><span class="e">🧊</span>الثلج</div>
+      <div class="mat" data-m="stone"><span class="e">🪨</span>حجر</div>
+      <div class="mat" data-m="sponge"><span class="e">🧽</span>إسفنج</div>
+      <div class="mat" data-m="cotton"><span class="e">☁️</span>قطن</div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 320 200" id="skinSvg">
+        <text id="touchObj" x="160" y="26" text-anchor="middle" style="font-size:30px">✋</text>
+        <rect x="20" y="45" width="280" height="22" fill="#ffccbc" stroke="#bf360c"/>
+        <text x="290" y="60" class="lbl" text-anchor="end">البشرة</text>
+        <rect x="20" y="67" width="280" height="110" fill="#f8bbd0" stroke="#ad1457"/>
+        <text x="290" y="170" class="lbl" text-anchor="end">الأدمة</text>
+        <path d="M60 177 Q65 120 90 70" stroke="#c62828" stroke-width="3" fill="none"/>
+        <path d="M250 177 Q240 120 230 70" stroke="#1565c0" stroke-width="3" fill="none"/>
+        <g class="rec" id="r-temp"><circle cx="105" cy="100" r="15" fill="#fff59d" stroke="#f57f17" stroke-width="2"/><text x="105" y="105" text-anchor="middle" style="font-size:14px">🌡️</text><text x="105" y="132" text-anchor="middle" class="lbl" style="font-size:9px">حرارة وبرودة</text></g>
+        <g class="rec" id="r-touch"><ellipse cx="160" cy="88" rx="12" ry="9" fill="#b3e5fc" stroke="#0277bd" stroke-width="2"/><text x="160" y="92" text-anchor="middle" style="font-size:11px">👆</text><text x="160" y="112" text-anchor="middle" class="lbl" style="font-size:9px">لمس</text></g>
+        <g class="rec" id="r-press"><circle cx="215" cy="140" r="16" fill="#e1bee7" stroke="#6a1b9a" stroke-width="2"/><circle cx="215" cy="140" r="10" fill="none" stroke="#6a1b9a"/><circle cx="215" cy="140" r="4" fill="none" stroke="#6a1b9a"/><text x="215" y="170" text-anchor="middle" class="lbl" style="font-size:9px">ضغط</text></g>
+        <g class="rec" id="r-pain"><path d="M140 160 l6 -18 l6 18 M146 142 l0 -50" stroke="#d50000" stroke-width="2" fill="none"/><text x="146" y="175" text-anchor="middle" class="lbl" style="font-size:9px">ألم</text></g>
+        <path id="nerveSig" d="M146 92 Q150 190 300 190" stroke="#ff1744" stroke-width="3" fill="none" stroke-dasharray="6 5" opacity="0"/>
+        <text id="brainTxt" x="300" y="197" text-anchor="end" style="font-size:10px;fill:#b71c1c;font-weight:bold" opacity="0">→ إلى الدماغ</text>
+      </svg>
+    </div>
+    <div class="info" id="skinInfo">👆 اختر مادة لتلمسها…</div>
+  </div>
+  <div class="card">
+    <h3>📋 سجّل ملاحظاتك في الجدول</h3>
+    <p class="smallnote">اضغط على الخانة لوضع ✔ (لا يمكن اختيار صفتين متعاكستين معاً).</p>
+    <div class="tblWrap"><table class="tbl" id="skinTbl"></table></div>
+    <div class="btns"><button class="btn" id="tblCheck">✅ تحقق</button><button class="btn ghost" id="tblReset">مسح</button></div>
+    <div class="fb" id="tblFb"></div>
+    <p class="smallnote">🟩 صحيح &nbsp; 🟥 غير صحيح &nbsp; 🟨 صفة كان يجب اختيارها</p>
+  </div>
+  <div class="card">
+    <h3>❓ الخطوة ٢: أجب عن الأسئلة</h3>
+    <div class="qa">
+      <details><summary>أيّ المواد قد يشكّل الإمساك بها خطراً؟ ولماذا؟</summary><div class="ans">كأس الشاي الساخن؛ لأنه قد يسبب حروقاً للجلد (وكذلك الإمساك بالثلج مدة طويلة)، فتنشط مستقبلات الألم.</div></details>
+      <details><summary>ما الذي جعلك تشعر ببرودة الثلج، أو حرارة الشاي؟</summary><div class="ans">مستقبلات الحرارة والبرودة في الجلد (نهايات عصبية حسية) التي تستقبل المؤثر وتحوله إلى إشارات عصبية تنتقل بالأعصاب إلى مراكز عصبية في الدماغ الذي يحللها ويفسرها ويدركها.</div></details>
+      <details><summary>حدد حالة كل منها.</summary><div class="ans">كأس الشاي: ساخن قاسٍ ناعم — الثلج: بارد قاسٍ ناعم — الحجر: خشن قاسٍ — الإسفنج: ليّن — القطن: ناعم ليّن.</div></details>
+      <details><summary>مم يتكون الجلد؟</summary><div class="ans">من طبقتين رئيستين: <b>البشرة</b> وهي طبقة خارجية طلائية تتكون من عدة طبقات، و<b>الأدمة</b> وهي طبقة داخلية من نسيج ضام غني بالأوعية الدموية ونهايات عصبية حسية لاستقبال المؤثرات مثل الحرارة والألم والضغط.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 6 TASTE ============ -->
+<section class="act" id="a6">
+  <div class="card">
+    <h2><span class="badge">نشاط (٦)</span> اللسان والاستقبال الذوقي</h2>
+    <p>ضع مادة على اللسان ولاحظ منطقة الإحساس بطعمها:</p>
+    <div class="mats" id="foods">
+      <div class="mat" data-f="sweet"><span class="e">🍬</span>سكر</div>
+      <div class="mat" data-f="salty"><span class="e">🧂</span>ملح</div>
+      <div class="mat" data-f="sour"><span class="e">🍋</span>ليمون</div>
+      <div class="mat" data-f="bitter"><span class="e">☕</span>قهوة مرة</div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 300 260" id="tongue">
+        <text x="150" y="16" text-anchor="middle" class="lbl">الخلف (الحلق)</text>
+        <path d="M70 30 Q150 15 230 30 Q260 90 245 170 Q225 245 150 250 Q75 245 55 170 Q40 90 70 30Z" fill="#ef9a9a" stroke="#b71c1c" stroke-width="3"/>
+        <line x1="150" y1="40" x2="150" y2="200" stroke="#c62828" stroke-width="2" stroke-dasharray="4 4"/>
+        <g class="tz" data-z="bitter"><path d="M78 36 Q150 24 222 36 Q230 60 228 78 Q150 92 72 78 Q70 60 78 36Z" fill="#8d6e63" opacity=".55"/></g>
+        <g class="tz" data-z="sour"><path d="M64 88 Q66 82 72 82 L94 84 L94 145 L60 145 Q55 115 64 88Z" fill="#cddc39" opacity=".6"/><path d="M236 88 Q234 82 228 82 L206 84 L206 145 L240 145 Q245 115 236 88Z" fill="#cddc39" opacity=".6"/></g>
+        <g class="tz" data-z="salty"><path d="M60 150 L94 150 L98 200 L78 214 Q63 190 60 150Z" fill="#42a5f5" opacity=".55"/><path d="M240 150 L206 150 L202 200 L222 214 Q237 190 240 150Z" fill="#42a5f5" opacity=".55"/></g>
+        <g class="tz" data-z="sweet"><path d="M100 215 Q150 195 200 215 Q190 240 150 244 Q110 240 100 215Z" fill="#f06292" opacity=".7"/></g>
+        <g fill="#c62828" opacity=".35" id="papillae"></g>
+        <text x="150" y="258" text-anchor="middle" class="lbl">المقدمة</text>
+        <text id="drop" x="150" y="140" text-anchor="middle" style="font-size:28px" opacity="0">🍬</text>
+      </svg>
+    </div>
+    <div class="legend"><span style="background:#f06292">حلو</span><span style="background:#42a5f5">مالح</span><span style="background:#aab52a">حامض</span><span style="background:#8d6e63">مر</span></div>
+    <ol class="steps" id="tasteSteps">
+      <li>تذوب المادة في اللعاب.</li>
+      <li>تستقبل خلايا التذوق (البراعم) المؤثرات الكيميائية الذائبة.</li>
+      <li>تتكوّن إشارات عصبية يحملها العصب الذوقي.</li>
+      <li>يفسّر المخ المذاق ويميّزه.</li>
+    </ol>
+    <div class="info" id="tasteInfo">👆 اختر مادة…</div>
+  </div>
+  <div class="card">
+    <h3>🎯 تحدٍّ: المس منطقة الطعم</h3>
+    <div class="btns"><button class="btn" id="tasteGame">ابدأ</button></div>
+    <div class="fb" id="tasteFb"></div>
+    <div class="note">ترتيب مناطق الإحساس من مقدمة اللسان إلى الخلف: <b>حلو ← مالح ← حامض ← مر</b>.</div>
+  </div>
+</section>
+
+<!-- ============ ACT 7 SMELL ============ -->
+<section class="act" id="a7">
+  <div class="card">
+    <h2><span class="badge">نشاط (٧)</span> الاستقبال الشمي</h2>
+    <p>اختر مصدر الرائحة وتتبّع جزيئاتها حتى تصل إلى الدماغ:</p>
+    <div class="mats" id="smells">
+      <div class="mat" data-s="rose"><span class="e">🌹</span>وردة</div>
+      <div class="mat" data-s="perfume"><span class="e">🧴</span>عطر</div>
+      <div class="mat" data-s="trash"><span class="e">🗑️</span>قمامة</div>
+      <div class="mat" data-s="fire"><span class="e">🔥</span>حريق</div>
+    </div>
+    <div class="stage">
+      <svg viewBox="0 0 340 230" id="noseSvg">
+        <rect width="340" height="230" fill="#fffafa"/>
+        <!-- head profile facing right -->
+        <path d="M20 20 Q120 0 170 40 Q185 70 190 95 L215 135 Q218 142 205 145 L195 148 Q198 165 190 180 Q170 195 150 200 L110 228 L20 228Z" fill="#ffe0b2" stroke="#8d6e63" stroke-width="2"/>
+        <path d="M70 45 Q120 25 160 55 Q150 80 100 82 Q70 80 70 45Z" fill="#f8bbd0" stroke="#ad1457"/>
+        <text x="112" y="62" text-anchor="middle" class="lbl">الدماغ</text>
+        <path id="nCav" class="part" d="M110 112 Q150 100 192 112 L206 140 Q160 150 112 140Z" fill="#ffccbc" stroke="#d84315"/>
+        <text x="150" y="133" text-anchor="middle" class="lbl">التجويف الأنفي</text>
+        <path id="olf" d="M120 106 Q155 96 185 106" stroke="#ff9800" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <text x="152" y="96" text-anchor="middle" style="font-size:9px;fill:#e65100;font-weight:bold">الخلايا الشمية</text>
+        <path id="olfN" d="M150 100 Q140 90 120 80" stroke="#ff1744" stroke-width="3" fill="none" stroke-dasharray="5 4" opacity="0"/>
+        <ellipse cx="205" cy="143" rx="5" ry="3" fill="#6d4c41"/>
+        <text x="222" y="165" style="font-size:9px;fill:#5a0000;font-weight:bold">المنخران</text>
+        <text id="srcIcon" x="305" y="150" text-anchor="middle" style="font-size:34px">🌹</text>
+        <g id="mols"></g>
+        <text id="mood" x="70" y="185" text-anchor="middle" style="font-size:30px"></text>
+      </svg>
+    </div>
+    <ol class="steps" id="smellSteps">
+      <li>تنتقل جزيئات المادة ذات الرائحة محمولة بالهواء.</li>
+      <li>تصل الجزيئات إلى تجويف الأنف فتذوب في الغشاء المخاطي المبطّن له.</li>
+      <li>تتولد إشارة عصبية في الخلايا الشمية.</li>
+      <li>تنتقل عبر العصب الشمي إلى مراكز الشم في المخ.</li>
+      <li>يميّز المخ الرائحة ويفسرها ويدركها.</li>
+    </ol>
+    <div class="info" id="smellInfo">👆 اختر مصدراً للرائحة…</div>
+  </div>
+  <div class="card">
+    <h3>📚 معلومات من الرزمة</h3>
+    <div class="note">يستطيع الإنسان التمييز والتعرف إلى أكثر من <b>10000</b> رائحة، وقدرة المرأة على التمييز بين الروائح تفوق قدرة الرجل.</div>
+    <div class="note">ترتبط حاسة الشم بحاسة التذوق ارتباطاً وثيقاً؛ فيُعدّ فقدان القدرة على تذوق الطعام وعدم القدرة على تمييز الأطعمة من أول علامات وجود مشاكل في حاسة الشم.</div>
+  </div>
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="qa">
+      <details><summary>ما عضو الاستقبال الشمي في الإنسان؟ وأين يقع؟</summary><div class="ans">الأنف، ويحتوي على المستقبلات الشمية الموجودة داخل الوجه وتحت العينين.</div></details>
+      <details><summary>ينصح بعدم شم رائحة مادة غير معروفة. فسر إجابتك؟</summary><div class="ans">لأن جزيئاتها تصل مباشرة إلى تجويف الأنف وتذوب في غشائه المخاطي، وقد تكون مادة ضارة أو سامة.</div></details>
+      <details><summary>ما أثر شم الروائح المختلفة على نفسية الفرد؟</summary><div class="ans">ترتبط الروائح بشكل مباشر بالعواطف: إيجابياً مثل شم رائحة الأزهار صباحاً التي تبث الحيوية والنشاط، وسلبياً مثل شم رائحة الحرائق التي تؤثر على المزاج العام ونفسية الإنسان.</div></details>
+      <details><summary>ما طرق المحافظة على صحة الأنف وسلامته؟</summary><div class="ans">عدم شم المواد غير المعروفة، والابتعاد عن الدخان والروائح الضارة، وعدم إدخال أجسام غريبة في الأنف، والمحافظة على نظافته.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="act" id="a8">
+  <div class="card">
+    <h2>📝 أختبر نفسي</h2>
+    <p class="smallnote">أسئلة من نهاية الوحدة تتعلق بدرس المستقبلات الحسية.</p>
+    <div id="quiz"></div>
+    <div class="score" id="score"></div>
+    <div class="btns"><button class="btn ghost" id="quizReset">إعادة الاختبار</button></div>
+  </div>
+</section>
+
+</main>
+<footer>تجارب درس المستقبلات الحسية • الدرس الثالث</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- navigation ---------- */
+function go(id){
+  $$('section.act').forEach(s=>s.classList.toggle('on',s.id===id));
+  $$('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===id); if(b.dataset.t===id) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- EAR model ---------- */
+const EAR={
+  pinna:{n:'صيوان الأذن',z:'outer',d:'جزء بارز على جانبي الرأس يتكون من نسيج غضروفي قمعي الشكل، في داخله تجاعيد، يقوم بتجميع الموجات الصوتية ونقلها للقناة السمعية.'},
+  canal:{n:'القناة السمعية',z:'outer',d:'تنتهي بغشاء الطبلة الذي باهتزازه ينقل الموجات الصوتية إلى عظيمات الأذن الوسطى.'},
+  drum:{n:'غشاء الطبلة',z:'outer',d:'تنتهي به القناة السمعية، يهتز بوصول الموجات الصوتية فينقلها إلى عظيمات الأذن الوسطى.'},
+  hammer:{n:'المطرقة',z:'middle',d:'إحدى عظيمات الأذن الوسطى الثلاث، تتصل بغشاء الطبلة وترتكز على السندان.'},
+  anvil:{n:'السندان',z:'middle',d:'العظيمة الوسطى، ترتكز عليه المطرقة، وهو يرتكز على الركاب.'},
+  stirrup:{n:'الركاب',z:'middle',d:'العظيمة الثالثة، يتصل بالأذن الداخلية وينقل الاهتزازات إلى سائل القوقعة.'},
+  eust:{n:'قناة استاكيوس',z:'middle',d:'تصل الأذن الوسطى بالبلعوم من الخلف، وتعمل على مساواة الضغط على جانبي غشاء الطبلة للمحافظة على سلامتها.'},
+  cochlea:{n:'القوقعة',z:'inner',d:'تشبه قوقعة الحلزون، وتحتوي خلايا الاستقبال السمعي، وتتصل بالعصب السمعي التوازني.'},
+  vest:{n:'الدهليز',z:'inner',d:'يقع بين القوقعة والقنوات الهلالية، وله دور هام في توازن الجسم.'},
+  semi:{n:'القنوات الهلالية',z:'inner',d:'تتكون من ثلاث قنوات، وتعمل مع الدهليز على حفظ توازن الجسم.'},
+  nerve:{n:'العصب السمعي',z:'inner',d:'ينقل المؤثرات من القوقعة إلى مراكز السمع في الدماغ.'}
+};
+const ZONE={outer:'الأذن الخارجية: تتكون من صيوان الأذن والقناة السمعية التي تنتهي بغشاء الطبلة.',middle:'الأذن الوسطى: توجد داخل تجويف عظمي في الجمجمة، تتكون من ثلاث عظيمات (المطرقة والسندان والركاب)، وتتصل بالبلعوم بوساطة قناة استاكيوس.',inner:'الأذن الداخلية: داخل تجويف عظمي مملوء بسائل ليمفي لحمايتها من الصدمات ومنع تداخل الموجات الصوتية، وتضم مستقبلات السمع والتوازن: القوقعة والدهليز والقنوات الهلالية.'};
+function earSVG(p){
+  return `<svg viewBox="0 0 400 250" id="${p}svg">
+  <rect width="400" height="250" fill="#fffafa"/>
+  <path d="M120 20 Q135 5 400 10 L400 250 L150 250 Q130 200 115 170Z" fill="#f5e6d3"/>
+  <rect x="196" y="58" width="62" height="100" rx="12" fill="#ede7f6" stroke="#b39ddb"/>
+  <g class="part" data-p="${p}pinna"><path d="M45 25 C5 55 8 175 52 215 C75 232 92 205 86 175 C80 148 98 136 98 112 C98 62 80 15 45 25Z" fill="#e57373" stroke="#8e0000" stroke-width="2"/><path d="M50 50 C30 80 35 150 60 185" stroke="#b71c1c" stroke-width="3" fill="none" opacity=".5"/></g>
+  <g class="part" data-p="${p}canal"><path d="M88 98 L190 92 L190 132 L88 128Z" fill="#ef9a9a" stroke="#8e0000" stroke-width="2"/></g>
+  <g class="part" data-p="${p}drum"><ellipse cx="193" cy="112" rx="6" ry="25" fill="#ff8a80" stroke="#8e0000" stroke-width="2"/></g>
+  <g class="part" data-p="${p}hammer"><path d="M200 92 L212 82 L218 88 L206 125 L200 124Z" fill="#9575cd" stroke="#311b92" stroke-width="1.5"/></g>
+  <g class="part" data-p="${p}anvil"><path d="M216 78 Q232 70 238 82 L234 96 L226 112 L220 110 L222 95 L214 90Z" fill="#7e57c2" stroke="#311b92" stroke-width="1.5"/></g>
+  <g class="part" data-p="${p}stirrup"><path d="M230 108 L250 104 L250 120 L232 116" fill="none" stroke="#5e35b1" stroke-width="5" stroke-linejoin="round"/></g>
+  <g class="part" data-p="${p}eust"><path d="M225 155 Q250 200 310 238" stroke="#b39ddb" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M225 155 Q250 200 310 238" stroke="#7e57c2" stroke-width="3" fill="none"/></g>
+  <g class="part" data-p="${p}vest"><ellipse cx="268" cy="108" rx="17" ry="15" fill="#4db6ac" stroke="#004d40" stroke-width="2"/></g>
+  <g class="part" data-p="${p}semi" fill="none" stroke-width="7"><path d="M262 96 A20 26 0 1 1 285 92" stroke="#26a69a"/><path d="M272 96 A26 16 0 1 1 300 104" stroke="#00897b"/><path d="M258 100 A16 22 0 0 1 252 62" stroke="#00796b"/></g>
+  <g class="part" data-p="${p}cochlea"><circle cx="305" cy="145" r="28" fill="#80cbc4" stroke="#004d40" stroke-width="2"/><path d="M305 145 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a13 13 0 1 1 -13 -13 a19 19 0 1 1 19 19" fill="none" stroke="#004d40" stroke-width="2.5"/></g>
+  <g class="part" data-p="${p}nerve"><path d="M318 122 Q345 100 395 92" stroke="#fdd835" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M318 122 Q345 100 395 92" stroke="#f57f17" stroke-width="2" fill="none"/></g>
+  <g class="lbls" style="display:none">
+    <text class="lbl" x="55" y="240" text-anchor="middle">صيوان الأذن</text>
+    <text class="lbl" x="105" y="86">القناة السمعية</text>
+    <text class="lbl" x="168" y="150">الطبلة</text>
+    <text class="lbl" x="178" y="76">المطرقة</text>
+    <text class="lbl" x="215" y="66">السندان</text>
+    <text class="lbl" x="236" y="132">الركاب</text>
+    <text class="lbl" x="232" y="222">قناة استاكيوس</text>
+    <text class="lbl" x="294" y="190">القوقعة</text>
+    <text class="lbl" x="250" y="40">القنوات الهلالية</text>
+    <text class="lbl" x="285" y="122" style="font-size:9px">الدهليز</text>
+    <text class="lbl" x="396" y="80" text-anchor="end">العصب السمعي</text>
+  </g>
+  <g id="${p}waves" fill="none" stroke="#e53935" stroke-width="3" opacity="0"><path d="M5 95 Q15 112 5 130"/><path d="M18 88 Q30 112 18 138"/></g>
+  </svg>`;
+}
+$('#ear1').innerHTML=earSVG('e1');
+$('#ear2').innerHTML=earSVG('e2');
+const ear1=$('#e1svg');
+function earHL(svg,keys,dim=true){
+  svg.querySelectorAll('.part').forEach(g=>g.classList.toggle('hl',keys.includes(g.dataset.p.slice(2))));
+  svg.classList.toggle('dim',dim&&keys.length>0);
+}
+let earGameTarget=null;
+ear1.querySelectorAll('.part').forEach(g=>g.addEventListener('click',()=>{
+  const k=g.dataset.p.slice(2), e=EAR[k];
+  if(earGameTarget){
+    if(k===earGameTarget){$('#earFb').className='fb ok';$('#earFb').textContent='✔ أحسنت! هذا هو '+e.n;earHL(ear1,[k]);setTimeout(nextEarQ,1200);}
+    else{$('#earFb').className='fb no';$('#earFb').textContent='✘ هذا '+e.n+'، حاول مرة أخرى للعثور على: '+EAR[earGameTarget].n;}
+    return;
+  }
+  earHL(ear1,[k]);
+  const zn={outer:'الأذن الخارجية',middle:'الأذن الوسطى',inner:'الأذن الداخلية'}[e.z];
+  $('#earInfo').innerHTML=`<b>${e.n}</b> <small>(${zn})</small><br>${e.d}`;
+}));
+$$('[data-zone]').forEach(b=>b.onclick=()=>{
+  earGameTarget=null;$('#earFb').textContent='';
+  const z=b.dataset.zone; earHL(ear1,Object.keys(EAR).filter(k=>EAR[k].z===z));
+  $('#earInfo').innerHTML='<b>'+ZONE[z].split(':')[0]+'</b>:'+ZONE[z].split(':').slice(1).join(':');
+});
+$('#lblToggle').onclick=function(){const l=ear1.querySelector('.lbls');const on=l.style.display==='none';l.style.display=on?'':'none';this.textContent=on?'إخفاء الأسماء':'إظهار الأسماء';};
+let earQ=[];
+function nextEarQ(){
+  if(!earQ.length){earGameTarget=null;$('#earFb').className='fb ok';$('#earFb').textContent='🏆 ممتاز! تعرفت إلى جميع أجزاء الأذن.';earHL(ear1,[]);return;}
+  earGameTarget=earQ.pop();earHL(ear1,[]);
+  $('#earFb').className='fb';$('#earFb').innerHTML='المس: <span style="color:#c62828">'+EAR[earGameTarget].n+'</span> ('+(Object.keys(EAR).length-earQ.length)+'/'+Object.keys(EAR).length+')';
+}
+$('#earGame').onclick=()=>{ear1.querySelector('.lbls').style.display='none';$('#lblToggle').textContent='إظهار الأسماء';earQ=Object.keys(EAR).sort(()=>Math.random()-.5);nextEarQ();};
+
+/* ---------- ACT 2 sound path ---------- */
+const ear2=$('#e2svg');
+const SOUND=[
+  {k:[],t:'يتحول صوت الطفل بوساطة مكبر الصوت إلى موجات صوتية في الهواء.'},
+  {k:['pinna'],t:'يجمع صيوان الأذن الموجات الصوتية.'},
+  {k:['canal'],t:'تتوجه الموجات عبر القناة السمعية.'},
+  {k:['drum'],t:'تصل إلى غشاء الطبلة فيهتز.'},
+  {k:['hammer'],t:'تهتز المطرقة.'},
+  {k:['anvil'],t:'يهتز السندان.'},
+  {k:['stirrup'],t:'يهتز الركاب.'},
+  {k:['cochlea'],t:'تصل الاهتزازات إلى سائل القوقعة في الأذن الداخلية.'},
+  {k:['nerve'],t:'تتأثر تشعبات العصب السمعي فينقل المؤثرات إلى مراكز السمع في الدماغ.'},
+  {k:[],t:'🧠 نسمع الصوت وندركه.'}
+];
+$('#soundSteps').innerHTML=SOUND.map(s=>`<li>${s.t}</li>`).join('');
+let sIdx=-1,playing=false;
+function showSound(i){
+  const lis=$$('#soundSteps li');
+  lis.forEach((li,j)=>{li.classList.toggle('on',j===i);li.classList.toggle('done',j<i);});
+  const w=$('#e2waves'); w.setAttribute('opacity',i<=1&&i>=0?'1':'0'); w.classList.toggle('blink',i===0);
+  earHL(ear2,SOUND[i].k);
+  ear2.classList.toggle('dim',i>=1&&i<=8);
+}
+$('#stepSound').onclick=()=>{if(playing)return;sIdx=(sIdx+1)%SOUND.length;showSound(sIdx);};
+$('#playSound').onclick=async()=>{if(playing)return;playing=true;for(let i=0;i<SOUND.length;i++){sIdx=i;showSound(i);await sleep(1400);}playing=false;};
+
+const ORDER=['صيوان الأذن','القناة السمعية','غشاء الطبلة','المطرقة','السندان','الركاب','سائل القوقعة','العصب السمعي','مراكز السمع في الدماغ'];
+let ordPos=0;
+function orderInit(){
+  ordPos=0;$('#orderFb').textContent='';
+  $('#orderPool').innerHTML=[...ORDER].sort(()=>Math.random()-.5).map(o=>`<span class="chip">${o}</span>`).join('');
+  $('#orderSlots').innerHTML=ORDER.map((_,i)=>`<div class="slot"><span class="n">${i+1}</span><span></span></div>`).join('');
+  $$('#orderPool .chip').forEach(c=>c.onclick=()=>{
+    const slot=$$('#orderSlots .slot')[ordPos];
+    if(c.textContent===ORDER[ordPos]){
+      slot.className='slot ok';slot.lastChild.textContent=c.textContent;c.classList.add('used');ordPos++;
+      $('#orderFb').className='fb ok';$('#orderFb').textContent=ordPos===ORDER.length?'🏆 رائع! رتبت مسار الصوت كاملاً.':'✔ صحيح';
+    }else{
+      slot.className='slot no';$('#orderFb').className='fb no';$('#orderFb').textContent='✘ ليس '+c.textContent+'، فكّر في الجزء التالي';
+      setTimeout(()=>{if(slot.className==='slot no')slot.className='slot';},700);
+    }
+  });
+}
+orderInit();$('#orderReset').onclick=orderInit;
+
+/* ---------- ACT 3 balance ---------- */
+let balAnim=false;
+function setTilt(a,fromUser){
+  $('#board').setAttribute('transform',`rotate(${a} 180 210)`);
+  $('#girlBody').setAttribute('transform',`rotate(${-a*0.6} 0 0)`);
+  $('#armL').setAttribute('y2',-50-a*0.8);$('#armR').setAttribute('y2',-50+a*0.8);
+  const off=a*4;
+  ['fl1','fl2','fl3'].forEach((id,i)=>$('#'+id).setAttribute('stroke-dashoffset',off*(i+1)*0.7));
+  const t=Math.abs(a)>3;
+  $('#sig1').setAttribute('opacity',t?'1':'0');$('#sig1').classList.toggle('blink',t);
+  $('#cereb').setAttribute('fill',t?'#ff1744':'#f48fb1');
+  const m=$('#balMsg');m.textContent=t?'⚠️ اختلّ التوازن! سيال عصبي إلى المخيخ':'متزنة ✔';m.style.fill=t?'#c62828':'#2e7d32';
+  const lis=$$('#balSteps li');
+  if(fromUser) lis.forEach((li,i)=>{li.classList.toggle('done',t&&i<3);li.classList.remove('on');});
+}
+$('#tilt').oninput=e=>{if(!balAnim)setTilt(+e.target.value,true);};
+$('#autoBal').onclick=async()=>{
+  if(balAnim)return; balAnim=true;
+  let a=+$('#tilt').value; if(Math.abs(a)<4){a=20;setTilt(a,true);$('#tilt').value=a;await sleep(500);}
+  const lis=$$('#balSteps li');
+  for(let i=0;i<lis.length;i++){lis.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('done',j<i);});await sleep(1100);}
+  while(Math.abs(a)>0.5){a*=0.8;setTilt(a,false);$('#tilt').value=a;await sleep(60);}
+  setTilt(0,false);$('#tilt').value=0;
+  lis.forEach(l=>{l.classList.remove('on');l.classList.add('done');});
+  $('#balMsg').textContent='✔ عدّلت العضلات وضع الجسم وعاد التوازن';
+  balAnim=false;
+};
+
+/* ---------- ACT 4 eye ---------- */
+(function(){let s='';for(let i=0;i<36;i++){const a=i*Math.PI/18;s+=`<line x1="${150+20*Math.cos(a)}" y1="${75+20*Math.sin(a)}" x2="${150+44*Math.cos(a)}" y2="${75+44*Math.sin(a)}"/>`;}$('#irisLines').innerHTML=s;})();
+$$('#irisPick button').forEach(b=>b.onclick=()=>{$$('#irisPick button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#irisC').setAttribute('fill',b.dataset.c);updPupil();});
+function updPupil(){
+  const v=+$('#light').value, r=28-v*0.2; $('#pupil').setAttribute('r',r.toFixed(1));
+  const g=Math.round(60+v*1.95);$('#eyeBg').setAttribute('fill',`rgb(${g},${g},${Math.round(g*0.97)})`);
+  $('#pupilInfo').innerHTML=(v>65?'☀️ <b>ضوء ساطع:</b> يضيق البؤبؤ':v<35?'🌑 <b>ضوء خافت:</b> يتسع البؤبؤ':'🌤️ <b>ضوء معتدل:</b> بؤبؤ متوسط')+
+   '<br><b>القزحية</b> تتكون من ألياف عضلية ملساء تتحكم بفتحة بؤبؤ العين لتنظيم كمية الضوء الداخلة للعين، وتعطي الخلايا الصبغية (صبغة الميلانين) العين لونها المميز.';
+}
+$('#light').oninput=updPupil;updPupil();
+function updRods(){
+  const v=+$('#light2').value;
+  const sat=v<30?0:Math.min(1,(v-30)/50), br=0.15+v/100*0.85;
+  $('#scene').style.filter=`grayscale(${1-sat}) brightness(${br})`;
+  $('#rodInfo').innerHTML=v<30?'🌑 <b>ضوء خافت:</b> تعمل <b>العصي</b> فقط — نرى الأجسام باللونين الأبيض والأسود ولا نميّز الألوان.':
+   v<80?'🌤️ تبدأ <b>المخاريط</b> بالعمل كلما ازداد الضوء، فتظهر الألوان تدريجياً.':'☀️ <b>ضوء ساطع:</b> تعمل <b>المخاريط</b> فنميّز الألوان بوضوح.';
+}
+$('#light2').oninput=updRods;updRods();
+
+const EYE={
+  sclera:{n:'الصلبة',l:1,d:'نسيج أبيض ضام يحيط بالعين، تكون من الخلف سميكة خاصة قرب موقع خروج العصب البصري، وتحتوي عدداً قليلاً من الأوعية الدموية. يرتبط بها عضلات تثبتها في تجويف الجمجمة وتحركها في جميع الاتجاهات.'},
+  cornea:{n:'القرنية',l:1,d:'الجزء الأمامي الرقيق الشفاف من الطبقة الخارجية، يسمح بمرور الضوء إلى أجزاء العين الداخلية، ويخلو من الأوعية الدموية.'},
+  choroid:{n:'المشيمية',l:2,d:'تقع بين طبقتي العين الخارجية والداخلية، غنية بالأوعية الدموية، وتحتوي على صبغة سوداء قاتمة.'},
+  iris:{n:'القزحية',l:2,d:'الجزء الأمامي من المشيمية، تتكون من ألياف عضلية ملساء تتحكم بفتحة بؤبؤ العين لتنظيم كمية الضوء الداخلة، غنية بالأوعية الدموية والخلايا الصبغية (الميلانين) التي تعطي العين لونها.'},
+  ciliary:{n:'الجسم الهدبي',l:2,d:'جزء من الطبقة الوسطى، يتحكم في شكل العدسة، ويقسم مع العدسة حيز العين الداخلي إلى تجويفين.'},
+  lens:{n:'العدسة',l:0,d:'تقسم مع الجسم الهدبي حيز العين إلى تجويف أمامي (سائل مائي) وتجويف خلفي (سائل زجاجي).'},
+  aqueous:{n:'السائل المائي',l:0,d:'يملأ التجويف الأمامي بين العدسة والقرنية، ويعمل مع السائل الزجاجي على تجميع الضوء وتوجيهه نحو الشبكية.'},
+  vitreous:{n:'السائل الزجاجي',l:0,d:'يملأ التجويف الخلفي بين العدسة والشبكية، ويعمل مع السائل المائي على تجميع الضوء وتوجيهه نحو الشبكية.'},
+  retina:{n:'الشبكية',l:3,d:'الطبقة الداخلية، تتكون من طبقتين: طلائية صبغية، وأخرى تحتوي المستقبلات الضوئية (العصي والمخاريط). ترتبط من الخلف بالعصب البصري.'},
+  optic:{n:'العصب البصري',l:3,d:'يرتبط بالشبكية من الخلف، وينقل الإشارات العصبية إلى مركز البصر في المخ.'}
+};
+$('#eyeSec').innerHTML=`<svg viewBox="0 0 360 230" id="eyeS">
+  <rect width="360" height="230" fill="#fffafa"/>
+  <g class="part" data-p="xxsclera"><circle cx="190" cy="115" r="95" fill="#fafafa" stroke="#9e9e9e" stroke-width="3"/></g>
+  <g class="part" data-p="xxchoroid"><circle cx="190" cy="115" r="87" fill="#5d4037"/></g>
+  <g class="part" data-p="xxretina"><circle cx="190" cy="115" r="81" fill="#ef9a9a"/></g>
+  <g class="part" data-p="xxvitreous"><circle cx="190" cy="115" r="76" fill="#e3f2fd"/></g>
+  <rect x="85" y="20" width="40" height="190" fill="#fffafa"/>
+  <g class="part" data-p="xxaqueous"><path d="M125 70 Q85 115 125 160 L128 160 L128 70Z" fill="#b3e5fc"/></g>
+  <g class="part" data-p="xxcornea"><path d="M126 66 Q78 115 126 164" fill="none" stroke="#4fc3f7" stroke-width="6"/></g>
+  <g class="part" data-p="xxiris"><rect x="124" y="60" width="7" height="40" rx="3" fill="#1e88e5"/><rect x="124" y="130" width="7" height="40" rx="3" fill="#1e88e5"/></g>
+  <g class="part" data-p="xxciliary"><path d="M128 52 Q140 58 140 92 L134 95 Z" fill="#8d6e63"/><path d="M128 178 Q140 172 140 138 L134 135 Z" fill="#8d6e63"/></g>
+  <g class="part" data-p="xxlens"><ellipse cx="146" cy="115" rx="13" ry="30" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/></g>
+  <g class="part" data-p="xxoptic"><path d="M278 100 L345 92 L345 138 L278 130Z" fill="#ffd54f" stroke="#f57f17" stroke-width="2"/></g>
+  <g id="rays" opacity="0" stroke="#ff1744" stroke-width="2" fill="none">
+    <path d="M10 80 L120 80 L160 105 L268 128"/><path d="M10 150 L120 150 L160 125 L268 102"/><path d="M10 115 L268 115"/>
+  </g>
+  <g style="pointer-events:none">
+  <text class="lbl" x="5" y="210" style="font-size:10px">المس أي جزء</text>
+  <text class="lbl" x="200" y="120">السائل الزجاجي</text>
+  <text class="lbl" x="305" y="122" style="font-size:9px">العصب</text>
+  </g></svg>`;
+const eyeS=$('#eyeS');
+eyeS.querySelectorAll('.part').forEach(g=>g.addEventListener('click',()=>{
+  const k=g.dataset.p.slice(2),e=EYE[k];earHL(eyeS,[k]);
+  const ln=['أجزاء داخل العين','الطبقة الخارجية','الطبقة الوسطى','الطبقة الداخلية'][e.l];
+  $('#eyeInfo').innerHTML=`<b>${e.n}</b> <small>(${ln})</small><br>${e.d}`;
+}));
+const LAYER={1:'<b>١- الطبقة الخارجية (الصلبة):</b> نسيج أبيض ضام يحيط بالعين، جزؤها الأمامي رقيق شفاف يسمى <b>القرنية</b> يسمح بمرور الضوء.',2:'<b>٢- الطبقة الوسطى:</b> طبقة رقيقة غنية بالصبغات والأوعية الدموية التي تحمل الغذاء إلى أنسجة العين، وتتحكم في شكل العدسة وكمية الضوء الداخلة، وتضم: <b>المشيمية</b> و<b>القزحية</b> (والجسم الهدبي).',3:'<b>٣- الطبقة الداخلية (الشبكية):</b> تحتوي المستقبلات الضوئية: <b>العصي</b> للرؤية في الضوء الخافت باللونين الأبيض والأسود، و<b>المخاريط</b> لتمييز الألوان في الضوء الساطع.'};
+$$('[data-layer]').forEach(b=>b.onclick=()=>{const l=+b.dataset.layer;earHL(eyeS,Object.keys(EYE).filter(k=>EYE[k].l===l));$('#eyeInfo').innerHTML=LAYER[l];});
+$('#rayBtn').onclick=()=>{const r=$('#rays');const on=r.getAttribute('opacity')==='0';r.setAttribute('opacity',on?'1':'0');
+  if(on){earHL(eyeS,['cornea','aqueous','lens','vitreous','retina']);$('#eyeInfo').innerHTML='💡 <b>مسار الضوء:</b> القرنية ← السائل المائي ← (فتحة البؤبؤ) ← العدسة ← السائل الزجاجي ← الشبكية، ثم ينقل العصب البصري الإشارات إلى مركز البصر في المخ.';}else earHL(eyeS,[]);};
+
+/* ---------- ACT 5 skin ---------- */
+const MATS={
+  tea:{n:'كأس شاي ساخن',e:'☕',r:['temp','touch','pain'],t:'ساخن! نشطت <b>مستقبلات الحرارة</b>، وقد تنشط <b>مستقبلات الألم</b> لتحذيرك من الحرق ⚠️',p:['ناعم','قاس','ساخن'],o:[]},
+  ice:{n:'الثلج',e:'🧊',r:['temp','touch'],t:'بارد! نشطت <b>مستقبلات البرودة</b> ومستقبلات اللمس.',p:['ناعم','قاس','بارد'],o:[]},
+  stone:{n:'حجر',e:'🪨',r:['touch','press'],t:'نشطت <b>مستقبلات اللمس والضغط</b>: سطح خشن قاسٍ.',p:['خشن','قاس'],o:[]},
+  sponge:{n:'إسفنج',e:'🧽',r:['touch','press'],t:'عند الضغط يتغير شكله: نشطت <b>مستقبلات الضغط واللمس</b>، فهو ليّن.',p:['لين'],o:['خشن','ناعم']},
+  cotton:{n:'قطن',e:'☁️',r:['touch'],t:'نشطت <b>مستقبلات اللمس</b>: ملمس ناعم ليّن.',p:['ناعم','لين'],o:[]}
+};
+const PROPS=['ناعم','خشن','لين','قاس','ساخن','بارد'];
+const OPP={'ناعم':'خشن','خشن':'ناعم','لين':'قاس','قاس':'لين','ساخن':'بارد','بارد':'ساخن'};
+$$('#mats .mat').forEach(m=>m.onclick=async()=>{
+  $$('#mats .mat').forEach(x=>x.classList.remove('on'));m.classList.add('on');
+  const d=MATS[m.dataset.m];
+  $$('.rec').forEach(r=>{r.style.opacity=.3;r.classList.remove('blink');});
+  $('#nerveSig').setAttribute('opacity',0);$('#brainTxt').setAttribute('opacity',0);
+  const o=$('#touchObj');o.textContent=d.e;o.setAttribute('y',26);
+  for(let y=26;y<=42;y+=2){o.setAttribute('y',y);await sleep(25);}
+  d.r.forEach(k=>{const r=$('#r-'+k);r.style.opacity=1;r.classList.add('blink');});
+  $('#nerveSig').setAttribute('opacity',1);$('#nerveSig').classList.add('blink');$('#brainTxt').setAttribute('opacity',1);
+  $('#skinInfo').innerHTML=`<b>${d.n}:</b> ${d.t}<br><small>تتحول المؤثرات إلى إشارات عصبية تنتقل بالأعصاب إلى مراكز عصبية في الدماغ الذي يحللها ويفسرها ويدركها.</small>`;
+});
+$$('.rec').forEach(r=>r.style.opacity=.3);
+function buildTbl(){
+  let h='<tr><th>المادة \\ الخاصية</th>'+PROPS.map(p=>`<th>${p}</th>`).join('')+'</tr>';
+  Object.entries(MATS).forEach(([k,d])=>{h+=`<tr><td>${d.n}</td>`+PROPS.map(p=>`<td class="c" data-m="${k}" data-p="${p}"></td>`).join('')+'</tr>';});
+  $('#skinTbl').innerHTML=h;$('#tblFb').textContent='';
+  $$('#skinTbl td.c').forEach(td=>td.onclick=()=>{
+    $$('#skinTbl td.c').forEach(c=>c.classList.remove('good','wrong','miss'));
+    if(td.classList.toggle('x')){td.textContent='✔';const o=$(`#skinTbl td.c[data-m="${td.dataset.m}"][data-p="${OPP[td.dataset.p]}"]`);o.classList.remove('x');o.textContent='';}
+    else td.textContent='';
+  });
+}
+buildTbl();$('#tblReset').onclick=buildTbl;
+$('#tblCheck').onclick=()=>{
+  let ok=0,bad=0;
+  $$('#skinTbl td.c').forEach(td=>{
+    const d=MATS[td.dataset.m],p=td.dataset.p,sel=td.classList.contains('x');
+    td.classList.remove('good','wrong','miss');
+    if(sel&&(d.p.includes(p)||d.o.includes(p))){td.classList.add('good');ok++;}
+    else if(sel){td.classList.add('wrong');bad++;}
+    else if(d.p.includes(p)){td.classList.add('miss');bad++;}
+  });
+  $('#tblFb').className='fb '+(bad?'no':'ok');
+  $('#tblFb').textContent=bad?`✔ ${ok} صحيحة — ✘ ${bad} بحاجة إلى مراجعة`:'🏆 ممتاز! ملاحظاتك صحيحة كلها';
+};
+
+/* ---------- ACT 6 taste ---------- */
+(function(){let s='';for(let i=0;i<90;i++){const x=70+Math.random()*160,y=40+Math.random()*190;s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="1.6"/>`;}$('#papillae').innerHTML=s;})();
+const TASTE={sweet:{n:'حلو',e:'🍬',w:'مقدمة اللسان'},salty:{n:'مالح',e:'🧂',w:'جانبي اللسان من الأمام'},sour:{n:'حامض',e:'🍋',w:'جانبي اللسان من الخلف'},bitter:{n:'مر',e:'☕',w:'مؤخرة اللسان'}};
+const ZPOS={sweet:[150,228],salty:[78,185],sour:[78,120],bitter:[150,62]};
+function tzHL(z){$$('.tz').forEach(g=>{g.style.opacity=z?(g.dataset.z===z?1:.25):1;g.classList.toggle('blink',g.dataset.z===z);});}
+let tasteBusy=false;
+$$('#foods .mat').forEach(m=>m.onclick=async()=>{
+  if(tasteBusy)return;tasteBusy=true;
+  $$('#foods .mat').forEach(x=>x.classList.remove('on'));m.classList.add('on');
+  const z=m.dataset.f,t=TASTE[z],d=$('#drop');d.textContent=t.e;d.setAttribute('opacity',1);tzHL(null);
+  const [tx,ty]=ZPOS[z];
+  for(let i=0;i<=20;i++){d.setAttribute('x',150+(tx-150)*i/20);d.setAttribute('y',140+(ty+10-140)*i/20);await sleep(25);}
+  const lis=$$('#tasteSteps li');
+  for(let i=0;i<lis.length;i++){lis.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('done',j<i);});if(i===1)tzHL(z);await sleep(800);}
+  $('#tasteInfo').innerHTML=`طعم <b>${t.n}</b> ${t.e} — يُحَس به في <b>${t.w}</b>.`;
+  d.setAttribute('opacity',0);tasteBusy=false;
+});
+let tasteTarget=null,tasteN=0,tasteScore=0;
+function nextTaste(){
+  if(tasteN>=6){tasteTarget=null;tzHL(null);$('#tasteFb').className='fb ok';$('#tasteFb').textContent=`🏆 انتهى التحدي: ${tasteScore}/6`;return;}
+  const ks=Object.keys(TASTE);tasteTarget=ks[Math.floor(Math.random()*4)];tasteN++;tzHL(null);
+  $('#tasteFb').className='fb';$('#tasteFb').innerHTML=`(${tasteN}/6) المس منطقة الطعم <span style="color:#c62828">${TASTE[tasteTarget].n}</span> ${TASTE[tasteTarget].e}`;
+}
+$$('.tz').forEach(g=>g.addEventListener('click',()=>{
+  const z=g.dataset.z;
+  if(!tasteTarget){tzHL(z);$('#tasteInfo').innerHTML=`هذه منطقة الطعم <b>${TASTE[z].n}</b> (${TASTE[z].w}).`;return;}
+  if(z===tasteTarget){tasteScore++;tzHL(z);$('#tasteFb').className='fb ok';$('#tasteFb').textContent='✔ صحيح!';setTimeout(nextTaste,900);}
+  else{tzHL(z);$('#tasteFb').className='fb no';$('#tasteFb').textContent=`✘ هذه منطقة ${TASTE[z].n}، الطعم ${TASTE[tasteTarget].n} في ${TASTE[tasteTarget].w}`;setTimeout(nextTaste,1800);}
+}));
+$('#tasteGame').onclick=()=>{tasteN=0;tasteScore=0;nextTaste();};
+
+/* ---------- ACT 7 smell ---------- */
+const SM={rose:{e:'🌹',c:'#e91e63',m:'😊',t:'رائحة الأزهار: أثر <b>إيجابي</b> يبث الحيوية والنشاط.'},perfume:{e:'🧴',c:'#9c27b0',m:'😊',t:'رائحة العطر: تمكّن المخ من تمييزها وإدراكها، وأثرها <b>إيجابي</b> على النفس.'},trash:{e:'🗑️',c:'#795548',m:'🤢',t:'رائحة القمامة: أثر <b>سلبي</b> على المزاج.'},fire:{e:'🔥',c:'#ff5722',m:'😟',t:'رائحة الحرائق: أثر <b>سلبي</b> على المزاج العام ونفسية الإنسان.'}};
+let smBusy=false;
+$$('#smells .mat').forEach(m=>m.onclick=async()=>{
+  if(smBusy)return;smBusy=true;
+  $$('#smells .mat').forEach(x=>x.classList.remove('on'));m.classList.add('on');
+  const s=SM[m.dataset.s];$('#srcIcon').textContent=s.e;$('#mood').textContent='';
+  $('#olfN').setAttribute('opacity',0);$('#olf').setAttribute('stroke','#ff9800');
+  const lis=$$('#smellSteps li');const st=i=>lis.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('done',j<i);});
+  st(0);
+  const g=$('#mols');g.innerHTML='';
+  const ms=[];for(let i=0;i<14;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',3.5);c.setAttribute('fill',s.c);g.appendChild(c);ms.push({c,o:Math.random()*0.6,dy:(Math.random()-.5)*30});}
+  for(let f=0;f<=60;f++){
+    ms.forEach(p=>{let t=Math.max(0,Math.min(1,f/40-p.o));
+      let x,y; if(t<0.7){const u=t/0.7;x=290-(290-208)*u;y=140+p.dy*(1-u)+Math.sin(u*9+p.dy)*4;}else{const u=(t-0.7)/0.3;x=208-(208-150)*u;y=143-(143-110)*u+p.dy*0.1;}
+      p.c.setAttribute('cx',x);p.c.setAttribute('cy',y);p.c.setAttribute('opacity',t>0.97?0.3:1);});
+    if(f===35)st(1);
+    await sleep(45);
+  }
+  st(2);$('#olf').setAttribute('stroke','#ff1744');$('#olf').classList.add('blink');await sleep(900);
+  st(3);$('#olfN').setAttribute('opacity',1);$('#olfN').classList.add('blink');await sleep(900);
+  st(4);$('#mood').textContent=s.m;
+  $('#smellInfo').innerHTML=s.t;
+  $('#olf').classList.remove('blink');smBusy=false;
+});
+
+/* ---------- QUIZ ---------- */
+const QUIZ=[
+  {q:'ما اسم الجزء من الدماغ الذي يحتوي على مركز الشم؟',o:['المخيخ','النخاع المستطيل','المخ','تحت المهاد'],a:2},
+  {q:'أي أجزاء العين يحتوي على أوعية دموية لتغذية أنسجة العين؟',o:['القرنية','الصلبة','الشبكية','القزحية'],a:3},
+  {q:'أيّ أجزاء الأذن يقوم بتجميع الموجات الصوتية؟',o:['صيوان الأذن','المطرقة','القوقعة','القناة السمعية'],a:0},
+  {q:'أصيب خالد بضربة في خده الأيمن فشعر بحالة من فقدان التوازن، أي أجزاء الأذن يكون قد تأثر بالضربة؟',o:['الدهليز والقوقعة','القوقعة والقنوات الهلالية','القنوات الهلالية والقناة السمعية','الدهليز والقنوات الهلالية'],a:3},
+  {q:'في أيّ جزء من الجسم تقع الخلايا الشمية؟',o:['داخل الوجه وفوق العينين','داخل الوجه وتحت العينين','في فتحة الأنف','المخ'],a:1},
+  {q:'ما اسم الجزء من العين الذي يسمح بمرور الأشعة الضوئية المارّة إلى داخلها؟',o:['العدسة','القرنية','الشبكية','القزحية'],a:1},
+  {q:'ما الجزء من الأذن الذي يحتوي مستقبلات الصوت؟',o:['غشاء الطبلة','القوقعة','قناة استاكيوس','السندان'],a:1},
+  {q:'ما الجزء الذي ينقل الموجات الصوتية إلى سائل القوقعة؟',o:['المطرقة','صيوان الأذن','الركاب','الدهليز'],a:2},
+  {q:'ما الجزء المسؤول عن مساواة الضغط على جانبي غشاء الطبلة؟',o:['القناة السمعية','القنوات الهلالية','قناة استاكيوس','العصب السمعي'],a:2},
+  {q:'ما المستقبلات الضوئية التي تمكّننا من الرؤية في الضوء الخافت؟',o:['المخاريط','العصي','القزحية','العدسة'],a:1},
+  {q:'ترتيب مناطق الإحساس بالطعم من مقدمة اللسان إلى الخلف:',o:['مر، حامض، مالح، حلو','حلو، مالح، حامض، مر','مالح، حلو، مر، حامض','حلو، حامض، مالح، مر'],a:1},
+  {q:'من أي طبقة في الجلد توجد النهايات العصبية الحسية لاستقبال المؤثرات؟',o:['البشرة','الأدمة','بصيلة الشعر','الطبقة الطلائية'],a:1}
+];
+let qScore=0,qDone=0;
+function buildQuiz(){
+  qScore=0;qDone=0;$('#score').textContent='';
+  const L=['أ','ب','ج','د'];
+  $('#quiz').innerHTML=QUIZ.map((x,i)=>`<div class="quizQ"><p>${i+1}- ${x.q}</p>${x.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${L[j]}- ${o}</button>`).join('')}</div>`).join('');
+  $$('.opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.q,j=+b.dataset.o,box=b.parentElement;
+    if(box.dataset.done)return;box.dataset.done=1;qDone++;
+    const right=box.querySelectorAll('.opt')[QUIZ[i].a];right.classList.add('ok');
+    if(j===QUIZ[i].a)qScore++;else b.classList.add('no');
+    if(qDone===QUIZ.length)$('#score').textContent=`🎉 نتيجتك: ${qScore} من ${QUIZ.length}`;
+    else $('#score').textContent=`${qScore} / ${qDone}`;
+  });
+}
+buildQuiz();$('#quizReset').onclick=()=>{buildQuiz();window.scrollTo({top:0,behavior:'smooth'});};
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="nerves" data-lesson="الدرس الثالث: المستقبلات الحسية" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

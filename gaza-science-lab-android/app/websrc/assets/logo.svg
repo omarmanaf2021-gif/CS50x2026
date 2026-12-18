@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="المختبر التفاعلي غزة">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2a5b"/>
+      <stop offset=".55" stop-color="#0d4f8a"/>
+      <stop offset="1" stop-color="#0f8f86"/>
+    </linearGradient>
+    <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5ff2c4"/>
+      <stop offset="1" stop-color="#1fb3ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".62" r=".5">
+      <stop offset="0" stop-color="#5ff2c4" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#5ff2c4" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="flask"><path d="M214 150v78L146 352c-12 22 4 50 30 50h160c26 0 42-28 30-50l-68-124v-78z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="256" cy="300" r="190" fill="url(#glow)"/>
+  <!-- مدارات الذرّة -->
+  <g fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width="12">
+    <ellipse cx="256" cy="282" rx="196" ry="70" transform="rotate(-28 256 282)"/>
+    <ellipse cx="256" cy="282" rx="196" ry="70" transform="rotate(28 256 282)"/>
+  </g>
+  <circle cx="82" cy="196" r="20" fill="#ff6b8a"/>
+  <circle cx="436" cy="190" r="20" fill="#ffcf4a"/>
+  <!-- الدورق -->
+  <g clip-path="url(#flask)">
+    <rect x="120" y="140" width="272" height="280" fill="#ffffff" fill-opacity=".14"/>
+    <path d="M120 300c40-22 80 14 136 0s96-22 136 0v130H120z" fill="url(#liq)"/>
+    <circle cx="232" cy="356" r="13" fill="#fff" fill-opacity=".85"/>
+    <circle cx="282" cy="330" r="9" fill="#fff" fill-opacity=".85"/>
+    <circle cx="262" cy="378" r="7" fill="#fff" fill-opacity=".7"/>
+  </g>
+  <path d="M214 150v78L146 352c-12 22 4 50 30 50h160c26 0 42-28 30-50l-68-124v-78" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="196" y="122" width="120" height="34" rx="14" fill="#fff"/>
+  <!-- ورقة زيتون صغيرة -->
+  <path d="M330 120c34-34 84-36 100-30-6 40-48 70-96 58 26-6 50-20 66-40-22 12-46 18-70 12z" fill="#7be08a"/>
+</svg>

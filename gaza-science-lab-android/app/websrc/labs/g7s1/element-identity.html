@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d47a1">
+<title>تجارب درس هوية العنصر</title>
+<style>
+:root{--b1:#0d47a1;--b2:#1565c0;--b3:#1e88e5;--b4:#64b5f6;--b5:#e3f2fd;--bg:#f2f7fd;--ok:#2e7d32;--no:#c62828;--p:#e53935;--n:#78909c;--e:#1e88e5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:#0b2545;line-height:1.7}
+header{background:linear-gradient(135deg,var(--b1),var(--b3));color:#fff;padding:22px 16px 18px;text-align:center;border-radius:0 0 26px 26px;box-shadow:0 6px 18px #0d47a155}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;opacity:.9;font-size:.92rem}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:2px solid var(--b3);background:#fff;color:var(--b1);padding:7px 13px;border-radius:20px;font:inherit;font-size:.88rem;font-weight:700}
+nav button.on{background:var(--b2);color:#fff;border-color:var(--b2)}
+main{max-width:720px;margin:auto;padding:0 12px 40px}
+section{display:none;animation:f .35s}
+section.on{display:block}
+@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #0d47a118;border-top:5px solid var(--b3)}
+h2{color:var(--b1);margin:0 0 6px;font-size:1.25rem}
+h3{color:var(--b2);margin:10px 0 6px;font-size:1.05rem}
+.tag{display:inline-block;background:var(--b5);color:var(--b1);padding:2px 10px;border-radius:12px;font-size:.8rem;font-weight:700;margin-bottom:6px}
+.note{background:var(--b5);border-right:5px solid var(--b3);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:.95rem}
+.law{background:linear-gradient(135deg,#1565c0,#1e88e5);color:#fff;text-align:center;padding:10px;border-radius:12px;margin:8px 0;font-weight:700}
+.btn{border:0;background:var(--b2);color:#fff;padding:10px 16px;border-radius:12px;font:inherit;font-weight:700;margin:4px 2px;box-shadow:0 3px 0 var(--b1)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.alt{background:#fff;color:var(--b1);border:2px solid var(--b3);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.ctrl{display:flex;align-items:center;gap:8px;background:var(--b5);padding:6px 10px;border-radius:14px}
+.ctrl button{width:38px;height:38px;border-radius:50%;border:0;font-size:1.3rem;font-weight:700;color:#fff}
+.ctrl .v{min-width:28px;text-align:center;font-weight:800;font-size:1.2rem}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle}
+svg{display:block;margin:auto;max-width:100%;height:auto}
+svg text{user-select:none;-webkit-user-select:none}
+/* nuclide notation */
+.nuc{direction:ltr;display:inline-flex;align-items:center;font-family:"Times New Roman",serif;font-weight:700}
+.nuc .st{display:flex;flex-direction:column;align-items:flex-end;font-size:.5em;line-height:1.05;margin-right:2px}
+.nuc .st .a{color:var(--b2)}.nuc .st .z{color:var(--p)}
+.nuc .s{font-size:1em}
+.big{font-size:3.2rem}
+.pass{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.93rem}
+.pass div{background:var(--b5);border-radius:10px;padding:6px 8px}
+.pass b{color:var(--b1)}
+.passport{background:linear-gradient(135deg,#0d47a1,#1976d2);color:#fff;border-radius:16px;padding:14px;display:flex;gap:14px;align-items:center;margin-top:10px}
+.passport .photo{background:#fff;color:#0b2545;border-radius:12px;width:96px;height:110px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.passport .info{font-size:.9rem;line-height:1.8}
+input.num{width:70px;padding:8px;border:2px solid var(--b4);border-radius:10px;font:inherit;font-size:1.1rem;text-align:center}
+.fb{min-height:24px;font-weight:700;margin-top:8px;text-align:center}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.steps{background:#fff;border:2px dashed var(--b4);border-radius:12px;padding:10px;margin-top:8px;display:none}
+select{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--b4);background:#fff}
+/* notation input */
+.nbox{direction:ltr;display:inline-flex;align-items:center;gap:4px}
+.nbox .col{display:flex;flex-direction:column;gap:4px}
+.nbox input{width:58px}
+.nbox .s{font-size:2.6rem;font-family:serif;font-weight:700;color:var(--b1)}
+/* periodic strip */
+.pt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:ltr}
+.el{background:#fff;border:2px solid var(--b4);border-radius:10px;padding:4px;text-align:center;cursor:pointer;user-select:none}
+.el .zz{font-size:.7rem;color:#555;text-align:left}
+.el .sy{font-size:1.4rem;font-weight:800;color:var(--b1);line-height:1.1}
+.el .nm{font-size:.62rem;color:#333}
+.el.sel{background:#fff59d;border-color:#f9a825}
+.el.done{opacity:.35}
+.bins{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.bin{border:2px dashed var(--b3);border-radius:12px;padding:8px;min-height:56px;background:var(--b5)}
+.bin h4{margin:0 0 4px;font-size:.88rem;color:var(--b1)}
+.bin .chips{display:flex;flex-wrap:wrap;gap:5px;direction:ltr}
+.chip{background:var(--b2);color:#fff;border-radius:8px;padding:2px 9px;font-weight:700}
+.chip.bad{background:var(--no)}
+.word{direction:ltr;font-size:1.6rem;font-family:serif;letter-spacing:2px}
+.word span{padding:0 1px;border-radius:4px}
+.word span.hl{background:#fff176;color:var(--no);font-weight:800}
+/* table 1 */
+.flip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fc{perspective:600px;height:92px;cursor:pointer}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .5s;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+.fc.f .in{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.fc .fr,.fc .bk{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center}
+.fc .fr{background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;font-weight:800;font-size:1.05rem}
+.fc .bk{background:#fff;border:2px solid var(--b3);-webkit-transform:rotateY(180deg);transform:rotateY(180deg);font-size:.8rem;direction:ltr}
+.fc .bk b{font-size:1.5rem;color:var(--b1)}
+.lat{color:#6a1b9a;font-weight:700}
+.q{background:#fff;border-radius:14px;padding:12px;margin:10px 0;border:2px solid var(--b5)}
+.opts{display:grid;gap:6px;margin-top:6px}
+.opts button{text-align:right;background:var(--b5);border:2px solid transparent;border-radius:10px;padding:9px 12px;font:inherit;color:#0b2545}
+.opts button.ok{background:#c8e6c9;border-color:var(--ok)}
+.opts button.no{background:#ffcdd2;border-color:var(--no)}
+.score{font-size:1.3rem;font-weight:800;text-align:center;color:var(--b1)}
+footer{text-align:center;color:#5c7899;font-size:.8rem;padding:14px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{background:var(--b1);color:#fff;padding:5px}
+td{border:1px solid #cfe0f5;padding:4px;text-align:center}
+tr:nth-child(even) td{background:#f3f8ff}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <h1>⚛️ هوية العنصر</h1>
+  <p>تجارب تفاعلية – العلوم والحياة – الرزمة التعليمية – الدرس التاسع</p>
+</header>
+<nav id="nav">
+  <button data-s="s0" class="on">🏠 البداية</button>
+  <button data-s="s1">🛂 جواز سفر العنصر</button>
+  <button data-s="s2">🔍 فكّ الهوية</button>
+  <button data-s="s3">✍️ اكتب الهوية</button>
+  <button data-s="s4">🎯 نموذج الذرة</button>
+  <button data-s="s5">🔠 اشتقاق الرمز</button>
+  <button data-s="s6">📜 لاتيني أم إنجليزي</button>
+  <button data-s="s7">🏆 اختبر نفسك</button>
+</nav>
+<main>
+
+<!-- 0 intro -->
+<section id="s0" class="on">
+  <div class="card">
+    <span class="tag">نشاط (١): جواز سفر</span>
+    <h2>لكل عنصر هوية خاصة به</h2>
+    <p>يمتلك المواطن الفلسطيني جواز سفر يعكس هويته، ولا يمكن أن تتطابق معلومات أي مواطن مع آخر، وكذلك العناصر الكيميائية، فكل عنصر يمتلك هوية خاصة به تميّزه، وتحدد نوعه وخصائصه الكيميائية والفيزيائية.</p>
+    <p>ولقد اصطُلح على تمثيل كل عنصر بالطريقة الآتية:</p>
+    <svg viewBox="0 0 320 150" width="320">
+      <text x="160" y="105" font-size="78" font-family="serif" font-weight="bold" fill="#0d47a1" text-anchor="middle">X</text>
+      <text x="112" y="58" font-size="34" font-family="serif" font-weight="bold" fill="#1565c0" text-anchor="end">A</text>
+      <text x="112" y="112" font-size="34" font-family="serif" font-weight="bold" fill="#e53935" text-anchor="end">Z</text>
+      <line x1="80" y1="48" x2="20" y2="30" stroke="#1565c0" stroke-width="2"/>
+      <text x="8" y="24" font-size="15" fill="#1565c0">العدد الكتلي</text>
+      <line x1="80" y1="104" x2="20" y2="128" stroke="#e53935" stroke-width="2"/>
+      <text x="8" y="145" font-size="15" fill="#e53935">العدد الذري</text>
+      <line x1="200" y1="78" x2="245" y2="78" stroke="#0d47a1" stroke-width="2"/>
+      <text x="250" y="84" font-size="15" fill="#0d47a1">رمز العنصر</text>
+    </svg>
+    <div class="note"><b style="color:var(--p)">العدد الذري (Z)</b> يمثل عدد البروتونات في نواة ذرة العنصر، وبما أن الذرة متعادلة كهربائياً فإن عدد الإلكترونات فيها يساوي عدد البروتونات.</div>
+    <div class="law">العدد الذري = عدد البروتونات = عدد الإلكترونات في الذرة المتعادلة</div>
+    <div class="note"><b style="color:var(--b2)">العدد الكتلي (A)</b> يمثل مجموع عدد البروتونات والنيوترونات داخل نواة الذرة.</div>
+    <div class="law">العدد الكتلي = عدد البروتونات + عدد النيوترونات</div>
+    <div class="law" style="background:linear-gradient(135deg,#0d47a1,#5c6bc0)">عدد النيوترونات = العدد الكتلي − العدد الذري</div>
+  </div>
+  <div class="card">
+    <h2>🧪 التجارب في هذا الموقع</h2>
+    <p>١. <b>جواز سفر العنصر:</b> ابنِ الذرة بنفسك وشاهد هويتها.<br>
+       ٢. <b>فكّ الهوية:</b> احسب البروتونات والإلكترونات والنيوترونات (مثال الكلور).<br>
+       ٣. <b>اكتب الهوية:</b> من مكونات النواة إلى رمز العنصر (سؤال العنصر M).<br>
+       ٤. <b>نموذج الذرة:</b> ارسم توزيع الإلكترونات في ذرة الأكسجين.<br>
+       ٥. <b>اشتقاق الرمز:</b> نشاط (٢) مع الجدول الدوري.<br>
+       ٦. <b>لاتيني أم إنجليزي:</b> جدول رقم (١) أسماء العناصر ورموزها.<br>
+       ٧. <b>اختبر نفسك.</b></p>
+  </div>
+</section>
+
+<!-- 1 builder -->
+<section id="s1">
+  <div class="card">
+    <span class="tag">تجربة ١</span>
+    <h2>🛂 ابنِ الذرة واستخرج جواز سفرها</h2>
+    <p>أضف البروتونات والنيوترونات إلى النواة، ولاحظ كيف تتغير هوية العنصر. (الذرة متعادلة: عدد الإلكترونات = عدد البروتونات)</p>
+    <div class="row">
+      <div class="ctrl"><span class="dot" style="background:var(--p)"></span> بروتونات
+        <button style="background:var(--p)" onclick="bp(-1)">−</button><span class="v" id="vp">1</span><button style="background:var(--p)" onclick="bp(1)">+</button></div>
+      <div class="ctrl"><span class="dot" style="background:var(--n)"></span> نيوترونات
+        <button style="background:var(--n)" onclick="bn(-1)">−</button><span class="v" id="vn">0</span><button style="background:var(--n)" onclick="bn(1)">+</button></div>
+    </div>
+    <svg id="atom" viewBox="-160 -160 320 320" width="320" height="320"></svg>
+    <div class="passport">
+      <div class="photo"><span class="nuc big" id="bNuc"></span></div>
+      <div class="info" id="bInfo"></div>
+    </div>
+    <div class="note" id="bEq"></div>
+    <div class="row">
+      <button class="btn alt" onclick="setB(17,18)">ذرة الكلور (المثال)</button>
+      <button class="btn alt" onclick="setB(8,8)">ذرة الأكسجين</button>
+      <button class="btn alt" onclick="setB(11,12)">العنصر M</button>
+    </div>
+    <div class="note">💡 <b>لاحظ:</b> عند تغيير عدد <b>البروتونات</b> يتغير العنصر نفسه (تتغير هويته)، أما تغيير عدد النيوترونات فيغيّر العدد الكتلي فقط.</div>
+  </div>
+</section>
+
+<!-- 2 decode -->
+<section id="s2">
+  <div class="card">
+    <span class="tag">تجربة ٢</span>
+    <h2>🔍 فكّ شيفرة الهوية</h2>
+    <p>من رمز ذرة العنصر، احسب عدد كل من الإلكترونات والبروتونات والنيوترونات فيها.</p>
+    <div class="row"><span class="nuc big" id="dNuc"></span></div>
+    <p style="text-align:center" id="dName"></p>
+    <div class="row">
+      <label>البروتونات <input class="num" id="dp" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label>الإلكترونات <input class="num" id="de" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label>النيوترونات <input class="num" id="dn" type="text" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="dCheck()">تحقق ✔</button>
+      <button class="btn alt" onclick="dShow()">الحل خطوة بخطوة</button>
+      <button class="btn alt" onclick="dNext()">ذرة أخرى ⟳</button>
+    </div>
+    <div class="fb" id="dFb"></div>
+    <div class="steps" id="dSteps"></div>
+  </div>
+</section>
+
+<!-- 3 write -->
+<section id="s3">
+  <div class="card">
+    <span class="tag">تجربة ٣ – سؤال</span>
+    <h2>✍️ اكتب هوية العنصر</h2>
+    <p id="wQ"></p>
+    <div class="row">
+      <div class="nbox">
+        <div class="col">
+          <input class="num" id="wA" type="text" inputmode="numeric" autocomplete="off" placeholder="A">
+          <input class="num" id="wZ" type="text" inputmode="numeric" autocomplete="off" placeholder="Z">
+        </div>
+        <span class="s" id="wS">M</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="wCheck()">تحقق ✔</button>
+      <button class="btn alt" onclick="wNext()">سؤال آخر ⟳</button>
+    </div>
+    <div class="fb" id="wFb"></div>
+    <div class="steps" id="wSteps"></div>
+  </div>
+</section>
+
+<!-- 4 model -->
+<section id="s4">
+  <div class="card">
+    <span class="tag">تجربة ٤ – سؤال</span>
+    <h2>🎯 ارسم نموذج الذرة</h2>
+    <p id="mQ"></p>
+    <div class="row">
+      <select id="mSel" onchange="mStart()">
+        <option value="8">الأكسجين O (٨ بروتونات، ٨ نيوترونات)</option>
+        <option value="11">العنصر M (١١ بروتوناً، ١٢ نيوتروناً)</option>
+        <option value="17">الكلور Cl (العدد الذري 17، العدد الكتلي 35)</option>
+      </select>
+    </div>
+    <p style="text-align:center;font-size:.9rem">اضغط على حلقة مستوى الطاقة لإضافة إلكترون إليه، واستخدم زر «تراجع» لإزالة آخر إلكترون.</p>
+    <svg id="mSvg" viewBox="-160 -160 320 320" width="320" height="320"></svg>
+    <p style="text-align:center">الإلكترونات الموضوعة: <b id="mCnt">0</b> من <b id="mTot"></b></p>
+    <div class="row">
+      <button class="btn" onclick="mCheck()">تحقق ✔</button>
+      <button class="btn alt" onclick="mUndo()">↩ تراجع</button>
+      <button class="btn alt" onclick="mStart()">إعادة ⟳</button>
+    </div>
+    <div class="fb" id="mFb"></div>
+    <div class="note">💡 يتسع مستوى الطاقة الأول لإلكترونين فقط، والمستوى الثاني لـ ٨ إلكترونات.</div>
+  </div>
+</section>
+
+<!-- 5 derive -->
+<section id="s5">
+  <div class="card">
+    <span class="tag">نشاط (٢)</span>
+    <h2>🔠 اشتقاق رمز العنصر</h2>
+    <p><b>المواد والأدوات:</b> لوحة الجدول الدوري.<br>
+    <b>خطوات العمل:</b> حدد موقع الهيدروجين، ثم تأمل الـ ١١ عنصراً التي تليه في الترتيب، وتأمل الحروف فوق اسم كل عنصر.</p>
+    <p style="font-size:.92rem">اختر عنصراً من الجدول، ثم اختر الصندوق المناسب لطريقة اشتقاق رمزه:</p>
+    <div class="pt" id="pt"></div>
+    <div id="wordBox" class="note" style="text-align:center;display:none"></div>
+    <div class="bins" id="bins"></div>
+    <div class="fb" id="pFb"></div>
+    <div class="row"><button class="btn alt" onclick="ptInit()">إعادة ⟳</button></div>
+    <div class="note">وقد اشتُقت رموز العناصر من أسمائها <b>اللاتينية</b> أو <b>الإنجليزية</b>:<br>
+    <b>أولاً:</b> العناصر التي اشتقت رموزها من أسمائها اللاتينية وهي العناصر المكتشفة قديماً كالذهب والفضة.<br>
+    <b>ثانياً:</b> العناصر التي اشتقت رموزها من أسمائها الإنجليزية وهي العناصر المكتشفة لاحقاً مثل المغنيسيوم والكالسيوم.</div>
+  </div>
+</section>
+
+<!-- 6 latin -->
+<section id="s6">
+  <div class="card">
+    <span class="tag">جدول رقم (١)</span>
+    <h2>📜 أسماء بعض العناصر ورموزها</h2>
+    <p>اضغط على البطاقة لتقلبها وتكشف الرمز والاسم الذي اشتُق منه. <span class="lat">البنفسجي = لاتيني</span></p>
+    <div class="flip" id="flip"></div>
+    <div class="row" style="margin-top:8px"><button class="btn alt" onclick="toggleTbl()">عرض الجدول كاملاً 📋</button></div>
+    <div id="tbl" style="display:none;overflow-x:auto;margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>🧲 تحدي الفرز</h2>
+    <p>هل اشتُق رمز العنصر من اسمه <b>اللاتيني</b> أم <b>الإنجليزي</b>؟</p>
+    <div class="row"><span style="font-size:1.6rem;font-weight:800;color:var(--b1)" id="sName"></span></div>
+    <div class="row">
+      <button class="btn" style="background:#6a1b9a;box-shadow:0 3px 0 #4a148c" onclick="sAns('L')">لاتيني 🏛️</button>
+      <button class="btn" onclick="sAns('E')">إنجليزي 🇬🇧</button>
+    </div>
+    <div class="fb" id="sFb"></div>
+    <p class="score" id="sSc"></p>
+  </div>
+  <div class="card">
+    <h2>📝 تمعّن الجدول السابق ثم أجب</h2>
+    <div id="tq"></div>
+  </div>
+</section>
+
+<!-- 7 quiz -->
+<section id="s7">
+  <div class="card">
+    <span class="tag">تقويم</span>
+    <h2>🏆 اختبر نفسك</h2>
+    <div id="quiz"></div>
+    <p class="score" id="qSc"></p>
+    <div class="row"><button class="btn" onclick="qInit()">أعد الاختبار ⟳</button></div>
+  </div>
+</section>
+</main>
+<footer>العلوم والحياة – الرزمة التعليمية – الدرس التاسع: هوية العنصر</footer>
+
+<script>
+// ---------- nav
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on');
+  b.scrollIntoView({inline:'center',behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'});
+});
+const $=id=>document.getElementById(id);
+const AR='٠١٢٣٤٥٦٧٨٩',FA='۰۱۲۳۴۵۶۷۸۹';
+function num(id){const t=$(id).value.trim().replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[۰-۹]/g,d=>FA.indexOf(d));return t===''?NaN:Number(t);}
+const nuc=(A,Z,S)=>`<span class="nuc"><span class="st"><span class="a">${A}</span><span class="z">${Z}</span></span><span class="s">${S}</span></span>`;
+// elements 1..20 (from the periodic table in the package)
+const EL=[null,
+ ['H','هيدروجين'],['He','هيليوم'],['Li','ليثيوم'],['Be','بيريليوم'],['B','بورون'],['C','كربون'],['N','نيتروجين'],['O','أكسجين'],['F','فلور'],['Ne','نيون'],
+ ['Na','صوديوم'],['Mg','مغنيسيوم'],['Al','ألمنيوم'],['Si','سيليكون'],['P','فسفور'],['S','كبريت'],['Cl','كلور'],['Ar','أرغون'],['K','بوتاسيوم'],['Ca','كالسيوم']];
+const MASS=[0,1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40];
+function shells(e){const r=[];const cap=[2,8,8,2];for(const c of cap){if(e<=0)break;r.push(Math.min(c,e));e-=c;}return r;}
+
+// ---------- 1 builder
+let P=1,N=0,ang=0;
+function bp(d){P=Math.max(1,Math.min(20,P+d));draw();}
+function bn(d){N=Math.max(0,Math.min(22,N+d));draw();}
+function setB(p,n){P=p;N=n;draw();}
+function nucleusSVG(p,n,R){
+  let s='';const tot=p+n;const parts=[];
+  for(let i=0;i<tot;i++)parts.push(i%2==0&&parts.filter(x=>x=='p').length<p||parts.filter(x=>x=='n').length>=n?'p':'n');
+  const rr=Math.max(14,Math.sqrt(tot)*6.5);
+  parts.forEach((t,i)=>{const a=i*2.39996,r=rr*Math.sqrt((i+.5)/tot)*0.85;
+    s+=`<circle cx="${(r*Math.cos(a)).toFixed(1)}" cy="${(r*Math.sin(a)).toFixed(1)}" r="${R}" fill="${t=='p'?'#e53935':'#90a4ae'}" stroke="#fff" stroke-width="1"/>`+(t=='p'?`<text x="${(r*Math.cos(a)).toFixed(1)}" y="${(r*Math.sin(a)+3).toFixed(1)}" font-size="8" fill="#fff" text-anchor="middle">+</text>`:'');});
+  return s;
+}
+const RAD=[60,92,124,150];
+function drawAtom(){
+  const sh=shells(P);let s='';
+  sh.forEach((c,i)=>s+=`<circle r="${RAD[i]}" fill="none" stroke="#90caf9" stroke-width="2" stroke-dasharray="4 4"/>`);
+  s+=nucleusSVG(P,N,6.5);
+  sh.forEach((c,i)=>{s+=`<g class="orb" data-sp="${1-i*0.18}">`;for(let k=0;k<c;k++){const a=k*2*Math.PI/c,x=(RAD[i]*Math.cos(a)).toFixed(1),y=(RAD[i]*Math.sin(a)).toFixed(1);
+    s+=`<circle cx="${x}" cy="${y}" r="6" fill="#1e88e5" stroke="#fff"/><text x="${x}" y="${+y+3}" font-size="9" fill="#fff" text-anchor="middle">−</text>`;}s+='</g>';});
+  $('atom').innerHTML=s;
+}
+function draw(){
+  $('vp').textContent=P;$('vn').textContent=N;const A=P+N;const[e,nm]=EL[P];
+  $('bNuc').innerHTML=nuc(A,P,e);
+  $('bInfo').innerHTML=`<b>الاسم:</b> ${nm}<br><b>الرمز:</b> ${e}<br><b>العدد الذري:</b> ${P}<br><b>العدد الكتلي:</b> ${A}<br><b>توزيع الإلكترونات:</b> <span dir="ltr">${shells(P).join(' , ')}</span>`;
+  $('bEq').innerHTML=`عدد البروتونات = <b>${P}</b> &nbsp;|&nbsp; عدد الإلكترونات = <b>${P}</b> &nbsp;|&nbsp; عدد النيوترونات = <b>${N}</b><br>العدد الكتلي = ${P} + ${N} = <b>${A}</b>`+(N==MASS[P]-P?' ✅ <small>(هذه هي الذرة الشائعة للعنصر)</small>':'');
+  drawAtom();
+}
+(function loop(){ang+=0.7;if($('s1').classList.contains('on'))$('atom').querySelectorAll('.orb').forEach(g=>g.setAttribute('transform',`rotate(${(ang*g.dataset.sp).toFixed(1)})`));requestAnimationFrame(loop);})();
+draw();
+
+// ---------- 2 decode
+let D=17;
+const dList=[17,8,11,6,7,12,9,13,20,19,10,2,3,16];
+function dSet(z){D=z;const A=MASS[z];$('dNuc').innerHTML=nuc(A,z,EL[z][0]);$('dName').innerHTML=`ذرة عنصر <b>${EL[z][1]}</b>`+(z==17?' (المثال في الرزمة)':'');
+  ['dp','de','dn'].forEach(i=>{$(i).value='';$(i).style.borderColor=''});$('dFb').textContent='';$('dSteps').style.display='none';}
+function dNext(){let z;do{z=dList[Math.floor(Math.random()*dList.length)]}while(z==D);dSet(z);}
+function dCheck(){if(['dp','de','dn'].some(i=>isNaN(num(i)))){$('dFb').className='fb no';$('dFb').textContent='✏️ اكتب الأعداد الثلاثة أولاً';return;}const A=MASS[D],ok=[num('dp')==D,num('de')==D,num('dn')==A-D];
+  ['dp','de','dn'].forEach((i,k)=>$(i).style.borderColor=ok[k]?'#2e7d32':'#c62828');
+  const f=$('dFb');if(ok.every(x=>x)){f.className='fb ok';f.textContent='🎉 أحسنت! إجابة صحيحة';}else{f.className='fb no';f.textContent='❌ راجع الإجابات باللون الأحمر، واستعن بالحل خطوة بخطوة';}}
+function dShow(){const A=MASS[D];const s=$('dSteps');s.style.display='block';
+  s.innerHTML=`<b>الحل:</b><br>عدد البروتونات = العدد الذري = <b>${D}</b><br>عدد الإلكترونات = عدد البروتونات = <b>${D}</b> <small>(لماذا؟ لأن الذرة متعادلة كهربائياً)</small><br>عدد النيوترونات = العدد الكتلي − العدد الذري = ${A} − ${D} = <b>${A-D}</b>`;}
+dSet(17);
+
+// ---------- 3 write identity
+const wList=[{s:'M',p:11,n:12,t:'تحتوي نواة العنصر الافتراضي (M) على ١١ بروتوناً و١٢ نيوتروناً، اكتب هوية العنصر (M).'},
+ {s:'X',p:13,n:14,t:'تحتوي نواة عنصر افتراضي (X) على 13 بروتوناً و14 نيوتروناً، اكتب هوية هذا العنصر.'}];
+let W=0,wCur;
+function wSet(q){wCur=q;$('wQ').textContent=q.t;$('wS').textContent=q.s;$('wA').value='';$('wZ').value='';$('wFb').textContent='';$('wSteps').style.display='none';}
+function wNext(){W++;if(W<wList.length)wSet(wList[W]);else{const p=1+Math.floor(Math.random()*20),n=MASS[p]-p,sy='XYMRQ'[Math.floor(Math.random()*5)];
+  wSet({s:sy,p,n,t:`تحتوي نواة العنصر الافتراضي (${sy}) على ${p} ${p==1?'بروتون واحد':p==2?'بروتونين':p<=10?'بروتونات':'بروتوناً'} و${n} ${n==0?'(لا يوجد نيوترونات)':n==1?'نيوترون واحد':n==2?'نيوترونين':n<=10?'نيوترونات':'نيوتروناً'}، اكتب هوية العنصر (${sy}).`});}}
+function wCheck(){if(isNaN(num('wA'))||isNaN(num('wZ'))){$('wFb').className='fb no';$('wFb').textContent='✏️ اكتب العدد الكتلي والعدد الذري أولاً';return;}const A=num('wA'),Z=num('wZ'),q=wCur;const f=$('wFb');
+  $('wA').style.borderColor=A==q.p+q.n?'#2e7d32':'#c62828';$('wZ').style.borderColor=Z==q.p?'#2e7d32':'#c62828';
+  if(A==q.p+q.n&&Z==q.p){f.className='fb ok';f.textContent='🎉 ممتاز! هوية العنصر صحيحة';}
+  else{f.className='fb no';f.textContent=(A==q.n+q.p||Z==q.p)?'⚠️ اقتربت! راجع الخانة الحمراء':'❌ حاول مرة أخرى';
+    if(Z==q.n&&A==q.p+q.n)f.textContent='⚠️ العدد الذري هو عدد البروتونات وليس النيوترونات!';}
+  const s=$('wSteps');s.style.display='block';
+  s.innerHTML=`<b>الحل:</b><br>العدد الذري (Z) = عدد البروتونات = <b>${q.p}</b><br>العدد الكتلي (A) = عدد البروتونات + عدد النيوترونات = ${q.p} + ${q.n} = <b>${q.p+q.n}</b><br><div style="text-align:center;font-size:2.4rem">${nuc(q.p+q.n,q.p,q.s)}</div>`;
+  if(!(A==q.p+q.n&&Z==q.p))s.style.display='none';}
+wSet(wList[0]);
+
+// ---------- 4 model
+let mZ=8,mN=8,mE=[0,0,0];
+const mInfo={8:{n:8,t:'إذا علمت أن عدد بروتونات ذرّة الأكسجين يساوي 8، وعدد النيوترونات فيها يساوي 8، ارسم نموذجاً لهذه الذرّة مبيّناً توزيع الإلكترونات فيها.'},
+ 11:{n:12,t:'ارسم نموذجاً لذرة العنصر الافتراضي (M) الذي تحتوي نواته على ١١ بروتوناً و١٢ نيوتروناً، مبيّناً توزيع الإلكترونات فيها.'},
+ 17:{n:18,t:'ارسم نموذجاً لذرة الكلور (العدد الذري 17، العدد الكتلي 35) مبيّناً توزيع الإلكترونات فيها.'}};
+const CAP=[2,8,8];
+function mStart(){mZ=+$('mSel').value;mN=mInfo[mZ].n;mE=[0,0,0];mH=[];$('mQ').textContent=mInfo[mZ].t;$('mTot').textContent=mZ;$('mFb').textContent='';mDraw();}
+function mDraw(){let s='';
+  [0,1,2].forEach(i=>s+=`<circle r="${RAD[i]}" fill="none" pointer-events="stroke" stroke="${mE[i]>=CAP[i]?'#2e7d32':'#64b5f6'}" stroke-width="26" stroke-opacity=".22" onclick="mAdd(${i})" style="cursor:pointer"/><circle r="${RAD[i]}" fill="none" stroke="#1e88e5" stroke-width="2" pointer-events="none"/>`);
+  s+=nucleusSVG(mZ,mN,6);
+  s+=`<text y="${-RAD[0]+28}" font-size="11" fill="#0d47a1" text-anchor="middle" pointer-events="none">${mZ}p ${mN}n</text>`;
+  [0,1,2].forEach(i=>{for(let k=0;k<mE[i];k++){const a=-Math.PI/2+k*2*Math.PI/Math.max(mE[i],1);
+    s+=`<circle cx="${RAD[i]*Math.cos(a)}" cy="${RAD[i]*Math.sin(a)}" r="8" fill="#1e88e5" stroke="#fff" stroke-width="2" pointer-events="none"/>`;}});
+  $('mSvg').innerHTML=s;$('mCnt').textContent=mE[0]+mE[1]+mE[2];}
+function mAdd(i){const f=$('mFb');if(mE[0]+mE[1]+mE[2]>=mZ){f.className='fb no';f.textContent='عدد الإلكترونات في الذرة المتعادلة = عدد البروتونات = '+mZ;return;}
+  if(mE[i]>=CAP[i]){f.className='fb no';f.textContent='هذا المستوى ممتلئ! يتسع لـ '+CAP[i]+' إلكترونات فقط';return;}
+  f.textContent='';mE[i]++;mH.push(i);mDraw();}
+let mH=[];
+function mUndo(){if(!mH.length)return;mE[mH.pop()]--;$('mFb').textContent='';mDraw();}
+function mCheck(){const want=shells(mZ);while(want.length<3)want.push(0);const f=$('mFb');
+  const tot=mE[0]+mE[1]+mE[2];
+  if(tot!=mZ){f.className='fb no';f.textContent=`❌ وضعت ${tot} إلكترونات، والمطلوب ${mZ} (عدد الإلكترونات = عدد البروتونات)`;return;}
+  if(want.every((v,i)=>v==mE[i])){f.className='fb ok';f.textContent='🎉 رائع! توزيع الإلكترونات: '+want.filter(x=>x).join(' , ');}
+  else{f.className='fb no';f.textContent='❌ املأ المستوى الأول أولاً ثم الذي يليه';}}
+mStart();
+
+// ---------- 5 derive symbol
+const PT=[['H','Hydrogen','هيدروجين','1'],['He','Helium','هيليوم','12'],['Li','Lithium','ليثيوم','12'],['Be','Beryllium','بيريليوم','12'],
+ ['B','Boron','بورون','1'],['C','Carbon','كربون','1'],['N','Nitrogen','نيتروجين','1'],['O','Oxygen','أكسجين','1'],
+ ['F','Fluorine','فلور','1'],['Ne','Neon','نيون','12'],['Na','Natrium','صوديوم','L'],['Mg','Magnesium','مغنيسيوم','13']];
+const BINS=[['1','الحرف الأول من اسمه'],['12','الحرفان الأول والثاني'],['13','الحرفان الأول والثالث'],['L','من اسمه اللاتيني (Natrium)']];
+let pSel=null,pDone=0;
+function ptInit(){pSel=null;pDone=0;
+  $('pt').innerHTML=PT.map((e,i)=>`<div class="el" id="el${i}" onclick="ptPick(${i})"><div class="zz">${i+1}</div><div class="sy">${e[0]}</div><div class="nm">${e[2]}</div></div>`).join('');
+  $('bins').innerHTML=BINS.map(b=>`<div class="bin" onclick="ptDrop('${b[0]}')"><h4>📦 ${b[1]}</h4><div class="chips" id="bin${b[0]}"></div></div>`).join('');
+  $('wordBox').style.display='none';$('pFb').textContent='';}
+function ptPick(i){if($('el'+i).classList.contains('done'))return;document.querySelectorAll('.el').forEach(x=>x.classList.remove('sel'));$('el'+i).classList.add('sel');pSel=i;
+  const w=$('wordBox');w.style.display='block';const e=PT[i];w.innerHTML=`الاسم: <div class="word">${[...e[1]].map(c=>`<span>${c}</span>`).join('')}</div><div style="font-size:.85rem">الرمز: <b style="font-size:1.3rem">${e[0]}</b> — أين تجد حروف الرمز في الاسم؟ ثم اختر الصندوق</div>`;}
+function hl(i){const e=PT[i];const sp=$('wordBox').querySelectorAll('.word span');sp[0].classList.add('hl');
+  if(e[0].length==2){const t=e[1].toLowerCase().indexOf(e[0][1],1);if(t>0)sp[t].classList.add('hl');}}
+function ptDrop(b){const f=$('pFb');if(pSel===null){f.className='fb no';f.textContent='اختر عنصراً من الجدول أولاً';return;}
+  const e=PT[pSel];if(e[3]==b){hl(pSel);$('bin'+b).innerHTML+=`<span class="chip">${e[0]}</span>`;$('el'+pSel).classList.add('done');$('el'+pSel).classList.remove('sel');pSel=null;pDone++;
+    f.className='fb ok';f.textContent=pDone==12?'🏆 أحسنت! صنّفت العناصر الـ ١٢ جميعها':'✔ صحيح!'+(b=='L'?' رمز الصوديوم Na من اسمه اللاتيني Natrium':'');}
+  else{f.className='fb no';f.textContent='❌ تأمّل حروف الاسم مرة أخرى';}}
+ptInit();
+
+// ---------- 6 table 1
+const T1=[['ذهب','Gold','Aurum','Au'],['فضة','Silver','Argentum','Ag'],['حديد','Iron','Ferrum','Fe'],['نحاس','Copper','Cuprum','Cu'],['صوديوم','Sodium','Natrium','Na'],['بوتاسيوم','Potassium','Kalium','K'],['رصاص','Lead','Plumbum','Pb'],
+ ['هيدروجين','Hydrogen','','H'],['فلور','Flourine','','F'],['أكسجين','Oxygen','','O'],['نيتروجين','Nitrogen','','N'],['يود','Iodine','','I'],['كربون','Carbon','','C'],['بورون','Boron','','B'],['هيليوم','Helium','','He'],['بولونيوم','Polonium','','Po'],['سيليكون','Silicon','','Si'],['كلور','Chlorine','','Cl'],['ليثيوم','Lithium','','Li'],['كالسيوم','Calcium','','Ca'],['مغنيسيوم','Magnessium','','Mg']];
+$('flip').innerHTML=T1.map((e,i)=>`<div class="fc" onclick="this.classList.toggle('f')"><div class="in"><div class="fr">${e[0]}</div><div class="bk"><b>${e[3]}</b>${e[2]?`<span class="lat">${e[2]}</span><small>${e[1]}</small>`:`<span>${e[1]}</span>`}</div></div></div>`).join('');
+$('tbl').innerHTML='<table><tr><th>العنصر</th><th>الاسم باللغة اللاتينية</th><th>الاسم باللغة الإنجليزية</th><th>الرمز</th></tr>'+T1.map(e=>`<tr><td>${e[0]}</td><td class="lat">${e[2]}</td><td>${e[1]}</td><td><b>${e[3]}</b></td></tr>`).join('')+'</table>';
+function toggleTbl(){const t=$('tbl');t.style.display=t.style.display=='none'?'block':'none';}
+let sOrder=[],sI=0,sScore=0;
+function sInit(){sOrder=T1.map((_,i)=>i).sort(()=>Math.random()-.5);sI=0;sScore=0;sShow();}
+function sShow(){if(sI>=sOrder.length){$('sName').textContent='انتهى التحدي 🎉';$('sSc').textContent=`نتيجتك ${sScore} من ${T1.length}`;setTimeout(sInit,3000);return;}
+  const e=T1[sOrder[sI]];$('sName').innerHTML=`${e[0]} <span dir="ltr">(${e[3]})</span>`;$('sSc').textContent=`${sScore} / ${sI}`;}
+function sAns(a){if(sI>=sOrder.length)return;const e=T1[sOrder[sI]];const isL=!!e[2];const f=$('sFb');
+  if((a=='L')==isL){sScore++;f.className='fb ok';f.innerHTML='✔ صحيح: '+(isL?`<span class="lat" dir="ltr">${e[2]}</span>`:`<span dir="ltr">${e[1]}</span>`)+' ← '+e[3];}
+  else{f.className='fb no';f.innerHTML='❌ الرمز مشتق من '+(isL?`الاسم اللاتيني <span class="lat" dir="ltr">${e[2]}</span>`:`الاسم الإنجليزي <span dir="ltr">${e[1]}</span>`);}
+  sI++;sShow();}
+sInit();
+
+// ---------- questions engine
+function mkQ(host,qs,onDone){let sc=0,ans=0;$(host).innerHTML=qs.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><div class="fb" id="${host}f${i}"></div></div>`).join('');
+  $(host).querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=qs[i];const box=b.parentNode;if(box.dataset.d)return;box.dataset.d=1;ans++;
+    box.children[q[2]].classList.add('ok');if(j==q[2]){sc++;}else b.classList.add('no');
+    const f=$(host+'f'+i);f.className='fb '+(j==q[2]?'ok':'no');f.innerHTML=(j==q[2]?'✔ ':'✘ ')+(q[3]||'');if(onDone)onDone(sc,ans,qs.length);});}
+mkQ('tq',[
+ ['اذكر أسماء ثلاثة عناصر اشتقت رموزها من أسمائها اللاتينية:',['الذهب، الفضة، الحديد','الهيدروجين، الأكسجين، الكربون','الكالسيوم، المغنيسيوم، الكلور'],0,'Au من Aurum ، Ag من Argentum ، Fe من Ferrum'],
+ ['ما ترتيب الحروف في الاسم اللاتيني الذي اشتق منه رمز الصوديوم Na؟',['الحرفان الأول والثالث','الحرفان الأول والثاني من Natrium','الحرف الأول فقط'],1,'Na ← Natrium (N a)'],
+ ['ما ترتيب الحروف في الاسم اللاتيني الذي اشتق منه رمز البوتاسيوم K؟',['الحرف الأول من Kalium','الحرفان الأول والثاني','الحرف الأول من Potassium'],0,'K ← Kalium'],
+ ['ما ترتيب الحروف في الاسم اللاتيني الذي اشتق منه رمز الرصاص Pb؟',['الحرفان الأول والثاني من Lead','الحرف الأول والحرف الخامس من Plumbum','الحرفان الأول والثاني من Plumbum'],1,'Pb ← Plumbum : P (الأول) و b (الخامس)'],
+ ['اذكر أسماء ثلاثة عناصر اشتقت رموزها من أسمائها الإنجليزية:',['النحاس، الفضة، الرصاص','الأكسجين، الكربون، الكالسيوم','الذهب، الصوديوم، البوتاسيوم'],1,'O من Oxygen ، C من Carbon ، Ca من Calcium'],
+ ['قارن بين رمزي الكالسيوم Ca والنحاس Cu من حيث رسم الحرفين:',['الحرفان كبيران في الرمزين','الحرف الأول كبير (Capital) والثاني صغير (small) في كليهما','الحرف الأول صغير والثاني كبير'],1,'Ca و Cu : يُكتب الحرف الأول كبيراً والثاني صغيراً'],
+ ['أي العناصر الواردة في الجدول يعد من العناصر السامة عند وجوده في مياه الشرب؟',['الرصاص Pb','الأكسجين O','الكالسيوم Ca'],0,'الرصاص عنصر سام عند وجوده في مياه الشرب']]);
+// ---------- quiz
+const QZ=[
+ ['العدد الذري لعنصر يمثل:',['عدد النيوترونات','عدد البروتونات في النواة','مجموع البروتونات والنيوترونات'],1],
+ ['العدد الكتلي يساوي:',['عدد البروتونات + عدد النيوترونات','عدد الإلكترونات + عدد البروتونات','عدد النيوترونات فقط'],0],
+ ['في الذرة المتعادلة يكون عدد الإلكترونات:',['أكبر من عدد البروتونات','مساوياً لعدد البروتونات','مساوياً لعدد النيوترونات'],1,'لأن الذرة متعادلة كهربائياً'],
+ [`عدد النيوترونات في ذرة الكلور ${nuc(35,17,'Cl')} يساوي:`,['17','35','18'],2,'35 − 17 = 18'],
+ [`عدد الإلكترونات في ذرة الكلور ${nuc(35,17,'Cl')} يساوي:`,['17','18','35'],0],
+ ['عنصر (M) تحتوي نواته على 11 بروتوناً و12 نيوتروناً، هويته:',[nuc(23,11,'M'),nuc(23,12,'M'),nuc(12,11,'M')],0],
+ ['توزيع الإلكترونات في ذرة الأكسجين (8 بروتونات):',['8','2 , 6','4 , 4'],1],
+ ['عنصر افتراضي تحتوي نواته على 13 بروتوناً و14 نيوتروناً، عدده الكتلي:',['13','14','27'],2],
+ ['اشتُق رمز الحديد Fe من اسمه:',['الإنجليزي Iron','اللاتيني Ferrum','العربي حديد'],1],
+ ['أي عنصر اشتُق رمزه بأخذ الحرفين الأول والثالث من اسمه؟',['Mg مغنيسيوم','He هيليوم','Li ليثيوم'],0,'M a g ← Mg'],
+ ['اشتُقت رموز العناصر المكتشفة قديماً كالذهب والفضة من أسمائها:',['الإنجليزية','اللاتينية','العربية'],1],
+ ['الرمز الصحيح لعنصر الكالسيوم هو:',['CA','ca','Ca'],2,'الحرف الأول كبير والثاني صغير']];
+function qInit(){$('qSc').textContent='';mkQ('quiz',QZ.slice().sort(()=>Math.random()-.5),(s,a,t)=>{$('qSc').textContent=a==t?`نتيجتك: ${s} من ${t} ${s==t?'🏆 ممتاز!':s>=t*.7?'👏 جيد جداً':'💪 راجع الدرس وحاول مجدداً'}`:`${s} / ${a}`;});}
+qInit();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="matter" data-lesson="الدرس التاسع: هوية العنصر" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

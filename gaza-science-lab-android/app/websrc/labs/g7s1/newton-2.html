@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5b2a86">
+<title>القانون الثاني لنيوتن – تجارب الدرس</title>
+<style>
+:root{
+  --p900:#2e1250;--p800:#3d1a66;--p700:#5b2a86;--p600:#7438a8;--p500:#8e4ec6;
+  --p300:#c9a6ec;--p200:#e2cff7;--p100:#f3eafd;--p50:#faf6ff;
+  --ink:#24133a;--muted:#6b5a80;--ok:#1f9d6b;--warn:#d9822b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:linear-gradient(180deg,var(--p100),#fff 40%);color:var(--ink);line-height:1.8;font-size:16px}
+header{background:linear-gradient(135deg,var(--p900),var(--p600));color:#fff;padding:26px 16px 30px;text-align:center;border-radius:0 0 26px 26px;box-shadow:0 6px 20px rgba(61,26,102,.35)}
+header .tag{display:inline-block;background:rgba(255,255,255,.18);padding:2px 14px;border-radius:20px;font-size:.85rem;margin-bottom:6px}
+header h1{font-size:1.7rem}
+header p{opacity:.85;font-size:.92rem}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px;background:rgba(250,246,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--p200)}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--p700);background:#fff;border:1px solid var(--p300);padding:5px 13px;border-radius:20px;font-size:.88rem;font-weight:600}
+nav a:active{background:var(--p200)}
+main{max-width:760px;margin:auto;padding:14px}
+section{background:#fff;border-radius:18px;padding:18px 16px;margin:16px 0;box-shadow:0 3px 14px rgba(91,42,134,.10);border-top:5px solid var(--p600)}
+h2{color:var(--p700);font-size:1.3rem;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+h2 .badge{background:var(--p700);color:#fff;font-size:.8rem;padding:2px 10px;border-radius:12px}
+h3{color:var(--p800);font-size:1.05rem;margin:14px 0 6px}
+ol,ul{padding-right:22px}
+li{margin:3px 0}
+.law{background:linear-gradient(135deg,var(--p700),var(--p500));color:#fff;border-radius:16px;padding:16px;font-size:1.12rem;font-weight:700;text-align:center;box-shadow:0 4px 14px rgba(116,56,168,.4)}
+.formula{margin:14px auto 4px;background:var(--p50);border:2px solid var(--p600);color:var(--p800);border-radius:30px;padding:8px 18px;text-align:center;font-size:1.25rem;font-weight:800;width:fit-content}
+.formula sub{font-size:.65em}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
+th,td{border:1px solid var(--p300);padding:7px;text-align:center}
+th{background:var(--p200);color:var(--p900)}
+tr.cur td{background:#fff6dd}
+.note{background:var(--p50);border-right:4px solid var(--p500);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:.95rem}
+.lab{background:var(--p50);border:1px solid var(--p200);border-radius:14px;padding:10px;margin-top:10px}
+canvas{width:100%;display:block;background:linear-gradient(#fdfbff,#f1e7fb);border-radius:12px;border:1px solid var(--p200);touch-action:manipulation}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center;justify-content:center}
+.ctrl .lbl{font-weight:700;color:var(--p800);font-size:.9rem}
+.opt{border:2px solid var(--p300);background:#fff;color:var(--p800);padding:5px 12px;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.9rem}
+.opt.on{background:var(--p700);border-color:var(--p700);color:#fff}
+.btn{border:none;background:var(--p700);color:#fff;padding:9px 18px;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem;box-shadow:0 3px 8px rgba(91,42,134,.3)}
+.btn.sec{background:#fff;color:var(--p700);border:2px solid var(--p600);box-shadow:none}
+.btn:disabled{opacity:.5}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px}
+.readout div{background:#fff;border:1px solid var(--p200);border-radius:10px;padding:6px;text-align:center;font-size:.85rem}
+.readout b{display:block;color:var(--p700);font-size:1.05rem}
+details{background:var(--p50);border:1px solid var(--p200);border-radius:12px;margin:8px 0;padding:8px 12px}
+summary{cursor:pointer;font-weight:700;color:var(--p800)}
+details p{margin-top:6px;color:#2f6b3b;background:#eefaf2;padding:6px 10px;border-radius:8px}
+.ex{border:1px dashed var(--p500);border-radius:14px;padding:12px;margin:10px 0}
+.ex .t{font-weight:800;color:var(--p700)}
+.step{display:none;margin-top:6px;background:var(--p50);padding:8px 10px;border-radius:10px}
+.step.show{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.calc label{font-size:.88rem;font-weight:700;color:var(--p800)}
+.calc input,.calc select{width:100%;padding:8px;border:2px solid var(--p300);border-radius:10px;font-family:inherit;font-size:1rem}
+.res{margin-top:10px;padding:10px;border-radius:12px;background:var(--p700);color:#fff;text-align:center;font-weight:700;min-height:44px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <span class="tag">الوحدة الثانية • الدرس الرابع</span>
+  <h1>القانون الثّاني لنيوتن</h1>
+  <p>تجارب تفاعلية من الرزمة التعليمية</p>
+</header>
+<nav>
+  <a href="#law">نص القانون</a>
+  <a href="#a1">نشاط (١)</a>
+  <a href="#a2">نشاط (٢)</a>
+  <a href="#units">الوحدات</a>
+  <a href="#ex">أمثلة</a>
+  <a href="#calc">آلة حاسبة</a>
+</nav>
+<main>
+
+<section id="law">
+  <h2>📜 نص القانون الثاني لنيوتن</h2>
+  <div class="law">«إذا أثّرت قوة محصلة في جسم ما، فإنها تكسبه تسارعًا يتناسب طرديًا مع مقدارها ويكون باتجاهها»</div>
+  <div class="formula">ق <sub>محصلة</sub> = ك × ت</div>
+  <p class="note">قام العالم <b>إسحق نيوتن</b> (١٦٤٣ – ١٧٢٧م) بتجارب كمّية توصّل من خلالها إلى قانونه الثاني.</p>
+</section>
+
+<!-- ========== النشاط 1 ========== -->
+<section id="a1">
+  <h2><span class="badge">نشاط (١)</span> العلاقة بين القوة المؤثرة في جسم ما وكتلته</h2>
+  <h3>🧰 المواد والأدوات</h3>
+  <p>ثلاث كرات مختلفة في كتلها، ومسطرتان في وسطهما مجرى، ومكعب خشب كتلته مناسبة للاستجابة بالحركة للقوى المؤثرة عليه، ومكعبات مختلفة الارتفاع لاستخدام المسطرة كسطح مائل.</p>
+  <h3>👣 خطوات العمل</h3>
+  <ol>
+    <li>صنّف الكرات الثلاث حسب كتلها تصاعدياً على الترتيب (١، ٢، ٣).</li>
+    <li>استخدم المسطرة الأولى كسطحٍ مائلٍ.</li>
+    <li>ضع المكعب الخشبي عند نهاية الطرف السفلي للمسطرة.</li>
+    <li>أمسك كل كرة على حدة وضعها في أعلى المستوى المائل.</li>
+    <li>واتركها لتنزلق حتى تصطدم بمكعب الخشب.</li>
+    <li>قِس المسافة التي يتحركها مكعب الخشب في كل حالة مستخدماً المسطرة الثانية.</li>
+  </ol>
+
+  <div class="lab">
+    <canvas id="cv1" width="720" height="440"></canvas>
+    <div class="ctrl"><span class="lbl">اختر الكرة:</span>
+      <button class="opt on" data-b="0">كرة ١ (الأخف)</button>
+      <button class="opt" data-b="1">كرة ٢</button>
+      <button class="opt" data-b="2">كرة ٣ (الأثقل)</button>
+    </div>
+    <div class="ctrl">
+      <button class="btn" id="go1">▶ اترك الكرة</button>
+      <button class="btn sec" id="rs1">↺ إعادة</button>
+    </div>
+    <div class="readout">
+      <div>ميل المستوى<b>ثابت</b></div>
+      <div>المسافة التي تحركها المكعب<b id="d1">—</b></div>
+    </div>
+  </div>
+
+  <h3>📋 ٩. رتّب النتائج في الجدول</h3>
+  <table id="t1">
+    <tr><th>رقم الكرة</th><th>المسافة التي تحركها مكعب الخشب</th></tr>
+    <tr><td>١</td><td>—</td></tr>
+    <tr><td>٢</td><td>—</td></tr>
+    <tr><td>٣</td><td>—</td></tr>
+  </table>
+
+  <h3>❓ أسئلة النشاط</h3>
+  <details><summary>٧. ما الذي غيّر الحالة الحركية للمكعب من السكون إلى الحركة في كل من الحالات الثلاث؟</summary>
+    <p>القوة التي أثّرت بها الكرة على المكعب الخشبي عند اصطدامها به.</p></details>
+  <details><summary>٨. كيف يمكنك زيادة المسافة التي يتحركها مكعب الخشب؟</summary>
+    <p>باستخدام كرة كتلتها أكبر، فتزداد القوة المؤثرة فيها وبالتالي القوة التي تؤثر بها على المكعب.</p></details>
+  <details><summary>• ما العلاقة بين مقدار القوة التي تأثر بها المكعب والمسافة التي تحركها على سطح الطاولة؟</summary>
+    <p>علاقة طردية: كلما زادت القوة التي تأثّر بها المكعب زادت المسافة (الإزاحة) التي يتحركها.</p></details>
+  <details><summary>• ما العلاقة بين القوة المؤثرة في الكرة وكتلتها؟</summary>
+    <p>علاقة طردية: بزيادة كتلة الكرة تزداد القوة المؤثرة فيها (مع ثبات ميل المستوى).</p></details>
+
+  <div class="note">
+    إنّ الكرة الأرضية تجذب أيّ جسم له كتلة بقوة تسمى <b>وزن الجسم (و = ك جـ)</b>، فإذا سقط الجسم سقوطاً حراً فإنها تكسبه تسارعاً ثابتاً يساوي تسارع السقوط الحرّ، وهو تقريباً <b>١٠ م/ث²</b>.<br>
+    وإذا تحرك الجسم على سطح أفقي فإنه يتحرك بخط مستقيم وبسرعة ثابتة؛ لأن تأثير السطح الأفقي يوازن تأثير الوزن على الجسم، وإذا تحرك الجسم على مستوى مائل أملس فإنه يتسارع ويزداد تسارعه تدريجياً بزيادة ميل المستوى إلى أن يصل إلى تسارع السقوط الحرّ عندما تصبح زاوية ميل المستوى ٩٠°.<br>
+    ففي النشاط السابق كان تسارع الكرة ثابتاً؛ بسبب ثبات ميل المستوى، ولكن بزيادة كتلتها زادت القوة المؤثرة فيها، وقد ظهر ذلك من خلال القوة التي أثرت فيها على المكعب الخشبي، فزادت الإزاحة الحاصلة له.
+  </div>
+</section>
+
+<!-- ========== النشاط 2 ========== -->
+<section id="a2">
+  <h2><span class="badge">نشاط (٢)</span> العلاقة بين القوة المؤثرة في جسم ما وتسارعه</h2>
+  <h3>🧰 المواد والأدوات</h3>
+  <p>الكرة رقم (٢) من النشاط السابق، ومسطرتان في وسطهما مجرى، ومكعب خشب كتلته مناسبة للاستجابة بالحركة للقوى المؤثرة عليه، ومكعبات مختلفة الارتفاع لاستخدام المسطرة كسطح مائل.</p>
+  <h3>👣 خطوات العمل</h3>
+  <ol>
+    <li>أمسك الكرة رقم (٢) من النشاط السابق وضعها في أعلى المستوى المائل، واتركها تنزلق حتى تصطدم بمكعب الخشب، وقِس المسافة التي يتحركها المكعب.</li>
+    <li>زِد من مقدار ميل المسطرة وكرّر الخطوة (١) وقِس المسافة التي يتحركها مكعب الخشب.</li>
+    <li>كرّر المحاولة السابقة مع تغيير ميل المسطرة.</li>
+    <li>رتّب النتائج التي حصلت عليها في الجدول.</li>
+  </ol>
+
+  <div class="lab">
+    <canvas id="cv2" width="720" height="440"></canvas>
+    <div class="ctrl"><span class="lbl">ميل المستوى:</span>
+      <button class="opt on" data-s="0">أ (قليل)</button>
+      <button class="opt" data-s="1">ب (متوسط)</button>
+      <button class="opt" data-s="2">ج (كبير)</button>
+    </div>
+    <div class="ctrl">
+      <button class="btn" id="go2">▶ اترك الكرة (٢)</button>
+      <button class="btn sec" id="rs2">↺ إعادة</button>
+    </div>
+    <div class="readout">
+      <div>الكرة المستخدمة<b>كرة ٢</b></div>
+      <div>تسارع الكرة على المستوى<b id="a2v">—</b></div>
+      <div>المسافة التي تحركها المكعب<b id="d2">—</b></div>
+    </div>
+  </div>
+
+  <h3>📋 ٤. رتّب النتائج في الجدول</h3>
+  <table id="t2">
+    <tr><th>ميل المستوى</th><th>المسافة التي تحركها مكعب الخشب</th></tr>
+    <tr><td>أ</td><td>—</td></tr>
+    <tr><td>ب</td><td>—</td></tr>
+    <tr><td>ج</td><td>—</td></tr>
+  </table>
+
+  <h3>❓ أسئلة النشاط</h3>
+  <details><summary>٢. ما علاقة زيادة ميل المسطرة بتسارع الكرة؟</summary>
+    <p>كلما زاد ميل المسطرة زاد تسارع الكرة.</p></details>
+  <details><summary>٥. ما العلاقة بين المسافة التي تحركها المكعب والقوة المؤثرة فيه؟</summary>
+    <p>علاقة طردية: كلما زادت القوة المؤثرة في المكعب زادت المسافة التي يتحركها.</p></details>
+  <details><summary>٦. ما العلاقة بين مقدار ميل المستوى المائل (المسطرة) وتسارع الكرة؟</summary>
+    <p>علاقة طردية: بزيادة ميل المستوى يزداد تسارع الكرة.</p></details>
+  <details><summary>٧. ما العلاقة بين القوة المؤثرة على الكرة وتسارعها؟</summary>
+    <p>علاقة طردية: كلما زادت القوة المؤثرة على الكرة زاد تسارعها (ويكون التسارع باتجاه القوة).</p></details>
+  <details><summary>٨. ما العوامل التي تعتمد عليها القوة المؤثرة في جسم ما؟</summary>
+    <p>كتلة الجسم وتسارعه (ق محصلة = ك × ت).</p></details>
+
+  <div class="note">إنّ زيادة ميل المستوى المائل أدى إلى زيادة تسارع الكرة، بسبب زيادة مقدار القوة المؤثرة فيها في اتجاه حركتها، مؤدياً إلى زيادة سرعة الكرة قبل التصادم، وبالتالي زيادة القوة المؤثرة في المكعب الخشبي، فزادت المسافة التي تحركها على السطح الأفقي.</div>
+</section>
+
+<section id="units">
+  <h2>📐 الكميات الفيزيائية ووحدات قياسها</h2>
+  <p>بالنظام الدولي للوحدات:</p>
+  <table>
+    <tr><th>الكمية الفيزيائية</th><th>الكتلة</th><th>التسارع</th><th>القوة</th></tr>
+    <tr><td>وحدة قياسها</td><td>كغم</td><td>م/ث²</td><td>كغم.م/ث²</td></tr>
+  </table>
+  <div class="note">أُطلق على وحدة قياس القوة (كغم.م/ث²) اسم <b>النيوتن</b> تكريماً للعالم إسحاق نيوتن، ويُعرَّف <b>النيوتن</b> بأنه: القوة اللازمة لإكساب جسم كتلته ١ كغم تسارعاً مقداره ١ م/ث².</div>
+</section>
+
+<section id="ex">
+  <h2>✏️ أمثلة محلولة</h2>
+  <div class="ex">
+    <div class="t">مثال (١)</div>
+    <p>أثرت قوة مقدارها ٢٠ نيوتن في جسم ساكن فأكسبته تسارعًا مقداره ١٠ م/ث²، احسب كتلة الجسم.</p>
+    <button class="btn sec" onclick="nextStep('e1')">أظهر الخطوة التالية</button>
+    <div class="step" data-g="e1">المعطيات: ق = ٢٠ نيوتن، ت = ١٠ م/ث²</div>
+    <div class="step" data-g="e1">المطلوب: حساب كتلة الجسم.</div>
+    <div class="step" data-g="e1">الحل: ق <sub>محصلة</sub> = ك × ت ⟵ ٢٠ = ك × ١٠</div>
+    <div class="step" data-g="e1">ك = ٢٠ ÷ ١٠ = <b>٢ كغم</b> ✅</div>
+  </div>
+  <div class="ex">
+    <div class="t">مثال (٢)</div>
+    <p>تتعلم سوسن التزلج على الجليد في جبل الشيخ، ويساعدها والدها بأن يسحبها، بحيث تكتسب تسارعاً مقداره ٠,٨ م/ث²، إذا كانت كتلتها ٣٠ كغم، فما مقدار قوة السحب المؤثرة فيها مع إهمال المقاومة بين الجليد وحذاء التزلج؟</p>
+    <button class="btn sec" onclick="nextStep('e2')">أظهر الخطوة التالية</button>
+    <div class="step" data-g="e2">المعطيات: ك = ٣٠ كغم، ت = ٠,٨ م/ث²</div>
+    <div class="step" data-g="e2">الحل: ق = ك × ت</div>
+    <div class="step" data-g="e2">ق = ٣٠ × ٠,٨ = <b>٢٤ نيوتن</b> ✅</div>
+  </div>
+</section>
+
+<section id="calc">
+  <h2>🧮 تطبيق الصيغة: ق = ك × ت</h2>
+  <div class="calc">
+    <div style="grid-column:1/-1"><label>المطلوب حسابه</label>
+      <select id="cWhat"><option value="F">القوة (ق) بالنيوتن</option><option value="m">الكتلة (ك) بالكغم</option><option value="a">التسارع (ت) بـ م/ث²</option></select></div>
+    <div><label id="l1">الكتلة ك (كغم)</label><input id="i1" type="number" inputmode="decimal" step="any"></div>
+    <div><label id="l2">التسارع ت (م/ث²)</label><input id="i2" type="number" inputmode="decimal" step="any"></div>
+  </div>
+  <div class="res" id="cRes">أدخل القيم</div>
+</section>
+
+</main>
+<footer>القانون الثاني لنيوتن • مأخوذ من الرزمة التعليمية</footer>
+
+<script>
+const AR = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace('.', ',');
+const g = 10;               // تسارع السقوط الحر تقريباً كما في الرزمة
+const L = 0.30;             // طول المسطرة المائلة (م)
+const M = 0.10;             // كتلة مكعب الخشب (كغم)
+const MU = 0.4;             // احتكاك المكعب مع الطاولة (لإيقافه)
+const SCALE_CM = 40;        // طول المسطرة الثانية بالسم
+
+function makeLab(canvasId){
+  const cv = document.getElementById(canvasId), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const tableY = 330, x0 = 230, rulerLen = 460, slopePx = 200;
+  const st = {theta:20*Math.PI/180, m:0.05, r:13, color:'#e0453a', phase:'idle', s:0, t:0, bx:0, vb:0, d:0, a:0, v:0, onDone:null};
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // table
+    ctx.fillStyle='#c9a37a'; ctx.fillRect(0,tableY,W,H-tableY);
+    ctx.fillStyle='#b48a5f'; ctx.fillRect(0,tableY,W,6);
+    // horizontal ruler (second ruler)
+    ctx.fillStyle='#3b6fd8'; ctx.fillRect(x0,tableY-10,rulerLen,10);
+    ctx.fillStyle='#fff'; ctx.font='bold 24px Tahoma'; ctx.textAlign='center';
+    for(let c=0;c<=SCALE_CM;c++){
+      const x=x0+c*rulerLen/SCALE_CM;
+      ctx.fillStyle='#fff'; ctx.fillRect(x,tableY-10,1.5,c%5?4:8);
+      if(c%10===0){ctx.fillStyle='#2e1250'; ctx.fillText(AR(c),x,tableY+36);}
+    }
+    ctx.fillStyle='#2e1250'; ctx.fillText('سم',x0+rulerLen-8,tableY+66);
+    // inclined ruler
+    const th=st.theta, bx0=x0-4, by0=tableY;
+    const tx=bx0-slopePx*Math.cos(th), ty=by0-slopePx*Math.sin(th);
+    // supporting blocks
+    const sh = by0-ty;
+    ctx.fillStyle='#8e4ec6';
+    ctx.fillRect(tx-30, ty+6, 40, sh-6);
+    ctx.strokeStyle='#5b2a86'; ctx.lineWidth=2; ctx.strokeRect(tx-30, ty+6, 40, sh-6);
+    for(let k=1;k*28<sh;k++){ctx.beginPath();ctx.moveTo(tx-30,ty+6+k*28);ctx.lineTo(tx+10,ty+6+k*28);ctx.stroke();}
+    ctx.save(); ctx.translate(bx0,by0); ctx.rotate(th);
+    ctx.fillStyle='#3b6fd8'; ctx.fillRect(-slopePx-10,0,slopePx+10,10);
+    ctx.fillStyle='#1d3f8a'; ctx.fillRect(-slopePx-10,3,slopePx+10,3);
+    ctx.restore();
+    // angle label
+    ctx.fillStyle='#5b2a86'; ctx.font='bold 28px Tahoma'; ctx.textAlign='center';
+    ctx.fillText('زاوية الميل ≈ '+AR(Math.round(th*180/Math.PI))+'°', 360, 50);
+    // block
+    const bw=44, bh=40, bpx = x0 + 2 + st.bx*100*rulerLen/SCALE_CM;
+    const grd=ctx.createLinearGradient(bpx,0,bpx+bw,0); grd.addColorStop(0,'#d99a55'); grd.addColorStop(1,'#a8692c');
+    ctx.fillStyle=grd; ctx.fillRect(bpx,tableY-10-bh,bw,bh);
+    ctx.strokeStyle='#6b3f14'; ctx.lineWidth=2; ctx.strokeRect(bpx,tableY-10-bh,bw,bh);
+    // distance marker
+    if(st.bx>0.0005){
+      ctx.strokeStyle='#d9822b'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(x0+2,tableY-62); ctx.lineTo(bpx,tableY-62); ctx.stroke();
+      ctx.fillStyle='#d9822b'; ctx.font='bold 26px Tahoma';
+      ctx.fillText(AR((st.bx*100).toFixed(1))+' سم',(x0+2+bpx)/2,tableY-74);
+    }
+    // ball
+    let bxp, byp;
+    if(st.phase==='hit'||st.phase==='done'){ bxp=x0-2-st.r; byp=tableY-10-st.r; }
+    else{
+      const along = slopePx - st.s/L*slopePx; // distance from bottom along slope
+      const px = bx0 - along*Math.cos(th), py = by0 - along*Math.sin(th);
+      bxp = px + st.r*Math.sin(th); byp = py - st.r*Math.cos(th);
+      if(along<1){bxp=Math.min(bxp,x0-2-st.r);}
+    }
+    const rg=ctx.createRadialGradient(bxp-st.r/3,byp-st.r/3,2,bxp,byp,st.r);
+    rg.addColorStop(0,'#fff'); rg.addColorStop(.3,st.color); rg.addColorStop(1,'#3a0d0d');
+    ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(bxp,byp,st.r,0,7); ctx.fill();
+  }
+
+  let last=0, raf=0;
+  const SLOW=4; // عرض بطيء
+  function loop(ts){
+    const dt = Math.min(0.03,(ts-last)/1000)/SLOW; last=ts;
+    if(st.phase==='roll'){
+      st.t+=dt; st.s=0.5*st.a*st.t*st.t;
+      if(st.s>=L){ st.s=L; st.phase='hit';
+        st.vb = 2*st.m*st.v/(st.m+M);           // سرعة المكعب بعد التصادم
+        st.d = st.vb*st.vb/(2*MU*g); st.cur=st.vb; }
+    } else if(st.phase==='hit'){
+      st.cur -= MU*g*dt; st.bx += Math.max(st.cur,0)*dt;
+      if(st.cur<=0){ st.bx=st.d; st.phase='done'; draw(); st.onDone&&st.onDone(st.d*100); return; }
+    }
+    draw(); raf=requestAnimationFrame(loop);
+  }
+  return {
+    st, draw,
+    go(){ if(st.phase==='roll'||st.phase==='hit')return; st.bx=0; st.s=0; st.t=0;
+      st.a=g*Math.sin(st.theta); st.v=Math.sqrt(2*st.a*L); st.phase='roll';
+      cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(loop); },
+    reset(){ cancelAnimationFrame(raf); st.phase='idle'; st.s=0; st.bx=0; draw(); }
+  };
+}
+
+/* ===== نشاط 1 ===== */
+const balls=[{m:0.02,r:10,c:'#f2c230'},{m:0.05,r:13,c:'#e0453a'},{m:0.10,r:16,c:'#7438a8'}];
+const lab1=makeLab('cv1'); let b1=0;
+function setBall(i){b1=i; const b=balls[i]; Object.assign(lab1.st,{m:b.m,r:b.r,color:b.c}); lab1.reset();
+  document.querySelectorAll('[data-b]').forEach(e=>e.classList.toggle('on',+e.dataset.b===i));
+  document.querySelectorAll('#t1 tr').forEach((r,k)=>r.classList.toggle('cur',k===i+1)); document.getElementById('d1').textContent='—';}
+document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>setBall(+e.dataset.b));
+lab1.st.onDone=d=>{const s='≈ '+AR(d.toFixed(1))+' سم'; document.getElementById('d1').textContent=s; document.querySelectorAll('#t1 tr')[b1+1].cells[1].textContent=s;};
+document.getElementById('go1').onclick=()=>lab1.go();
+document.getElementById('rs1').onclick=()=>lab1.reset();
+setBall(0);
+
+/* ===== نشاط 2 ===== */
+const slopes=[10,20,30];
+const lab2=makeLab('cv2'); Object.assign(lab2.st,{m:balls[1].m,r:balls[1].r,color:balls[1].c}); let s2=0;
+function setSlope(i){s2=i; lab2.st.theta=slopes[i]*Math.PI/180; lab2.reset();
+  document.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s===i));
+  document.querySelectorAll('#t2 tr').forEach((r,k)=>r.classList.toggle('cur',k===i+1));
+  document.getElementById('a2v').textContent='≈ '+AR((g*Math.sin(lab2.st.theta)).toFixed(1))+' م/ث²';
+  document.getElementById('d2').textContent='—';}
+document.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>setSlope(+e.dataset.s));
+lab2.st.onDone=d=>{const s='≈ '+AR(d.toFixed(1))+' سم'; document.getElementById('d2').textContent=s; document.querySelectorAll('#t2 tr')[s2+1].cells[1].textContent=s;};
+document.getElementById('go2').onclick=()=>lab2.go();
+document.getElementById('rs2').onclick=()=>lab2.reset();
+setSlope(0);
+
+/* ===== أمثلة ===== */
+function nextStep(g){const s=[...document.querySelectorAll('.step[data-g="'+g+'"]')].find(e=>!e.classList.contains('show')); if(s)s.classList.add('show');}
+
+/* ===== آلة حاسبة ===== */
+const cWhat=document.getElementById('cWhat'), i1=document.getElementById('i1'), i2=document.getElementById('i2'), out=document.getElementById('cRes');
+const labels={F:['الكتلة ك (كغم)','التسارع ت (م/ث²)'],m:['القوة ق (نيوتن)','التسارع ت (م/ث²)'],a:['القوة ق (نيوتن)','الكتلة ك (كغم)']};
+function calc(){const w=cWhat.value; document.getElementById('l1').textContent=labels[w][0]; document.getElementById('l2').textContent=labels[w][1];
+  const x=parseFloat(i1.value), y=parseFloat(i2.value);
+  if(isNaN(x)||isNaN(y)){out.textContent='أدخل القيم';return;}
+  const f=v=>AR(+v.toFixed(3));
+  if(w==='F') out.textContent='ق = ك × ت = '+f(x)+' × '+f(y)+' = '+f(x*y)+' نيوتن';
+  else if(w==='m') out.textContent= y? 'ك = ق ÷ ت = '+f(x)+' ÷ '+f(y)+' = '+f(x/y)+' كغم':'التسارع لا يساوي صفراً';
+  else out.textContent= y? 'ت = ق ÷ ك = '+f(x)+' ÷ '+f(y)+' = '+f(x/y)+' م/ث²':'الكتلة لا تساوي صفراً';}
+[cWhat,i1,i2].forEach(e=>e.oninput=calc); cWhat.onchange=calc;
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="motion" data-lesson="الدرس الرابع: القانون الثاني لنيوتن" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

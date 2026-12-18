@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر التمغنط — علوم الصف السادس</title>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef4ff; --card:#fbfdff; --ink:#1d2a3a; --muted:#5b6778; --line:#d5e1f5;
+  --navy:#1e3a8a; --copper:#2563eb; --north:#d64545; --south:#2f6fd1; --ok:#2e8b57; --bad:#c0392b; --gold:#f2b632;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.7;
+  background-image:radial-gradient(#d7e3f9 1px,transparent 1px);background-size:22px 22px}
+header{background:var(--navy);color:#fff;padding:22px 18px 18px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:-40px;top:-40px;width:180px;height:180px;border-radius:50%;
+  border:18px solid rgba(214,69,69,.35);border-right-color:rgba(47,111,209,.45);transform:rotate(30deg)}
+header .tag{display:inline-block;background:var(--copper);padding:2px 12px;border-radius:20px;font-size:.8rem;font-weight:700}
+header h1{margin:8px 0 2px;font-size:1.7rem;font-weight:800}
+header p{margin:0;opacity:.85;font-size:.95rem}
+nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;font:inherit;font-weight:700;font-size:.9rem;border:1.5px solid var(--line);background:#fff;
+  color:var(--ink);padding:6px 14px;border-radius:22px;cursor:pointer}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:860px;margin:0 auto;padding:16px 12px 60px}
+section{display:none}
+section.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;
+  box-shadow:0 2px 0 rgba(0,0,0,.03)}
+h2{margin:0 0 6px;font-size:1.35rem;color:var(--navy)}
+h3{margin:0 0 6px;font-size:1.08rem;color:var(--navy)}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--copper);color:#fff;
+  font-weight:800;margin-left:8px;font-size:.95rem}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.tools span{background:#e3edff;border-radius:10px;padding:2px 10px;font-size:.88rem}
+ol.steps{margin:6px 0;padding-right:20px}
+ol.steps li{margin-bottom:2px}
+.lab{background:#fff;border:2px solid var(--navy);border-radius:16px;overflow:hidden;margin:10px 0}
+.lab svg{display:block;width:100%;height:auto;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;background:
+  linear-gradient(#fbfdff,#eaf1fc)}
+.msg{background:#eef3fa;border-right:5px solid var(--south);padding:8px 12px;border-radius:10px;margin:8px 0;font-weight:600;min-height:2.4em}
+.msg.ok{background:#e9f6ee;border-color:var(--ok)}
+.msg.bad{background:#fdecea;border-color:var(--bad)}
+.msg.warn{background:#fff6e0;border-color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.btn{font:inherit;font-weight:700;border:none;border-radius:12px;padding:8px 16px;cursor:pointer;background:var(--navy);color:#fff}
+.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.cop{background:var(--copper)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.meter{flex:1;min-width:160px;height:14px;background:#e2e9f5;border-radius:10px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--south),var(--north));transition:width .4s}
+.badge{background:var(--navy);color:#fff;border-radius:12px;padding:4px 12px;font-weight:800}
+details{background:#f2f7ff;border:1px dashed var(--copper);border-radius:12px;padding:8px 12px;margin-top:8px}
+details summary{cursor:pointer;font-weight:700;color:var(--copper)}
+.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.method{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff;cursor:pointer}
+.method b{display:block;color:var(--navy);font-size:1.05rem}
+.method small{color:var(--muted)}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mat{border:1.5px solid var(--line);border-radius:14px;padding:10px;text-align:center;background:#fff;transition:.25s}
+.mat .e{font-size:2rem;line-height:1.2}
+.mat .n{font-weight:700;margin-bottom:6px}
+.mat .bb{display:flex;gap:6px;justify-content:center}
+.mat .bb button{font:inherit;font-size:.8rem;font-weight:700;border-radius:10px;border:1.5px solid var(--line);background:#fafafa;padding:3px 8px;cursor:pointer}
+.mat.right{border-color:var(--ok);background:#eef8f1}
+.mat.wrong{border-color:var(--bad);background:#fdeeee}
+.mat .fb{font-size:.82rem;margin-top:4px;min-height:1.3em}
+/* tray */
+.tray{display:flex;gap:10px;overflow-x:auto;padding:10px;background:#e6eefc;border-top:2px solid var(--navy)}
+.part{flex:0 0 auto;width:118px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px;text-align:center;
+  cursor:grab;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;font-weight:700;font-size:.85rem}
+.part svg{width:100%;height:54px;background:none}
+.part.pick{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.35)}
+.part.used{opacity:.35;cursor:default}
+.ghost{position:fixed;z-index:99;pointer-events:none;width:118px;opacity:.9;transform:translate(-50%,-50%) scale(1.05)}
+.checklist{list-style:none;padding:0;margin:6px 0}
+.checklist li{padding:2px 0}
+.checklist li::before{content:"○";margin-left:8px;color:var(--muted);font-weight:800}
+.checklist li.done::before{content:"✔";color:var(--ok)}
+.checklist li.done{color:var(--ok)}
+select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;background:#fff}
+label.ctl{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.92rem}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
+th{background:var(--navy);color:#fff}
+tr:nth-child(even) td{background:#f5f8ff}
+.slot{fill:rgba(30,58,138,.05);stroke:#9aa7b8;stroke-width:2;stroke-dasharray:8 6;cursor:pointer}
+.slot.hint{stroke:var(--gold);fill:rgba(242,182,50,.12);animation:pulse 1s infinite alternate}
+.slot.filled{stroke:transparent;fill:transparent;cursor:default}
+@keyframes pulse{to{fill:rgba(242,182,50,.28)}}
+.term{cursor:pointer}
+.wire{fill:none;stroke:#b5442c;stroke-width:5;stroke-linecap:round;cursor:pointer}
+.live{fill:none;stroke:#ffd23f;stroke-width:2.6;stroke-dasharray:3 12;stroke-linecap:round;animation:flow .5s linear infinite;pointer-events:none}
+@keyframes flow{to{stroke-dashoffset:-15}}
+.lab svg text{font-family:'Cairo',sans-serif}
+@media (max-width:620px){.lab svg text.lbl{font-size:21px}}
+.clip{transition:transform .7s cubic-bezier(.5,1.6,.5,1),opacity .4s}
+.drag{cursor:grab}
+.quiz .q{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.quiz .opts{display:grid;gap:6px;margin-top:6px}
+.quiz .opts button{font:inherit;text-align:right;border:1.5px solid var(--line);background:#fafafa;border-radius:10px;padding:7px 10px;cursor:pointer}
+.quiz .opts button.right{border-color:var(--ok);background:#e9f6ee;font-weight:700}
+.quiz .opts button.wrong{border-color:var(--bad);background:#fdecea}
+.quiz .ex{font-size:.9rem;color:var(--muted);margin-top:6px}
+input[type=range]{width:100%;accent-color:var(--copper)}
+.safety{background:#fff3f0;border:2px solid var(--bad);border-radius:14px;padding:10px 14px}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+<header>
+  <span class="tag">العلوم والحياة ٦ • الفصل الثاني • الوحدة المتمازجة الرابعة • الدرس الرابع</span>
+  <h1>🧲 مختبر التمغنط الافتراضي</h1>
+  <p>جرّب بنفسك طرق تمغنط المواد، وركّب دارة المغناطيس الكهربائي من مكوّناتها.</p>
+</header>
+<nav id="nav">
+  <button data-s="intro" class="on">ما التمغنط؟</button>
+  <button data-s="rub">① الدلك</button>
+  <button data-s="induction">② التأثير (الحث)</button>
+  <button data-s="electro">③ المغناطيس الكهربائي</button>
+  <button data-s="quiz">✍️ قيّم نفسك</button>
+</nav>
+<main>
+
+<!-- ================= INTRO ================= -->
+<section id="intro" class="on">
+  <div class="card">
+    <h2>ما التمغنط؟</h2>
+    <p><b>التمغنط</b> هو تحويل مادة قابلة للتمغنط (مثل مسمار من الحديد) إلى مغناطيس.</p>
+    <p>تخيّل أن داخل الحديد <b>مغانط صغيرة جدًا</b> مرتّبة بشكل عشوائي، فيلغي بعضها أثر بعض. عندما نمغنط الحديد تترتّب هذه المغانط الصغيرة <b>باتجاه واحد</b>، فيصبح مغناطيسًا له قطب شمالي وقطب جنوبي.</p>
+    <svg viewBox="0 0 600 130" style="width:100%;height:auto">
+      <g id="introA"></g><g id="introB"></g>
+      <text x="150" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#5b6778">قبل التمغنط: عشوائية</text>
+      <text x="450" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#2e8b57">بعد التمغنط: باتجاه واحد</text>
+      <path d="M285 55 h30" stroke="#c2652a" stroke-width="4" marker-end="url(#ar)"/>
+      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#c2652a"/></marker></defs>
+    </svg>
+  </div>
+  <div class="card">
+    <h3>طرق التمغنط التي سنجرّبها</h3>
+    <div class="methods">
+      <div class="method" data-go="rub"><b>① التمغنط بالدلك</b><small>دلك مسمار بمغناطيس باتجاه واحد عدة مرات.</small></div>
+      <div class="method" data-go="induction"><b>② التمغنط بالحث (التأثير)</b><small>تقريب مغناطيس من المسمار دون أن ندلكه.</small></div>
+      <div class="method" data-go="electro"><b>③ التمغنط بالكهرباء</b><small>تمرير تيار كهربائي في سلك ملفوف حول مسمار.</small></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>نشاط تمهيدي: أيّ هذه المواد تتمغنط؟</h3>
+    <p style="margin-top:0">اختر لكل مادة: هل يمكن أن تتمغنط أم لا؟</p>
+    <div class="mats" id="mats"></div>
+    <div class="msg" id="matsMsg">النتيجة: 0 من 9</div>
+  </div>
+</section>
+
+<!-- ================= RUB ================= -->
+<section id="rub">
+  <div class="card">
+    <h2><span class="num">1</span>التمغنط بالدلك</h2>
+    <div class="tools"><span>مغناطيس</span><span>مسمار حديد</span><span>دبابيس (مشابك) ورق</span></div>
+    <ol class="steps">
+      <li>اسحب المغناطيس وضعه على <b>رأس</b> المسمار (الطرف العريض).</li>
+      <li>ادلك المسمار حتى <b>سنّه</b>، ثم ارفع المغناطيس بعيدًا وأعده إلى الرأس.</li>
+      <li>كرّر الدلك <b>باتجاه واحد</b> عدة مرات، ثم اضغط «اختبر المسمار».</li>
+    </ol>
+    <div class="lab"><svg id="rubSvg" viewBox="0 0 600 330"></svg></div>
+    <div class="row"><span class="badge">عدد مرات الدلك: <span id="rubCount">0</span></span>
+      <span style="font-weight:700">قوة التمغنط:</span><div class="meter"><i id="rubMeter"></i></div></div>
+    <div class="msg" id="rubMsg">اسحب المغناطيس 🧲 بإصبعك أو بالفأرة وضعه على رأس المسمار.</div>
+    <div class="row">
+      <button class="btn cop" id="rubTest">🔍 اختبر المسمار</button>
+      <button class="btn alt" id="rubHammer">🔨 اطرق المسمار بقوة</button>
+      <button class="btn alt" id="rubReset">↺ ابدأ من جديد</button>
+    </div>
+    <details><summary>ماذا نستنتج؟</summary>
+      <p>يتمغنط مسمار الحديد عند دلكه بمغناطيس <b>باتجاه واحد</b>، وكلّما زاد عدد مرات الدلك زادت قوة تمغنطه (حتى حدّ معيّن). الدلك ذهابًا وإيابًا يشوّش ترتيب المغانط الصغيرة. وعند طرق المسمار بقوة يعود ترتيبها عشوائيًا فيفقد مغناطيسيته.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= INDUCTION ================= -->
+<section id="induction">
+  <div class="card">
+    <h2><span class="num">2</span>التمغنط بالتأثير (الحث)</h2>
+    <div class="tools"><span>مغناطيس</span><span>مسمار حديد</span><span>حامل</span><span>دبابيس ورق</span></div>
+    <ol class="steps">
+      <li>المسمار معلّق بحامل فوق كومة من الدبابيس.</li>
+      <li>حرّك المؤشر لتقريب المغناطيس من رأس المسمار <b>دون أن تدلكه</b>، ولاحظ الدبابيس.</li>
+      <li>ثم أبعد المغناطيس، ماذا يحدث للدبابيس؟</li>
+    </ol>
+    <div class="lab"><svg id="indSvg" viewBox="0 0 600 400"></svg></div>
+    <label class="ctl" for="gap">المسافة بين المغناطيس والمسمار: <span id="gapTxt">9 سم</span></label>
+    <input type="range" id="gap" min="0" max="90" value="90" dir="ltr">
+    <div class="msg" id="indMsg">قرّب المغناطيس من المسمار بتحريك المؤشر.</div>
+    <details><summary>ماذا نستنتج؟</summary>
+      <p>عند تقريب مغناطيس من مسمار الحديد يتمغنط المسمار <b>دون تلامس أو دلك</b> ويجذب الدبابيس، ويسمّى ذلك <b>التمغنط بالحث (بالتأثير)</b>. يظهر عند طرف المسمار القريب قطب مخالف لقطب المغناطيس. وعند إبعاد المغناطيس يفقد المسمار معظم مغناطيسيته فتسقط الدبابيس، أي أن هذا التمغنط <b>مؤقت</b>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= ELECTRO ================= -->
+<section id="electro">
+  <div class="card">
+    <h2><span class="num">3</span>التمغنط بالتيار الكهربائي: صنع مغناطيس كهربائي</h2>
+    <div class="tools"><span>بطارية</span><span>مفتاح كهربائي</span><span>مسمار ملفوف بسلك نحاسي معزول</span><span>أسلاك توصيل</span><span>دبابيس</span></div>
+    <ul class="checklist" id="check">
+      <li id="c1">اسحب المكوّنات الثلاثة من الصندوق إلى الأماكن الفارغة في اللوحة.</li>
+      <li id="c2">صِل الأسلاك: اضغط على نقطة توصيل ⚪ ثم على نقطة أخرى لتمديد سلك بينهما.</li>
+      <li id="c3">أغلق المفتاح بالضغط عليه، ولاحظ الدبابيس.</li>
+    </ul>
+    <div class="lab">
+      <svg id="cirSvg" viewBox="0 0 600 460"></svg>
+      <div class="tray" id="tray">
+        <div class="part" data-type="battery"><svg viewBox="0 0 120 60"><rect x="20" y="16" width="74" height="28" rx="5" fill="#2b2b2b"/><rect x="68" y="16" width="26" height="28" rx="5" fill="#c2652a"/><rect x="94" y="23" width="7" height="14" rx="2" fill="#888"/><text x="76" y="36" fill="#fff" font-size="14" font-weight="800">+</text></svg>بطارية</div>
+        <div class="part" data-type="switch"><svg viewBox="0 0 120 60"><rect x="14" y="38" width="92" height="12" rx="4" fill="#b98b55"/><circle cx="30" cy="36" r="5" fill="#555"/><circle cx="90" cy="36" r="5" fill="#555"/><line x1="30" y1="36" x2="80" y2="12" stroke="#777" stroke-width="5" stroke-linecap="round"/></svg>مفتاح</div>
+        <div class="part" data-type="coil"><svg viewBox="0 0 120 60"><rect x="12" y="25" width="90" height="12" fill="#8d97a5"/><rect x="8" y="19" width="6" height="24" rx="2" fill="#6d7785"/><polygon points="102,25 114,31 102,37" fill="#8d97a5"/><g stroke="#c2652a" stroke-width="2.5" fill="none"><ellipse cx="34" cy="31" rx="2.5" ry="10"/><ellipse cx="44" cy="31" rx="2.5" ry="10"/><ellipse cx="54" cy="31" rx="2.5" ry="10"/><ellipse cx="64" cy="31" rx="2.5" ry="10"/><ellipse cx="74" cy="31" rx="2.5" ry="10"/></g></svg>مسمار وملف</div>
+      </div>
+    </div>
+    <div class="msg" id="cirMsg">ابدأ بسحب البطارية إلى أحد الأماكن الفارغة (أو اضغط عليها ثم على المكان).</div>
+    <div class="row">
+      <label class="ctl">عدد اللفات <select id="turns"><option value="10">10 لفات</option><option value="20" selected>20 لفة</option><option value="30">30 لفة</option></select></label>
+      <label class="ctl">البطاريات <select id="bats"><option value="1" selected>بطارية واحدة</option><option value="2">بطاريتان</option></select></label>
+      <label class="ctl">القلب <select id="core"><option value="iron" selected>مسمار حديد</option><option value="copper">قضيب نحاس</option><option value="wood">قلم خشب</option></select></label>
+    </div>
+    <div class="row">
+      <span class="badge">دبابيس منجذبة: <span id="cirCount">0</span></span>
+      <button class="btn alt" id="flip">⇄ اعكس أقطاب البطارية</button>
+      <button class="btn cop" id="record" disabled>📋 سجّل النتيجة</button>
+      <button class="btn alt" id="solve">💡 أرني الحل</button>
+      <button class="btn alt" id="cirReset">↺ فكّ الدارة</button>
+    </div>
+    <table id="tbl"><thead><tr><th>#</th><th>عدد اللفات</th><th>عدد البطاريات</th><th>القلب</th><th>عدد الدبابيس</th></tr></thead><tbody></tbody></table>
+    <details><summary>ماذا نستنتج؟</summary>
+      <p><b>المغناطيس الكهربائي</b>: ملف من سلك معزول ملفوف حول قلب من الحديد، يتمغنط عند مرور تيار كهربائي فيه، ويفقد مغناطيسيته عند انقطاع التيار (فتح المفتاح).</p>
+      <p>تزداد قوة المغناطيس الكهربائي بزيادة <b>عدد اللفات</b>، وبزيادة <b>شدة التيار</b> (عدد البطاريات)، ويجب أن يكون القلب من مادة قابلة للتمغنط كالحديد. وعند عكس أقطاب البطارية تنعكس أقطاب المغناطيس الكهربائي.</p>
+      <p>من استخداماته: الرافعات المغناطيسية لفصل الخردة، والجرس الكهربائي، والسماعات.</p>
+    </details>
+    <div class="safety" style="margin-top:10px">⚠️ <b>قواعد السلامة:</b> لا تصل قطبي البطارية بسلك مباشرة (دارة قصيرة) لأن السلك يسخن وقد يحرق يدك وتتلف البطارية، وافتح المفتاح بعد انتهاء التجربة.</div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz">
+  <div class="card quiz">
+    <h2>قيّم نفسك</h2>
+    <div id="qz"></div>
+    <div class="msg" id="qzMsg">أجب عن الأسئلة لتظهر نتيجتك.</div>
+    <button class="btn alt" id="qzReset">↺ أعد الاختبار</button>
+  </div>
+</section>
+</main>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(t,a,p){const e=el('text',a,p);e.textContent=t;return e}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function cw(n){return n===1?'دبوسًا واحدًا':n===2?'دبوسين':n<=10?n+' دبابيس':n+' دبوسًا'}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function setMsg(id,html,cls){const m=$(id);m.innerHTML=html;m.className='msg'+(cls?' '+cls:'')}
+function arrow(g,x,y,ang,len,color){const a=el('g',{transform:`translate(${x},${y}) rotate(${ang})`},g);
+  el('line',{x1:-len/2,y1:0,x2:len/2-3,y2:0,stroke:color,'stroke-width':2.4,'stroke-linecap':'round'},a);
+  el('path',{d:`M${len/2+2} 0 L${len/2-5} -4.5 L${len/2-5} 4.5Z`,fill:color},a);return a}
+const CLIP='M-4 6 V-8 a4 4 0 0 1 8 0 V8 a3 3 0 0 1 -6 0 V-5 a1 1 0 0 1 2 0 V6';
+function makeClips(svg,n,pile,sc){return Array.from({length:n},(_,i)=>{const g=el('g',{class:'clip'},svg);g._s=sc||1;
+  el('path',{d:CLIP,fill:'none',stroke:'#7d8a9c','stroke-width':1.8,'stroke-linecap':'round'},g);
+  g._pile=pile(i);return g})}
+function placeClips(clips,count,chain){clips.forEach((c,i)=>{let p=i<count?chain(i):c._pile;
+  c.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.r||0}deg) scale(${c._s})`})}
+
+/* ---------- navigation ---------- */
+const names=['intro','rub','induction','electro','quiz'];
+function show(n){if(!names.includes(n))n='intro';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===n));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));
+  try{if(location.hash!=='#'+n&&(location.hash||n!=='intro'))history.replaceState(null,'','#'+n)}catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* ---------- intro diagram ---------- */
+(function(){const A=$('#introA'),B=$('#introB');
+  [[30,A],[330,B]].forEach(([x,g],k)=>{
+    el('rect',{x:x,y:30,width:240,height:52,rx:8,fill:'#9aa4b1'},g);
+    for(let i=0;i<8;i++){const ang=k?0:Math.random()*360;arrow(g,x+18+i*29,56,ang,20,'#22344d')}});
+  txt('ج',{x:318,y:62,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#2f6fd1'},B);
+  txt('ش',{x:584,y:62,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#d64545'},B);
+})();
+
+/* ---------- materials ---------- */
+(function(){const mats=[['مسمار حديد','🔩',1],['ملعقة ألمنيوم','🥄',0],['عملة نحاسية','🪙',0],['مشبك ورق فولاذي','📎',1],['قلم خشبي','✏️',0],['علبة بلاستيك','🧴',0],['قطعة نيكل','⚪',1],['قطعة كوبالت','🔷',1],['كأس زجاجي','🥛',0]];
+  const box=$('#mats');let score=0,done=0;
+  mats.forEach(([n,e,y])=>{const d=document.createElement('div');d.className='mat';
+    d.innerHTML=`<div class="e">${e}</div><div class="n">${n}</div><div class="bb"><button data-a="1">يتمغنط</button><button data-a="0">لا يتمغنط</button></div><div class="fb"></div>`;
+    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;done++;
+      const ok=(+b.dataset.a)===y;if(ok)score++;d.classList.add(ok?'right':'wrong');
+      d.querySelector('.fb').textContent=(ok?'✔ صحيح: ':'✘ خطأ: ')+(y?'مادة مغناطيسية تتمغنط':'مادة غير مغناطيسية لا تتمغنط');
+      setMsg('#matsMsg',`النتيجة: ${score} من 9`+(done===9?' — المواد التي تتمغنط: <b>الحديد والنيكل والكوبالت</b> (والفولاذ لأنه يحتوي على الحديد).':''),done===9?'ok':'')});
+    box.appendChild(d)})})();
+
+/* ---------- Exp 1: rubbing ---------- */
+(function(){const svg=$('#rubSvg');const NY=170,ON_Y=NY-11-17;
+  el('rect',{x:0,y:300,width:600,height:30,fill:'#d9c7a6'},svg);
+  txt('رأس المسمار',{x:102,y:NY+42,'text-anchor':'middle','font-size':13,class:'lbl',fill:'#5b6778','font-weight':700},svg);
+  txt('سنّ المسمار',{x:490,y:NY-24,'text-anchor':'middle','font-size':13,class:'lbl',fill:'#5b6778','font-weight':700},svg);
+  el('rect',{x:96,y:NY-22,width:12,height:44,rx:3,fill:'#6d7785'},svg);
+  el('rect',{x:108,y:NY-11,width:362,height:22,fill:'#9aa4b1'},svg);
+  el('polygon',{points:`470,${NY-11} 498,${NY} 470,${NY+11}`,fill:'#9aa4b1'},svg);
+  const guide=el('path',{d:`M140 ${NY-48} H450`,stroke:'#c2652a','stroke-width':3,'stroke-dasharray':'8 7',fill:'none','marker-end':'url(#ar2)'},svg);
+  const defs=el('defs',{},svg);const mk=el('marker',{id:'ar2',markerWidth:8,markerHeight:8,refX:4,refY:4,orient:'auto'},defs);el('path',{d:'M0 0 L8 4 L0 8z',fill:'#c2652a'},mk);
+  const domG=el('g',{},svg);const poles=el('g',{opacity:0},svg);
+  txt('ج',{x:122,y:NY+6,'font-size':15,'font-weight':800,fill:'#2f6fd1'},poles);
+  txt('ش',{x:470,y:NY+6,'font-size':15,'font-weight':800,fill:'#d64545'},poles);
+  const clips=makeClips(svg,6,i=>({x:330+i*17+(i%2)*4,y:288-(i%3)*3,r:(i*53)%140-70}));
+  const mag=el('g',{class:'drag'},svg);
+  el('rect',{x:-60,y:-17,width:60,height:34,rx:5,fill:'#d64545'},mag);
+  el('rect',{x:0,y:-17,width:60,height:34,rx:5,fill:'#2f6fd1'},mag);
+  txt('ش',{x:-30,y:6,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#fff'},mag);
+  txt('ج',{x:30,y:6,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#fff'},mag);
+  let base=[],m=0,strokes=0,testing=false,mx=300,my=60,drag=false,off={x:0,y:0},onNail=false,startX=0,needLift=false;
+  function rnd(){base=Array.from({length:9},()=>Math.random()*360-180)}
+  function draw(){domG.innerHTML='';base.forEach((b,i)=>arrow(domG,135+i*40,NY,b*(1-m),17,'#22344d'));
+    poles.setAttribute('opacity',m>.35?1:0);$('#rubMeter').style.width=(m*100)+'%';$('#rubCount').textContent=strokes;
+    placeClips(clips,testing?Math.round(m*6):0,k=>({x:500,y:NY+20+k*19,r:0}))}
+  function setMag(x,y){mx=x;my=y;mag.setAttribute('transform',`translate(${x},${y})`)}
+  mag.addEventListener('pointerdown',e=>{drag=true;mag.setPointerCapture(e.pointerId);const p=svgPt(svg,e);off={x:p.x-mx,y:p.y-my}});
+  mag.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(svg,e);
+    let x=clamp(p.x-off.x,60,540),y=clamp(p.y-off.y,25,265);
+    const near=Math.abs(y-ON_Y)<34&&x>80&&x<520;if(near)y=ON_Y;setMag(x,y);
+    if(near&&!onNail){onNail=true;startX=x;
+      if(x<190)setMsg('#rubMsg','👍 أحسنت، الآن ادلك باتجاه سنّ المسمار ←');
+      else if(x<=420)setMsg('#rubMsg','ابدأ الدلك من <b>رأس</b> المسمار، لا من وسطه.','warn')}
+    if(!near&&onNail){onNail=false;needLift=false}
+    if(onNail&&!needLift){
+      if(startX<190&&x>440){strokes++;m=Math.min(1,m+.15);needLift=true;draw();
+        setMsg('#rubMsg',`✔ دلكة صحيحة (${strokes}). ارفع المغناطيس بعيدًا عن المسمار وأعده إلى الرأس لتكرّر.`,'ok')}
+      else if(startX>420&&x<170){m=Math.max(0,m-.3);needLift=true;draw();
+        setMsg('#rubMsg','✘ دلكت بالاتجاه المعاكس فتشوّش ترتيب المغانط الصغيرة! ادلك دائمًا <b>باتجاه واحد</b>: من الرأس إلى السن.','bad')}}});
+  const up=()=>{drag=false};mag.addEventListener('pointerup',up);mag.addEventListener('pointercancel',up);
+  $('#rubTest').onclick=()=>{testing=!testing;$('#rubTest').textContent=testing?'↑ أبعد المسمار عن الدبابيس':'🔍 اختبر المسمار';draw();
+    if(testing){const n=Math.round(m*6);setMsg('#rubMsg',n?`🧲 جذب المسمار <b>${cw(n)}</b>؛ لقد تمغنط! ${n<6?'ادلك أكثر لتزيد قوته.':'وصل إلى أقصى قوة.'}`:'لم يجذب المسمار أي دبوس؛ إنه غير ممغنط بعد. ادلكه عدة مرات.',n?'ok':'warn')}};
+  $('#rubHammer').onclick=()=>{m=0;rnd();draw();setMsg('#rubMsg','🔨 بعد الطرق بقوة عادت المغانط الصغيرة عشوائية ففقد المسمار مغناطيسيته.','warn')};
+  $('#rubReset').onclick=()=>{m=0;strokes=0;testing=false;$('#rubTest').textContent='🔍 اختبر المسمار';rnd();setMag(300,60);draw();setMsg('#rubMsg','اسحب المغناطيس 🧲 وضعه على رأس المسمار.')};
+  rnd();setMag(300,60);draw();})();
+
+/* ---------- Exp 2: induction ---------- */
+(function(){const svg=$('#indSvg');const X=300,HEAD=170,TIP=288;
+  el('rect',{x:0,y:380,width:600,height:20,fill:'#d9c7a6'},svg);
+  el('rect',{x:120,y:372,width:90,height:10,rx:3,fill:'#555'},svg);
+  el('rect',{x:160,y:150,width:10,height:224,fill:'#666'},svg);
+  el('rect',{x:160,y:214,width:128,height:9,fill:'#666'},svg);
+  el('rect',{x:282,y:208,width:14,height:22,rx:3,fill:'#444'},svg);
+  el('rect',{x:X-16,y:HEAD-4,width:32,height:8,rx:2,fill:'#6d7785'},svg);
+  el('rect',{x:X-10,y:HEAD+4,width:20,height:TIP-18-HEAD-4,fill:'#9aa4b1'},svg);
+  el('polygon',{points:`${X-10},${TIP-18} ${X},${TIP} ${X+10},${TIP-18}`,fill:'#9aa4b1'},svg);
+  const domG=el('g',{},svg);const poles=el('g',{opacity:0},svg);
+  txt('ج',{x:X+22,y:HEAD+20,'font-size':16,'font-weight':800,fill:'#2f6fd1'},poles);
+  txt('ش',{x:X+22,y:TIP-6,'font-size':16,'font-weight':800,fill:'#d64545'},poles);
+  const clips=makeClips(svg,4,i=>({x:266+i*24,y:366-(i%2)*3,r:(i*67)%120-60}),1.2);
+  const mag=el('g',{},svg);
+  el('rect',{x:X-18,y:0,width:36,height:40,rx:4,fill:'#2f6fd1'},mag);
+  el('rect',{x:X-18,y:40,width:36,height:40,rx:4,fill:'#d64545'},mag);
+  txt('ج',{x:X,y:26,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#fff'},mag);
+  txt('ش',{x:X,y:66,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#fff'},mag);
+  const base=Array.from({length:5},()=>Math.random()*360-180);let wasOn=false;
+  function draw(){const gap=+$('#gap').value;mag.setAttribute('transform',`translate(0,${HEAD-4-80-gap})`);
+    $('#gapTxt').textContent=gap===0?'تلامس':(gap/10).toFixed(1)+' سم';
+    const m=Math.max(0,1-gap/60);domG.innerHTML='';base.forEach((b,i)=>arrow(domG,X,HEAD+18+i*18,90+b*(1-m),15,'#22344d'));
+    poles.setAttribute('opacity',m>.35?1:0);const n=Math.round(m*4);
+    placeClips(clips,n,k=>({x:X,y:TIP+14+k*21,r:0}));
+    if(n>0){wasOn=true;setMsg('#indMsg',`🧲 تمغنط المسمار بالحث وجذب <b>${cw(n)}</b> دون أن ندلكه! لاحظ أن طرفه القريب من القطب الشمالي صار قطبًا جنوبيًا.`,'ok')}
+    else if(wasOn){setMsg('#indMsg','⬇️ عند إبعاد المغناطيس سقطت الدبابيس: التمغنط بالحث <b>مؤقت</b>.','warn')}
+    else setMsg('#indMsg','قرّب المغناطيس من المسمار بتحريك المؤشر.')}
+  $('#gap').addEventListener('input',draw);draw();})();
+
+/* ---------- Exp 3: electromagnet circuit ---------- */
+(function(){const svg=$('#cirSvg');
+  const SLOTS=[{x:300,y:80},{x:160,y:310},{x:440,y:310}];
+  const NAMES={battery:'البطارية',switch:'المفتاح',coil:'المسمار والملف'};
+  const L={slots:el('g',{},svg),wires:el('g',{},svg),comps:el('g',{},svg),terms:el('g',{},svg)};
+  const clips=makeClips(svg,12,()=>({x:-50,y:-50}),1.4);
+  let placed=[null,null,null],wires=[],sel=null,pending=null,closed=false,reversed=false,rows=0,lastLive=false;
+  const term=(s,i)=>({x:SLOTS[s].x+(i?90:-90),y:SLOTS[s].y});
+  const sl=id=>+id.split('-')[0], ix=id=>+id.split('-')[1];
+  const wireOf=id=>wires.find(w=>w.a===id||w.b===id);
+  const other=(w,id)=>w.a===id?w.b:w.a;
+  const turns=()=>+$('#turns').value,bats=()=>+$('#bats').value,core=()=>$('#core').value;
+
+  function state(){const allPlaced=placed.every(Boolean);
+    const ids=[];placed.forEach((t,s)=>{if(t)ids.push(s+'-0',s+'-1')});
+    const allWired=allPlaced&&ids.every(id=>wireOf(id));
+    const same=wires.some(w=>sl(w.a)===sl(w.b));
+    const batShort=wires.some(w=>sl(w.a)===sl(w.b)&&placed[sl(w.a)]==='battery');
+    const complete=allPlaced&&allWired&&!same;const live=complete&&closed;
+    let entry=0;if(complete){let cur=placed.indexOf('battery')+'-'+(reversed?0:1);
+      for(let g=0;g<4;g++){const nx=other(wireOf(cur),cur);const t=placed[sl(nx)];
+        if(t==='coil'){entry=ix(nx);break}if(t==='switch'){cur=sl(nx)+'-'+(1-ix(nx));continue}break}}
+    const n=live&&core()==='iron'?Math.min(12,turns()/10*bats()*2):0;
+    return{allPlaced,allWired,same,batShort,complete,live,entry,n}}
+
+  function drawBattery(g,x,y){const two=bats()===2;const plusRight=!reversed;
+    el('line',{x1:x-90,y1:y,x2:x+90,y2:y,stroke:'#b5442c','stroke-width':5},g);
+    const cells=two?[[x-58,52],[x+6,52]]:[[x-50,100]];
+    cells.forEach(([cx,w])=>{el('rect',{x:cx,y:y-20,width:w,height:40,rx:6,fill:'#2b2b2b'},g);
+      el('rect',{x:plusRight?cx+w*0.7:cx,y:y-20,width:w*0.3,height:40,rx:6,fill:'#c2652a'},g);
+      el('rect',{x:plusRight?cx+w:cx-6,y:y-8,width:6,height:16,rx:2,fill:'#999'},g)});
+    txt('+',{x:x+(plusRight?72:-72),y:y-26,'text-anchor':'middle','font-size':22,'font-weight':800,fill:'#d64545'},g);
+    txt('−',{x:x+(plusRight?-72:72),y:y-26,'text-anchor':'middle','font-size':22,'font-weight':800,fill:'#2f6fd1'},g);
+    txt(two?'بطاريتان (3 فولت)':'بطارية (1.5 فولت)',{x:x,y:y+40,'text-anchor':'middle','font-size':13,class:'lbl','font-weight':700,fill:'#5b6778'},g)}
+  function drawSwitch(g,x,y){el('line',{x1:x-90,y1:y,x2:x-45,y2:y,stroke:'#b5442c','stroke-width':5},g);
+    el('line',{x1:x+45,y1:y,x2:x+90,y2:y,stroke:'#b5442c','stroke-width':5},g);
+    el('rect',{x:x-72,y:y+8,width:144,height:16,rx:5,fill:'#b98b55'},g);
+    el('circle',{cx:x-45,cy:y,r:7,fill:'#555'},g);el('circle',{cx:x+45,cy:y,r:7,fill:'#555'},g);
+    el('line',{x1:x-45,y1:y,x2:closed?x+45:x+29,y2:closed?y:y-52,stroke:'#777','stroke-width':7,'stroke-linecap':'round'},g);
+    el('rect',{x:x-75,y:y-60,width:150,height:90,fill:'transparent'},g);
+    txt(closed?'مغلق ✔':'مفتوح — اضغط لإغلاقه',{x:x,y:y+42,'text-anchor':'middle','font-size':13,class:'lbl','font-weight':700,fill:closed?'#2e8b57':'#5b6778'},g);
+    g.style.cursor='pointer';g.addEventListener('click',()=>{closed=!closed;update()})}
+  function drawCoil(g,x,y,st){const ny=y+24;const c=core();
+    const fill=c==='iron'?'#9aa4b1':c==='copper'?'#d9884f':'#c9a36b';
+    if(c==='iron'){el('rect',{x:x-78,y:ny-14,width:8,height:28,rx:2,fill:'#6d7785'},g)}
+    el('rect',{x:x-70,y:ny-8,width:144,height:16,fill:fill},g);
+    el('polygon',{points:`${x+74},${ny-8} ${x+88},${ny} ${x+74},${ny+8}`,fill:c==='wood'?'#333':fill},g);
+    const n=turns()/2,x0=x-42,step=84/(n-1);
+    el('path',{d:`M${x-90} ${y} Q${x-60} ${y} ${x0} ${ny-12}`,stroke:'#b5442c','stroke-width':4,fill:'none'},g);
+    el('path',{d:`M${x+90} ${y} Q${x+60} ${y} ${x0+step*(n-1)} ${ny-12}`,stroke:'#b5442c','stroke-width':4,fill:'none'},g);
+    for(let i=0;i<n;i++)el('ellipse',{cx:x0+i*step,cy:ny,rx:2.6,ry:12,fill:'none',stroke:'#c2652a','stroke-width':2.6},g);
+    if(st.live&&c==='iron'){const rightN=st.entry===0;
+      [[x-64,rightN?'ج':'ش',rightN?'#2f6fd1':'#d64545'],[x+64,rightN?'ش':'ج',rightN?'#d64545':'#2f6fd1']].forEach(([px,t,col])=>{
+        el('circle',{cx:px,cy:ny,r:10,fill:col},g);txt(t,{x:px,y:ny+5,'text-anchor':'middle','font-size':13,class:'lbl','font-weight':800,fill:'#fff'},g)})}
+    txt(`${turns()} لفة حول ${c==='iron'?'مسمار حديد':c==='copper'?'قضيب نحاس':'قلم خشب'}`,{x:x,y:y-26,'text-anchor':'middle','font-size':13,class:'lbl','font-weight':700,fill:'#5b6778'},g)}
+
+  function wirePath(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+    let nx=-dy/len,ny=dx/len;if((mx-300)*nx+(my-230)*ny<0){nx=-nx;ny=-ny}const k=Math.min(60,len*.18);
+    return`M${a.x} ${a.y} Q${mx+nx*k} ${my+ny*k} ${b.x} ${b.y}`}
+
+  function update(){const st=state();
+    L.slots.innerHTML='';SLOTS.forEach((s,i)=>{const r=el('rect',{x:s.x-110,y:s.y-50,width:220,height:105,rx:14,
+      class:'slot'+(placed[i]?' filled':'')+(pending&&!placed[i]?' hint':'')},L.slots);
+      if(!placed[i]){txt('ضع مكوّنًا هنا',{x:s.x,y:s.y+6,'text-anchor':'middle','font-size':14,fill:'#9aa7b8','font-weight':700,'pointer-events':'none'},L.slots);
+        r.addEventListener('click',()=>{if(pending)place(pending,i)})}});
+    L.comps.innerHTML='';placed.forEach((t,i)=>{if(!t)return;const g=el('g',{},L.comps);const{x,y}=SLOTS[i];
+      if(t==='battery')drawBattery(g,x,y);else if(t==='switch')drawSwitch(g,x,y);else drawCoil(g,x,y,st)});
+    L.wires.innerHTML='';wires.forEach(w=>{const a=term(sl(w.a),ix(w.a)),b=term(sl(w.b),ix(w.b));const d=wirePath(a,b);
+      const p=el('path',{d,class:'wire'},L.wires);p.addEventListener('click',()=>{wires=wires.filter(x=>x!==w);update()});
+      if(st.live)el('path',{d,class:'live'},L.wires)});
+    L.terms.innerHTML='';placed.forEach((t,s)=>{if(!t)return;[0,1].forEach(i=>{const id=s+'-'+i,p=term(s,i);
+      const g=el('g',{class:'term'},L.terms);el('circle',{cx:p.x,cy:p.y,r:18,fill:'transparent'},g);
+      el('circle',{cx:p.x,cy:p.y,r:9,fill:sel===id?'#f2b632':wireOf(id)?'#c2652a':'#fff',stroke:'#1d2a3a','stroke-width':2.5},g);
+      g.addEventListener('click',e=>{e.stopPropagation();onTerm(id)})})});
+    const cs=placed.indexOf('coil');clips.forEach(c=>c.style.opacity=cs<0?0:1);
+    if(cs>=0){const{x,y}=SLOTS[cs];clips.forEach((c,i)=>c._pile={x:x-75+(i%6)*30+(i%2)*4,y:y+104+Math.floor(i/6)*6,r:(i*47)%150-75});
+      placeClips(clips,st.n,k=>k<6?{x:x-55+k*22,y:y+48,r:0}:{x:x-44+(k-6)*22,y:y+76,r:0})}
+    document.querySelectorAll('.part').forEach(p=>p.classList.toggle('used',placed.includes(p.dataset.type)));
+    $('#c1').classList.toggle('done',st.allPlaced);$('#c2').classList.toggle('done',st.complete);$('#c3').classList.toggle('done',st.live);
+    $('#cirCount').textContent=st.n;$('#record').disabled=!st.live;
+    // messages
+    if(st.batShort)setMsg('#cirMsg','⚠️ <b>دارة قصيرة!</b> وصلت قطبي البطارية بسلك مباشرة؛ هذا خطر لأن السلك يسخن. اضغط على السلك لإزالته.','bad');
+    else if(st.same)setMsg('#cirMsg','⚠️ وصلت طرفي المكوّن نفسه ببعضهما، فلن يمر التيار فيه. اضغط على السلك لإزالته.','warn');
+    else if(!st.allPlaced){const left=['battery','switch','coil'].filter(t=>!placed.includes(t)).map(t=>NAMES[t]).join(' و');
+      setMsg('#cirMsg',pending?`اضغط على مكان فارغ في اللوحة لوضع <b>${NAMES[pending]}</b>.`:`اسحب إلى اللوحة: <b>${left}</b>.`)}
+    else if(!st.allWired)setMsg('#cirMsg',sel?'اضغط الآن على نقطة توصيل أخرى لتمديد السلك.':'صِل الأسلاك لتكوين <b>دارة مغلقة</b>: كل نقطة توصيل ⚪ يخرج منها سلك واحد. (للحذف اضغط على السلك)');
+    else if(!closed)setMsg('#cirMsg','✔ الدارة مكتملة. المفتاح <b>مفتوح</b> فلا يمر تيار؛ اضغط على المفتاح لإغلاقه.');
+    else if(st.n===0)setMsg('#cirMsg',`⚡ يمر التيار، لكن ${core()==='copper'?'النحاس':'الخشب'} لا يتمغنط فلم تُجذب الدبابيس. جرّب قلبًا من الحديد.`,'warn');
+    else setMsg('#cirMsg',`⚡ يمر التيار في الملف فتمغنط المسمار وصار <b>مغناطيسًا كهربائيًا</b> جذب <b>${cw(st.n)}</b>. غيّر عدد اللفات أو البطاريات وسجّل النتائج، ثم افتح المفتاح ولاحظ.`,'ok');
+    if(lastLive&&!st.live&&st.complete&&!closed)setMsg('#cirMsg','⬇️ عند فتح المفتاح انقطع التيار ففقد المسمار مغناطيسيته وسقطت الدبابيس.','warn');
+    lastLive=st.live}
+
+  function onTerm(id){const w=wireOf(id);if(w){wires=wires.filter(x=>x!==w);sel=null;update();return}
+    if(!sel||sel===id){sel=sel===id?null:id;update();return}
+    if(wireOf(sel)){sel=id;update();return}wires.push({a:sel,b:id});sel=null;update()}
+  function place(t,i){if(placed[i]||placed.includes(t))return;placed[i]=t;pending=null;
+    document.querySelectorAll('.part').forEach(p=>p.classList.remove('pick'));update()}
+
+  // drag from tray
+  document.querySelectorAll('.part').forEach(card=>{let d=null;
+    card.addEventListener('pointerdown',e=>{if(card.classList.contains('used'))return;d={x:e.clientX,y:e.clientY,g:null};card.setPointerCapture(e.pointerId)});
+    card.addEventListener('pointermove',e=>{if(!d)return;if(!d.g&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>6){
+      d.g=card.cloneNode(true);d.g.className='part ghost';document.body.appendChild(d.g)}
+      if(d.g){d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px'}});
+    const end=e=>{if(!d)return;const t=card.dataset.type;
+      if(d.g){d.g.remove();const p=svgPt(svg,e);const i=SLOTS.findIndex(s=>Math.abs(p.x-s.x)<115&&Math.abs(p.y-s.y)<60);
+        if(i>=0&&!placed[i])place(t,i);else if(e.type!=='pointercancel'){pending=t;card.classList.add('pick');update()}}
+      else{document.querySelectorAll('.part').forEach(p=>p.classList.remove('pick'));pending=pending===t?null:t;if(pending)card.classList.add('pick');update()}
+      d=null};
+    card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end)});
+
+  ['turns','bats','core'].forEach(id=>$('#'+id).addEventListener('change',update));
+  $('#flip').onclick=()=>{reversed=!reversed;update();if(state().live&&core()==='iron')setMsg('#cirMsg','⇄ عكست أقطاب البطارية فانعكس اتجاه التيار، و<b>انعكست أقطاب</b> المغناطيس الكهربائي (لاحظ ش و ج).','ok')};
+  $('#record').onclick=()=>{const st=state();if(!st.live)return;rows++;const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${rows}</td><td>${turns()}</td><td>${bats()}</td><td>${{iron:'حديد',copper:'نحاس',wood:'خشب'}[core()]}</td><td><b>${st.n}</b></td>`;
+    $('#tbl tbody').appendChild(tr)};
+  $('#solve').onclick=()=>{placed=['battery','switch','coil'];wires=[{a:'0-1',b:'2-1'},{a:'2-0',b:'1-1'},{a:'1-0',b:'0-0'}];sel=null;pending=null;closed=false;update();
+    setMsg('#cirMsg','💡 هذه هي الدارة: البطارية ← المفتاح ← الملف ← البطارية. اضغط على المفتاح لإغلاقه.')};
+  $('#cirReset').onclick=()=>{placed=[null,null,null];wires=[];sel=null;pending=null;closed=false;reversed=false;update()};
+  update()})();
+
+/* ---------- Quiz ---------- */
+(function(){const Q=[
+ ['أيّ المواد الآتية يمكن أن تتمغنط؟',['الحديد','النحاس','الخشب','البلاستيك'],0,'الحديد والنيكل والكوبالت مواد مغناطيسية تتمغنط.'],
+ ['لتمغنط مسمارًا بالدلك يجب أن يكون الدلك:',['ذهابًا وإيابًا','باتجاه واحد','بشكل دائري','عشوائيًا'],1,'الدلك باتجاه واحد يرتّب المغانط الصغيرة في اتجاه واحد.'],
+ ['عند تقريب مغناطيس من مسمار حديد دون دلكه فجذب المسمار الدبابيس، فهذا تمغنط:',['بالدلك','بالكهرباء','بالحث (التأثير)','بالتسخين'],2,'هذا هو التمغنط بالحث، وهو مؤقت.'],
+ ['المغناطيس الكهربائي هو:',['مغناطيس طبيعي','ملف سلك حول قلب حديدي يمر فيه تيار كهربائي','بطارية متصلة بمصباح','قطعة نحاس ممغنطة'],1,'يتمغنط القلب الحديدي عند مرور التيار في الملف.'],
+ ['أيّ مما يأتي يزيد قوة المغناطيس الكهربائي؟',['تقليل عدد اللفات','استبدال المسمار بقلم خشب','زيادة عدد اللفات','فتح المفتاح'],2,'زيادة عدد اللفات أو عدد البطاريات (شدة التيار) تزيد قوته.'],
+ ['ماذا يحدث للمغناطيس الكهربائي عند فتح المفتاح؟',['تزداد قوته','يفقد مغناطيسيته','تنعكس أقطابه','يبقى كما هو'],1,'ينقطع التيار فيفقد المسمار مغناطيسيته وتسقط الدبابيس.'],
+ ['عند عكس أقطاب البطارية في دارة المغناطيس الكهربائي:',['تنعكس أقطاب المغناطيس الكهربائي','يتوقف عن العمل','تتضاعف قوته','يحترق السلك'],0,'انعكاس اتجاه التيار يعكس أقطاب المغناطيس الكهربائي.'],
+ ['يفقد المغناطيس مغناطيسيته عند:',['وضعه في درج','طرقه بقوة أو تسخينه','دلكه باتجاه واحد','تقريبه من مسمار'],1,'الطرق والتسخين يعيدان المغانط الصغيرة إلى العشوائية.']];
+ const box=$('#qz');let ans=0,score=0;
+ function build(){box.innerHTML='';ans=0;score=0;setMsg('#qzMsg','أجب عن الأسئلة لتظهر نتيجتك.');
+  Q.forEach(([q,o,c,ex],qi)=>{const d=document.createElement('div');d.className='q';
+   d.innerHTML=`<b>${qi+1}. ${q}</b><div class="opts"></div><div class="ex"></div>`;const os=d.querySelector('.opts');
+   o.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;ans++;
+     if(i===c)score++;else b.classList.add('wrong');os.children[c].classList.add('right');d.querySelector('.ex').textContent=(i===c?'✔ ':'✘ ')+ex;
+     if(ans===Q.length)setMsg('#qzMsg',`نتيجتك: <b>${score} من ${Q.length}</b> ${score===Q.length?'🌟 ممتاز!':score>=6?'👏 أحسنت!':'— راجع التجارب وحاول مرة أخرى.'}`,score>=6?'ok':'warn')};os.appendChild(b)});
+   box.appendChild(d)})}
+ $('#qzReset').onclick=build;build()})();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="circuits" data-lesson="الدرس الرابع: التمغنط"></script>
+</body>
+</html>

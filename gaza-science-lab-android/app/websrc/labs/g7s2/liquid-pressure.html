@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e9f9a">
+<title>تجارب الضغط في السوائل</title>
+<style>
+:root{
+  --t1:#0e9f9a; --t2:#14c2bb; --t3:#5fe0d8; --tl:#e4f8f7; --td:#0b5e5b; --tdd:#073f3d;
+  --water:#3fc6e8; --water2:#1e9cc7; --warn:#f59e0b; --bad:#e11d48; --ok:#10b981;
+  --card:#ffffff; --txt:#123634;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Arial",sans-serif;background:linear-gradient(180deg,#d6f5f3 0%,#eefcfb 40%,#f7fefe 100%);color:var(--txt);min-height:100vh}
+header{background:linear-gradient(135deg,var(--td),var(--t1) 60%,var(--t2));color:#fff;padding:18px 14px 52px;text-align:center;position:relative;overflow:hidden}
+header h1{margin:4px 0 4px;font-size:1.6rem}
+header p{margin:0;opacity:.9;font-size:.92rem}
+header .badge{display:inline-block;background:rgba(255,255,255,.18);padding:3px 12px;border-radius:20px;font-size:.8rem}
+header svg.wave{position:absolute;bottom:-1px;left:0;width:100%;height:40px}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px 8px;background:rgba(238,252,251,.95);backdrop-filter:blur(6px);border-bottom:1px solid #bfeeea;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:0;background:#fff;color:var(--td);padding:9px 13px;border-radius:22px;font:inherit;font-size:.88rem;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
+nav button.on{background:var(--t1);color:#fff}
+main{max-width:760px;margin:0 auto;padding:12px}
+section{display:none;animation:fade .35s}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 14px rgba(14,159,154,.12);border:1px solid #d3f1ee}
+.card h2{margin:0 0 8px;color:var(--td);font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.card h3{margin:10px 0 6px;color:var(--t1);font-size:1rem}
+.tag{background:var(--t1);color:#fff;font-size:.75rem;padding:2px 10px;border-radius:12px}
+.small{font-size:.85rem;color:#3c6461}
+ol,ul{padding-inline-start:20px;margin:6px 0}
+li{margin:3px 0;line-height:1.6}
+.stage{background:linear-gradient(180deg,#f2fdfc,#e1f6f5);border-radius:14px;border:1px solid #c6eeea;overflow:hidden}
+.stage svg,.stage canvas{display:block;width:100%;height:auto}
+.ctrl{margin:10px 0}
+.ctrl label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700;color:var(--td);margin-bottom:4px}
+.ctrl label b{color:var(--t1);direction:rtl}
+input[type=range]{width:100%;accent-color:var(--t1);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{border:0;background:var(--t1);color:#fff;font:inherit;font-weight:700;padding:10px 14px;border-radius:12px;cursor:pointer;box-shadow:0 2px 0 var(--td);font-size:.9rem}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.alt{background:#fff;color:var(--td);border:2px solid var(--t1);box-shadow:none}
+.btn.warn{background:var(--warn);box-shadow:0 2px 0 #b45309}
+.btn:disabled{opacity:.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--tl);border-radius:12px;padding:8px;text-align:center}
+.stat span{display:block;font-size:.75rem;color:#3c6461}
+.stat b{font-size:1.05rem;color:var(--tdd)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px}
+th,td{border:1px solid #bfe9e5;padding:6px 4px;text-align:center}
+th{background:var(--t1);color:#fff}
+td:first-child{background:var(--tl);font-weight:700;color:var(--td)}
+.formula{background:linear-gradient(135deg,var(--td),var(--t1));color:#fff;border-radius:14px;padding:10px 12px;text-align:center;font-size:1.05rem;font-weight:700;margin:8px 0;line-height:1.8}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.note{background:#fff8e6;border-right:4px solid var(--warn);padding:8px 10px;border-radius:10px;font-size:.9rem;margin:8px 0;line-height:1.7}
+.concl{background:var(--tl);border-right:4px solid var(--t1);padding:8px 10px;border-radius:10px;font-size:.92rem;margin:8px 0;line-height:1.7}
+.q{background:#f7fefe;border:1px solid #cdeeea;border-radius:12px;padding:10px;margin:8px 0}
+.q p{margin:0 0 6px;font-weight:700;line-height:1.7}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts button{font:inherit;border:2px solid #bfe9e5;background:#fff;border-radius:10px;padding:8px;cursor:pointer;font-size:.88rem;color:var(--txt)}
+.opts button.right{background:#d1fae5;border-color:var(--ok)}
+.opts button.wrong{background:#ffe4e6;border-color:var(--bad)}
+.fb{font-size:.85rem;margin-top:6px;line-height:1.6;display:none}
+details{background:var(--tl);border-radius:10px;padding:6px 10px;margin:6px 0}
+summary{cursor:pointer;font-weight:700;color:var(--td)}
+.log{background:#0b3d3b;color:#c9fff9;border-radius:12px;padding:8px 10px;font-size:.85rem;min-height:42px;line-height:1.7}
+.seg{display:flex;background:var(--tl);border-radius:12px;padding:3px;gap:3px;margin:6px 0;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:transparent;font:inherit;font-weight:700;padding:7px 4px;border-radius:9px;color:var(--td);cursor:pointer;font-size:.82rem;min-width:30%}
+.seg button.on{background:var(--t1);color:#fff}
+.score{text-align:center;font-weight:800;font-size:1.1rem;color:var(--td)}
+footer{text-align:center;font-size:.78rem;color:#4b7c78;padding:16px 10px 30px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.home-grid button{border:0;background:linear-gradient(160deg,#fff,var(--tl));border-radius:16px;padding:14px 8px;font:inherit;font-weight:700;color:var(--td);box-shadow:0 2px 8px rgba(14,159,154,.15);cursor:pointer;font-size:.9rem;line-height:1.5}
+.home-grid button .ic{font-size:1.8rem;display:block}
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:.8rem}
+.states div{background:var(--tl);border-radius:12px;padding:6px}
+.states svg{width:100%;height:70px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <span class="badge">العلوم العامة · الدرس الثالث</span>
+  <h1>💧 الضغط في السوائل</h1>
+  <p>مختبر تفاعلي لتجارب الدرس كما وردت في الرزمة التعليمية</p>
+  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0,20 C200,45 400,0 600,20 C800,40 1000,5 1200,20 L1200,40 L0,40Z" fill="#eefcfb"/></svg>
+</header>
+
+<nav id="nav">
+  <button data-s="home" class="on">🏠 البداية</button>
+  <button data-s="a1">🥛 نشاط ١: ضغط الماء</button>
+  <button data-s="depth">🌊 العمق والسد</button>
+  <button data-s="a2">🧴 نشاط ٢: هيا نلعب</button>
+  <button data-s="press">🚗 المكبس الهيدروليكي</button>
+  <button data-s="quiz">📝 أختبر نفسي</button>
+</nav>
+
+<main>
+<!-- ================= HOME ================= -->
+<section id="home" class="on">
+  <div class="card">
+    <h2>حالات المادة</h2>
+    <p style="line-height:1.8;margin:0 0 8px">تتكون المادة من دقائق صغيرة وتوجد في ثلاث حالات: <b>الصلبة</b> و<b>السائلة</b> و<b>الغازية</b>.</p>
+    <div class="states">
+      <div><svg viewBox="0 0 80 70" id="stS"></svg><b>صلبة</b><br>حركة اهتزازية موضعية، ثابتة الحجم والشكل؛ قوى التماسك كبيرة</div>
+      <div><svg viewBox="0 0 80 70" id="stL"></svg><b>سائلة</b><br>تحتفظ بحجمها وتأخذ شكل الإناء؛ قوى التماسك ضعيفة</div>
+      <div><svg viewBox="0 0 80 70" id="stG"></svg><b>غازية</b><br>قوى التماسك تكاد تكون معدومة؛ لا شكل ولا حجم ثابت</div>
+    </div>
+    <div class="concl">يُطلق على <b>السوائل والغازات</b> اسم <b>الموائع</b>.</div>
+  </div>
+  <div class="card">
+    <h2>اختر التجربة</h2>
+    <div class="home-grid">
+      <button data-go="a1"><span class="ic">🥛</span>نشاط (١)<br>ضغط الماء</button>
+      <button data-go="depth"><span class="ic">🌊</span>ضغط السائل والعمق<br>(مثال السد)</button>
+      <button data-go="a2"><span class="ic">🧴</span>نشاط (٢)<br>هيا نلعب – مبدأ باسكال</button>
+      <button data-go="press"><span class="ic">🚗</span>المكبس الهيدروليكي</button>
+      <button data-go="quiz" style="grid-column:span 2"><span class="ic">📝</span>أختبر نفسي</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVITY 1 ================= -->
+<section id="a1">
+  <div class="card">
+    <h2><span class="tag">نشاط (١)</span> ضغط الماء</h2>
+    <h3>المواد والأدوات</h3>
+    <p class="small" style="margin:0">وعاءان مختلفان منتظما القاعدة، وماء.</p>
+    <h3>خطوات العمل</h3>
+    <ol class="small">
+      <li>احسب مساحة قاعدة كل من الوعاءين.</li>
+      <li>ضع في الوعاء الأول حجماً معيناً من الماء.</li>
+      <li>ما مقدار كل من كتلة الماء ووزنه؟</li>
+      <li>جد مقدار ضغط الماء على قاعدته.</li>
+      <li>اسكب الماء من الوعاء الأول في الوعاء الثاني.</li>
+      <li>جد مقدار ضغط الماء على قاعدته.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="stage"><svg id="a1svg" viewBox="0 0 360 250"></svg></div>
+    <div class="ctrl"><label>مساحة قاعدة الوعاء الأول <b id="a1A1t"></b></label><input type="range" id="a1A1" min="20" max="60" step="5" value="30"></div>
+    <div class="ctrl"><label>مساحة قاعدة الوعاء الثاني <b id="a1A2t"></b></label><input type="range" id="a1A2" min="40" max="120" step="5" value="80"></div>
+    <div class="ctrl"><label>حجم الماء في الوعاء الأول <b id="a1Vt"></b></label><input type="range" id="a1V" min="200" max="1000" step="50" value="600"></div>
+    <div class="btns">
+      <button class="btn" id="a1pour">⬅️ اسكب الماء في الوعاء الثاني</button>
+      <button class="btn alt" id="a1reset">↺ إعادة</button>
+    </div>
+    <div class="log" id="a1log"></div>
+    <table>
+      <tr><th>الكمية</th><th>الوعاء الأول</th><th>الوعاء الثاني</th></tr>
+      <tr><td>مساحة القاعدة</td><td id="r_A1"></td><td id="r_A2"></td></tr>
+      <tr><td>حجم الماء</td><td id="r_V1"></td><td id="r_V2"></td></tr>
+      <tr><td>ارتفاع الماء</td><td id="r_h1"></td><td id="r_h2"></td></tr>
+      <tr><td>كتلة الماء</td><td id="r_m1"></td><td id="r_m2"></td></tr>
+      <tr><td>وزن الماء</td><td id="r_w1"></td><td id="r_w2"></td></tr>
+      <tr><td>الضغط على القاعدة</td><td id="r_p1"></td><td id="r_p2"></td></tr>
+    </table>
+    <p class="small">* كثافة الماء = ١٠٠٠ كغم/م³ (أي ١ غ/سم³)، وتسارع الجاذبية الأرضية (جـ) = ١٠ م/ث²</p>
+  </div>
+
+  <div class="card">
+    <h3>٧- أجب عن الأسئلة الآتية:</h3>
+    <details><summary>ما أثر سكب الماء من الوعاء الأول إلى الوعاء الثاني على حجم الماء وشكله؟ فسّر إجابتك.</summary>
+      <p class="small">يبقى <b>حجم الماء ثابتاً</b> لكن <b>شكله يتغير</b> فيأخذ شكل الإناء الذي يوضع فيه؛ لأن قوى التماسك بين دقائق السائل ضعيفة.</p></details>
+    <details><summary>قارن بين ضغط الماء على قاعدة كل من الوعاءين.</summary>
+      <p class="small">الوزن نفسه في الحالتين، لكن الوعاء ذو القاعدة <b>الأصغر</b> يكون ضغط الماء على قاعدته <b>أكبر</b> (والماء فيه أعلى ارتفاعاً)، والوعاء ذو القاعدة الأكبر يكون الضغط على قاعدته أقل.</p></details>
+  </div>
+
+  <div class="card">
+    <h2>📐 استنتاج قانون ضغط السائل</h2>
+    <p class="small" style="line-height:1.8">تؤثر الأرض في أي جسم قريب منها بقوة جذب تعرف بالوزن، حيث يؤثر وزن الماء بقوة على قاعدة الإناء الموضوع فيه مسبباً ضغطاً على قاعدته.</p>
+    <div class="formula">ضغط السائل = <span class="frac"><span>القوة (وزن السائل)</span><span>المساحة</span></span> = <span class="frac"><span>الكتلة × جـ</span><span>المساحة</span></span></div>
+    <p class="small">والكتلة = الحجم × الكثافة، والحجم = مساحة القاعدة × الارتفاع، فإن:</p>
+    <div class="formula">ضغط السائل = <span class="frac"><span>(الحجم × الكثافة) × جـ</span><span>المساحة</span></span><br>= الارتفاع × الكثافة × جـ<br>ض = ل × ث × جـ</div>
+    <div class="concl" id="a1check"></div>
+  </div>
+</section>
+
+<!-- ================= DEPTH / DAM ================= -->
+<section id="depth">
+  <div class="card">
+    <h2>🌊 ضغط السائل يعتمد على العمق</h2>
+    <div class="formula">الضغط = الارتفاع × الكثافة × تسارع الجاذبية الأرضية<br>ض = ل × ث × جـ</div>
+    <p class="small">اسحب المِجَسّ (الدائرة) داخل الماء خلف السد، أو غيّر عمق الماء، ولاحظ قيمة الضغط.</p>
+    <div class="stage"><svg id="damsvg" viewBox="0 0 360 260" style="touch-action:none"></svg></div>
+    <div class="ctrl"><label>عمق الماء خلف السد <b id="damHt"></b></label><input type="range" id="damH" min="5" max="30" step="1" value="20"></div>
+    <div class="grid2">
+      <div class="stat"><span>عمق النقطة (ل)</span><b id="dDepth"></b></div>
+      <div class="stat"><span>الضغط عند النقطة</span><b id="dP"></b></div>
+    </div>
+    <div class="log" id="dCalc" style="margin-top:8px"></div>
+    <div class="btns">
+      <button class="btn alt" id="dEx1">مثال: قاعدة السد</button>
+      <button class="btn alt" id="dEx2">مثال: عمق ٥ أمتار</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>مثال من الرزمة</h3>
+    <p class="small" style="line-height:1.8">إذا كان عمق الماء خلف سدٍّ ما ٢٠ متراً، فما ضغط الماء عند كل مما يلي:<br>١. قاعدة السد؟ ٢. نقطة فيه تقع على عمق ٥ أمتار من مستوى سطح الماء؟</p>
+    <details><summary>الحل</summary>
+      <p class="small" style="line-height:2">١- الضغط عند قاعدة السد = ٢٠ × ١٠٠٠ × ١٠ = <b>٢٠٠٠٠٠ باسكال</b><br>٢- على عمق ٥ أمتار: الضغط = ٥ × ١٠٠٠ × ١٠ = <b>٥٠٠٠٠ باسكال</b></p>
+    </details>
+    <div class="concl">لاحظ: يزداد ضغط السائل بزيادة العمق، ولذلك تُبنى قاعدة السد أعرض (أسمك) من قمته. والضغط عند نقطة داخل السائل يؤثر <b>في جميع الاتجاهات</b> (الأسهم حول المجس).</div>
+  </div>
+</section>
+
+<!-- ================= ACTIVITY 2 ================= -->
+<section id="a2">
+  <div class="card">
+    <h2><span class="tag">نشاط (٢)</span> هيا نلعب</h2>
+    <h3>المواد والأدوات</h3>
+    <p class="small" style="margin:0">قارورة بلاستيكية، ومسمار، ومصدر حراري، ولاصق، وملقط خشبي.</p>
+    <div class="note">⚠️ احتياطات السلامة: أمسك المسمار الساخن بالملقط الخشبي دائماً ولا تلمسه بيدك، وابتعد عن اللهب.</div>
+  </div>
+  <div class="card">
+    <div class="stage"><canvas id="btl" width="720" height="560"></canvas></div>
+    <div class="log" id="a2log"></div>
+    <div class="ctrl" id="sqWrap" style="display:none"><label>شدة ضغط اليدين على جانبي القارورة <b id="sqT"></b></label><input type="range" id="sq" min="1000" max="6000" step="250" value="4000"></div>
+    <div class="btns" id="a2btns"></div>
+    <div class="grid2" id="a2stats"></div>
+  </div>
+  <div class="card">
+    <h3>٩- أجب عن الأسئلة الآتية:</h3>
+    <details><summary>من أي الثقوب يندفع الماء بشكل أكبر في كل حالة؟</summary>
+      <p class="small">في المرحلة الأولى (القارورة مفتوحة): يندفع الماء بشكل أكبر من <b>الثقب السفلي</b> لأن عمقه أكبر فالضغط عنده أكبر.<br>عند الضغط على جانبي القارورة: يبقى الثقب السفلي الأقوى، لكن الاندفاع يزداد من <b>جميع الثقوب</b>.</p></details>
+    <details><summary>قارن بين اندفاع الماء في المرحلة الأولى والمرحلة الثانية.</summary>
+      <p class="small">في المرحلة الأولى يختلف الاندفاع باختلاف العمق فقط. في المرحلة الثانية (بعد الضغط باليدين) يزداد الضغط عند كل الثقوب <b>بالمقدار نفسه</b> فيزداد اندفاع الماء منها جميعاً.</p></details>
+    <details><summary>ما احتياطات السلامة الواجب مراعاتها أثناء تنفيذ النشاط؟</summary>
+      <p class="small">استخدام الملقط الخشبي لإمساك المسمار الساخن، والحذر من اللهب، وعدم لمس المسمار بعد تسخينه، وتنفيذ النشاط فوق حوض أو وعاء لتجنب انسكاب الماء.</p></details>
+  </div>
+  <div class="card">
+    <h2>📜 مبدأ باسكال</h2>
+    <p class="small" style="line-height:1.8">إذا تعرض سائل محصور إلى ضغط خارجي، فإن ضغط هذا السائل يزداد بمقدار الضغط الخارجي الواقع عليه، فيزداد بذلك ضغط السائل على جدران الوعاء الذي يحويه وعند أي نقطة داخله بنفس المقدار.</p>
+    <div class="formula">"إذا وقع ضغط خارجي على سائل محصور فإن هذا الضغط ينتقل إلى جميع أجزاء السائل وفي جميع الاتجاهات بالتساوي"</div>
+    <p class="small">ويمكن التعرف على هذا المبدأ من خلال الضغط على جانبي القارورة من الأعلى، حيث تكون الزيادة متساوية في اندفاع الماء من الثقوب.</p>
+  </div>
+</section>
+
+<!-- ================= HYDRAULIC PRESS ================= -->
+<section id="press">
+  <div class="card">
+    <h2>🚗 المكبس الهيدروليكي</h2>
+    <p class="small" style="line-height:1.8">من التطبيقات العملية على مبدأ باسكال المكبس الهيدروليكي، ونظام الكوابح في السيارات. يتكون المكبس من أسطوانة صغرى مساحة سطحها م₁ وأسطوانة كبرى مساحة سطحها م₂. إذا أثرت قوة ق₁ في الأسطوانة الصغرى نتج ضغط ض₁ ينتقل إلى جميع أجزاء السائل بالتساوي فينشئ ضغطاً على الأسطوانة الكبرى ض₂، بما أن:</p>
+    <div class="formula">ض₁ = ض₂ &nbsp;⟸&nbsp; <span class="frac"><span>ق₁</span><span>م₁</span></span> = <span class="frac"><span>ق₂</span><span>م₂</span></span> &nbsp;⟸&nbsp; <span class="frac"><span>ق₂</span><span>ق₁</span></span> = <span class="frac"><span>م₂</span><span>م₁</span></span></div>
+    <p class="small">وتسمى النسبة بين مساحة الأسطوانة الكبرى إلى مساحة الأسطوانة الصغرى <b>الفائدة الآلية</b> للمكبس الهيدروليكي.</p>
+  </div>
+  <div class="card">
+    <div class="seg" id="prSeg">
+      <button data-p="free" class="on">تجربة حرة</button>
+      <button data-p="ex">مثال الأب والابن</button>
+      <button data-p="chair">كرسي طبيب الأسنان</button>
+    </div>
+    <div class="stage"><svg id="prsvg" viewBox="0 0 360 260"></svg></div>
+    <div class="ctrl"><label>مساحة الأسطوانة الصغرى م₁ <b id="pA1t"></b></label><input type="range" id="pA1" min="0.005" max="0.1" step="0.0005" value="0.05"></div>
+    <div class="ctrl"><label>مساحة الأسطوانة الكبرى م₂ <b id="pA2t"></b></label><input type="range" id="pA2" min="0.1" max="0.5" step="0.002" value="0.2"></div>
+    <div class="ctrl"><label>وزن الحمل على الأسطوانة الكبرى <b id="pWt"></b></label><input type="range" id="pW" min="200" max="3000" step="50" value="1000"></div>
+    <div class="ctrl"><label>القوة المؤثرة في الأسطوانة الصغرى ق₁ <b id="pFt"></b></label><input type="range" id="pF" min="0" max="600" step="5" value="150"></div>
+    <div class="grid2">
+      <div class="stat"><span>الضغط المنتقل ض₁ = ض₂</span><b id="pP"></b></div>
+      <div class="stat"><span>القوة الناتجة ق₂</span><b id="pF2"></b></div>
+      <div class="stat"><span>الفائدة الآلية = م₂ ÷ م₁</span><b id="pMA"></b></div>
+      <div class="stat"><span>أقل قوة لازمة للرفع</span><b id="pNeed"></b></div>
+    </div>
+    <div class="log" id="plog" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="prExCard"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz">
+  <div class="card">
+    <h2>📝 أختبر نفسي</h2>
+    <p class="small">أسئلة الرزمة الخاصة بدرس الضغط في السوائل. اضغط على الإجابة الصحيحة.</p>
+    <div id="qbox"></div>
+    <div class="score" id="qscore"></div>
+  </div>
+  <div class="card">
+    <h3>السؤال الثالث</h3>
+    <p style="line-height:1.8;margin:0">يُعد كرسي طبيب الأسنان مثالاً على أنظمة الرفع الهيدروليكية. فإذا كان وزن الكرسي ١٦٠٠ نيوتن، ويرتكز على أسطوانة مساحتها ٠٫١٤٤ م²، فما مقدار القوة اللازمة لرفع الكرسي والتي يجب أن تؤثر في الأسطوانة التي مساحتها ٠٫٠٠٧٢ م²؟</p>
+    <div class="ctrl" style="display:flex;gap:6px;align-items:center"><input id="q3in" type="number" inputmode="decimal" placeholder="اكتب القوة بالنيوتن" style="flex:1;padding:10px;border-radius:10px;border:2px solid #bfe9e5;font:inherit"><button class="btn" id="q3btn">تحقق</button></div>
+    <div class="fb" id="q3fb"></div>
+    <details><summary>الحل</summary><p class="small" style="line-height:2">ق₁ ÷ م₁ = ق₂ ÷ م₂ ⟸ ق₁ = ١٦٠٠ × ٠٫٠٠٧٢ ÷ ٠٫١٤٤ = <b>٨٠ نيوتن</b><br>(الفائدة الآلية = ٠٫١٤٤ ÷ ٠٫٠٠٧٢ = ٢٠)</p></details>
+    <button class="btn alt" data-go="press" id="q3try">جرّبه في المكبس الهيدروليكي ←</button>
+  </div>
+</section>
+</main>
+<footer>تجارب تفاعلية مبنية على الرزمة التعليمية – درس الضغط في السوائل · جـ = ١٠ م/ث² · كثافة الماء = ١٠٠٠ كغم/م³</footer>
+
+<script>
+/* ---------- helpers ---------- */
+const AR='٠١٢٣٤٥٦٧٨٩';
+function ar(n,d){ if(d===undefined){d=Number.isInteger(n)?0:2}
+  let s=(+n).toFixed(d); if(d>0) s=s.replace(/\.?0+$/,'');
+  let [i,f]=s.split('.'); const neg=i.startsWith('-'); if(neg)i=i.slice(1);
+  return (neg?'-':'')+i.replace(/\d/g,c=>AR[c])+(f?'٫'+f.replace(/\d/g,c=>AR[c]):''); }
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e}
+const G=10, RHO=1000;
+
+/* ---------- navigation ---------- */
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.s===id); if(b.dataset.s===id)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+  window.scrollTo({top:0,behavior:'smooth'}); if(id==='a2') bottleStart(); else bottleStop();}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(b.dataset.go); if(b.id==='q3try') prPreset('chair');});
+
+/* ---------- states of matter mini animations ---------- */
+(function(){
+  const cfg={stS:{n:16,mode:'s'},stL:{n:14,mode:'l'},stG:{n:7,mode:'g'}};const parts={};
+  for(const id in cfg){const svg=$(id);el('rect',{x:4,y:4,width:72,height:62,rx:8,fill:'#fff',stroke:'#9fe3dd'},svg);
+    parts[id]=[];for(let i=0;i<cfg[id].n;i++){let x,y;
+      if(cfg[id].mode==='s'){x=20+(i%4)*13;y=18+Math.floor(i/4)*12}
+      else if(cfg[id].mode==='l'){x=14+(i%5)*12+(Math.floor(i/5)%2)*5;y=38+Math.floor(i/5)*9}
+      else {x=12+Math.random()*56;y=12+Math.random()*46}
+      const c=el('circle',{cx:x,cy:y,r:4.5,fill:'#14c2bb'},svg);
+      parts[id].push({c,x0:x,y0:y,x,y,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4})}}
+  let t=0;(function anim(){t+=.1;
+    parts.stS.forEach((p,i)=>{p.c.setAttribute('cx',p.x0+Math.sin(t*3+i)*1.2);p.c.setAttribute('cy',p.y0+Math.cos(t*2.6+i*2)*1.2)});
+    parts.stL.forEach((p,i)=>{p.x+=p.vx*.4;p.y+=p.vy*.25;if(p.x<12||p.x>68)p.vx*=-1;if(p.y<34||p.y>60)p.vy*=-1;p.c.setAttribute('cx',p.x);p.c.setAttribute('cy',p.y)});
+    parts.stG.forEach(p=>{p.x+=p.vx*1.6;p.y+=p.vy*1.6;if(p.x<10||p.x>70)p.vx*=-1;if(p.y<10||p.y>60)p.vy*=-1;p.c.setAttribute('cx',p.x);p.c.setAttribute('cy',p.y)});
+    requestAnimationFrame(anim)})();
+})();
+
+/* =========================================================
+   ACTIVITY 1 : two containers
+   ========================================================= */
+const a1={poured:0,anim:false};
+function a1draw(){
+  const A1=+$('a1A1').value, A2=+$('a1A2').value, V=+$('a1V').value; // cm2, cm3
+  $('a1A1t').textContent=ar(A1)+' سم²';$('a1A2t').textContent=ar(A2)+' سم²';$('a1Vt').textContent=ar(V)+' سم³';
+  const f=a1.poured; const V1=V*(1-f), V2=V*f;
+  const svg=$('a1svg'); svg.innerHTML='';
+  // table
+  el('rect',{x:0,y:222,width:360,height:28,fill:'#b98a5a'},svg);el('rect',{x:0,y:218,width:360,height:6,fill:'#d4a373'},svg);
+  const S=3.2; // px per cm
+  const H=60; // cm max visual height? container heights
+  function cont(cx,A,Vw,label,tilt){
+    const w=Math.sqrt(A)*S*2.2; const hcm=Vw/A; const ch=Math.max(170,0);
+    const g=el('g',{transform:tilt?`rotate(${tilt} ${cx+w/2} 60)`:''},svg);
+    const x=cx-w/2, top=218-ch;
+    const scale=ch/ (1000/20); // px per cm of height (max height when V=1000,A=20 => 50cm)
+    const wh=hcm*scale;
+    if(tilt){ // tilted pouring cup: water toward rim
+      el('rect',{x:x+3,y:218-wh,width:w-6,height:wh,fill:'url(#wg)'},g);
+    } else el('rect',{x:x+3,y:218-wh,width:w-6,height:wh,fill:'url(#wg)'},g);
+    if(wh>0) el('ellipse',{cx:cx,cy:218-wh,rx:(w-6)/2,ry:3,fill:'#8fe3f5',opacity:.8},g);
+    el('path',{d:`M${x},${top} L${x},218 L${x+w},218 L${x+w},${top}`,fill:'none',stroke:'#0b5e5b','stroke-width':3,'stroke-linejoin':'round'},g);
+    el('rect',{x:x+5,y:top+6,width:4,height:ch-14,fill:'#fff',opacity:.6,rx:2},g);
+    // height marker
+    if(wh>0 && !tilt){el('line',{x1:x+w+5,y1:218,x2:x+w+5,y2:218-wh,stroke:'#e11d48','stroke-width':1.5,'marker-end':'url(#ar)','marker-start':'url(#ar)'},svg);
+      el('text',{x:x+w+9,y:218-wh/2+4,'font-size':11,fill:'#e11d48','text-anchor':'start'},svg,'ل='+ar(hcm,1)+' سم');}
+    el('text',{x:cx,y:top-8,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#0b5e5b'},svg,label);
+    // base area highlight
+    el('rect',{x:x,y:216,width:w,height:4,fill:'#f59e0b'},svg);
+    return {x,w,top,wh,hcm};
+  }
+  const defs=el('defs',{},svg);
+  const lg=el('linearGradient',{id:'wg',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#7ad8f0'},lg);el('stop',{offset:1,'stop-color':'#1e9cc7'},lg);
+  const mk=el('marker',{id:'ar',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:5,markerHeight:5,orient:'auto-start-reverse'},defs);el('path',{d:'M0,0 L10,5 L0,10z',fill:'#e11d48'},mk);
+  const c1=cont(250,A1,V1,'الوعاء الأول', a1.anim? -55:0);
+  const c2=cont(95,A2,V2,'الوعاء الثاني',0);
+  if(a1.anim && f>0 && f<1){ // stream
+    el('path',{d:`M${c1.x-4},${70} Q ${c1.x-30},80 ${c2.x+c2.w/2+10},${218-c2.wh}`,fill:'none',stroke:'#3fc6e8','stroke-width':6,'stroke-linecap':'round',opacity:.85},svg);
+  }
+  // table values
+  const mkg=V/1000, W=mkg*G;
+  const rows=[[A1,V1,'1'],[A2,V2,'2']];
+  rows.forEach(([A,Vw,k])=>{const has=Vw>0.5;const m=Vw/1000,w=m*G,p=has?w/(A/1e4):0,h=Vw/A;
+    $('r_A'+k).textContent=ar(A)+' سم² = '+ar(A/1e4,4)+' م²';
+    $('r_V'+k).textContent=ar(Vw,0)+' سم³';$('r_h'+k).textContent=ar(h,1)+' سم';
+    $('r_m'+k).textContent=ar(m,3)+' كغم';$('r_w'+k).textContent=ar(w,2)+' نيوتن';
+    $('r_p'+k).textContent=has?ar(p,0)+' باسكال':'—';});
+  const p1=W/(A1/1e4),p2=W/(A2/1e4);
+  let msg;
+  if(f===0) msg=`الكتلة = الحجم × الكثافة = ${ar(V)} سم³ × ١ غ/سم³ = ${ar(mkg,3)} كغم<br>الوزن = الكتلة × جـ = ${ar(mkg,3)} × ١٠ = ${ar(W,2)} نيوتن<br>الضغط على قاعدة الوعاء الأول = ${ar(W,2)} ÷ ${ar(A1/1e4,4)} = <b>${ar(p1,0)} باسكال</b>`;
+  else if(f<1) msg='جارٍ سكب الماء… 💧';
+  else msg=`الوزن لم يتغير (${ar(W,2)} نيوتن) والحجم لم يتغير (${ar(V)} سم³) لكن الشكل تغيّر.<br>الضغط على قاعدة الوعاء الثاني = ${ar(W,2)} ÷ ${ar(A2/1e4,4)} = <b>${ar(p2,0)} باسكال</b><br>${A2>A1?'الضغط في الوعاء الثاني أقل لأن مساحة قاعدته أكبر.':A2<A1?'الضغط في الوعاء الثاني أكبر لأن مساحة قاعدته أصغر.':'المساحتان متساويتان فالضغط متساوٍ.'}`;
+  $('a1log').innerHTML=msg;
+  const A=f>=1?A2:A1, hm=(V/A)/100;
+  $('a1check').innerHTML=`تحقق باستخدام القانون للوعاء ${f>=1?'الثاني':'الأول'}: ض = ل × ث × جـ = ${ar(hm,4)} × ١٠٠٠ × ١٠ = <b>${ar(hm*RHO*G,0)} باسكال</b> ✔ (القيمة نفسها التي حسبناها من الوزن ÷ المساحة)`;
+}
+['a1A1','a1A2','a1V'].forEach(i=>$(i).oninput=()=>{a1.poured=0;a1.anim=false;$('a1pour').disabled=false;a1draw()});
+$('a1pour').onclick=()=>{ if(a1.poured>=1)return; $('a1pour').disabled=true;a1.anim=true;
+  const t0=performance.now();(function st(t){a1.poured=Math.min(1,(t-t0)/1800);a1draw();if(a1.poured<1)requestAnimationFrame(st);else{a1.anim=false;a1draw()}})(t0);};
+$('a1reset').onclick=()=>{a1.poured=0;a1.anim=false;$('a1pour').disabled=false;a1draw()};
+a1draw();
+
+/* =========================================================
+   DEPTH / DAM
+   ========================================================= */
+const dam={H:20,y:20,x:150};
+function damDraw(){
+  dam.H=+$('damH').value; dam.y=Math.min(dam.y,dam.H); $('damHt').textContent=ar(dam.H)+' م';
+  const svg=$('damsvg'); svg.innerHTML='';
+  const bottom=235, maxH=30, sc=200/maxH; // px per m
+  const surf=bottom-dam.H*sc;
+  const defs=el('defs',{},svg);
+  const lg=el('linearGradient',{id:'dw',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#8fe3f5'},lg);el('stop',{offset:1,'stop-color':'#0b6f9c'},lg);
+  const mk=el('marker',{id:'da',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:4,markerHeight:4,orient:'auto'},defs);el('path',{d:'M0,0 L10,5 L0,10z',fill:'#e11d48'},mk);
+  el('rect',{x:0,y:0,width:360,height:260,fill:'#e8fbfa'},svg);
+  // water
+  el('rect',{x:0,y:surf,width:255,height:bottom-surf,fill:'url(#dw)'},svg);
+  // dam (trapezoid: thicker at base)
+  el('path',{d:`M255,${bottom-200-8} L275,${bottom-208} L330,${bottom} L235,${bottom} Z`,fill:'#9ca3af',stroke:'#4b5563','stroke-width':2},svg);
+  el('path',{d:`M240,${bottom} L255,${bottom-208}`,stroke:'#6b7280','stroke-width':1},svg);
+  el('rect',{x:0,y:bottom,width:360,height:25,fill:'#a07850'},svg);
+  // pressure arrows on dam face
+  for(let d=2;d<=dam.H;d+=3){const y=surf+d*sc;const len=4+d*1.4;
+    el('line',{x1:252-len,y1:y,x2:250,y2:y,stroke:'#fde047','stroke-width':2,'marker-end':'url(#da)'},svg)}
+  // depth ruler
+  for(let d=0;d<=dam.H;d+=5){const y=surf+d*sc;el('line',{x1:0,y1:y,x2:10,y2:y,stroke:'#fff'},svg);el('text',{x:13,y:y+4,'font-size':10,fill:'#fff'},svg,ar(d)+' م')}
+  // probe
+  const py=surf+dam.y*sc, px=dam.x;
+  const p=dam.y*RHO*G; const L=6+Math.min(26,p/9000);
+  [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].forEach(([dx,dy])=>{
+    el('line',{x1:px+dx*(L+12),y1:py+dy*(L+12),x2:px+dx*12,y2:py+dy*12,stroke:'#e11d48','stroke-width':2.2,'marker-end':'url(#da)'},svg)});
+  el('line',{x1:px,y1:surf,x2:px,y2:py,stroke:'#fff','stroke-dasharray':'3 3'},svg);
+  el('circle',{cx:px,cy:py,r:10,fill:'#fff',stroke:'#0e9f9a','stroke-width':3},svg);
+  el('text',{x:px,y:py+4,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#0e9f9a'},svg,'ض');
+  el('text',{x:px+16,y:Math.max(surf+12,py-14),'font-size':12,'font-weight':700,fill:'#073f3d'},svg,'ل = '+ar(dam.y,1)+' م');
+  el('text',{x:120,y:Math.max(14,surf-6),'font-size':11,fill:'#0b5e5b','text-anchor':'middle'},svg,'سطح الماء');
+  $('dDepth').textContent=ar(dam.y,1)+' م';$('dP').textContent=ar(p,0)+' باسكال';
+  $('dCalc').innerHTML=`الضغط = الارتفاع × الكثافة × تسارع الجاذبية الأرضية<br>الضغط = ${ar(dam.y,1)} × ١٠٠٠ × ١٠ = <b>${ar(p,0)} باسكال</b>`;
+  dam.sc=sc;dam.surf=surf;
+}
+$('damH').oninput=damDraw;
+(function(){const svg=$('damsvg');let drag=false;
+  function pos(e){const r=svg.getBoundingClientRect();const t=e.touches?e.touches[0]:e;const x=(t.clientX-r.left)*360/r.width,y=(t.clientY-r.top)*260/r.height;
+    dam.x=Math.max(30,Math.min(225,x));dam.y=Math.max(0,Math.min(dam.H,(y-dam.surf)/dam.sc));dam.y=Math.round(dam.y*2)/2;damDraw()}
+  svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);pos(e)});
+  svg.addEventListener('pointermove',e=>{if(drag)pos(e)});
+  svg.addEventListener('pointerup',()=>drag=false);svg.addEventListener('pointercancel',()=>drag=false);})();
+$('dEx1').onclick=()=>{$('damH').value=20;dam.H=20;dam.y=20;damDraw()};
+$('dEx2').onclick=()=>{$('damH').value=20;dam.H=20;dam.y=5;damDraw()};
+damDraw();
+
+/* =========================================================
+   ACTIVITY 2 : bottle with three holes
+   ========================================================= */
+const B={cv:$('btl'),run:false,parts:[],level:0,holes:false,water:false,cap:false,tape:false,pAir:0,squeeze:0,step:0,drainSinceClose:0};
+B.ctx=B.cv.getContext('2d');
+// geometry in canvas px (720x560); 1 px = 1 mm
+const BX=430,BW=120,BTOP=120,BBOT=500,NECK=60;
+const HOLES=[250,340,430];
+const steps=[
+ {t:'١- أمسك المسمار بالملقط الخشبي، وسخّنه على اللهب، ثم اثقب به القارورة ثلاثة ثقوب عمودية متباعدة.',b:'🔥 اثقب القارورة',do(){B.holes=true}},
+ {t:'٢- املأ القارورة بالماء، واتركها مفتوحة.',b:'💧 املأ القارورة',do(){B.water=true;B.level=BTOP+20;B.cap=false;B.tape=false}},
+ {t:'٣- سجّل ملاحظاتك: لاحظ أن الماء يندفع من الثقب السفلي بشكل أكبر لأن عمقه أكبر.',b:'✔ سجّلت ملاحظاتي',obs:true,do(){}},
+ {t:'٤- افرغ القارورة من الماء.',b:'🫗 أفرغ القارورة',do(){B.water=false;B.level=BBOT;B.parts=[]}},
+ {t:'٥- أغلق الثقوب جيداً باللاصق.',b:'🩹 ضع اللاصق',do(){B.tape=true}},
+ {t:'٦- املأ القارورة بالماء، ثم أغلقها بالسدادة.',b:'💧 املأ وأغلق',do(){B.water=true;B.level=BTOP+20;B.cap=true;B.pAir=0;B.drainSinceClose=0}},
+ {t:'٧- أزل اللاصق، وسجّل ملاحظاتك: يخرج قليل من الماء ثم يكاد يتوقف لأن القارورة مغلقة ولا يدخلها الهواء.',b:'✂️ أزل اللاصق',do(){B.tape=false}},
+ {t:'٨- اضغط بيديك على جانبي القارورة من الأعلى، وسجّل ملاحظاتك.',b:'✋ اضغط على القارورة',hold:true,do(){}},
+];
+function stepUI(){
+  const s=steps[B.step]; const box=$('a2btns'); box.innerHTML='';
+  $('a2log').innerHTML=s?s.t:'✅ انتهت خطوات النشاط. أجب عن الأسئلة في الأسفل، أو أعد التجربة.';
+  $('sqWrap').style.display=(B.step>=7)?'block':'none';
+  if(s && !s.hold){const b=document.createElement('button');b.className='btn';b.textContent=s.b;b.onclick=()=>{s.do();B.step++;stepUI()};box.appendChild(b)}
+  if(B.step>=7){const h=document.createElement('button');h.className='btn warn';h.textContent=B.squeeze?'🖐️ أفلت القارورة':'✋ اضغط على جانبي القارورة';
+    h.onclick=()=>{if(B.squeeze){B.squeeze=0}else{B.squeeze=+$('sq').value;B.step=8;}stepUI();
+      if(B.squeeze)$('a2log').innerHTML='٨- لاحظ: ازداد اندفاع الماء من <b>جميع الثقوب</b>؛ لأن الضغط الخارجي انتقل إلى جميع أجزاء السائل وفي جميع الاتجاهات بالتساوي (مبدأ باسكال). اضغط «أفلت» لتلاحظ الفرق.'};
+    box.appendChild(h);
+    const r=document.createElement('button');r.className='btn alt';r.textContent='💧 أعد ملء القارورة';r.onclick=()=>{B.level=BTOP+20;B.pAir=0;B.drainSinceClose=0};box.appendChild(r);}
+  if(B.step>=2 && B.step<4){const r=document.createElement('button');r.className='btn alt';r.textContent='💧 أعد ملء القارورة';r.onclick=()=>{B.level=BTOP+20};box.appendChild(r)}
+  const rs=document.createElement('button');rs.className='btn alt';rs.textContent='↺ ابدأ من جديد';rs.onclick=bottleReset;box.appendChild(rs);
+}
+$('sq').oninput=()=>{if(B.squeeze)B.squeeze=+$('sq').value;$('sqT').textContent=ar(+$('sq').value)+' باسكال'};$('sqT').textContent=ar(4000)+' باسكال';
+function bottleReset(){Object.assign(B,{parts:[],level:BBOT,holes:false,water:false,cap:false,tape:false,pAir:0,squeeze:0,step:0,drainSinceClose:0});stepUI()}
+function holeState(){ // returns gauge pressure & speed per hole
+  return HOLES.map(y=>{const depth=Math.max(0,(y-B.level)/1000); // m
+    const pTop=B.cap?(B.pAir+B.squeeze):0;
+    const p= B.level<y ? depth*RHO*9.8+pTop : 0;
+    const open=B.holes&&!B.tape&&B.water&&B.level<y-2&&p>0;
+    return {y,depth,p,v:open?Math.sqrt(2*p/RHO):0,open}});
+}
+let lastT=0;
+function bottleLoop(t){ if(!B.run)return; const dt=Math.min(.033,(t-lastT)/1000||0);lastT=t;
+  const hs=holeState();
+  // drain
+  let q=0;hs.forEach(h=>{if(h.open)q+=h.v});
+  if(q>0){const dl=q*dt*3; B.level+=dl; if(B.cap&&!B.squeeze){B.drainSinceClose+=dl;B.pAir=-B.drainSinceClose*60}
+    if(B.level>BBOT)B.level=BBOT;}
+  // emit particles
+  hs.forEach(h=>{if(h.open&&h.v>0.05){for(let k=0;k<3;k++)B.parts.push({x:BX-2,y:h.y+(Math.random()-.5)*3,vx:-h.v*1000*0.35,vy:(Math.random()-.5)*20,life:0})}});
+  B.parts.forEach(p=>{p.vy+=9800*0.35*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life+=dt});
+  B.parts=B.parts.filter(p=>p.life<0.45&&p.y<545&&p.x>-10);
+  drawBottle(hs);
+  requestAnimationFrame(bottleLoop);
+}
+function drawBottle(hs){
+  const c=B.ctx;c.clearRect(0,0,720,560);
+  // ground & basin
+  c.fillStyle='#cfeeea';c.fillRect(0,520,720,40);
+  c.fillStyle='#b5e2dd';c.fillRect(30,505,330,15);
+  // bottle body path
+  const squeezeOn=B.squeeze>0&&B.cap;
+  const sq=squeezeOn?8:0;
+  c.save();
+  const body=new Path2D();
+  body.moveTo(BX+BW/2-22,BTOP-NECK);body.lineTo(BX+BW/2-22,BTOP-20);
+  body.quadraticCurveTo(BX+sq,BTOP-5,BX+sq,BTOP+50);body.lineTo(BX,BBOT-14);body.quadraticCurveTo(BX,BBOT,BX+14,BBOT);
+  body.lineTo(BX+BW-14,BBOT);body.quadraticCurveTo(BX+BW,BBOT,BX+BW,BBOT-14);body.lineTo(BX+BW-sq,BTOP+50);
+  body.quadraticCurveTo(BX+BW-sq,BTOP-5,BX+BW/2+22,BTOP-20);body.lineTo(BX+BW/2+22,BTOP-NECK);body.closePath();
+  c.fillStyle='rgba(255,255,255,.55)';c.fill(body);
+  if(B.water&&B.level<BBOT){c.save();c.clip(body);const gr=c.createLinearGradient(0,B.level,0,BBOT);gr.addColorStop(0,'#8fe3f5');gr.addColorStop(1,'#1e9cc7');c.fillStyle=gr;c.fillRect(BX-20,B.level,BW+40,BBOT-B.level+5);c.restore()}
+  c.lineWidth=4;c.strokeStyle='#0b5e5b';c.stroke(body);
+  c.fillStyle='rgba(255,255,255,.6)';c.fillRect(BX+BW-22,BTOP+60,7,BBOT-BTOP-90);
+  c.restore();
+  // cap
+  if(B.cap){c.fillStyle='#e11d48';c.fillRect(BX+BW/2-26,BTOP-NECK-22,52,24);c.fillStyle='#be123c';for(let i=0;i<6;i++)c.fillRect(BX+BW/2-24+i*9,BTOP-NECK-22,3,24)}
+  // holes, tape, labels
+  HOLES.forEach((y,i)=>{if(B.holes){c.fillStyle='#073f3d';c.beginPath();c.arc(BX+2,y,5,0,7);c.fill()}
+    if(B.tape){c.fillStyle='rgba(250,204,21,.9)';c.fillRect(BX-10,y-11,26,22)}
+    c.fillStyle='#0b5e5b';c.font='bold 20px Tahoma';c.textAlign='left';c.fillText(['١','٢','٣'][i],BX+BW+12,y+7);});
+  // particles
+  c.fillStyle='#29b6e6';B.parts.forEach(p=>{c.globalAlpha=Math.max(0,1-p.life/0.45);c.beginPath();c.arc(p.x,p.y,4,0,7);c.fill()});c.globalAlpha=1;
+  // hands
+  if(squeezeOn){c.font='54px serif';c.textAlign='center';c.fillText('🫲',BX-34,BTOP+40);c.fillText('🫱',BX+BW+34,BTOP+40);
+    c.strokeStyle='#f59e0b';c.lineWidth=4;[[BX-8,1],[BX+BW+8,-1]].forEach(([x,d])=>{c.beginPath();c.moveTo(x-d*24,BTOP+70);c.lineTo(x,BTOP+70);c.stroke();c.beginPath();c.moveTo(x,BTOP+70);c.lineTo(x-d*10,BTOP+62);c.lineTo(x-d*10,BTOP+78);c.closePath();c.fillStyle='#f59e0b';c.fill()})}
+  // nail illustration before holes
+  if(!B.holes){c.font='bold 22px Tahoma';c.fillStyle='#0b5e5b';c.textAlign='center';c.fillText('قارورة بلاستيكية فارغة',BX+BW/2,BBOT+48)}
+  // stats
+  const st=$('a2stats');st.innerHTML=hs.map((h,i)=>`<div class="stat"><span>الثقب ${['١ (العلوي)','٢ (الأوسط)','٣ (السفلي)'][i]}</span><b>${h.open?('سرعة '+ar(h.v,2)+' م/ث'):'لا يخرج ماء'}</b><span>ضغط الماء: ${ar(Math.max(0,h.p),0)} باسكال</span></div>`).join('')+
+   `<div class="stat"><span>حالة القارورة</span><b>${B.cap?'مغلقة بالسدادة':'مفتوحة'}</b><span>${B.squeeze&&B.cap?'زيادة الضغط عند كل ثقب: +'+ar(B.squeeze)+' باسكال':' '}</span></div>`;
+}
+function bottleStart(){if(!B.run){B.run=true;lastT=performance.now();requestAnimationFrame(bottleLoop)}}
+function bottleStop(){B.run=false}
+bottleReset();
+
+/* =========================================================
+   HYDRAULIC PRESS
+   ========================================================= */
+const PR={lift:0,mode:'free'};
+function prDraw(){
+  const A1=+$('pA1').value,A2=+$('pA2').value,W=+$('pW').value,F1=+$('pF').value;
+  $('pA1t').textContent=ar(A1,4)+' م²';$('pA2t').textContent=ar(A2,3)+' م²';$('pWt').textContent=ar(W)+' نيوتن';$('pFt').textContent=ar(F1)+' نيوتن';
+  const P=F1/A1,F2=P*A2,MA=A2/A1,need=W*A1/A2;
+  $('pP').textContent=ar(P,0)+' باسكال';$('pF2').textContent=ar(F2,1)+' نيوتن';$('pMA').textContent=ar(MA,2);$('pNeed').textContent=ar(need,1)+' نيوتن';
+  const ok=F2>=W-1e-6;
+  const target=ok?1:0; PR.target=target;
+  $('plog').innerHTML=`ض₁ = ق₁ ÷ م₁ = ${ar(F1)} ÷ ${ar(A1,4)} = ${ar(P,0)} باسكال<br>ق₂ = ض₂ × م₂ = ${ar(P,0)} × ${ar(A2,3)} = ${ar(F2,1)} نيوتن<br>`+
+    (ok?`<b style="color:#6ee7b7">✔ القوة الناتجة (${ar(F2,1)} نيوتن) ≥ وزن الحمل (${ar(W)} نيوتن) فيرتفع الحمل.</b>`:`<b style="color:#fcd34d">✘ القوة الناتجة أقل من وزن الحمل؛ زد ق₁ إلى ${ar(need,1)} نيوتن على الأقل.</b>`);
+  render();
+  function render(){
+    const svg=$('prsvg');svg.innerHTML='';
+    const w1=14+Math.sqrt(A1)*110, w2=40+Math.sqrt(A2)*150;
+    const x1=40,x2=170, base=225, lvl=150;
+    const d2=PR.lift*28, d1=Math.min(70,d2*A2/A1);
+    const defs=el('defs',{},svg);const lg=el('linearGradient',{id:'oil',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#7ad8f0'},lg);el('stop',{offset:1,'stop-color':'#1e9cc7'},lg);
+    const mk=el('marker',{id:'pa',viewBox:'0 0 10 10',refX:5,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},defs);el('path',{d:'M0,0 L10,5 L0,10z',fill:'#e11d48'},mk);
+    // liquid
+    el('rect',{x:x1,y:lvl-30+d1,width:w1,height:base-(lvl-30+d1),fill:'url(#oil)'},svg);
+    el('rect',{x:x1,y:base-35,width:x2-x1+w2,height:35,fill:'url(#oil)'},svg);
+    el('rect',{x:x2,y:lvl-d2,width:w2,height:base-lvl+d2,fill:'url(#oil)'},svg);
+    // walls
+    el('path',{d:`M${x1},${lvl-80} L${x1},${base} L${x2+w2},${base} L${x2+w2},${lvl-80}`,fill:'none',stroke:'#0b5e5b','stroke-width':4},svg);
+    el('path',{d:`M${x1+w1},${lvl-80} L${x1+w1},${base-35} L${x2},${base-35} L${x2},${lvl-80}`,fill:'none',stroke:'#0b5e5b','stroke-width':4},svg);
+    // pistons
+    el('rect',{x:x1+2,y:lvl-38+d1,width:w1-4,height:8,fill:'#475569'},svg);
+    el('rect',{x:x1+w1/2-3,y:lvl-70+d1,width:6,height:32,fill:'#475569'},svg);
+    el('rect',{x:x2+2,y:lvl-8-d2,width:w2-4,height:8,fill:'#475569'},svg);
+    el('rect',{x:x2+4,y:lvl-16-d2,width:w2-8,height:8,fill:'#94a3b8'},svg);
+    // load: car
+    const cx=x2+w2/2, cy=lvl-16-d2;
+    if(PR.mode==='free'){
+      el('rect',{x:cx-42,y:cy-22,width:84,height:16,rx:6,fill:'#e11d48'},svg);el('path',{d:`M${cx-24},${cy-22} L${cx-14},${cy-36} L${cx+18},${cy-36} L${cx+28},${cy-22}Z`,fill:'#be123c'},svg);
+      el('rect',{x:cx-12,y:cy-33,width:12,height:9,fill:'#bae6fd'},svg);el('rect',{x:cx+3,y:cy-33,width:13,height:9,fill:'#bae6fd'},svg);
+      [cx-24,cx+24].forEach(x=>{el('circle',{cx:x,cy:cy-5,r:7,fill:'#111'},svg);el('circle',{cx:x,cy:cy-5,r:3,fill:'#ddd'},svg)});
+    } else {
+      el('text',{x:cx,y:cy-4,'text-anchor':'middle','font-size':48},svg,PR.mode==='ex'?'🧍‍♂️':'💺');
+    }
+    el('text',{x:cx,y:cy-50,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#073f3d'},svg,'الحمل '+ar(W)+' نيوتن');
+    if(PR.mode==='ex'){el('text',{x:x1+w1/2,y:lvl-72+d1,'text-anchor':'middle','font-size':30},svg,'🧒')}
+    // force arrows
+    el('line',{x1:x1+w1/2,y1:lvl-120+d1,x2:x1+w1/2,y2:lvl-(PR.mode==='ex'?105:74)+d1,stroke:'#e11d48','stroke-width':3,'marker-end':'url(#pa)'},svg);
+    el('text',{x:x1+w1/2+8,y:lvl-110+d1,'font-size':12,'font-weight':700,fill:'#e11d48'},svg,'ق₁');
+    el('line',{x1:x2+w2+12,y1:lvl+30-d2,x2:x2+w2+12,y2:lvl-20-d2,stroke:'#e11d48','stroke-width':3,'marker-end':'url(#pa)'},svg);
+    el('text',{x:x2+w2+16,y:lvl+20-d2,'font-size':12,'font-weight':700,fill:'#e11d48'},svg,'ق₂');
+    el('text',{x:x1+w1/2,y:base+16,'text-anchor':'middle','font-size':11,fill:'#0b5e5b'},svg,'م₁');
+    el('text',{x:x2+w2/2,y:base+16,'text-anchor':'middle','font-size':11,fill:'#0b5e5b'},svg,'م₂');
+    // pressure dots arrows inside fluid
+    for(let i=0;i<5;i++){const x=x1+20+i*((x2+w2-x1-40)/4);el('text',{x,y:base-12,'text-anchor':'middle','font-size':11,fill:'#fff'},svg,'⟷')}
+  }
+  PR.render=render;
+}
+(function prAnim(){ if(PR.target!==undefined){const d=PR.target-PR.lift; if(Math.abs(d)>0.002){PR.lift+=d*0.06;PR.render&&PR.render()}} requestAnimationFrame(prAnim)})();
+['pA1','pA2','pW','pF'].forEach(i=>$(i).oninput=prDraw);
+function prPreset(m){PR.mode=m;document.querySelectorAll('#prSeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===m));
+  const card=$('prExCard');
+  if(m==='ex'){$('pA1').value=0.05;$('pA2').value=0.2;$('pW').value=1000;$('pF').value=100;
+    card.innerHTML=`<h3>مثال من الرزمة</h3><p class="small" style="line-height:1.8">وقف رجل كتلته ١٠٠ كغم على الأسطوانة الكبرى لمكبس هيدروليكي مساحتها (٠٫٢) م²، فإذا وقف ابنه على الأسطوانة الصغرى التي مساحتها ٠٫٠٥ م² فجد: الفائدة الآلية، ووزن الابن اللازم لرفع والده.</p>
+    <p class="small">👈 حرّك منزلق القوة ق₁ (وزن الابن) حتى يرتفع الأب.</p>
+    <details><summary>الحل</summary><p class="small" style="line-height:2">١- الفائدة الآلية = م₂ ÷ م₁ = ٠٫٢ ÷ ٠٫٠٥ = <b>٤</b><br>الوزن = الكتلة × تسارع الجاذبية ⟸ وزن الأب = ١٠٠ × ١٠ = ١٠٠٠ نيوتن<br>وزن الابن ÷ مساحة الأسطوانة الصغرى = وزن الأب ÷ مساحة الأسطوانة الكبرى<br>وزن الابن ÷ ٠٫٠٥ = ١٠٠٠ ÷ ٠٫٢ ⟸ <b>وزن الابن = ٢٥٠ نيوتن</b></p></details>`;}
+  else if(m==='chair'){$('pA1').value=0.0072;$('pA2').value=0.144;$('pW').value=1600;$('pF').value=40;
+    card.innerHTML=`<h3>السؤال الثالث – كرسي طبيب الأسنان</h3><p class="small" style="line-height:1.8">وزن الكرسي ١٦٠٠ نيوتن، ويرتكز على أسطوانة مساحتها ٠٫١٤٤ م². ما مقدار القوة اللازمة لرفعه والتي تؤثر في الأسطوانة التي مساحتها ٠٫٠٠٧٢ م²؟</p><p class="small">👈 حرّك منزلق ق₁ حتى يرتفع الكرسي، ثم تحقق من إجابتك.</p>`;}
+  else {card.innerHTML=`<h3>جرّب بنفسك</h3><ul class="small"><li>ثبّت المساحتين وغيّر ق₁: كيف تتغير ق₂؟</li><li>كبّر مساحة الأسطوانة الكبرى: ماذا يحدث للفائدة الآلية وللقوة اللازمة للرفع؟</li><li>لاحظ أن الضغط ض₁ يساوي ض₂ دائماً (مبدأ باسكال).</li></ul>`}
+  PR.lift=0;prDraw();}
+document.querySelectorAll('#prSeg button').forEach(b=>b.onclick=()=>prPreset(b.dataset.p));
+prPreset('free');
+
+/* =========================================================
+   QUIZ
+   ========================================================= */
+const QS=[
+ {q:'إذا كان الضغط الناشئ على سطح الأرض عند وقوفك على قدميك الاثنتين يساوي ٥٫٤ × ١٠⁴ باسكال، كم يصبح الضغط إذا وقفت على قدم واحدة؟',o:['٥٫٤ × ١٠⁴ باسكال','٢٫٧ × ١٠⁴ باسكال','١٠٫٨ × ١٠⁴ باسكال','٢١٫٦ × ١٠⁴ باسكال'],a:2,e:'الوزن (القوة) ثابت والمساحة تقل إلى النصف، فيتضاعف الضغط: ٥٫٤ × ٢ = ١٠٫٨ × ١٠⁴ باسكال.'},
+ {q:'إذا كان ضغط الماء على عمق ل يساوي ٤٠٠٠٠٠ باسكال، فما مقدار ل؟',o:['١٠ م','٢٠ م','٤٠ م','٨٠ م'],a:2,e:'ض = ل × ث × جـ ⟸ ٤٠٠٠٠٠ = ل × ١٠٠٠ × ١٠ ⟸ ل = ٤٠ م.'},
+ {q:'في أي اتجاه يؤثر الضغط عند نقطة داخل سائل؟',o:['إلى الأسفل فقط','إلى الأعلى فقط','إلى جوانب الإناء فقط','في جميع الاتجاهات'],a:3,e:'الضغط عند نقطة داخل السائل يؤثر في جميع الاتجاهات.'},
+ {q:'كأس مملوءة بسائل فيها النقاط (١، ٢، ٣، ٤) من الأعلى إلى الأسفل، عند أي نقطة يكون الضغط أقل ما يمكن؟',o:['١','٢','٣','٤'],a:0,e:'النقطة ١ هي الأقل عمقاً، والضغط يقل بنقصان العمق (ض = ل × ث × جـ).',cup:true},
+];
+let qs={done:0,right:0};
+function quiz(){const box=$('qbox');box.innerHTML='';
+  QS.forEach((Q,i)=>{const d=document.createElement('div');d.className='q';
+    d.innerHTML=`<p>${ar(i+1)}- ${Q.q}</p>`+(Q.cup?`<svg viewBox="0 0 120 120" style="width:110px;display:block;margin:0 auto 6px"><rect x="25" y="10" width="70" height="100" rx="6" fill="#7ad8f0" stroke="#0b5e5b" stroke-width="3"/><rect x="25" y="18" width="70" height="2" fill="#fff" opacity=".7"/>${[1,2,3,4].map(n=>`<circle cx="55" cy="${10+n*20}" r="3" fill="#073f3d"/><text x="65" y="${14+n*20}" font-size="12" fill="#073f3d">${AR[n]}</text>`).join('')}</svg>`:'');
+    const o=document.createElement('div');o.className='opts';const fb=document.createElement('div');fb.className='fb';
+    Q.o.forEach((t,j)=>{const b=document.createElement('button');b.textContent=['أ','ب','ج','د'][j]+'- '+t;
+      b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;qs.done++;
+        o.children[Q.a].classList.add('right');if(j!==Q.a)b.classList.add('wrong');else qs.right++;
+        fb.style.display='block';fb.innerHTML=(j===Q.a?'✅ إجابة صحيحة. ':'❌ الإجابة الصحيحة: '+['أ','ب','ج','د'][Q.a]+'. ')+Q.e;score()};o.appendChild(b)});
+    d.appendChild(o);d.appendChild(fb);box.appendChild(d)});
+  const r=document.createElement('button');r.className='btn alt';r.textContent='↺ أعد الاختبار';r.onclick=()=>{qs={done:0,right:0};quiz()};box.appendChild(r);score();}
+function score(){$('qscore').textContent=qs.done?`نتيجتك: ${ar(qs.right)} من ${ar(QS.length)}`+(qs.done===QS.length&&qs.right===QS.length?' 🌟 ممتاز!':''):''}
+quiz();
+$('q3btn').onclick=()=>{const v=parseFloat(($('q3in').value||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace('٫','.'));const fb=$('q3fb');fb.style.display='block';
+  fb.innerHTML=Math.abs(v-80)<0.5?'✅ صحيح! ق₁ = ٨٠ نيوتن':'❌ حاول مرة أخرى: استخدم ق₁ ÷ م₁ = ق₂ ÷ م₂'};
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="density" data-lesson="الدرس الثالث: الضغط في السوائل" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

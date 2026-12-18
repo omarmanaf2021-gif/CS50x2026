@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المختبر التفاعلي غزة — تجارب علوم تفاعلية من الصف الرابع حتى الحادي عشر</title>
+<meta name="description" content="المختبر التفاعلي غزة: منصة تجارب علوم تفاعلية لطلبة المدارس من الصف الرابع حتى الحادي عشر وفق الرزمة التعليمية.">
+<meta name="theme-color" content="#071226">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<link href="assets/fonts/fonts.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<canvas id="bgfx"></canvas>
+
+<!-- ================= شاشة الترحيب ================= -->
+<div id="welcome" role="dialog" aria-label="شاشة الترحيب">
+  <div class="w-stars" aria-hidden="true"></div>
+  <button class="w-skip" data-enter="1">تخطَّ ✕</button>
+  <div class="w-scene" aria-hidden="true">
+    <svg viewBox="0 0 260 260">
+      <defs>
+        <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ee0b0"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+        <clipPath id="flaskClip"><path d="M108,70 L108,120 L70,196 Q64,210 80,210 L180,210 Q196,210 190,196 L152,120 L152,70 Z"/></clipPath>
+      </defs>
+      <ellipse class="orbit" cx="130" cy="130" rx="125" ry="46" transform="rotate(30 130 130)"/>
+      <ellipse class="orbit" cx="130" cy="130" rx="125" ry="46" transform="rotate(-30 130 130)"/>
+      <ellipse class="orbit" cx="130" cy="130" rx="125" ry="46" transform="rotate(90 130 130)"/>
+      <g class="e1"><circle cx="130" cy="130" r="0"/><g transform="rotate(30 130 130)"><circle cx="255" cy="130" r="8" fill="#ff6b8a"/></g></g>
+      <g class="e2"><g transform="rotate(-30 130 130)"><circle cx="5" cy="130" r="8" fill="#ffcf4a"/></g></g>
+      <g class="e3"><g transform="rotate(90 130 130)"><circle cx="255" cy="130" r="8" fill="#4fb3ff"/></g></g>
+      <!-- الدورق -->
+      <g clip-path="url(#flaskClip)">
+        <rect x="60" y="60" width="140" height="160" fill="#ffffff10"/>
+        <g class="liquid"><path d="M60,150 Q95,138 130,150 T200,150 L200,220 L60,220 Z" fill="url(#liq)"/></g>
+        <circle class="bub" cx="110" cy="195" r="5" fill="#fff" style="animation-delay:0s"/>
+        <circle class="bub" cx="135" cy="200" r="4" fill="#fff" style="animation-delay:.6s"/>
+        <circle class="bub" cx="155" cy="192" r="6" fill="#fff" style="animation-delay:1.2s"/>
+        <circle class="bub" cx="125" cy="185" r="3" fill="#fff" style="animation-delay:1.8s"/>
+      </g>
+      <path d="M108,70 L108,120 L70,196 Q64,210 80,210 L180,210 Q196,210 190,196 L152,120 L152,70" fill="none" stroke="#e6f0ff" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="100" y="58" width="60" height="14" rx="6" fill="#e6f0ff"/>
+    </svg>
+  </div>
+  <div class="w-hello">✦ أهلًا وسهلًا بك ✦</div>
+  <h1 class="w-title"><span class="grad">المختبر التفاعلي غزة</span></h1>
+  <p class="w-sub">مختبرك العلمي التفاعلي: ركّب الأجهزة بيدك، شغّل التجارب، وشاهد العلم يتحرّك أمامك — من الصف الرابع حتى الحادي عشر.</p>
+  <div class="w-feat"><span class="r">❤️ جسم الإنسان</span><span class="g">🌱 الكائنات الحية</span><span class="b">⚡ الكهرباء والحركة</span><span class="r">⚗️ المادة والتفاعلات</span><span class="g">🔥 الحرارة والضوء</span></div>
+  <div class="w-btns">
+    <button class="cta" data-enter="#grades-sec">🚀 ادخل المختبر</button>
+  </div>
+</div>
+
+<div class="page">
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="logo" src="assets/logo.svg" alt="" width="42" height="42"><span>المختبر التفاعلي غزة<small>تجارب تفاعلية وفق الرزمة التعليمية</small></span></a>
+    <nav>
+      <a class="hide-xs" href="#grades-sec">الصفوف</a>
+      <a class="hide-sm" href="#units-sec">الوحدات</a>
+      <a href="#grades-sec">التجارب المتوفرة</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= الواجهة ================= -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="pill"><i></i> متوفر الآن: الصفوف الخامس والسادس والسابع والتاسع</span>
+      <h1>تعلّم العلوم <span class="grad">بالتجربة</span><br>لا بالحفظ فقط</h1>
+      <p>مختبر علوم افتراضي آمن يعمل على الجوال والحاسوب: ركّب الدارات والأجهزة بنفسك، وشغّلها، وراقب النتائج، ثم اختبر فهمك — تجارب مُعدّة لتحاكي أنشطة الرزمة التعليمية «العلوم والحياة».</p>
+      <a class="cta" href="#grades-sec">اختر صفّك ↓</a>
+      <a class="cta ghost" href="grade-9-s1.html">🚀 جرّب الآن</a>
+
+      <div class="floaters" aria-hidden="true">
+        <span style="right:6%;top:20px;animation-delay:0s">🔬</span>
+        <span style="right:22%;top:50px;animation-delay:.8s">❤️</span>
+        <span style="right:40%;top:10px;animation-delay:1.6s">⚡</span>
+        <span style="right:58%;top:55px;animation-delay:.4s">🌿</span>
+        <span style="right:75%;top:15px;animation-delay:1.2s">🧲</span>
+        <span style="right:90%;top:60px;animation-delay:2s">💡</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat rv"><b data-count="8">0</b><span>صفوف دراسية</span></div>
+        <div class="stat rv"><b data-count="7">0</b><span>فصول متوفرة</span></div>
+        <div class="stat rv"><b data-count="19">0</b><span>وحدة متوفرة</span></div>
+        <div class="stat rv"><b data-count="75">0</b><span>تجربة تفاعلية</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= الصفوف ================= -->
+  <section class="block" id="grades-sec">
+    <div class="wrap">
+      <div class="sec-title rv"><h2>🎒 اختر صفّك الدراسي</h2><p>اختر صفّك ثم الفصل الدراسي — وللصفين العاشر والحادي عشر اختر المادة أولًا (أحياء / فيزياء / كيمياء)</p></div>
+      <div id="grades"></div>
+    </div>
+  </section>
+
+  <!-- ================= الوحدات ================= -->
+  <section class="block" id="units-sec">
+    <div class="wrap">
+      <div class="sec-title rv"><h2>🎨 لكل وحدة لونها</h2><p>حتى تعرف بنظرة واحدة إلى أي وحدة تنتمي التجربة</p></div>
+      <div class="legend">
+        <a class="lg body rv" href="grade-6-s2.html#body" style="text-decoration:none"><span class="big">❤️</span><h4>وحدة أجهزة جسم الإنسان</h4><p>جهاز الدوران، الدورة الدموية، الجهاز البولي وأمراضهما.</p></a>
+        <a class="lg plants rv" href="grade-6-s2.html#plants" style="text-decoration:none"><span class="big">🌱</span><h4>وحدة النبات</h4><p>البناء الضوئي والتنفس في النبات.</p></a>
+        <a class="lg circuits rv" href="grade-6-s2.html#circuits" style="text-decoration:none"><span class="big">⚡</span><h4>وحدة الكهرباء والدارات</h4><p>التيار الكهربائي، التوالي والتوازي، الكهرباء الآمنة، التمغنط.</p></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>🎓 <b>المختبر التفاعلي غزة</b> — نتعلّم رغم كل شيء 🇵🇸</div>
+    <div>إعداد وتصميم: <b>عمر الأسطل</b></div>
+    <button data-replay>↺ أعد عرض شاشة الترحيب</button>
+  </div>
+</footer>
+</div>
+
+<!-- نافذة اختيار الفصل -->
+<div class="modal" id="semModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <button class="close" aria-label="إغلاق">✕</button>
+    <button class="back" aria-label="رجوع">→ رجوع</button>
+    <div class="crumb"></div>
+    <h3>الصف</h3>
+    <p>اختر الفصل الدراسي</p>
+    <div class="sems"></div>
+  </div>
+</div>
+
+<script src="assets/ux.js"></script>
+<script src="assets/app.js"></script>
+<script>
+// عدّاد الأرقام
+(function(){
+  var els=document.querySelectorAll('[data-count]');
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run(e.target);io.unobserve(e.target);}});}):null;
+  function run(el){var to=+el.dataset.count,t0=null;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
+  els.forEach(function(e){io?io.observe(e):run(e);});
+})();
+</script>
+</body>
+</html>

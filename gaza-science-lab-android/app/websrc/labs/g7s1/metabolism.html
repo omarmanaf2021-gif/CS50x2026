@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5b700">
+<title>تجارب درس الأيض</title>
+<style>
+:root{
+  --y1:#fff8d6; --y2:#ffe680; --y3:#ffd23f; --y4:#f5b700; --y5:#b88400;
+  --ink:#3a2c00; --muted:#6b5a20; --ok:#2e8b3e; --bad:#c0392b; --card:#fffdf3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--y1);color:var(--ink);line-height:1.8;font-size:17px}
+header{background:linear-gradient(135deg,var(--y3),var(--y4));padding:22px 16px 26px;text-align:center;border-radius:0 0 28px 28px;box-shadow:0 4px 14px #f5b70055}
+header .tag{display:inline-block;background:#fff;color:var(--y5);padding:2px 14px;border-radius:20px;font-size:14px;font-weight:bold}
+header h1{margin:8px 0 2px;font-size:30px}
+header p{margin:0;font-size:14px;color:var(--ink);opacity:.85}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px;background:var(--y1);border-bottom:2px solid var(--y2)}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--y2);padding:6px 12px;border-radius:18px;font-size:14px;font-weight:bold}
+main{max-width:760px;margin:auto;padding:14px}
+section{background:var(--card);border:2px solid var(--y2);border-radius:20px;padding:16px;margin:16px 0;box-shadow:0 3px 10px #b8840014}
+h2{margin:0 0 8px;font-size:21px;display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--y4);color:#fff;border-radius:12px;padding:0 10px;font-size:15px}
+h3{font-size:17px;margin:14px 0 6px;color:var(--y5)}
+.quote{background:var(--y1);border-right:5px solid var(--y4);padding:10px 12px;border-radius:10px;margin:10px 0}
+.src{font-size:12px;color:var(--muted)}
+.note{background:#fff3c4;border:1px dashed var(--y5);border-radius:12px;padding:8px 12px;font-size:14px}
+button{font-family:inherit;font-size:16px;font-weight:bold;border:none;border-radius:14px;padding:10px 16px;cursor:pointer;background:var(--y4);color:#fff;box-shadow:0 3px 0 var(--y5)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--y5)}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--y3);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+/* sort game */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:#fff;border:2px solid var(--y3);border-radius:14px;padding:8px 12px;font-size:15px;cursor:pointer}
+.chip.sel{background:var(--y3)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{min-height:110px;border:3px dashed var(--y4);border-radius:16px;padding:8px;background:var(--y1)}
+.bin b{display:block;text-align:center;margin-bottom:4px}
+.bin .chip{display:block;margin:4px 0;cursor:default}
+.chip.good{border-color:var(--ok);background:#e3f6e6}
+.chip.wrong{border-color:var(--bad);background:#fbe3e0}
+.msg{font-weight:bold;min-height:1.6em;margin-top:8px}
+.msg.ok{color:var(--ok)} .msg.no{color:var(--bad)}
+/* activity 1 */
+.organisms{display:flex;justify-content:space-around;font-size:40px;margin:8px 0}
+.organisms span{cursor:pointer;transition:transform .2s}
+.organisms span:active{transform:scale(1.2)}
+.sky{position:relative;height:150px;border-radius:16px;background:linear-gradient(#cfeeff,#f3fbff);overflow:hidden;border:2px solid #bfe4f7}
+.co2{position:absolute;bottom:0;font-size:12px;font-weight:bold;color:#555;background:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid #999;animation:rise 3s ease-out forwards}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-120px);opacity:.25}}
+.bar{height:26px;background:#eee;border-radius:13px;overflow:hidden;position:relative;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--y4);width:0;transition:width .6s}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold}
+/* activity 2 */
+.lab{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:10px 0}
+.jar{width:130px;height:170px;border:4px solid #8aa;border-top:none;border-radius:0 0 26px 26px;position:relative;background:#f4fbff;overflow:hidden}
+.jar .lid{position:absolute;top:0;left:0;right:0;height:12px;background:#777;display:none}
+.jar.closed .lid{display:block}
+.jar .liquid{position:absolute;bottom:0;left:0;right:0;height:60%;background:#e9f3d0}
+.jar .item{position:absolute;font-size:26px;transition:all .6s}
+.spark{position:absolute;font-size:18px;animation:spark 1.4s ease-out forwards}
+@keyframes spark{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-90px) scale(1.2);opacity:0}}
+.steps{display:flex;flex-direction:column;gap:8px}
+.steps button{width:100%}
+.steps button:disabled{background:#ddd;color:#888;box-shadow:none}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{border:2px solid var(--y2);padding:8px;text-align:center}
+th{background:var(--y3)}
+td.hide{color:transparent;background:var(--y1);cursor:pointer;position:relative}
+td.hide::after{content:"اضغط للكشف";color:var(--muted);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px}
+/* quiz */
+.q{margin:12px 0;padding:10px;border-radius:14px;background:var(--y1)}
+.q p{margin:0 0 6px;font-weight:bold}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts button{background:#fff;color:var(--ink);border:2px solid var(--y3);box-shadow:none;font-weight:normal;font-size:15px;padding:8px}
+.opts button.ok{background:#d9f2dc;border-color:var(--ok)}
+.opts button.no{background:#f9dcd8;border-color:var(--bad)}
+.score{text-align:center;font-size:20px;font-weight:bold}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <span class="tag">الوحدة الأولى • الدرس الثاني</span>
+  <h1>🧪 تجارب درس الأيض</h1>
+  <p>العلوم والحياة – الرزمة التعليمية ٢٠٢٤</p>
+</header>
+
+<nav>
+  <a href="#intro">ما الأيض؟</a>
+  <a href="#sort">البناء والهدم</a>
+  <a href="#a1">نشاط ١</a>
+  <a href="#a2">نشاط ٢</a>
+  <a href="#compare">مقارنة</a>
+  <a href="#quiz">أختبر نفسي</a>
+</nav>
+
+<main>
+
+<section id="intro">
+  <h2>📖 ما الأيض؟</h2>
+  <div class="quote">
+    تحدث في أجسام الكائنات الحية مجموعةٌ من التفاعلات الكيميائية الضرورية للتغذية، والنمو، وإنتاج الطاقة.
+  </div>
+  <p>🔼 <b>البناء:</b> تفاعلات يتمّ فيها تحويل موادّ بسيطة إلى موادّ معقدة، كما في عملية البناء الضوئي؛ حيث يتمّ تحويل ثاني أكسيد الكربون والماء إلى كربوهيدرات.</p>
+  <p>🔽 <b>الهدم:</b> تفاعلات يتمّ فيها تحطيم الموادّ المعقدة إلى موادّ بسيطة.</p>
+  <div class="quote"><b>الأيض</b> = تفاعلات <b>البناء</b> + تفاعلات <b>الهدم</b></div>
+  <p>تستمدّ الكائنات الحيّة طاقتها من الطاقة المخزنة في المركبات العضوية، وذلك بتحطيم هذه الموادّ، <b>بوجود الأكسجين أو عدمه</b>، إلى موادّ صغيرة، وتنتج طاقة تخزنها خلايا الجسم على شكل مركبات كيميائية يُستفاد منها عند الحاجة.</p>
+  <p>ومن هذه العمليات <b>التنفس</b>، الذي يُقسم إلى: <b>تنفس هوائي</b> و<b>تخمر</b>.</p>
+  <p class="src">المصدر: الرزمة التعليمية، صفحة ٧</p>
+</section>
+
+<section id="sort">
+  <h2>🧩 تجربة تفاعلية: بناء أم هدم؟</h2>
+  <p>اضغط على البطاقة، ثم اضغط على الصندوق المناسب.</p>
+  <div class="chips" id="chips"></div>
+  <div class="bins">
+    <div class="bin" data-bin="build"><b>🔼 بناء</b></div>
+    <div class="bin" data-bin="break"><b>🔽 هدم</b></div>
+  </div>
+  <div class="msg" id="sortMsg"></div>
+  <button class="ghost" onclick="initSort()">🔄 إعادة</button>
+</section>
+
+<section id="a1">
+  <h2><span class="n">نشاط ١</span> التنفس الهوائي (الخلوي)</h2>
+  <div class="quote">
+    يعدُّ غاز ثاني أكسيد الكربون من مكونات الغلاف الجوي، ونسبة تواجده فيه (٠٫٠٤٪) تقريبًا. وتعدّ الكائنات الحيّة من المنتجات الرئيسة له من خلال عملية التنفس.
+  </div>
+
+  <h3>🔬 جرّب: اضغط على الكائن الحي ليتنفس</h3>
+  <div class="organisms" id="orgs">
+    <span title="إنسان">🧍</span><span title="حيوان">🐄</span><span title="طائر">🐦</span><span title="سمكة">🐟</span>
+  </div>
+  <div class="sky" id="sky"></div>
+  <p style="margin:8px 0 0">نسبة ثاني أكسيد الكربون في الغلاف الجوي تقريبًا:</p>
+  <div class="bar"><i id="co2bar"></i><span>٠٫٠٤٪ من الغلاف الجوي</span></div>
+  <div class="note" style="margin-top:8px">💡 لاحظ: عند التنفس يخرج غاز <b>ثاني أكسيد الكربون</b> (CO₂) إلى الغلاف الجوي؛ فالكائنات الحية من المنتجات الرئيسة له.</div>
+
+  <h3>❓ فكّر وأجب</h3>
+  <div class="q" data-a="0">
+    <p>ما الغاز الذي تنتجه الكائنات الحية من خلال عملية التنفس؟</p>
+    <div class="opts"><button>ثاني أكسيد الكربون</button><button>الأكسجين</button></div>
+  </div>
+  <div class="q" data-a="1">
+    <p>ما نسبة تواجد ثاني أكسيد الكربون في الغلاف الجوي تقريبًا؟</p>
+    <div class="opts"><button>٤٪</button><button>٠٫٠٤٪</button></div>
+  </div>
+  <div class="q" data-a="0">
+    <p>التنفس الهوائي يتم فيه تحطيم الموادّ العضوية…</p>
+    <div class="opts"><button>بوجود الأكسجين</button><button>بعدم وجود الأكسجين</button></div>
+  </div>
+</section>
+
+<section id="a2">
+  <h2><span class="n">نشاط ٢</span> التخمّر في خلايا الخميرة</h2>
+  <div class="quote">
+    قالت سهى لمعلمتها إن والدتها تضع قليلًا من السكر خلال تصنيعها لمخلل الخيار.
+  </div>
+  <div class="quote">
+    تعدُّ الخميرة من الفطريات الرّمية، ويمكنها العيش في بيئة خالية من الأكسجين، فهي تستمد الطاقة اللازمة لعملياتها الحيوية من تخمر الموادّ العضوية.
+  </div>
+
+  <h3>🔬 المختبر الافتراضي</h3>
+  <div class="lab">
+    <div class="jar" id="jar"><div class="lid"></div><div class="liquid"></div></div>
+  </div>
+  <div class="steps">
+    <button id="s1" onclick="step(1)">١) أضف الخميرة 🟤</button>
+    <button id="s2" onclick="step(2)" disabled>٢) أضف قليلًا من السكر (مادة عضوية) 🍬</button>
+    <button id="s3" onclick="step(3)" disabled>٣) أغلق الوعاء (بيئة خالية من الأكسجين) 🔒</button>
+    <button id="s4" onclick="step(4)" disabled>٤) راقب ماذا يحدث 👀</button>
+    <button class="ghost" onclick="resetLab()">🔄 إعادة التجربة</button>
+  </div>
+  <div class="msg" id="labMsg"></div>
+
+  <h3>❓ فكّر وأجب</h3>
+  <div class="q" data-a="1">
+    <p>لماذا تضع والدة سهى قليلًا من السكر في مخلل الخيار؟</p>
+    <div class="opts"><button>لتلوين المخلل</button><button>لأنه مادة عضوية تتخمر لتوفير الطاقة</button></div>
+  </div>
+  <div class="q" data-a="0">
+    <p>هل تستطيع الخميرة العيش في بيئة خالية من الأكسجين؟</p>
+    <div class="opts"><button>نعم</button><button>لا</button></div>
+  </div>
+  <div class="q" data-a="1">
+    <p>من أين تستمد الخميرة الطاقة اللازمة لعملياتها الحيوية؟</p>
+    <div class="opts"><button>من البناء الضوئي</button><button>من تخمر الموادّ العضوية</button></div>
+  </div>
+  <div class="q" data-a="0">
+    <p>تُعدّ الخميرة من…</p>
+    <div class="opts"><button>الفطريات الرّمية</button><button>النباتات</button></div>
+  </div>
+</section>
+
+<section id="compare">
+  <h2>⚖️ مقارنة: التنفس الهوائي والتخمر</h2>
+  <p>اضغط على الخانات الفارغة لكشف الإجابة بعد أن تفكر بها.</p>
+  <table>
+    <tr><th>وجه المقارنة</th><th>التنفس الهوائي</th><th>التخمر</th></tr>
+    <tr><td>الأكسجين</td><td class="hide">بوجود الأكسجين</td><td class="hide">بعدم وجود الأكسجين</td></tr>
+    <tr><td>نوعه</td><td colspan="2" class="hide">كلاهما من عمليات التنفس (هدم)</td></tr>
+    <tr><td>مثال من الرزمة</td><td class="hide">تنفس الكائنات الحية وإنتاج CO₂</td><td class="hide">الخميرة</td></tr>
+    <tr><td>الهدف</td><td colspan="2" class="hide">إنتاج الطاقة</td></tr>
+  </table>
+  <p class="src">من أهداف الرزمة: المقارنة بين التنفس الهوائي والتخمر.</p>
+</section>
+
+<section id="quiz">
+  <h2>📝 أختبر نفسي</h2>
+  <p class="src">أسئلة من الرزمة التعليمية (صفحة ١٤)</p>
+  <div class="q" data-a="1">
+    <p>١) أيّ المواد الآتية تلزم لحدوث عملية البناء الضوئي؟</p>
+    <div class="opts"><button>الغلوكوز</button><button>ثاني أكسيد الكربون</button><button>الأكسجين</button><button>أول أكسيد الكربون</button></div>
+  </div>
+  <div class="q" data-a="3">
+    <p>٢) أيّ الآتية يحقق الهدف من عملية التنفس؟</p>
+    <div class="opts"><button>استهلاك ثاني أكسيد الكربون</button><button>إنتاج الغلوكوز</button><button>استهلاك الطاقة</button><button>إنتاج الطاقة</button></div>
+  </div>
+  <div class="q" data-a="0">
+    <p>٣) أيّ الآتية يعد من نواتج عملية التنفس الهوائي؟</p>
+    <div class="opts"><button>ثاني أكسيد الكربون</button><button>الأكسجين</button><button>الغلوكوز</button><button>الكحول</button></div>
+  </div>
+  <div class="score" id="score"></div>
+</section>
+
+</main>
+<footer>🌻 تجارب درس الأيض – مبنية على الرزمة التعليمية فقط</footer>
+
+<script>
+const toAr = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+/* ---------- sort game ---------- */
+const cards = [
+  ["تحويل CO₂ والماء إلى كربوهيدرات","build"],
+  ["البناء الضوئي","build"],
+  ["تحويل موادّ بسيطة إلى موادّ معقدة","build"],
+  ["تحطيم موادّ معقدة إلى موادّ بسيطة","break"],
+  ["التنفس الهوائي","break"],
+  ["التخمر","break"]
+];
+let picked = null, placed = 0;
+function initSort(){
+  const c = document.getElementById("chips"); c.innerHTML = "";
+  document.querySelectorAll(".bin .chip").forEach(e => e.remove());
+  document.getElementById("sortMsg").textContent = ""; placed = 0; picked = null;
+  [...cards].sort(() => Math.random() - .5).forEach(([t,b]) => {
+    const s = document.createElement("span"); s.className = "chip"; s.textContent = t; s.dataset.b = b;
+    s.onclick = () => { document.querySelectorAll("#chips .chip").forEach(x => x.classList.remove("sel")); s.classList.add("sel"); picked = s; };
+    c.appendChild(s);
+  });
+}
+document.querySelectorAll(".bin").forEach(bin => bin.onclick = () => {
+  if (!picked) return;
+  const m = document.getElementById("sortMsg");
+  if (picked.dataset.b === bin.dataset.bin) {
+    picked.classList.remove("sel"); picked.classList.add("good"); picked.onclick = null;
+    bin.appendChild(picked); picked = null; placed++;
+    m.className = "msg ok"; m.textContent = placed === cards.length ? "🎉 أحسنت! البناء والهدم معًا يكوّنان الأيض." : "✔️ صحيح!";
+  } else {
+    m.className = "msg no"; m.textContent = "✖️ حاول مرة أخرى";
+    picked.classList.add("wrong"); const p = picked; setTimeout(() => p.classList.remove("wrong"), 600);
+  }
+});
+initSort();
+
+/* ---------- activity 1 ---------- */
+document.querySelectorAll("#orgs span").forEach((o,i) => o.onclick = () => {
+  const sky = document.getElementById("sky");
+  for (let k = 0; k < 3; k++) {
+    const b = document.createElement("div"); b.className = "co2"; b.textContent = "CO₂";
+    b.style.left = (8 + i * 23 + k * 4) + "%"; b.style.animationDelay = (k * .25) + "s";
+    sky.appendChild(b); setTimeout(() => b.remove(), 3600);
+  }
+  document.getElementById("co2bar").style.width = "6%";
+});
+
+/* ---------- activity 2 ---------- */
+const jar = document.getElementById("jar"), labMsg = document.getElementById("labMsg");
+let sparkTimer = null;
+function addItem(txt, left){ const s = document.createElement("div"); s.className = "item"; s.textContent = txt; s.style.left = left; s.style.bottom = "120px"; jar.appendChild(s); setTimeout(() => s.style.bottom = "20px", 30); }
+function step(n){
+  document.getElementById("s" + n).disabled = true;
+  if (n < 4) document.getElementById("s" + (n + 1)).disabled = false;
+  labMsg.className = "msg ok";
+  if (n === 1){ addItem("🟤","25px"); labMsg.textContent = "أضفنا الخميرة، وهي من الفطريات الرّمية."; }
+  if (n === 2){ addItem("🍬","75px"); labMsg.textContent = "أضفنا السكر، وهو مادة عضوية."; }
+  if (n === 3){ jar.classList.add("closed"); labMsg.textContent = "أصبحت البيئة خالية من الأكسجين."; }
+  if (n === 4){
+    labMsg.textContent = "⚡ الخميرة تعيش دون أكسجين وتستمد الطاقة من تخمر المادة العضوية (السكر). هذا هو التخمّر!";
+    sparkTimer = setInterval(() => {
+      const s = document.createElement("div"); s.className = "spark"; s.textContent = "⚡";
+      s.style.left = (15 + Math.random() * 80) + "px"; s.style.bottom = "20px";
+      jar.appendChild(s); setTimeout(() => s.remove(), 1400);
+    }, 350);
+  }
+}
+function resetLab(){
+  clearInterval(sparkTimer); jar.classList.remove("closed");
+  jar.querySelectorAll(".item,.spark").forEach(e => e.remove());
+  [1,2,3,4].forEach(i => document.getElementById("s" + i).disabled = i !== 1);
+  labMsg.textContent = "";
+}
+
+/* ---------- compare table ---------- */
+document.querySelectorAll("td.hide").forEach(td => td.onclick = () => td.classList.remove("hide"));
+
+/* ---------- questions ---------- */
+document.querySelectorAll(".q").forEach(q => {
+  const btns = q.querySelectorAll(".opts button"), a = +q.dataset.a;
+  btns.forEach((b,i) => b.onclick = () => {
+    if (q.dataset.done) return; q.dataset.done = 1;
+    btns[a].classList.add("ok"); if (i !== a) b.classList.add("no"); else q.dataset.right = 1;
+    if (q.closest("#quiz")) updateScore();
+  });
+});
+function updateScore(){
+  const qs = document.querySelectorAll("#quiz .q"), done = [...qs].filter(q => q.dataset.done);
+  if (done.length === qs.length){
+    const r = [...qs].filter(q => q.dataset.right).length;
+    document.getElementById("score").textContent = `نتيجتك: ${toAr(r)} من ${toAr(qs.length)} ${r === qs.length ? "🌟" : "💪"}`;
+  }
+}
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="living" data-lesson="الدرس الثاني: الأيض" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

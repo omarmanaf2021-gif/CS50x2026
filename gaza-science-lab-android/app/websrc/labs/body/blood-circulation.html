@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تجربة: الدورة الدموية في جسم الإنسان – الصف السادس</title>
+<style>
+:root{
+  --bg:#fff7f3; --card:#ffffff; --ink:#2b2233; --muted:#6f6577;
+  --red:#d7263d; --red-l:#ffd9de; --blue:#2756c5; --blue-l:#d9e4ff;
+  --green:#1f9d6b; --green-l:#d6f5e8; --purple:#7b3fb8; --purple-l:#ecdfff;
+  --gold:#f4a300; --line:#e8dcd6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Tahoma","Segoe UI","Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+.wrap{max-width:460px;margin:0 auto;padding:12px 12px 40px}
+header{background:linear-gradient(135deg,#d7263d,#8e1b3a);color:#fff;border-radius:20px;padding:18px 16px;text-align:center;box-shadow:0 8px 20px #d7263d33}
+header .book{font-size:12px;opacity:.9;background:#ffffff26;display:inline-block;padding:2px 10px;border-radius:20px}
+header h1{margin:8px 0 4px;font-size:22px}
+header p{margin:0;font-size:13px;opacity:.95}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 3px 12px #0000000d;border:1px solid var(--line)}
+.card h2{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px}
+.badge{background:var(--red);color:#fff;font-size:12px;border-radius:12px;padding:1px 9px}
+.goals li{font-size:14px}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.comp div{border-radius:14px;padding:9px;font-size:12.5px;line-height:1.6}
+.comp b{display:block;font-size:14px;margin-bottom:2px}
+.c1{background:var(--red-l)}.c2{background:#ffe9d6}.c3{background:var(--blue-l)}.c4{background:var(--purple-l)}
+.c5{background:var(--green-l);grid-column:1/-1}
+/* stages */
+.steps{display:flex;gap:6px;margin-bottom:10px}
+.steps span{flex:1;text-align:center;font-size:11.5px;padding:6px 2px;border-radius:10px;background:#f1ebe8;color:var(--muted);font-weight:bold}
+.steps span.on{background:var(--gold);color:#fff}
+.steps span.done{background:var(--green);color:#fff}
+.task{background:#fff8e6;border:1px dashed var(--gold);border-radius:12px;padding:8px 10px;font-size:13.5px;margin-bottom:10px}
+/* board */
+.board{position:relative;width:100%;aspect-ratio:360/560;background:radial-gradient(circle at 50% 45%,#fffdfb,#fbefe9);border-radius:16px;border:1px solid var(--line);overflow:hidden;touch-action:manipulation}
+.board svg{position:absolute;inset:0;width:100%;height:100%}
+.vessel{fill:none;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;transition:stroke .4s}
+.vessel.off{stroke:#cfc6c2;stroke-dasharray:3 9;stroke-width:5}
+.vessel.blue{stroke:var(--blue)}
+.vessel.red{stroke:var(--red)}
+.chamber{transition:fill .4s}
+#heartG{transform-box:fill-box;transform-origin:center}
+.beating #heartG{animation:beat var(--beat,1s) infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(1)}36%{transform:scale(1.035)}50%{transform:scale(1)}}
+.slot{position:absolute;transform:translate(-50%,-50%);width:23%;min-height:30px;border:2px dashed #b9aaa4;background:#ffffffd9;border-radius:10px;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:3px;color:#a3958f;transition:.2s;z-index:3;user-select:none}
+.slot.small{width:21%}
+.slot.inactive{opacity:.35}
+.slot.ready{border-color:var(--gold);color:var(--gold);animation:pulse 1.2s infinite}
+.slot.hover{background:#fff3cf;transform:translate(-50%,-50%) scale(1.08)}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #f4a30033}}
+.slot.filled{border-style:solid;color:#fff;animation:pop .35s}
+.slot.f-blue{background:var(--blue);border-color:var(--blue)}
+.slot.f-red{background:var(--red);border-color:var(--red)}
+.slot.f-green{background:var(--green);border-color:var(--green)}
+.slot.f-purple{background:var(--purple);border-color:var(--purple)}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.6)}70%{transform:translate(-50%,-50%) scale(1.12)}100%{transform:translate(-50%,-50%) scale(1)}}
+.slot.shake{animation:shake .45s;border-color:#e0003a;background:#ffe3e8}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(-56%,-50%)}40%{transform:translate(-44%,-50%)}60%{transform:translate(-54%,-50%)}80%{transform:translate(-47%,-50%)}}
+.tag{position:absolute;font-size:10px;color:var(--muted);transform:translate(-50%,-50%);z-index:2;pointer-events:none;white-space:nowrap}
+/* palette */
+.palette{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;min-height:46px}
+.item{border:none;border-radius:14px;padding:9px 13px;font-family:inherit;font-size:14px;font-weight:bold;background:#fff;border:2px solid var(--ink);color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:grab;touch-action:pinch-zoom;user-select:none}
+.item.sel{background:var(--gold);border-color:#b97700;color:#fff;box-shadow:0 3px 0 #b97700;transform:translateY(-2px)}
+.ghost{position:fixed;z-index:99;pointer-events:none;opacity:.9;transform:translate(-50%,-60%) scale(1.05)}
+.msg{margin-top:10px;font-size:13.5px;border-radius:12px;padding:9px 11px;min-height:20px;display:none}
+.msg.ok{display:block;background:var(--green-l);color:#0d6644}
+.msg.no{display:block;background:#ffe3e8;color:#9b0f2a}
+.msg.info{display:block;background:#eef3ff;color:#21408d}
+.summary{display:none;margin-top:10px;background:#f5fbf8;border:1px solid #bfe9d6;border-radius:12px;padding:10px;font-size:13.5px}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+.path span{padding:2px 8px;border-radius:9px;font-size:12px;font-weight:bold;color:#fff}
+.path i{font-style:normal;color:var(--muted)}
+.btn{display:inline-block;border:none;border-radius:14px;padding:10px 16px;font-family:inherit;font-size:15px;font-weight:bold;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 4px 0 #8e1b3a;margin:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8e1b3a}
+.btn.g{background:var(--green);box-shadow:0 4px 0 #11684a}
+.btn.b{background:var(--blue);box-shadow:0 4px 0 #173a8c}
+.btn.gr{background:#8c8189;box-shadow:0 4px 0 #5d545a}
+.btn:disabled{opacity:.45}
+.center{text-align:center}
+.legend{display:flex;gap:12px;justify-content:center;font-size:12px;margin-top:8px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:4px;vertical-align:-2px;background:var(--c)}
+#flowBox{display:none}
+.stars{font-size:28px;letter-spacing:4px}
+.concl li{font-size:14px;margin-bottom:4px}
+/* quiz */
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:none}
+.q p{margin:0 0 6px;font-weight:bold;font-size:14.5px}
+.opt{display:block;width:100%;text-align:right;font-family:inherit;font-size:14px;padding:8px 10px;margin:5px 0;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.opt.right{background:var(--green-l);border-color:var(--green)}
+.opt.wrong{background:#ffe3e8;border-color:#e0003a}
+.exp{font-size:12.5px;color:#0d6644;display:none}
+.score{font-weight:bold;text-align:center;font-size:16px;margin-top:8px}
+footer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:18px}
+.sound{position:fixed;bottom:14px;left:14px;z-index:50;background:#fff;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:18px;box-shadow:0 2px 8px #0002}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+<button class="sound" id="soundBtn" aria-label="الصوت">🔊</button>
+<div class="wrap">
+
+<header>
+  <span class="book">العلوم والحياة ٦ • الفصل الثاني • الدرس الثاني</span>
+  <h1>❤️ تجربة: الدورة الدموية في جسم الإنسان</h1>
+  <p>ركّب الدارة الدموية بنفسك من مكوّناتها، ثم شغّلها وشاهد الدم يجري!</p>
+</header>
+
+<section class="card">
+  <h2>🎯 أهداف النشاط</h2>
+  <ul class="goals">
+    <li>أتعرّف مكوّنات الجهاز الدوري: القلب، الأوعية الدموية، الدم.</li>
+    <li>أسمّي حجرات القلب الأربع.</li>
+    <li>أتتبّع مسار الدم في الدورة الدموية الصغرى (الرئوية) والكبرى (الجسمية).</li>
+    <li>أميّز بين الدم المؤكسج وغير المؤكسج.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>📘 أتعرّف المكوّنات</h2>
+  <div class="comp">
+    <div class="c1"><b>❤️ القلب</b>عضو عضلي بحجم قبضة اليد تقريبًا، يقع في التجويف الصدري مائلًا قليلًا إلى اليسار، ويضخ الدم إلى أنحاء الجسم. يتكوّن من 4 حجرات: أذينان في الأعلى وبطينان في الأسفل.</div>
+    <div class="c2"><b>🔴 الشرايين</b>أوعية تنقل الدم <u>من القلب</u> إلى أجزاء الجسم، جدرانها سميكة مرنة.</div>
+    <div class="c3"><b>🔵 الأوردة</b>أوعية تعيد الدم <u>إلى القلب</u>، جدرانها رقيقة وفيها صمامات تمنع رجوع الدم.</div>
+    <div class="c4"><b>🟣 الشعيرات الدموية</b>أوعية دقيقة جدًا تصل بين الشرايين والأوردة، يتم عبرها تبادل الغذاء والغازات مع الخلايا.</div>
+    <div class="c5"><b>🩸 الدم</b>ينقل الأكسجين والغذاء إلى الخلايا، ويحمل منها ثاني أكسيد الكربون والفضلات. <span style="color:var(--red);font-weight:bold">الدم المؤكسج</span> غنيّ بالأكسجين، و<span style="color:var(--blue);font-weight:bold">غير المؤكسج</span> غنيّ بثاني أكسيد الكربون (نلوّنه بالأزرق للتوضيح).</div>
+  </div>
+</section>
+
+<section class="card" id="lab">
+  <h2>🧪 نشاط: أركّب الدورة الدموية <span class="badge" id="mistakes">أخطاء: 0</span></h2>
+  <div class="steps">
+    <span id="st1" class="on">١- حجرات القلب</span>
+    <span id="st2">٢- الدورة الصغرى</span>
+    <span id="st3">٣- الدورة الكبرى</span>
+  </div>
+  <div class="task" id="task"></div>
+
+  <div class="board" id="board">
+    <svg viewBox="0 0 360 560" id="svg">
+      <defs>
+        <marker id="arB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2756c5"/></marker>
+        <marker id="arR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d7263d"/></marker>
+        <clipPath id="heartClip"><path d="M180,225 C160,193 100,193 100,250 C100,312 150,350 180,388 C210,350 260,312 260,250 C260,193 200,193 180,225 Z"/></clipPath>
+        <radialGradient id="lungG" cx="50%" cy="40%"><stop offset="0" stop-color="#ffd1dc"/><stop offset="1" stop-color="#f29db4"/></radialGradient>
+      </defs>
+
+      <!-- القصبة الهوائية -->
+      <path d="M180,18 L180,55 M180,55 L150,72 M180,55 L210,72" stroke="#c9a7b0" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <!-- الرئتان -->
+      <ellipse cx="135" cy="98" rx="38" ry="55" fill="url(#lungG)" stroke="#d77d95" stroke-width="2"/>
+      <ellipse cx="225" cy="98" rx="38" ry="55" fill="url(#lungG)" stroke="#d77d95" stroke-width="2"/>
+
+      <!-- الأوعية -->
+      <path id="v-vc" class="vessel off" d="M130,490 L40,490 L40,240 L112,240"/>
+      <path id="v-pa" class="vessel off" d="M140,330 L80,330 L80,98 L97,98"/>
+      <path id="v-pv" class="vessel off" d="M263,98 L280,98 L280,250 L246,250"/>
+      <path id="v-ao" class="vessel off" d="M222,336 L320,336 L320,490 L230,490"/>
+
+      <!-- خلايا الجسم -->
+      <rect x="128" y="462" width="104" height="56" rx="16" fill="#f3e9ff" stroke="#b892e0" stroke-width="2"/>
+      <path d="M140,505 q10,-14 20,0 t20,0 t20,0 t20,0" stroke="#c59be8" stroke-width="2" fill="none"/>
+
+      <!-- القلب -->
+      <g id="heartG">
+        <g clip-path="url(#heartClip)">
+          <rect id="c-ra" class="chamber" x="95" y="190" width="85" height="95" fill="#eee6e3"/>
+          <rect id="c-la" class="chamber" x="180" y="190" width="85" height="95" fill="#e8dfdc"/>
+          <rect id="c-rv" class="chamber" x="95" y="285" width="85" height="110" fill="#e6dcd8"/>
+          <rect id="c-lv" class="chamber" x="180" y="285" width="85" height="110" fill="#e0d5d1"/>
+        </g>
+        <path d="M180,225 C160,193 100,193 100,250 C100,312 150,350 180,388 C210,350 260,312 260,250 C260,193 200,193 180,225 Z" fill="none" stroke="#8e1b3a" stroke-width="4"/>
+        <line x1="180" y1="226" x2="180" y2="386" stroke="#8e1b3a" stroke-width="5"/>
+        <path d="M100,285 L128,285 M150,285 L210,285 M232,285 L260,285" stroke="#8e1b3a" stroke-width="3"/>
+        <path d="M128,285 l6,8 M150,285 l-6,8 M210,285 l6,8 M232,285 l-6,8" stroke="#8e1b3a" stroke-width="2"/>
+      </g>
+
+      <g id="dots"></g>
+
+      <!-- مسارات الحركة (مخفية) -->
+      <path id="flowBlue" d="M180,490 L40,490 L40,240 L138,240 L138,330 L80,330 L80,98 L180,98" fill="none" stroke="none"/>
+      <path id="flowRed" d="M180,98 L280,98 L280,250 L222,250 L222,336 L320,336 L320,490 L180,490" fill="none" stroke="none"/>
+    </svg>
+
+    <div class="tag" style="left:50%;top:2.5%">القصبة الهوائية</div>
+    <div class="tag" style="left:50%;top:69.5%">يمين الجسم ← | → يسار الجسم</div>
+    <div class="tag" style="left:50%;top:96.5%">(صورة أمامية: يمين الجسم يظهر على يسار الصورة)</div>
+  </div>
+
+  <div class="palette" id="palette"></div>
+  <div class="msg" id="msg"></div>
+  <div class="summary" id="summary"></div>
+
+  <div id="flowBox" class="center">
+    <div class="legend">
+      <span style="--c:var(--red)">دم مؤكسج</span>
+      <span style="--c:var(--blue)">دم غير مؤكسج</span>
+    </div>
+    <div style="margin-top:8px">
+      <button class="btn g" id="playBtn">▶ شغّل الدورة الدموية</button>
+      <button class="btn b" id="runBtn">🏃 بعد الجري</button>
+    </div>
+    <div id="pulseTxt" style="font-size:13px;color:var(--muted)"></div>
+  </div>
+
+  <div class="center" style="margin-top:6px">
+    <button class="btn gr" id="resetBtn">↺ إعادة التجربة</button>
+  </div>
+</section>
+
+<section class="card" id="concl" style="display:none">
+  <h2>💡 أستنتج</h2>
+  <div class="center stars" id="stars"></div>
+  <ul class="concl">
+    <li><b>الدورة الدموية الصغرى (الرئوية):</b> تبدأ من البطين الأيمن ← الشريان الرئوي ← الرئتين (يأخذ الدم الأكسجين ويتخلّص من ثاني أكسيد الكربون) ← الأوردة الرئوية ← الأذين الأيسر.</li>
+    <li><b>الدورة الدموية الكبرى (الجسمية):</b> تبدأ من البطين الأيسر ← الشريان الأبهر ← خلايا الجسم عبر الشعيرات الدموية ← الوريد الأجوف ← الأذين الأيمن.</li>
+    <li>الجانب الأيمن من القلب يحوي دمًا غير مؤكسج، والجانب الأيسر يحوي دمًا مؤكسجًا، ولا يختلطان بسبب الجدار الفاصل.</li>
+    <li>جدار البطين الأيسر هو الأسمك لأنه يضخ الدم إلى جميع أنحاء الجسم.</li>
+    <li>عند ممارسة الرياضة يزداد عدد نبضات القلب ليصل الأكسجين إلى العضلات بسرعة أكبر.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>📝 أختبر نفسي</h2>
+  <div id="quiz"></div>
+  <div class="score" id="score"></div>
+</section>
+
+<footer>نشاط تفاعلي يحاكي درس «الدورة الدموية في جسم الإنسان» – الرزمة التعليمية، العلوم والحياة ٦</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== بيانات الأماكن ===== */
+var SLOTS = {
+  ra:{x:138,y:250,stage:1,small:1,color:"blue",chamber:"#9db6ef",hint:"هذه الحجرة تستقبل الدم غير المؤكسج القادم من الجسم عبر الوريد الأجوف."},
+  la:{x:222,y:250,stage:1,small:1,color:"red",chamber:"#f59aa6",hint:"هذه الحجرة تستقبل الدم المؤكسج القادم من الرئتين."},
+  rv:{x:140,y:320,stage:1,small:1,color:"blue",chamber:"#7f9fe6",hint:"هذه الحجرة السفلية تضخ الدم غير المؤكسج إلى الرئتين."},
+  lv:{x:220,y:320,stage:1,small:1,color:"red",chamber:"#ef7586",hint:"هذه أقوى حجرات القلب وجدارها الأسمك، تضخ الدم إلى جميع أنحاء الجسم."},
+  pa:{x:80,y:200,stage:2,color:"blue",vessel:"blue",hint:"هذا الوعاء يخرج من البطين الأيمن وينقل الدم غير المؤكسج إلى الرئتين."},
+  lungs:{x:180,y:98,stage:2,color:"green",hint:"هنا يتخلّص الدم من ثاني أكسيد الكربون ويأخذ الأكسجين."},
+  pv:{x:280,y:175,stage:2,color:"red",vessel:"red",hint:"هذه الأوعية تعيد الدم المؤكسج من الرئتين إلى الأذين الأيسر."},
+  ao:{x:320,y:415,stage:3,color:"red",vessel:"red",hint:"هذا أكبر شريان في الجسم، يخرج من البطين الأيسر حاملًا الدم المؤكسج."},
+  body:{x:180,y:470,stage:3,color:"purple",hint:"هنا تأخذ الخلايا الأكسجين والغذاء عبر الشعيرات الدموية وتطرح ثاني أكسيد الكربون."},
+  vc:{x:40,y:400,stage:3,color:"blue",vessel:"blue",hint:"هذا أكبر وريد في الجسم، يعيد الدم غير المؤكسج إلى الأذين الأيمن."}
+};
+
+var ITEMS = {
+  1:[{t:"الأذين الأيمن",s:"ra"},{t:"الأذين الأيسر",s:"la"},{t:"البطين الأيمن",s:"rv"},{t:"البطين الأيسر",s:"lv"}],
+  2:[{t:"الشريان الرئوي",s:"pa"},{t:"الرئتان",s:"lungs"},{t:"الأوردة الرئوية",s:"pv"},{t:"الوريد الأجوف",s:null,why:"الوريد الأجوف لا ينتمي إلى الدورة الصغرى؛ فهو يعيد الدم من الجسم (الدورة الكبرى)."}],
+  3:[{t:"الشريان الأبهر",s:"ao"},{t:"خلايا الجسم (الشعيرات)",s:"body"},{t:"الوريد الأجوف",s:"vc"},{t:"الشريان الرئوي",s:null,why:"الشريان الرئوي ينقل الدم إلى الرئتين، فهو من الدورة الصغرى وقد ركّبته سابقًا."}]
+};
+
+var TASKS = {
+  1:"<b>المرحلة ١:</b> ركّب حجرات القلب الأربع في أماكنها. 👆 اضغط على البطاقة ثم اضغط على المكان المناسب، أو اسحبها إليه.",
+  2:"<b>المرحلة ٢ – الدورة الدموية الصغرى:</b> ركّب الأجزاء التي تنقل الدم من القلب إلى الرئتين ثم تعيده إلى القلب. (انتبه: توجد بطاقة لا تنتمي لهذه الدورة!)",
+  3:"<b>المرحلة ٣ – الدورة الدموية الكبرى:</b> ركّب الأجزاء التي تنقل الدم من القلب إلى خلايا الجسم ثم تعيده إلى القلب. (انتبه: توجد بطاقة دخيلة!)"
+};
+
+var SUMMARY = {
+  1:{title:"✔ أحسنت! القلب مكوّن من أربع حجرات:",path:[["الأذينان (أعلى): يستقبلان الدم","#8c8189"],["البطينان (أسفل): يضخّان الدم","#8c8189"]]},
+  2:{title:"✔ اكتملت الدورة الدموية الصغرى (الرئوية):",path:[["البطين الأيمن","var(--blue)"],["الشريان الرئوي","var(--blue)"],["الرئتان","var(--green)"],["الأوردة الرئوية","var(--red)"],["الأذين الأيسر","var(--red)"]]},
+  3:{title:"✔ اكتملت الدورة الدموية الكبرى (الجسمية):",path:[["البطين الأيسر","var(--red)"],["الشريان الأبهر","var(--red)"],["خلايا الجسم","var(--purple)"],["الوريد الأجوف","var(--blue)"],["الأذين الأيمن","var(--blue)"]]}
+};
+
+var $ = function(id){return document.getElementById(id);};
+var board=$("board"), palette=$("palette"), msg=$("msg"), summary=$("summary");
+var stage=1, selected=null, mistakes=0, filled={}, soundOn=true;
+
+/* ===== صوت ===== */
+var actx=null;
+function beep(f,d,type){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||"sine"; o.frequency.value=f;
+    g.gain.setValueAtTime(.18,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+d);
+  }catch(e){}
+}
+function good(){beep(660,.12);setTimeout(function(){beep(880,.15);},110);}
+function bad(){beep(180,.25,"square");}
+$("soundBtn").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊":"🔇";};
+
+/* ===== إنشاء الأماكن ===== */
+var slotEls={};
+Object.keys(SLOTS).forEach(function(k){
+  var s=SLOTS[k], d=document.createElement("div");
+  d.className="slot"+(s.small?" small":"");
+  d.dataset.id=k;
+  d.style.left=(s.x/360*100)+"%";
+  d.style.top=(s.y/560*100)+"%";
+  d.textContent="؟";
+  d.addEventListener("click",function(){ if(selected) tryPlace(selected,k); });
+  board.appendChild(d); slotEls[k]=d;
+});
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function setStage(n){
+  stage=n; selected=null;
+  for(var i=1;i<=3;i++){ $("st"+i).className = i<n?"done":(i===n?"on":""); }
+  $("task").innerHTML=TASKS[n];
+  Object.keys(slotEls).forEach(function(k){
+    var el=slotEls[k];
+    if(filled[k]) return;
+    el.classList.toggle("inactive",SLOTS[k].stage!==n);
+    el.classList.remove("ready");
+  });
+  palette.innerHTML="";
+  shuffle(ITEMS[n]).forEach(function(it){
+    var b=document.createElement("button");
+    b.className="item"; b.textContent=it.t; b._item=it;
+    attachDrag(b);
+    palette.appendChild(b);
+  });
+  summary.style.display="none";
+}
+
+function markReady(on){
+  Object.keys(slotEls).forEach(function(k){
+    if(!filled[k] && SLOTS[k].stage===stage) slotEls[k].classList.toggle("ready",on);
+  });
+}
+
+function select(btn){
+  if(selected===btn){ btn.classList.remove("sel"); selected=null; markReady(false); return; }
+  if(selected) selected.classList.remove("sel");
+  selected=btn; btn.classList.add("sel"); markReady(true);
+  beep(520,.06);
+}
+
+function showMsg(t,cls){ msg.className="msg "+cls; msg.innerHTML=t; }
+
+function tryPlace(btn,slotId){
+  var s=SLOTS[slotId], it=btn._item, el=slotEls[slotId];
+  if(filled[slotId]) return;
+  if(s.stage!==stage){ showMsg("هذا المكان ليس من المرحلة الحالية، ركّب أجزاء المرحلة الحالية أولًا.","info"); return; }
+  if(it.s===slotId){
+    filled[slotId]=true;
+    el.textContent=it.t;
+    el.className="slot filled f-"+s.color+(s.small?" small":"");
+    if(s.chamber) $("c-"+slotId).setAttribute("fill",s.chamber);
+    if(s.vessel){
+      var v=$("v-"+slotId);
+      v.setAttribute("class","vessel "+s.vessel);
+      v.setAttribute("marker-end","url(#"+(s.vessel==="red"?"arR":"arB")+")");
+    }
+    btn.remove(); selected=null; markReady(false);
+    good();
+    showMsg("✔ صحيح! «"+it.t+"» — "+s.hint,"ok");
+    checkStage();
+  }else{
+    mistakes++; $("mistakes").textContent="أخطاء: "+mistakes;
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    bad();
+    if(it.s===null) showMsg("✘ "+it.why,"no");
+    else showMsg("✘ ليس هذا مكان «"+it.t+"». 💡 تلميح عن هذا المكان: "+s.hint,"no");
+  }
+}
+
+function checkStage(){
+  var left=Object.keys(SLOTS).filter(function(k){return SLOTS[k].stage===stage && !filled[k];});
+  if(left.length) return;
+  // إزالة البطاقات الدخيلة
+  palette.innerHTML="";
+  var S=SUMMARY[stage];
+  var html="<b>"+S.title+"</b><div class='path'>";
+  S.path.forEach(function(p,i){
+    html+="<span style='background:"+p[1]+"'>"+p[0]+"</span>"+(i<S.path.length-1?"<i>←</i>":"");
+  });
+  html+="</div>";
+  if(stage<3) html+="<div class='center' style='margin-top:8px'><button class='btn' id='nextBtn'>المرحلة التالية ←</button></div>";
+  summary.innerHTML=html; summary.style.display="block";
+  $("st"+stage).className="done";
+  setTimeout(function(){beep(523,.12);setTimeout(function(){beep(659,.12);},120);setTimeout(function(){beep(784,.25);},240);},250);
+  if(stage<3){
+    $("nextBtn").onclick=function(){ msg.style.display="none"; setStage(stage+1); $("lab").scrollIntoView({behavior:"smooth"}); };
+  }else{
+    finish();
+  }
+}
+
+function finish(){
+  $("task").innerHTML="🎉 <b>رائع! اكتملت الدارة الدموية.</b> اضغط «شغّل» لتشاهد الدم يجري في الدورتين معًا.";
+  $("flowBox").style.display="block";
+  $("concl").style.display="block";
+  var st = mistakes===0?3:(mistakes<=3?2:1);
+  $("stars").textContent="⭐".repeat(st)+"☆".repeat(3-st);
+}
+
+/* ===== السحب واللمس ===== */
+function attachDrag(btn){
+  var sx,sy,dragging=false,ghost=null,over=null,pid=null;
+  btn.addEventListener("pointerdown",function(e){
+    sx=e.clientX; sy=e.clientY; dragging=false; pid=e.pointerId;
+    try{btn.setPointerCapture(pid);}catch(_){}
+  });
+  btn.addEventListener("pointermove",function(e){
+    if(pid===null) return;
+    if(!dragging && Math.hypot(e.clientX-sx,e.clientY-sy)>8){
+      dragging=true;
+      ghost=btn.cloneNode(true); ghost.classList.add("ghost","sel");
+      document.body.appendChild(ghost);
+      btn.style.opacity=".35";
+      if(selected && selected!==btn) selected.classList.remove("sel");
+      selected=btn; markReady(true);
+    }
+    if(dragging){
+      ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px";
+      var t=slotAt(e.clientX,e.clientY);
+      if(over && over!==t) over.classList.remove("hover");
+      if(t) t.classList.add("hover");
+      over=t;
+    }
+  });
+  function end(e){
+    if(pid===null) return;
+    pid=null;
+    if(dragging){
+      if(ghost) ghost.remove(); ghost=null;
+      btn.style.opacity="";
+      if(over){ over.classList.remove("hover"); var id=over.dataset.id; over=null; tryPlace(btn,id); }
+      else { btn.classList.remove("sel"); selected=null; markReady(false); }
+    }else if(e.type==="pointerup"){
+      select(btn);
+    }
+    dragging=false;
+  }
+  btn.addEventListener("pointerup",end);
+  btn.addEventListener("pointercancel",end);
+}
+function slotAt(x,y){
+  var els=document.elementsFromPoint?document.elementsFromPoint(x,y):[document.elementFromPoint(x,y)];
+  for(var i=0;i<els.length;i++){ if(els[i] && els[i].classList && els[i].classList.contains("slot")) return els[i]; }
+  return null;
+}
+
+/* ===== حركة الدم ===== */
+var NS="http://www.w3.org/2000/svg", pB=$("flowBlue"), pR=$("flowRed");
+var LB=pB.getTotalLength(), LR=pR.getTotalLength(), TOTAL=LB+LR;
+var dotEls=[], running=false, speed=70, last=0, offset=0, raf=null, fast=false;
+function buildDots(){
+  var g=$("dots"); g.innerHTML=""; dotEls=[];
+  var N=26;
+  for(var i=0;i<N;i++){
+    var c=document.createElementNS(NS,"circle");
+    c.setAttribute("r","5"); c.setAttribute("stroke","#fff"); c.setAttribute("stroke-width","1.5");
+    c._o=i*TOTAL/N; g.appendChild(c); dotEls.push(c);
+  }
+}
+function frame(ts){
+  if(!last) last=ts;
+  var dt=(ts-last)/1000; last=ts;
+  offset=(offset+dt*speed)%TOTAL;
+  dotEls.forEach(function(c){
+    var s=(c._o+offset)%TOTAL, p, col;
+    if(s<LB){ p=pB.getPointAtLength(s); col="#2756c5"; }
+    else { p=pR.getPointAtLength(s-LB); col="#d7263d"; }
+    c.setAttribute("cx",p.x); c.setAttribute("cy",p.y); c.setAttribute("fill",col);
+  });
+  raf=requestAnimationFrame(frame);
+}
+var beatTimer=null;
+function applySpeed(){
+  speed = fast?150:70;
+  var beat = fast?0.48:0.85;
+  board.style.setProperty("--beat",beat+"s");
+  $("pulseTxt").textContent = fast ? "🏃 بعد الجري: يتسارع نبض القلب (حوالي 120 نبضة/دقيقة) ويجري الدم أسرع." : "😌 في حالة الراحة: نبض القلب حوالي 70 نبضة/دقيقة.";
+  $("runBtn").textContent = fast?"😌 حالة الراحة":"🏃 بعد الجري";
+  if(beatTimer){clearInterval(beatTimer);beatTimer=null;}
+  if(running){ beatTimer=setInterval(function(){beep(70,.12,"sine");setTimeout(function(){beep(60,.1,"sine");},140);},beat*1000); }
+}
+$("playBtn").onclick=function(){
+  running=!running;
+  if(running){
+    buildDots(); last=0; raf=requestAnimationFrame(frame);
+    board.classList.add("beating"); this.textContent="⏸ إيقاف";
+  }else{
+    cancelAnimationFrame(raf); $("dots").innerHTML="";
+    board.classList.remove("beating"); this.textContent="▶ شغّل الدورة الدموية";
+  }
+  applySpeed();
+};
+$("runBtn").onclick=function(){ fast=!fast; applySpeed(); };
+
+/* ===== إعادة ===== */
+$("resetBtn").onclick=function(){
+  if(running) $("playBtn").click();
+  fast=false; filled={}; mistakes=0; $("mistakes").textContent="أخطاء: 0";
+  Object.keys(SLOTS).forEach(function(k){
+    var s=SLOTS[k], el=slotEls[k];
+    el.className="slot"+(s.small?" small":""); el.textContent="؟";
+    if(s.chamber) $("c-"+k).setAttribute("fill","#e8dfdc");
+    if(s.vessel){ var v=$("v-"+k); v.setAttribute("class","vessel off"); v.removeAttribute("marker-end"); }
+  });
+  msg.style.display="none"; $("flowBox").style.display="none"; $("concl").style.display="none";
+  $("pulseTxt").textContent="";
+  setStage(1);
+  $("lab").scrollIntoView({behavior:"smooth"});
+};
+
+/* ===== الأسئلة ===== */
+var QUIZ=[
+  {q:"كم عدد حجرات قلب الإنسان؟",o:["حجرتان","ثلاث حجرات","أربع حجرات","خمس حجرات"],a:2,e:"أذينان في الأعلى وبطينان في الأسفل."},
+  {q:"أيّ حجرات القلب تضخّ الدم إلى جميع أنحاء الجسم؟",o:["الأذين الأيمن","البطين الأيسر","البطين الأيمن","الأذين الأيسر"],a:1,e:"البطين الأيسر جداره الأسمك، ويضخ الدم عبر الشريان الأبهر."},
+  {q:"الوعاء الدموي الذي ينقل الدم من القلب إلى الرئتين هو:",o:["الوريد الأجوف","الأوردة الرئوية","الشريان الرئوي","الشريان الأبهر"],a:2,e:"يخرج الشريان الرئوي من البطين الأيمن حاملًا دمًا غير مؤكسج."},
+  {q:"أين يتحوّل الدم من غير مؤكسج إلى مؤكسج؟",o:["في القلب","في الرئتين","في خلايا الجسم","في الوريد الأجوف"],a:1,e:"في الرئتين يأخذ الدم الأكسجين ويتخلّص من ثاني أكسيد الكربون."},
+  {q:"تبدأ الدورة الدموية الكبرى من ………… وتنتهي في …………",o:["البطين الأيمن / الأذين الأيسر","البطين الأيسر / الأذين الأيمن","الأذين الأيمن / البطين الأيسر","الرئتين / القلب"],a:1,e:"البطين الأيسر ← الأبهر ← الجسم ← الوريد الأجوف ← الأذين الأيمن."},
+  {q:"الأوعية التي يتم عبرها تبادل الغذاء والغازات بين الدم والخلايا هي:",o:["الشرايين","الأوردة","الشعيرات الدموية","حجرات القلب"],a:2,e:"الشعيرات الدموية دقيقة جدًا وجدرانها رقيقة تسمح بتبادل المواد."},
+  {q:"ماذا يحدث لنبض القلب بعد الجري؟",o:["يقلّ","يزداد","يتوقّف","لا يتغيّر"],a:1,e:"يزداد ليصل الأكسجين والغذاء إلى العضلات بسرعة أكبر."}
+];
+var answered=0, correct=0;
+var qz=$("quiz");
+QUIZ.forEach(function(Q,qi){
+  var d=document.createElement("div"); d.className="q";
+  d.innerHTML="<p>"+(qi+1)+") "+Q.q+"</p>";
+  var done=false;
+  Q.o.forEach(function(op,oi){
+    var b=document.createElement("button"); b.className="opt"; b.textContent=op;
+    b.onclick=function(){
+      if(done) return; done=true; answered++;
+      var btns=d.querySelectorAll(".opt");
+      btns[Q.a].classList.add("right");
+      if(oi===Q.a){correct++;good();} else {b.classList.add("wrong");bad();}
+      d.querySelector(".exp").style.display="block";
+      if(answered===QUIZ.length){
+        $("score").textContent="نتيجتك: "+correct+" من "+QUIZ.length+(correct===QUIZ.length?" 🏆 ممتاز!":correct>=5?" 👏 جيد جدًا":" 💪 راجع الدرس وحاول مجددًا");
+      }
+    };
+    d.appendChild(b);
+  });
+  var ex=document.createElement("div"); ex.className="exp"; ex.textContent="✔ "+Q.e; d.appendChild(ex);
+  qz.appendChild(d);
+});
+
+setStage(1);
+})();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="body" data-lesson="الدرس الثاني: الدورة الدموية في جسم الإنسان"></script>
+</body>
+</html>

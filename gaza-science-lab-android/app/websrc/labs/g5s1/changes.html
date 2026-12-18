@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<title>مختبر التغيرات الفيزيائية والكيميائية</title>
+<style>
+:root{
+  --bg:#f0fdf4; --card:#ffffff; --g9:#052e16; --g8:#14532d; --g7:#15803d; --g6:#16a34a;
+  --g5:#22c55e; --g4:#4ade80; --g3:#86efac; --g2:#bbf7d0; --g1:#dcfce7; --lime:#bef264;
+  --gold:#fbbf24; --red:#ef4444; --ink:#14261b; --mut:#4b6355; --rad:18px;
+  --shadow:0 6px 22px rgba(5,46,22,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.75;
+  background-image:radial-gradient(circle at 10% 10%,rgba(34,197,94,.07) 0 120px,transparent 121px),radial-gradient(circle at 90% 40%,rgba(34,197,94,.06) 0 160px,transparent 161px)}
+button{font-family:inherit;cursor:pointer}
+/* ===== HERO ===== */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--g9),var(--g8) 45%,var(--g6));color:#fff;padding:34px 18px 60px;text-align:center}
+.hero h1{margin:6px 0 4px;font-size:clamp(26px,6vw,46px);font-weight:900;letter-spacing:-.5px}
+.hero p{margin:0;opacity:.92;font-size:clamp(15px,3.6vw,19px)}
+.hero .tag{display:inline-block;background:rgba(190,242,100,.18);border:1px solid rgba(190,242,100,.5);color:var(--lime);padding:3px 14px;border-radius:99px;font-weight:700;font-size:14px}
+.hero .icons{font-size:clamp(30px,7vw,48px);margin-top:12px;letter-spacing:8px}
+.hero .icons span{display:inline-block;animation:bob 3s ease-in-out infinite}
+.hero .icons span:nth-child(2){animation-delay:.4s}.hero .icons span:nth-child(3){animation-delay:.8s}.hero .icons span:nth-child(4){animation-delay:1.2s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.bubble{position:absolute;bottom:-30px;border-radius:50%;background:rgba(255,255,255,.12);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-420px);opacity:0}}
+.wave{position:absolute;bottom:-1px;left:0;width:100%;height:40px}
+/* ===== NAV ===== */
+nav{display:flex;flex-wrap:wrap;align-items:center;padding-inline-end:10px;position:sticky;top:0;z-index:50;background:rgba(240,253,244,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--g2)}
+.navin{flex:1;min-width:0;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:9px 12px;scrollbar-width:none;max-width:1200px;margin:auto}
+.navin::-webkit-scrollbar{display:none}
+.navin a{flex:0 0 auto;text-decoration:none;color:var(--g8);background:#fff;border:1.5px solid var(--g2);padding:6px 13px;border-radius:99px;font-weight:700;font-size:14.5px;transition:.2s;white-space:nowrap}
+.navin a.on,.navin a:hover{background:var(--g7);color:#fff;border-color:var(--g7)}
+.score{flex:0 0 auto;background:linear-gradient(135deg,var(--gold),#f59e0b);color:#3b2600;font-weight:900;padding:6px 14px;border-radius:99px;font-size:15px;box-shadow:0 3px 10px rgba(245,158,11,.35)}
+.score.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.25)}}
+.prog{flex:0 0 100%;height:4px;background:var(--g1)}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g5),var(--lime));transition:width .6s}
+/* ===== LAYOUT ===== */
+main{max-width:1200px;margin:auto;padding:14px 12px 60px}
+.sec{margin:26px 0 38px;scroll-margin-top:70px}
+.sec-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sec-h .num{flex:0 0 auto;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--g6),var(--g8));color:#fff;display:grid;place-items:center;font-size:26px;box-shadow:var(--shadow)}
+.sec-h h2{margin:0;font-size:clamp(21px,4.6vw,30px);color:var(--g8);font-weight:900;line-height:1.3}
+.sec-h small{display:block;color:var(--mut);font-weight:500;font-size:14.5px}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px;border:1px solid var(--g1)}
+.lab{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.stage{position:sticky;top:64px;background:linear-gradient(180deg,#f7fff9,#e8f9ee);border:2px solid var(--g2);border-radius:var(--rad);padding:10px;box-shadow:var(--shadow)}
+.stage svg{width:100%;height:auto;display:block;max-height:430px}
+.readout{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.readout span{background:#fff;border:1px solid var(--g2);border-radius:10px;padding:2px 10px;font-weight:700;font-size:14.5px;color:var(--g8)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.tbtn{border:1.5px solid var(--g3);background:#fff;color:var(--g8);border-radius:12px;padding:6px 11px;font-weight:700;font-size:14.5px;transition:.15s}
+.tbtn:hover{background:var(--g1)}.tbtn.on{background:var(--g7);color:#fff;border-color:var(--g7)}
+.tbtn.warn{border-color:#fca5a5;color:#b91c1c}
+@media (max-width:860px){
+  .lab{grid-template-columns:1fr}
+  .stage{top:52px;z-index:10;padding:6px}
+  .stage svg{max-height:34vh}
+  .stage .tools{margin-top:4px}.stage .tbtn{padding:4px 9px;font-size:13.5px}
+  .readout span{font-size:13px;padding:1px 8px}
+}
+/* ===== STEPS ===== */
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;gap:10px;background:#fff;border-radius:16px;padding:12px;border:2px solid var(--g1);box-shadow:0 3px 12px rgba(5,46,22,.06);transition:.3s}
+.step .sn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--g1);color:var(--g8);display:grid;place-items:center;font-weight:900}
+.step .sb{flex:1;min-width:0}
+.step .sb>p{margin:2px 0 8px;font-weight:600}
+.step.locked{opacity:.45;filter:grayscale(.6);pointer-events:none}
+.step.active{border-color:var(--g4);box-shadow:0 0 0 4px rgba(74,222,128,.18)}
+.step.done{border-color:var(--g3)}.step.done .sn{background:var(--g6);color:#fff}
+.act{border:0;background:linear-gradient(135deg,var(--g6),var(--g7));color:#fff;font-weight:800;padding:9px 18px;border-radius:12px;font-size:16px;box-shadow:0 4px 12px rgba(22,163,74,.35);transition:.15s}
+.act:active{transform:scale(.96)}
+.act:disabled{background:var(--g1);color:var(--g7);box-shadow:none}
+.act.busy{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.hidden{display:none!important}
+.q{margin-top:10px;padding:10px;border-radius:12px;background:#f7fdf9;border:1px dashed var(--g3)}
+.q .qp{font-weight:700;margin-bottom:6px;color:var(--g9)}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{border:1.5px solid var(--g2);background:#fff;border-radius:11px;padding:6px 12px;font-size:15.5px;font-weight:600;color:var(--ink);transition:.15s;text-align:start}
+.opt:hover{border-color:var(--g5)}
+.opt.ok{background:var(--g6);border-color:var(--g6);color:#fff}
+.opt.no{background:#fee2e2;border-color:#fca5a5;color:#991b1b;animation:shake .4s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+.fb{margin-top:7px;font-size:15px;border-radius:10px;padding:6px 10px}
+.fb.good{background:var(--g1);color:var(--g8)}
+.fb.bad{background:#fff1f2;color:#9f1239}
+.numq{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numq input{width:110px;font-family:inherit;font-size:17px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--g3);text-align:center}
+/* ===== MISC BOXES ===== */
+.concl{margin-top:16px;background:linear-gradient(135deg,var(--g8),var(--g7));color:#fff;border-radius:var(--rad);padding:16px 18px;box-shadow:var(--shadow)}
+.concl h3{margin:0 0 6px;color:var(--lime);font-size:20px}
+.concl p{margin:4px 0}
+.fact{margin-top:12px;display:flex;gap:10px;align-items:flex-start;background:#fffbeb;border:1.5px solid #fde68a;border-radius:16px;padding:10px 14px;font-size:15.5px}
+.fact b{color:#92400e}
+.safety{display:flex;gap:10px;align-items:center;background:#fef2f2;border:2px solid #fecaca;border-radius:16px;padding:10px 14px;font-weight:700;color:#991b1b;margin-bottom:12px}
+.safety .ic{font-size:28px}
+.subh{font-size:20px;color:var(--g8);font-weight:900;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.subh:before{content:"";width:8px;height:24px;border-radius:4px;background:var(--g5)}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center}
+@media (max-width:700px){.mini{grid-template-columns:1fr}}
+/* tables */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;border:2px solid var(--g3);font-size:15.5px}
+.tbl th{background:var(--g7);color:#fff;padding:8px 6px;font-weight:800}
+.tbl td{background:#fff;border-top:1px solid var(--g2);padding:6px;text-align:center}
+.tbl td:first-child{font-weight:800;background:var(--g1);color:var(--g8)}
+.tbl select{font-family:inherit;font-size:15px;padding:4px 6px;border-radius:9px;border:1.5px solid var(--g3);background:#fff;max-width:100%}
+.tbl select.ok{border-color:var(--g6);background:var(--g1)}.tbl select.no{border-color:#f87171;background:#fff1f2}
+.tglcell button{border:1.5px solid var(--g3);background:#fff;border-radius:10px;padding:4px 8px;font-weight:700;font-size:14px;margin:2px}
+.tglcell button.sel{background:var(--g7);color:#fff;border-color:var(--g7)}
+.tglcell button.ok{background:var(--g6);color:#fff}.tglcell button.no{background:#fecaca;color:#7f1d1d}
+.scroll-x{overflow-x:auto}
+.checkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+textarea{width:100%;font-family:inherit;font-size:16px;border-radius:12px;border:1.5px solid var(--g3);padding:8px;min-height:70px;resize:vertical}
+.model{display:none;margin-top:8px;background:var(--g1);border-radius:12px;padding:8px 12px;color:var(--g9);font-weight:600}
+.model.show{display:block;animation:fadein .4s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+/* particles */
+.pcanvas{width:100%;height:280px;display:block;border-radius:14px;background:linear-gradient(#e7f8ec,#d6f3df);border:2px solid var(--g2)}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pic{border:2px solid var(--g2);border-radius:14px;background:#fff;padding:4px;text-align:center}
+.pic svg{width:100%;height:auto}
+.pic select{width:100%;font-family:inherit;font-size:14px;border-radius:8px;border:1.5px solid var(--g3);padding:3px}
+/* concept map */
+.cmap{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;text-align:center}
+.cnode{background:#fff;border:2px solid var(--g3);border-radius:14px;padding:8px;font-weight:700;font-size:15px;position:relative}
+.cnode.root{grid-column:1/3;background:var(--g8);color:#fff;border-color:var(--g8);font-size:19px;justify-self:center;padding:8px 26px}
+.cnode.head{background:var(--g6);color:#fff;border-color:var(--g6);font-size:17px}
+.clink{font-size:13px;color:var(--mut);font-weight:700;margin:-4px 0}
+.blank{display:inline-block;min-width:76px;padding:1px 8px;margin:2px;border-radius:9px;border:2px dashed var(--g5);background:#f0fdf4;color:var(--g7);cursor:pointer;font-weight:800;vertical-align:middle;transition:.15s}
+.blank.act{border-style:solid;box-shadow:0 0 0 3px rgba(74,222,128,.35)}
+.blank.filled{border-style:solid;background:var(--g1);color:var(--g9)}
+.blank.ok{background:var(--g6);color:#fff;border-color:var(--g6)}
+.blank.no{background:#fee2e2;color:#991b1b;border-color:#f87171}
+.cnode.head .blank{background:#fff}
+.bank{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px;padding:10px;background:var(--g1);border-radius:14px;min-height:50px}
+.chip{border:0;background:#fff;color:var(--g8);font-weight:800;border-radius:99px;padding:6px 13px;font-size:15px;box-shadow:0 2px 6px rgba(5,46,22,.12);transition:.15s}
+.chip.sel{background:var(--gold);color:#3b2600;transform:translateY(-2px)}
+/* sort game */
+.sort{text-align:center}
+.scard{margin:10px auto 14px;max-width:420px;min-height:130px;border-radius:20px;background:linear-gradient(135deg,#fff,#f0fdf4);border:2.5px solid var(--g3);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;box-shadow:var(--shadow)}
+.scard .em{font-size:48px;line-height:1.2}
+.scard .tx{font-size:22px;font-weight:900;color:var(--g9)}
+.scard.ok{animation:okfly .5s}.scard.no{animation:shake .4s}
+@keyframes okfly{50%{transform:scale(1.06)}}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:auto}
+.bin{border:0;border-radius:18px;padding:14px 8px;font-size:19px;font-weight:900;color:#fff;box-shadow:var(--shadow);transition:.15s}
+.bin:active{transform:scale(.96)}
+.bin.ph{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+.bin.ch{background:linear-gradient(135deg,#f97316,#c2410c)}
+.bin small{display:block;font-weight:600;font-size:13px;opacity:.9}
+.sfb{min-height:52px;margin-top:10px;font-weight:700}
+.pile{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:720px;margin:14px auto 0;text-align:start}
+.pile div{background:#fff;border-radius:14px;padding:8px;border:2px solid var(--g1);font-size:14px;min-height:60px}
+.pile b{display:block;margin-bottom:4px}
+.pile span{display:inline-block;background:var(--g1);border-radius:99px;padding:1px 9px;margin:2px;font-weight:600}
+/* quiz */
+.qz{display:flex;flex-direction:column;gap:12px}
+.qz .q{background:#fff;border-style:solid;border-color:var(--g2)}
+.result{text-align:center;padding:20px;border-radius:var(--rad);background:linear-gradient(135deg,var(--g8),var(--g6));color:#fff}
+.result .big{font-size:52px;font-weight:900;color:var(--lime)}
+.stars{font-size:34px;letter-spacing:4px}
+/* toast */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(250%);opacity:0;background:var(--g9);color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;z-index:999;transition:.35s;max-width:92vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.bad{background:#991b1b}
+footer{text-align:center;color:var(--mut);padding:20px;font-size:14px}
+/* svg anims */
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .18s infinite alternate}
+@keyframes flick{to{transform:scaleY(1.08) scaleX(.95)}}
+.steamp{animation:steam 2.2s linear infinite;opacity:0}
+@keyframes steam{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:.8}100%{transform:translateY(-110px) scale(1.8);opacity:0}}
+.bub{animation:bubu 1.2s linear infinite}
+@keyframes bubu{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-50px);opacity:0}}
+.smoke{animation:smoke 3s linear infinite;opacity:0}
+@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:.7}100%{transform:translate(-25px,-120px) scale(2.4);opacity:0}}
+.flash{position:absolute;inset:0;border-radius:var(--rad);pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);opacity:0;transition:opacity .2s}
+.stage{overflow:hidden}
+.goggles-on{outline:4px solid #38bdf8;outline-offset:-4px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <span class="tag">الوحدة الثانية • الدرس الأول</span>
+  <h1>مختبر التغيرات الفيزيائية والكيميائية</h1>
+  <p>جرّب بنفسك، لاحظ، سجّل ملاحظاتك، واستنتج… كأنك في مختبر المدرسة 🔬</p>
+  <div class="icons"><span>🧊</span><span>🎨</span><span>🧂</span><span>🔥</span></div>
+  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 20 C200 45 400 0 600 18 C800 36 1000 5 1200 22 L1200 40 L0 40Z" fill="#f0fdf4"/></svg>
+</header>
+
+<nav>
+  <div class="navin">
+    <a href="#s1">🧊 حالات المادة</a>
+    <a href="#s2">🎨 المعجون والسكر</a>
+    <a href="#s3">🧂 ذوبان الملح</a>
+    <a href="#s4">🔥 حرق المغنيسيوم</a>
+    <a href="#s5">🗺️ الخارطة</a>
+    <a href="#s6">🎯 صنّف</a>
+    <a href="#s7">📝 اختبر نفسك</a>
+  </div>
+  <span class="score" id="score">⭐ 0</span>
+  <div class="prog"><i id="progbar"></i></div>
+</nav>
+
+<main>
+
+<!-- ================= نشاط 1 ================= -->
+<section class="sec" id="s1">
+  <div class="sec-h"><div class="num">🧊</div><h2>نشاط (١): حالات المادة<small>نتتبّع مكعّب جليد في رحلته من صلب إلى سائل إلى غاز… ثم نعيده!</small></h2></div>
+  <div class="lab">
+    <div class="stage" id="st1">
+      <svg viewBox="0 0 320 330" id="svg1">
+        <defs>
+          <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".5" stop-color="#e0f2fe" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity=".8"/></linearGradient>
+          <linearGradient id="waterG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+          <linearGradient id="iceG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bae6fd"/></linearGradient>
+          <clipPath id="clipB1"><path d="M92 40 L92 238 Q92 242 96 242 L224 242 Q228 242 228 238 L228 40Z"/></clipPath>
+          <clipPath id="clipC1"><rect x="138" y="30" width="44" height="214"/></clipPath>
+        </defs>
+        <line x1="0" y1="316" x2="320" y2="316" stroke="#a3b8aa" stroke-width="3"/>
+        <!-- burner -->
+        <g id="burner1">
+          <line x1="96" y1="248" x2="84" y2="316" stroke="#4b5563" stroke-width="4"/>
+          <line x1="224" y1="248" x2="236" y2="316" stroke="#4b5563" stroke-width="4"/>
+          <rect x="86" y="244" width="148" height="6" rx="2" fill="#9ca3af"/>
+          <rect x="128" y="300" width="64" height="14" rx="4" fill="#374151"/>
+          <rect x="149" y="266" width="22" height="36" fill="#6b7280"/>
+          <g id="flame1" opacity="0"><path class="flame" d="M160 252 C148 262 147 270 150 266 L170 266 C173 270 172 262 160 252Z" fill="#fb923c"/><path class="flame" d="M160 254 C150 262 151 266 152 266 L168 266 C169 266 170 262 160 254Z" fill="#60a5fa"/></g>
+        </g>
+        <!-- beaker -->
+        <g id="beaker1">
+          <g clip-path="url(#clipB1)">
+            <rect id="w1" x="92" y="242" width="136" height="0" fill="url(#waterG)" opacity=".75"/>
+            <g id="bub1" opacity="0">
+              <circle class="bub" cx="120" cy="236" r="3" fill="#fff"/><circle class="bub" cx="150" cy="238" r="2.5" fill="#fff" style="animation-delay:.3s"/>
+              <circle class="bub" cx="180" cy="236" r="3.5" fill="#fff" style="animation-delay:.6s"/><circle class="bub" cx="205" cy="238" r="2.5" fill="#fff" style="animation-delay:.9s"/>
+              <circle class="bub" cx="135" cy="238" r="2" fill="#fff" style="animation-delay:.45s"/><circle class="bub" cx="195" cy="236" r="2" fill="#fff" style="animation-delay:.15s"/>
+            </g>
+            <rect id="frost1" x="92" y="40" width="136" height="210" fill="#e0f2fe" opacity="0"/>
+          </g>
+          <path d="M90 50 L90 238 Q90 244 96 244 L224 244 Q230 244 230 238 L230 50" fill="url(#glass)" fill-opacity=".35" stroke="#64748b" stroke-width="2.5"/>
+          <path d="M84 48 L90 52 M236 48 L230 52" stroke="#64748b" stroke-width="2.5"/>
+          <g stroke="#475569" stroke-width="1.5" font-size="10" fill="#334155" font-weight="700">
+            <line x1="92" y1="210" x2="104" y2="210"/><text x="108" y="214" stroke="none">20</text>
+            <line x1="92" y1="178" x2="104" y2="178"/><text x="108" y="182" stroke="none">40</text>
+            <line x1="92" y1="146" x2="104" y2="146"/><text x="108" y="150" stroke="none">60</text>
+            <line x1="92" y1="114" x2="104" y2="114"/><text x="108" y="118" stroke="none">80</text>
+            <line x1="92" y1="82" x2="104" y2="82"/><text x="108" y="86" stroke="none">100</text>
+            <text x="200" y="66" stroke="none">مل</text>
+          </g>
+        </g>
+        <!-- cylinder -->
+        <g id="cyl1" opacity="0" style="display:none">
+          <g clip-path="url(#clipC1)"><rect id="w1c" x="138" y="244" width="44" height="0" fill="url(#waterG)" opacity=".75"/></g>
+          <rect x="136" y="34" width="48" height="210" rx="3" fill="url(#glass)" fill-opacity=".35" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="112" y="244" width="96" height="9" rx="3" fill="#64748b"/>
+          <g stroke="#475569" stroke-width="1.5" font-size="10" fill="#334155" font-weight="700">
+            <line x1="138" y1="212" x2="150" y2="212"/><text x="190" y="216" stroke="none">10</text>
+            <line x1="138" y1="180" x2="150" y2="180"/><text x="190" y="184" stroke="none">20</text>
+            <line x1="138" y1="148" x2="150" y2="148"/><text x="190" y="152" stroke="none">30</text>
+            <line x1="138" y1="116" x2="150" y2="116"/><text x="190" y="120" stroke="none">40</text>
+            <line x1="138" y1="84" x2="150" y2="84"/><text x="190" y="88" stroke="none">50</text>
+            <text x="190" y="60" stroke="none">مل</text>
+          </g>
+        </g>
+        <!-- ice -->
+        <g id="ice1" transform="translate(20,276)" opacity="0">
+          <rect id="iceR" x="0" y="0" width="40" height="40" rx="6" fill="url(#iceG)" stroke="#7dd3fc" stroke-width="2"/>
+          <path id="iceS" d="M7 9 L18 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <!-- steam -->
+        <g id="steam1" opacity="0">
+          <circle class="steamp" cx="130" cy="200" r="9" fill="#e2e8f0"/><circle class="steamp" cx="160" cy="210" r="11" fill="#e2e8f0" style="animation-delay:.5s"/>
+          <circle class="steamp" cx="190" cy="200" r="9" fill="#e2e8f0" style="animation-delay:1s"/><circle class="steamp" cx="145" cy="215" r="8" fill="#f1f5f9" style="animation-delay:1.5s"/>
+          <circle class="steamp" cx="178" cy="212" r="10" fill="#f1f5f9" style="animation-delay:.8s"/>
+        </g>
+        <!-- cold lid -->
+        <g id="lid1" opacity="0">
+          <rect x="80" y="38" width="160" height="10" rx="3" fill="#bae6fd" stroke="#38bdf8"/>
+          <text x="244" y="34" font-size="11" fill="#0369a1" font-weight="700">لوح بارد</text>
+          <g id="drops1" opacity="0" fill="#38bdf8"><circle cx="110" cy="53" r="3"/><circle cx="140" cy="54" r="3.5"/><circle cx="170" cy="53" r="3"/><circle cx="200" cy="54" r="3.5"/></g>
+        </g>
+        <text id="snow1" x="160" y="150" text-anchor="middle" font-size="60" opacity="0">❄️</text>
+      </svg>
+      <div class="readout"><span id="r1t">🌡️ ‎-5°س</span><span id="r1s">الحالة: —</span><span id="r1v">الحجم: —</span></div>
+    </div>
+    <div class="steps" id="steps1"></div>
+  </div>
+
+  <h3 class="subh">🎈 البالون: هل للغاز شكل وحجم ثابتان؟</h3>
+  <div class="card mini">
+    <div style="text-align:center">
+      <svg viewBox="0 0 200 220" style="width:100%;max-width:260px">
+        <g id="balloon" transform="translate(100,100)">
+          <ellipse id="balE" cx="0" cy="0" rx="18" ry="22" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <ellipse cx="-6" cy="-8" rx="4" ry="7" fill="#fff" opacity=".45" id="balShine"/>
+        </g>
+        <path id="balKnot" d="M96 122 L104 122 L100 128Z" fill="#15803d"/>
+        <path id="balStr" d="M100 128 C95 150 106 170 100 210" stroke="#64748b" stroke-width="2" fill="none"/>
+      </svg>
+      <div class="tools"><button class="tbtn" id="balBlow">💨 انفخ</button><button class="tbtn" id="balSq">✊ اضغط بيدك</button><button class="tbtn" id="balLong">↔️ اسحبه طولياً</button><button class="tbtn" id="balRel">↺ أعد</button></div>
+    </div>
+    <div id="balQ"></div>
+  </div>
+
+  <h3 class="subh">📋 أكمل الجدول (٩)</h3>
+  <div class="card scroll-x">
+    <table class="tbl" id="tbl9">
+      <tr><th>الخصائص \ الحالة</th><th>صلبة</th><th>سائلة</th><th>غازية</th></tr>
+      <tr><td>الشكل</td><td data-a="ثابت"></td><td data-a="متغيّر"></td><td data-a="متغيّر"></td></tr>
+      <tr><td>الحجم</td><td data-a="ثابت"></td><td data-a="ثابت"></td><td data-a="متغيّر"></td></tr>
+    </table>
+    <div class="checkrow"><button class="act" id="chk9">تحقّق ✓</button><span id="fb9"></span></div>
+  </div>
+
+  <h3 class="subh">🏃 هيّا إلى ملعب المدرسة: الطلبة = دقائق المادة</h3>
+  <div class="card">
+    <canvas class="pcanvas" id="pcv"></canvas>
+    <div class="tools">
+      <button class="tbtn on" data-m="solid">🧱 صفوف متراصّة (صلب)</button>
+      <button class="tbtn" data-m="liquid">🤝 تشبيك الأيدي (سائل)</button>
+      <button class="tbtn" data-m="gas">🤸 قفز بحرية (غاز)</button>
+      <button class="tbtn warn" id="pull">🫳 حاول سحب طالب!</button>
+    </div>
+    <p id="pmsg" style="text-align:center;font-weight:700;color:var(--g8);margin:8px 0 0">الطلبة في صفوف مرتّبة، كلٌّ يضع يديه على كتف زميله ويقفز في مكانه.</p>
+    <div id="playQ"></div>
+  </div>
+
+  <h3 class="subh">✏️ أرسم دقائق المادة… أي صورة لأي حالة؟</h3>
+  <div class="card">
+    <div class="pics" id="pics"></div>
+    <div class="checkrow"><button class="act" id="chkPics">تحقّق ✓</button><span id="fbPics"></span></div>
+  </div>
+
+  <div class="concl"><h3>💡 أستنتج أنّ:</h3>
+    <p>دقائق المادة في <b>الحالة الصلبة</b> متماسكة ومتراصّة، وفي <b>الحالة السائلة</b> متقاربة وأقل تماسكاً، وفي <b>الحالة الغازية</b> متباعدة وتماسكها ضعيف جداً.</p>
+    <p>الصلب: شكله وحجمه ثابتان • السائل: حجمه ثابت ويأخذ شكل الإناء • الغاز: يأخذ شكل الإناء وحجمه.</p>
+  </div>
+  <div class="fact"><span style="font-size:26px">🤔</span><div><b>هل تعلم؟</b> حجم الماء يزداد قليلاً عندما يتجمّد، لذلك يطفو مكعّب الجليد فوق الماء — لاحظ ذلك في التجربة!</div></div>
+</section>
+
+<!-- ================= نشاط 2 ================= -->
+<section class="sec" id="s2">
+  <div class="sec-h"><div class="num">🎨</div><h2>نشاط (٢): ألعبُ مع المعجون… والسكر<small>نغيّر الشكل ونراقب: هل تتغيّر المادة نفسها؟</small></h2></div>
+  <div class="lab">
+    <div class="stage">
+      <svg viewBox="0 0 320 300" id="svg2">
+        <defs><radialGradient id="clayG" cx=".35" cy=".3"><stop offset="0" stop-color="#d8b4fe"/><stop offset="1" stop-color="#7e22ce"/></radialGradient></defs>
+        <line x1="0" y1="270" x2="320" y2="270" stroke="#a3b8aa" stroke-width="3"/>
+        <g id="clayScene">
+          <rect x="40" y="250" width="240" height="20" rx="6" fill="#d6c4a8"/>
+          <g id="clayShapes" fill="url(#clayG)" stroke="#6b21a8" stroke-width="2">
+            <circle data-s="ball" cx="160" cy="205" r="44"/>
+            <rect data-s="snake" x="60" y="222" width="200" height="28" rx="14" opacity="0"/>
+            <path data-s="star" d="M160 150 L176 190 L218 192 L185 218 L197 250 L160 232 L123 250 L135 218 L102 192 L144 190Z" opacity="0"/>
+            <rect data-s="cube" x="122" y="174" width="76" height="76" rx="8" opacity="0"/>
+            <path data-s="heart" d="M160 250 C110 215 105 180 132 172 C148 168 158 180 160 188 C162 180 172 168 188 172 C215 180 210 215 160 250Z" opacity="0"/>
+          </g>
+          <g id="hand" opacity="0" font-size="40"><text x="190" y="170">✋</text></g>
+        </g>
+        <g id="sugarScene" opacity="0" style="display:none">
+          <g id="cube2" transform="translate(140,60)">
+            <rect width="44" height="44" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+            <path d="M44 0 L54 -8 L54 36 L44 44Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+            <path d="M0 0 L10 -8 L54 -8 L44 0Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="12" cy="12" r="2" fill="#e2e8f0"/><circle cx="30" cy="26" r="2" fill="#e2e8f0"/><circle cx="20" cy="34" r="1.6" fill="#e2e8f0"/>
+          </g>
+          <path d="M80 190 Q80 268 160 268 Q240 268 240 190Z" fill="#a8a29e" stroke="#57534e" stroke-width="3"/>
+          <ellipse cx="160" cy="190" rx="80" ry="12" fill="#78716c" stroke="#57534e" stroke-width="3"/>
+          <g id="powder" opacity="0"></g>
+          <g id="pestle" transform="translate(200,120) rotate(25)"><rect x="-9" y="0" width="18" height="96" rx="9" fill="#d6d3d1" stroke="#57534e" stroke-width="2.5"/><ellipse cx="0" cy="92" rx="13" ry="10" fill="#d6d3d1" stroke="#57534e" stroke-width="2.5"/></g>
+          <g id="tasteBubble" opacity="0"><rect x="10" y="20" width="110" height="44" rx="14" fill="#fff" stroke="#16a34a" stroke-width="2"/><text x="65" y="49" text-anchor="middle" font-size="17" font-weight="800" fill="#14532d">حلو 😋</text></g>
+        </g>
+      </svg>
+      <div class="readout" id="r2"><span>اللون: بنفسجي</span><span>الكتلة: 30 غ</span><span>الرائحة: نفسها</span></div>
+      <div class="tools" id="clayTools">
+        <button class="tbtn" data-shape="ball">⚪ كرة</button><button class="tbtn" data-shape="snake">🐍 أفعى</button>
+        <button class="tbtn" data-shape="star">⭐ نجمة</button><button class="tbtn" data-shape="cube">⬛ مكعّب</button><button class="tbtn" data-shape="heart">❤️ قلب</button>
+      </div>
+    </div>
+    <div class="steps" id="steps2"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="q"><div class="qp">📝 أستنتج أنّ: شكل كلٍّ من المعجون والسكر …</div><div class="opts" data-conc="0"><button class="opt">تغيّر</button><button class="opt">لم يتغيّر</button></div></div>
+    <div class="q"><div class="qp">📝 خصائص مكوّنات كلٍّ من المعجون والسكر مثل اللون والرائحة والطعم …</div><div class="opts" data-conc="1"><button class="opt">تغيّرت</button><button class="opt">لم تتغيّر</button></div></div>
+  </div>
+</section>
+
+<!-- ================= نشاط 3 ================= -->
+<section class="sec" id="s3">
+  <div class="sec-h"><div class="num">🧂</div><h2>نشاط (٣): ذوبان الملح في الماء<small>بالميزان الإلكتروني نكشف: هل يختفي الملح حقاً؟</small></h2></div>
+  <div class="lab">
+    <div class="stage">
+      <svg viewBox="0 0 320 330" id="svg3">
+        <defs><clipPath id="clipB3"><path d="M112 90 L112 226 Q112 230 116 230 L204 230 Q208 230 208 226 L208 90Z"/></clipPath></defs>
+        <line x1="0" y1="316" x2="320" y2="316" stroke="#a3b8aa" stroke-width="3"/>
+        <g id="bal3">
+          <rect x="84" y="232" width="152" height="8" rx="3" fill="#9ca3af"/>
+          <rect x="66" y="240" width="188" height="70" rx="12" fill="#1f2937"/>
+          <rect x="104" y="254" width="112" height="34" rx="6" fill="#052e16" stroke="#16a34a"/>
+          <text id="balTxt" x="160" y="278" text-anchor="middle" font-family="monospace" font-size="20" font-weight="700" fill="#4ade80" direction="ltr">0.0 g</text>
+          <circle cx="232" cy="271" r="7" fill="#16a34a"/><circle cx="88" cy="271" r="7" fill="#ef4444"/>
+        </g>
+        <g id="burn3" opacity="0" style="display:none">
+          <line x1="104" y1="236" x2="92" y2="316" stroke="#4b5563" stroke-width="4"/><line x1="216" y1="236" x2="228" y2="316" stroke="#4b5563" stroke-width="4"/>
+          <rect x="94" y="231" width="132" height="6" rx="2" fill="#9ca3af"/>
+          <rect x="128" y="300" width="64" height="14" rx="4" fill="#374151"/><rect x="149" y="266" width="22" height="36" fill="#6b7280"/>
+          <g><path class="flame" d="M160 240 C146 252 146 262 150 266 L170 266 C174 262 174 252 160 240Z" fill="#fb923c"/><path class="flame" d="M160 246 C151 255 151 262 153 266 L167 266 C169 262 169 255 160 246Z" fill="#60a5fa"/></g>
+        </g>
+        <g id="bk3" opacity="0">
+          <g clip-path="url(#clipB3)">
+            <rect id="w3" x="112" y="230" width="96" height="0" fill="url(#waterG)" opacity=".6"/>
+            <g id="salt3"></g>
+            <g id="crust3" opacity="0"></g>
+          </g>
+          <path d="M110 84 L110 226 Q110 232 116 232 L204 232 Q210 232 210 226 L210 84" fill="url(#glass)" fill-opacity=".35" stroke="#64748b" stroke-width="2.5"/>
+          <path d="M104 82 L110 86 M216 82 L210 86" stroke="#64748b" stroke-width="2.5"/>
+          <g stroke="#475569" stroke-width="1.3"><line x1="112" y1="200" x2="122" y2="200"/><line x1="112" y1="170" x2="122" y2="170"/><line x1="112" y1="140" x2="122" y2="140"/><line x1="112" y1="110" x2="122" y2="110"/></g>
+          <line id="rod3" x1="150" y1="60" x2="170" y2="222" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" opacity="0"/>
+          <g id="steam3" opacity="0"><circle class="steamp" cx="140" cy="180" r="8" fill="#e2e8f0"/><circle class="steamp" cx="165" cy="190" r="10" fill="#e2e8f0" style="animation-delay:.6s"/><circle class="steamp" cx="185" cy="180" r="8" fill="#f1f5f9" style="animation-delay:1.2s"/></g>
+        </g>
+        <g id="spoon3" opacity="0"><path d="M240 40 L190 70" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/><ellipse cx="180" cy="76" rx="16" ry="8" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/></g>
+        <g id="bottle3" opacity="0"><rect x="226" y="30" width="34" height="62" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2" transform="rotate(-35 243 61)"/></g>
+      </svg>
+      <div class="readout"><span id="r3a">كتلة الكأس الفارغة: —</span><span id="r3b">كتلة الكأس مع الملح: —</span></div>
+    </div>
+    <div class="steps" id="steps3"></div>
+  </div>
+
+  <h3 class="subh">🔎 أيّ الصفات تتغيّر وأيّها تبقى ثابتة عند حدوث التغيّر الفيزيائي؟</h3>
+  <div class="card scroll-x">
+    <table class="tbl" id="tblProps">
+      <tr><th>صفة المادة</th><th>الحالة</th><th>الشكل</th><th>الحجم</th><th>اللون</th><th>الطعم</th><th>الكتلة</th></tr>
+      <tr><td>تتغيّر / لا تتغيّر</td>
+        <td class="tglcell" data-a="1"></td><td class="tglcell" data-a="1"></td><td class="tglcell" data-a="1"></td>
+        <td class="tglcell" data-a="0"></td><td class="tglcell" data-a="0"></td><td class="tglcell" data-a="0"></td></tr>
+    </table>
+    <div class="checkrow"><button class="act" id="chkProps">تحقّق ✓</button><span id="fbProps"></span></div>
+  </div>
+
+  <h3 class="subh">✍️ أكتب بلغتي تعريفاً للتغيّر الفيزيائي (الطبيعي)</h3>
+  <div class="card">
+    <textarea placeholder="التغيّر الفيزيائي هو …"></textarea>
+    <div class="checkrow"><button class="tbtn" data-model="m1">👀 قارن بالإجابة النموذجية</button></div>
+    <div class="model" id="m1">✅ <b>التغيّر الفيزيائي:</b> تغيّر يحدث في شكل المادة أو حالتها أو حجمها، دون أن تتكوّن مادة جديدة، وتبقى خصائص المادة (اللون، الطعم، الرائحة، الكتلة) كما هي.</div>
+  </div>
+  <div class="fact"><span style="font-size:26px">🌊</span><div><b>من بيئتنا:</b> يُستخرج الملح من مياه <b>البحر الميت</b> في فلسطين بتبخير الماء تحت أشعة الشمس — تماماً كما فعلنا في التجربة!</div></div>
+</section>
+
+<!-- ================= نشاط 4 ================= -->
+<section class="sec" id="s4">
+  <div class="sec-h"><div class="num">🔥</div><h2>نشاط (٤): حرق المغنيسيوم… والسكر<small>هنا تتكوّن مواد جديدة! لنكتشف الفرق.</small></h2></div>
+  <div class="safety"><span class="ic">🥽</span><div>انتبه! عند إجراء التجربة يجب لبس <u>النظارات الواقية</u> وعدم إضافة <u>الماء</u> للشريط المشتعل. ولا تحدّق طويلاً في الضوء الساطع.</div></div>
+  <div class="lab">
+    <div class="stage" id="st4" style="position:sticky">
+      <div class="flash" id="flash4"></div>
+      <svg viewBox="0 0 320 330" id="svg4">
+        <defs>
+          <linearGradient id="mgDull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ca3a8"/><stop offset="1" stop-color="#6b7177"/></linearGradient>
+          <linearGradient id="mgShiny" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd8df"/><stop offset="1" stop-color="#8f9ba5"/></linearGradient>
+          <radialGradient id="glowG"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <filter id="blur4"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <line x1="0" y1="316" x2="320" y2="316" stroke="#a3b8aa" stroke-width="3"/>
+        <!-- burner -->
+        <rect x="188" y="300" width="64" height="14" rx="4" fill="#374151"/><rect x="209" y="236" width="22" height="66" fill="#6b7280"/>
+        <g id="flame4" opacity="0"><path class="flame" d="M220 196 C204 212 204 230 208 236 L232 236 C236 230 236 212 220 196Z" fill="#fb923c"/><path class="flame" d="M220 206 C210 218 210 230 212 236 L228 236 C230 230 230 218 220 206Z" fill="#60a5fa"/></g>
+        <!-- Mg scene -->
+        <g id="mgScene">
+          <rect x="30" y="292" width="90" height="10" rx="3" fill="#f1f5f9" stroke="#94a3b8"/>
+          <text x="75" y="286" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">بلاطة خزفية</text>
+          <g id="heap4" opacity="0"><path d="M45 292 Q75 262 105 292Z" fill="#fff" stroke="#cbd5e1"/><circle cx="62" cy="285" r="2" fill="#e2e8f0"/><circle cx="80" cy="279" r="2" fill="#e2e8f0"/><circle cx="92" cy="287" r="2" fill="#e2e8f0"/></g>
+          <g id="ribbon4" transform="translate(0,0)">
+            <path d="M10 210 L120 186" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <path d="M14 218 L122 190" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+            <text x="20" y="240" font-size="11" fill="#64748b" font-weight="700">ملقط</text>
+            <rect id="rib" x="118" y="184" width="120" height="7" rx="2" fill="url(#mgDull)"/>
+            <rect id="ash" x="238" y="183" width="0" height="9" rx="2" fill="#fafafa" stroke="#d4d4d8" stroke-dasharray="3 2"/>
+            <circle id="glow" cx="238" cy="187" r="0" fill="url(#glowG)" filter="url(#blur4)"/>
+          </g>
+          <g id="paper4" opacity="0"><rect x="0" y="0" width="34" height="22" rx="3" fill="#b45309" stroke="#78350f"/><text x="17" y="15" text-anchor="middle" font-size="8" fill="#fff7ed">صنفرة</text></g>
+        </g>
+        <!-- sugar scene -->
+        <g id="sgScene" opacity="0" style="display:none">
+          <path d="M176 192 L264 192 M188 192 L170 236 M252 192 L270 236" stroke="#d6d3d1" stroke-width="3"/>
+          <path d="M184 150 L256 150 L246 196 L194 196Z" fill="#f5f5f4" stroke="#78716c" stroke-width="3"/>
+          <path id="sgFill" d="M190 176 L250 176 L246 194 L194 194Z" fill="#ffffff"/>
+          <g id="sgGrains" fill="#fff" stroke="#d4d4d8"><rect x="196" y="168" width="7" height="7"/><rect x="208" y="166" width="7" height="7"/><rect x="221" y="169" width="7" height="7"/><rect x="234" y="166" width="7" height="7"/><rect x="214" y="160" width="7" height="7"/><rect x="228" y="159" width="7" height="7"/></g>
+          <g id="smoke4" opacity="0"><circle class="smoke" cx="210" cy="150" r="10" fill="#9ca3af"/><circle class="smoke" cx="228" cy="148" r="12" fill="#6b7280" style="animation-delay:1s"/><circle class="smoke" cx="220" cy="152" r="9" fill="#9ca3af" style="animation-delay:2s"/></g>
+          <text id="smell4" x="120" y="110" font-size="15" font-weight="800" fill="#92400e" opacity="0">👃 رائحة احتراق!</text>
+          <text x="220" y="140" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">جفنة</text>
+        </g>
+      </svg>
+            <div class="tools"><button class="tbtn" id="gog">🥽 ارتدِ النظارات الواقية</button><button class="tbtn warn" id="water4">💧 أضف ماء للشريط المشتعل</button></div>
+    </div>
+    <div class="steps" id="steps4"></div>
+  </div>
+
+  <h3 class="subh">📊 أقارن بين شريط المغنيسيوم قبل الحرق وبعده</h3>
+  <div class="card scroll-x">
+    <table class="tbl" id="tblMg">
+      <tr><th>شريط المغنيسيوم</th><th>اللون</th><th>الشكل</th><th>الحالة</th></tr>
+      <tr><td>قبل الحرق</td><td data-a="فضي لامع"></td><td data-a="شريط"></td><td data-a="صلبة"></td></tr>
+      <tr><td>بعد الحرق</td><td data-a="أبيض"></td><td data-a="مسحوق (رماد)"></td><td data-a="صلبة"></td></tr>
+    </table>
+    <div class="checkrow"><button class="act" id="chkMg">تحقّق ✓</button><span id="fbMg"></span></div>
+  </div>
+
+  <h3 class="subh">✍️ أكتب بلغتي تعريفاً للتغيّر الكيميائي</h3>
+  <div class="card">
+    <textarea placeholder="التغيّر الكيميائي هو …"></textarea>
+    <div class="checkrow"><button class="tbtn" data-model="m2">👀 قارن بالإجابة النموذجية</button></div>
+    <div class="model" id="m2">✅ <b>التغيّر الكيميائي:</b> تغيّر ينتج عنه مادة (أو مواد) جديدة يختلف تركيبها وخصائصها (اللون، الطعم، الرائحة) عن المواد الأصلية، ولا يمكن إرجاعها بسهولة.</div>
+  </div>
+  <div class="fact"><span style="font-size:26px">🎆</span><div><b>هل تعلم؟</b> الضوء الأبيض الساطع في بعض الألعاب النارية سببه احتراق المغنيسيوم!</div></div>
+</section>
+
+<!-- ================= الخارطة ================= -->
+<section class="sec" id="s5">
+  <div class="sec-h"><div class="num">🗺️</div><h2>مهمة تعليمية: الخارطة المفاهيمية<small>اضغط على بطاقة، ثم اضغط على الفراغ المناسب (أو العكس).</small></h2></div>
+  <div class="card">
+    <div class="cmap" id="cmap">
+      <div class="cnode root">تغيّرات المادة</div>
+      <div class="clink" style="grid-column:1/3">أنواعها ⬇</div>
+      <div class="cnode head">تغيّرات فيزيائية</div>
+      <div class="cnode head"><span class="blank" data-a="تغيّرات كيميائية">؟</span></div>
+      <div class="clink">ينتج عنها ⬇</div><div class="clink">ينتج عنها ⬇</div>
+      <div class="cnode"><span class="blank" data-a="لا تنتج مادة جديدة">؟</span></div>
+      <div class="cnode">مادة جديدة يختلف تركيبها عن تركيب المواد المكوّنة لها</div>
+      <div class="clink">يحدث تغيّر في ⬇</div><div class="clink">يحدث تغيّر في ⬇</div>
+      <div class="cnode">الحالة والحجم و<span class="blank" data-a="الشكل">؟</span></div>
+      <div class="cnode"><span class="blank" data-a="اللون|الرائحة|الطعم">؟</span> و<span class="blank" data-a="اللون|الرائحة|الطعم">؟</span> و<span class="blank" data-a="اللون|الرائحة|الطعم">؟</span></div>
+      <div class="clink">مثال ⬇</div><div class="clink">مثال ⬇</div>
+      <div class="cnode">انصهار الجليد وتغيّر شكل المعجون و<span class="blank" data-a="ذوبان الملح|طحن السكر">؟</span></div>
+      <div class="cnode">تعفّن الفواكه و<span class="blank" data-a="حرق المغنيسيوم|احتراق السكر">؟</span> و<span class="blank" data-a="حرق المغنيسيوم|احتراق السكر">؟</span></div>
+    </div>
+    <div class="bank" id="bank"></div>
+    <div class="checkrow" style="justify-content:center"><button class="act" id="chkMap">تحقّق من الخارطة ✓</button><button class="tbtn" id="resetMap">↺ إعادة</button></div>
+    <div id="fbMap" style="text-align:center;font-weight:700;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- ================= لعبة التصنيف ================= -->
+<section class="sec" id="s6">
+  <div class="sec-h"><div class="num">🎯</div><h2>تحدّي التصنيف: فيزيائي أم كيميائي؟<small>صنّف كل تغيّر بسرعة ودقة!</small></h2></div>
+  <div class="card sort">
+    <div style="font-weight:800;color:var(--g8)" id="sortCount">1 / 16</div>
+    <div class="scard" id="scard"><div class="em">🎂</div><div class="tx">خَبز الكعك</div></div>
+    <div class="bins"><button class="bin ph" data-k="p">🔵 فيزيائي<small>لا تتكوّن مادة جديدة</small></button><button class="bin ch" data-k="c">🟠 كيميائي<small>تتكوّن مادة جديدة</small></button></div>
+    <div class="sfb" id="sfb"></div>
+    <div class="pile"><div><b style="color:#0369a1">🔵 تغيّرات فيزيائية</b><p id="pileP" style="margin:0"></p></div><div><b style="color:#c2410c">🟠 تغيّرات كيميائية</b><p id="pileC" style="margin:0"></p></div></div>
+    <button class="tbtn" id="sortAgain" style="margin-top:12px">↺ العب من جديد</button>
+  </div>
+</section>
+
+<!-- ================= الاختبار ================= -->
+<section class="sec" id="s7">
+  <div class="sec-h"><div class="num">📝</div><h2>اختبر نفسك<small>أسئلة من الرزمة التعليمية — اختر الإجابة الصحيحة</small></h2></div>
+  <div class="qz" id="quiz"></div>
+  <div class="checkrow" style="justify-content:center;margin-top:14px"><button class="act" id="finish">🏁 أظهر نتيجتي</button></div>
+  <div id="result" style="margin-top:14px"></div>
+</section>
+
+</main>
+<footer>🌿 مختبر التغيرات الفيزيائية والكيميائية — مبنيّ على الرزمة التعليمية، الوحدة الثانية، الدرس الأول</footer>
+<div id="toast"></div>
+
+<script>
+/* ================== HELPERS ================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+function tween(ms,fn){return new Promise(res=>{const t0=performance.now();function f(now){const p=Math.min(1,(now-t0)/ms);fn(p);p<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+const lerp=(a,b,p)=>a+(b-a)*p;
+function attr(el,o){for(const k in o)el.setAttribute(k,o[k]);}
+function show(el,v=1,ms=400){el.style.display='';return tween(ms,p=>el.setAttribute('opacity',lerp(+el.getAttribute('opacity')||0,v,p)));}
+async function fadeTo(el,v,ms=400){const s=+(el.getAttribute('opacity')??1);el.style.display='';await tween(ms,p=>el.setAttribute('opacity',lerp(s,v,p)));if(v===0)el.style.display='none';}
+const toNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let toastT;function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className=bad?'bad show':'show';clearTimeout(toastT);toastT=setTimeout(()=>t.className=bad?'bad':'',2800);}
+/* sound */
+let AC;function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime;(ok?[660,880]:[220,180]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(.0001,n+i*.11);g.gain.exponentialRampToValueAtTime(ok?.18:.06,n+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,n+i*.11+.18);o.connect(g).connect(AC.destination);o.start(n+i*.11);o.stop(n+i*.11+.2);});}catch(e){}}
+
+/* ================== SCORE ================== */
+const earned=new Set(JSON.parse(localStorage.getItem('pc_earned')||'[]'));
+let TOTAL=0;const registered=new Set();
+function reg(id){if(!registered.has(id)){registered.add(id);TOTAL++;}}
+function award(id){if(earned.has(id))return;earned.add(id);localStorage.setItem('pc_earned',JSON.stringify([...earned]));updScore(true);}
+function updScore(pop){const s=$('#score');s.textContent='⭐ '+toNum(earned.size*10);if(pop){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');}
+  $('#progbar').style.width=Math.min(100,TOTAL?earned.size/TOTAL*100:0)+'%';}
+
+/* ================== MCQ ================== */
+function mcq(q,id,onOk){
+  reg(id);
+  const box=document.createElement('div');box.className='q';
+  box.innerHTML=`<div class="qp">${q.p}</div><div class="opts"></div><div class="fb hidden"></div>`;
+  const opts=box.querySelector('.opts'),fb=box.querySelector('.fb');let tried=false;
+  const order=q.o.map((t,i)=>i);if(q.shuffle!==false)order.sort(()=>Math.random()-.5);
+  order.forEach(i=>{const b=document.createElement('button');b.className='opt';b.innerHTML=q.o[i];
+    b.onclick=()=>{if(i===q.a){b.classList.add('ok');opts.querySelectorAll('.opt').forEach(x=>x.disabled=true);beep(1);if(!tried)award(id);
+        fb.className='fb good';fb.innerHTML='✅ '+(q.ex||'إجابة صحيحة! أحسنت.');onOk&&onOk();}
+      else{tried=true;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');beep(0);fb.className='fb bad';fb.innerHTML='🤔 '+(q.hint||'حاول مرة أخرى، راقب التجربة جيداً.');}};
+    opts.appendChild(b);});
+  return box;
+}
+function numq(q,id,onOk){
+  reg(id);const box=document.createElement('div');box.className='q';
+  box.innerHTML=`<div class="qp">${q.p}</div><div class="numq"><input type="number" inputmode="decimal" placeholder="؟"><span>${q.unit||''}</span><button class="tbtn">تحقّق</button></div><div class="fb hidden"></div>`;
+  const inp=box.querySelector('input'),fb=box.querySelector('.fb');let tried=false;
+  box.querySelector('button').onclick=()=>{const v=parseFloat(inp.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if(Math.abs(v-q.a)<.01){inp.disabled=true;box.querySelector('button').disabled=true;inp.style.borderColor='#16a34a';beep(1);if(!tried)award(id);fb.className='fb good';fb.innerHTML='✅ '+q.ex;onOk&&onOk();}
+    else{tried=true;beep(0);fb.className='fb bad';fb.innerHTML='🤔 '+q.hint;}};
+  return box;
+}
+
+/* ================== STEP ENGINE ================== */
+function buildSteps(el,prefix,steps){
+  el.innerHTML='';const cards=[];
+  steps.forEach((s,i)=>{
+    const c=document.createElement('div');c.className='step locked';
+    c.innerHTML=`<div class="sn">${toNum(i+1)}</div><div class="sb"><p>${s.t}</p></div>`;
+    const sb=c.querySelector('.sb');let started=false;
+    const qw=document.createElement('div');qw.className='hidden';
+    let left=(s.qs||[]).length;
+    const finish=()=>{c.classList.remove('active');c.classList.add('done');const n=cards[i+1];if(n){n.unlock();}};
+    (s.qs||[]).forEach((q,j)=>{const done=()=>{left--;if(!left)finish();};qw.appendChild(q.num?numq(q,`${prefix}-${i}-${j}`,done):mcq(q,`${prefix}-${i}-${j}`,done));});
+    let b;
+    if(s.btn){b=document.createElement('button');b.className='act';b.textContent=s.btn;sb.appendChild(b);
+      b.onclick=async()=>{if(b.disabled)return;b.disabled=true;b.classList.add('busy');const r=await s.act();b.classList.remove('busy');
+        if(r===false){b.disabled=false;return;}b.textContent='✓ '+s.btn;qw.classList.remove('hidden');if(!left)finish();};}
+    if(s.extra)sb.insertAdjacentHTML('beforeend',s.extra);
+    sb.appendChild(qw);
+    c.unlock=()=>{c.classList.remove('locked');c.classList.add('active');if(s.onShow)s.onShow();if(!s.btn){qw.classList.remove('hidden');if(!left)finish();}
+      if(i>0)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'nearest'}),350);};
+    cards.push(c);el.appendChild(c);
+  });
+  cards[0].unlock();
+}
+
+/* ================== EXPERIMENT 1 ================== */
+const E1={water:0,ice:1,temp:-5};
+const w1=$('#w1'),ice1=$('#ice1'),iceR=$('#iceR');
+function draw1(){
+  const h=E1.water*1.6;attr(w1,{y:242-h,height:h});
+  const sz=40*Math.cbrt(Math.max(E1.ice,0.0001));
+  attr(iceR,{width:sz,height:sz,x:(40-sz)/2,y:40-sz});
+  $('#r1t').textContent='🌡️ ‎'+Math.round(E1.temp)+'°س';
+}
+function setState(t){$('#r1s').textContent='الحالة: '+t;}
+function setVol(t){$('#r1v').textContent='الحجم: '+t;}
+async function flame1(on){await fadeTo($('#flame1'),on?1:0,300);}
+const steps1=[
+ {t:'أُحضِرُ مكعّباً من الجليد معروفاً حجمه (٥٠ سم³) وأتفحّصه. ما حالته؟',btn:'🧊 أحضر مكعّب الجليد',
+  act:async()=>{ice1.setAttribute('transform','translate(20,200)');await show(ice1,1,300);await tween(500,p=>ice1.setAttribute('transform',`translate(20,${lerp(200,276,ease(p))})`));setState('؟');setVol('٥٠ سم³');},
+  qs:[{p:'ما حالة مكعّب الجليد؟',o:['صلبة','سائلة','غازية'],a:0,ex:'الجليد مادة صلبة: له شكل ثابت وحجم ثابت.'}]},
+ {t:'أضعُ مكعّب الجليد في كأس زجاجية مدرّجة.',btn:'⬇️ ضعه في الكأس',
+  act:async()=>{await tween(900,p=>{const e=ease(p);ice1.setAttribute('transform',`translate(${lerp(20,140,e)},${lerp(276,202,e)-Math.sin(p*Math.PI)*120})`)});setState('صلبة');},
+  qs:[{p:'هل تغيّر شكله عندما وضعته في الكأس؟',o:['لا، بقي مكعّباً','نعم، أخذ شكل الكأس'],a:0,ex:'المادة الصلبة تحافظ على شكلها.'},
+      {p:'هل تغيّر حجمه؟',o:['لا، بقي ٥٠ سم³','نعم، أصبح أكبر'],a:0,ex:'حجم المادة الصلبة ثابت.'}]},
+ {t:'أضعُ الكأس مع الجليد على اللهب وأتركها فترة من الزمن.',btn:'🔥 سخّن على اللهب',
+  act:async()=>{await flame1(true);await tween(900,p=>{E1.temp=lerp(-5,0,p);draw1();});
+    await tween(3200,p=>{E1.ice=1-p;E1.water=45*p;draw1();const sz=40*Math.cbrt(Math.max(E1.ice,.0001));const wh=E1.water*1.6;
+      const bottom=Math.max(0,wh-sz*.85);ice1.setAttribute('transform',`translate(140,${202-bottom})`);});
+    ice1.setAttribute('opacity',0);await tween(900,p=>{E1.temp=lerp(0,20,p);draw1();});await flame1(false);setState('سائلة 💧');setVol('٤٥ مل');},
+  qs:[{p:'ما حالة الجليد بعد التسخين؟',o:['صلبة','سائلة (ماء)','غازية'],a:1,ex:'انصهر الجليد فتحوّل إلى ماء سائل.'},
+      {p:'اقرأ التدريج على الكأس: ما حجم الماء تقريباً؟',o:['حوالي ٤٥ مل','حوالي ٩٠ مل','حوالي ١٠ مل'],a:0,ex:'حوالي ٤٥ مل. (الجليد حجمه أكبر قليلاً من حجم الماء الناتج عنه).'}]},
+ {t:'أنقلُ الماء الناتج إلى مخبار مدرّج.',btn:'🧪 انقل إلى المخبار',
+  act:async()=>{await fadeTo($('#beaker1'),0,400);$('#burner1').style.display='none';const c=$('#cyl1');await fadeTo(c,1,400);
+    await tween(1300,p=>{const h=45*3.2*ease(p);attr($('#w1c'),{y:244-h,height:h});});setVol('٤٥ مل');},
+  qs:[{p:'هل تغيّر شكل الماء؟',o:['نعم، أخذ شكل المخبار','لا، بقي كما هو'],a:0,ex:'السائل ليس له شكل ثابت؛ يأخذ شكل الإناء الذي يوضع فيه.'},
+      {p:'هل تغيّر حجمه؟',o:['لا، بقي ٤٥ مل','نعم، زاد','نعم، نقص'],a:0,ex:'حجم السائل ثابت، فقط شكله تغيّر.'}]},
+ {t:'أعيدُ الماء إلى الكأس وأسخّن من جديد فترة من الزمن.',btn:'🔥 أعد الماء وسخّن',
+  act:async()=>{await fadeTo($('#cyl1'),0,300);$('#burner1').style.display='';await fadeTo($('#beaker1'),1,300);await flame1(true);
+    await tween(1500,p=>{E1.temp=lerp(20,100,p);draw1();});show($('#bub1'),1,300);show($('#steam1'),1,500);
+    await tween(4200,p=>{E1.water=45*(1-p);draw1();});fadeTo($('#bub1'),0,300);await sleep(1200);await flame1(false);setState('غازية 💨');setVol('يملأ المكان');},
+  qs:[{p:'ما حالة الماء الجديدة؟',o:['غازية (بخار ماء)','صلبة','بقي سائلاً'],a:0,ex:'غلى الماء وتبخّر فتحوّل إلى بخار ماء (غاز) انتشر في الهواء.'}]},
+ {t:'هل يمكن إعادة بخار الماء إلى جليد؟ كيف؟ لنجرّب!',btn:'❄️ برّد البخار ثم جمّده',
+  act:async()=>{await show($('#lid1'),1,400);await show($('#drops1'),1,700);await fadeTo($('#steam1'),0,800);
+    await tween(1500,p=>{E1.water=45*p;E1.temp=lerp(100,20,p);draw1();});setState('سائلة 💧');
+    await show($('#snow1'),1,500);await tween(1800,p=>{E1.temp=lerp(20,-5,p);draw1();$('#frost1').setAttribute('opacity',p*.55);});
+    w1.setAttribute('fill','#e0f2fe');w1.setAttribute('opacity','1');await fadeTo($('#snow1'),0,500);setState('صلبة 🧊');setVol('≈ ٥٠ سم³');},
+  qs:[{p:'كيف نعيد بخار الماء إلى جليد؟',o:['بالتبريد: يتكاثف البخار إلى ماء، ثم يتجمّد الماء إلى جليد','بالتسخين أكثر','لا يمكن أبداً'],a:0,ex:'التغيّر هنا يمكن عكسه، والمادة بقيت ماءً في الحالات الثلاث!'},
+      {p:'هل تكوّنت مادة جديدة خلال رحلة الماء؟',o:['لا، بقي ماءً لكن حالته تغيّرت','نعم، تكوّنت مادة جديدة'],a:0,ex:'لم تتكوّن مادة جديدة؛ تغيّرت الحالة فقط.'}]},
+];
+buildSteps($('#steps1'),'e1',steps1);draw1();
+
+/* Balloon */
+(()=>{const E=$('#balE'),sh=$('#balShine'),K=$('#balKnot'),S=$('#balStr');let rx=18,ry=22,sx=1,sy=1;
+  function d(){attr(E,{rx:rx*sx,ry:ry*sy,cy:0});attr(sh,{cx:-rx*sx*.35,cy:-ry*sy*.4,rx:rx*sx*.2,ry:ry*sy*.3});const b=100+ry*sy;
+    K.setAttribute('d',`M96 ${b} L104 ${b} L100 ${b+6}Z`);S.setAttribute('d',`M100 ${b+6} C95 ${b+30} 106 ${b+60} 100 212`);}
+  async function to(r1,r2,a,b){const s=[rx,ry,sx,sy];await tween(500,p=>{const e=ease(p);rx=lerp(s[0],r1,e);ry=lerp(s[1],r2,e);sx=lerp(s[2],a,e);sy=lerp(s[3],b,e);d();});}
+  $('#balBlow').onclick=()=>{if(rx<60)to(rx+14,ry+15,1,1);else toast('كفى! سينفجر البالون 🎈💥',1);};
+  $('#balSq').onclick=()=>{if(rx<30)return toast('انفخ البالون أولاً 💨');to(rx,ry,1.35,.7);};
+  $('#balLong').onclick=()=>{if(rx<30)return toast('انفخ البالون أولاً 💨');to(rx,ry,.72,1.4);};
+  $('#balRel').onclick=()=>to(18,22,1,1);d();
+  const box=$('#balQ');
+  box.appendChild(mcq({p:'٧. أنفخ بالوناً لملئه بالهواء، ما الشكل الذي اتّخذه الهواء؟',o:['شكل البالون الذي وُضع فيه','شكل مكعّب ثابت','ليس للهواء أي علاقة بشكل البالون'],a:0,ex:'الغاز يأخذ شكل الإناء الذي يوضع فيه ويملؤه كاملاً.'},'bal-0'));
+  box.appendChild(mcq({p:'٨. هل يمكن تغيير شكل وحجم البالون؟ كيف؟',o:['نعم، بالضغط عليه أو النفخ فيه؛ فالغاز ليس له شكل ولا حجم ثابتان','لا يمكن تغيير شكله ولا حجمه','يمكن تغيير الحجم فقط'],a:0,ex:'جرّب أزرار الضغط والسحب: يتغيّر الشكل والحجم لأن دقائق الغاز متباعدة ويمكن ضغطها.'},'bal-1'));
+})();
+
+/* Table 9 */
+(()=>{const opts=['ثابت','متغيّر'];$$('#tbl9 td[data-a]').forEach(td=>{td.innerHTML=`<select><option value="">اختر…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;});
+  reg('t9');$('#chk9').onclick=()=>{let ok=0,all=0;$$('#tbl9 td[data-a]').forEach(td=>{all++;const s=td.querySelector('select');const g=s.value===td.dataset.a;s.className=g?'ok':'no';if(g)ok++;});
+    $('#fb9').innerHTML=ok===all?'✅ ممتاز! الجدول صحيح بالكامل.':`صحيح ${toNum(ok)} من ${toNum(all)} — راجع الخانات الحمراء.`;beep(ok===all);if(ok===all)award('t9');};})();
+
+/* Particles playground */
+(()=>{const cv=$('#pcv'),ctx=cv.getContext('2d');let W,H,R,mode='solid',P=[],pulled=-1,pullT=0;const N=24;
+  const cols=['#22c55e','#16a34a','#4ade80','#86efac','#15803d','#65a30d'];
+  function size(){const dpr=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);R=Math.max(9,Math.min(W,H)/18);}
+  size();addEventListener('resize',size);
+  for(let i=0;i<N;i++)P.push({x:W/2+(Math.random()-.5)*50,y:H/2+(Math.random()-.5)*50,vx:0,vy:0,c:cols[i%cols.length],ph:Math.random()*6});
+  function lattice(i){const c=6,r=4,gap=R*2.05,ox=W/2-(c-1)*gap/2,oy=H-R-6-(r-1)*gap;return{x:ox+(i%c)*gap,y:oy+Math.floor(i/c)*gap};}
+  function step(t){
+    if(mode==='solid'){P.forEach((p,i)=>{const L=lattice(i);let tx=L.x+Math.sin(t/120+p.ph)*1.6,ty=L.y+Math.cos(t/100+p.ph)*1.6;if(i===pulled){tx+=Math.sin(t/40)*4;}p.x+=(tx-p.x)*.12;p.y+=(ty-p.y)*.12;});}
+    else{const sp=mode==='gas'?2.6:.55;
+      P.forEach((p,i)=>{if(mode==='liquid'){p.vy+=.05;}p.vx+=(Math.random()-.5)*(mode==='gas'?.4:.25);p.vy+=(Math.random()-.5)*(mode==='gas'?.4:.25);
+        const v=Math.hypot(p.vx,p.vy)||1;if(v>sp){p.vx*=sp/v;p.vy*=sp/v;}if(mode==='gas'&&v<sp*.7){p.vx*=1.05;p.vy*=1.05;}
+        if(i===pulled&&pullT>0){p.vx-=.9;}
+        p.x+=p.vx;p.y+=p.vy;});
+      for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){const A=P[a],B=P[b],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||.01,min=R*2;
+        if(d<min){const f=(min-d)/2,ux=dx/d,uy=dy/d;A.x-=ux*f;A.y-=uy*f;B.x+=ux*f;B.y+=uy*f;if(mode==='gas'){const t=A.vx;A.vx=B.vx;B.vx=t;const u=A.vy;A.vy=B.vy;B.vy=u;}}
+        else if(mode==='liquid'&&d<R*2.9&&!(pullT>0&&(a===pulled||b===pulled))){const f=(d-R*2.1)*.004;A.vx+=dx/d*f;A.vy+=dy/d*f;B.vx-=dx/d*f;B.vy-=dy/d*f;}}
+      P.forEach((p,i)=>{const outOK=mode==='gas'&&i===pulled&&pullT>0;
+        if(p.x<R){if(outOK&&p.x<-R*3){}else if(!outOK){p.x=R;p.vx=Math.abs(p.vx);}}if(p.x>W-R){p.x=W-R;p.vx=-Math.abs(p.vx);}
+        if(p.y<R){p.y=R;p.vy=Math.abs(p.vy);}if(p.y>H-R){p.y=H-R;p.vy=-Math.abs(p.vy)*(mode==='gas'?1:.3);}});
+      if(pullT>0)pullT--;}
+  }
+  function draw(){ctx.clearRect(0,0,W,H);
+    ctx.lineCap='round';
+    for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){const A=P[a],B=P[b],d=Math.hypot(B.x-A.x,B.y-A.y);
+      if(mode==='solid'&&d<R*2.4){ctx.strokeStyle='rgba(21,128,61,.75)';ctx.lineWidth=4;}else if(mode==='liquid'&&d<R*2.6){ctx.strokeStyle='rgba(21,128,61,.35)';ctx.lineWidth=2.5;}else continue;
+      ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();}
+    P.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,R,0,7);ctx.fillStyle=i===pulled?'#fbbf24':p.c;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#14532d';ctx.stroke();
+      ctx.font=`${R*1.15}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(mode==='gas'?'😄':(i===pulled&&mode==='solid'?'😣':'🙂'),p.x,p.y+1);});
+    if(mode==='gas'){ctx.fillStyle='rgba(20,83,45,.5)';ctx.font='bold 13px Tajawal,sans-serif';ctx.textAlign='left';ctx.fillText('⬅ بوابة الملعب',8,16);}
+  }
+  function loop(t){step(t);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+  const msgs={solid:'الطلبة في صفوف مرتّبة، كلٌّ يضع يديه على كتف زميله ويقفز في مكانه.',liquid:'تباعد الطلبة قليلاً ووقفوا عشوائياً مع تشبيك الأيدي… يتحرّكون لكنهم متقاربون.',gas:'فكّ الطلبة أيديهم وتباعدوا ويقفزون بحرّية في جميع الاتجاهات!'};
+  $$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;pulled=-1;$$('[data-m]').forEach(x=>x.classList.toggle('on',x===b));$('#pmsg').textContent=msgs[mode];
+    P.forEach(p=>{p.vx=(Math.random()-.5)*3;p.vy=(Math.random()-.5)*3;});});
+  $('#pull').onclick=()=>{pulled=Math.floor(Math.random()*N);pullT=160;
+    if(mode==='solid'){$('#pmsg').textContent='😣 لا يمكن سحبه بسهولة! الطلبة متماسكون ومتراصّون (مثل دقائق الصلب).';}
+    else if(mode==='liquid'){$('#pmsg').textContent='🙂 يمكن سحبه بصعوبة أقل؛ الأيدي متشابكة لكن التماسك أضعف (مثل دقائق السائل).';}
+    else{P[pulled].x=R+4;P[pulled].vx=-3;$('#pmsg').textContent='😄 خرج بسهولة من الملعب! لا يوجد ما يمسكه (مثل دقائق الغاز).';}};
+  const box=$('#playQ');
+  [{p:'٢. في الصفوف المتراصّة: هل يمكن سحب أحد الطلبة بسهولة؟',o:['لا، لأنهم متماسكون ومتراصّون','نعم، بسهولة كبيرة'],a:0,ex:'وهكذا دقائق المادة الصلبة: متماسكة ومتراصّة.'},
+   {p:'٤. عند تشبيك الأيدي والوقوف عشوائياً: هل يمكن سحب أحد الطلبة بسهولة؟',o:['نعم، لكن بصعوبة أقل من الصلب؛ فالتماسك أضعف','لا يمكن أبداً','يخرج وحده دون سحب'],a:0,ex:'وهكذا دقائق السائل: متقاربة وأقل تماسكاً.'},
+   {p:'٦. عند القفز بحرّية: هل يمكن خروج أحد الطلبة من الملعب بسهولة؟',o:['نعم، لأنهم متباعدون ولا يمسكهم شيء','لا، لأنهم متراصّون'],a:0,ex:'وهكذا دقائق الغاز: متباعدة وتماسكها ضعيف جداً.'},
+   {p:'٧. هل بقي الطلبة أنفسهم في الحالات الثلاث أم تغيّروا؟',o:['بقوا أنفسهم، تغيّر فقط ترتيبهم وتماسكهم','تغيّروا وأصبحوا طلبة آخرين'],a:0,ex:'كذلك المادة: دقائقها نفسها في الحالات الثلاث، والذي يتغيّر هو ترتيبها وتماسكها.'}]
+   .forEach((q,i)=>box.appendChild(mcq(q,'play-'+i)));
+})();
+
+/* Particle pictures */
+(()=>{function pic(type){let s='';const rnd=(a)=>{let x=Math.sin(a*99.7)*1e4;return x-Math.floor(x);};
+    if(type==='s'){for(let r=0;r<5;r++)for(let c=0;c<6;c++)s+=`<circle cx="${16+c*13.5}" cy="${30+r*13.5}" r="6.3" fill="#22c55e" stroke="#14532d"/>`;}
+    if(type==='l'){for(let i=0;i<20;i++){const c=i%6,r=Math.floor(i/6);s+=`<circle cx="${14+c*14+rnd(i)*5}" cy="${52+r*13+rnd(i+7)*4}" r="6.3" fill="#22c55e" stroke="#14532d"/>`;}}
+    if(type==='g'){[[15,15],[60,22],[85,60],[30,55],[70,90],[20,95],[50,45],[90,20]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="6.3" fill="#22c55e" stroke="#14532d"/>`);}
+    return `<svg viewBox="0 0 104 108"><rect x="2" y="2" width="100" height="104" rx="8" fill="#f0fdf4" stroke="#86efac"/>${s}</svg>`;}
+  const items=[['g','الحالة الغازية'],['s','الحالة الصلبة'],['l','الحالة السائلة']];
+  $('#pics').innerHTML=items.map(([t,a])=>`<div class="pic" data-a="${a}">${pic(t)}<select><option value="">أي حالة؟</option><option>الحالة الصلبة</option><option>الحالة السائلة</option><option>الحالة الغازية</option></select></div>`).join('');
+  reg('pics');$('#chkPics').onclick=()=>{let ok=0;$$('.pic').forEach(p=>{const s=p.querySelector('select');const g=s.value===p.dataset.a;p.style.borderColor=g?'#16a34a':'#f87171';if(g)ok++;});
+    $('#fbPics').innerHTML=ok===3?'✅ رائع! صلب: متراصّة • سائل: متقاربة • غاز: متباعدة.':'راجع الصور ذات الإطار الأحمر.';beep(ok===3);if(ok===3)award('pics');};})();
+
+/* ================== EXPERIMENT 2 ================== */
+let curShape='ball';
+async function morph(to){if(to===curShape)return;const a=$(`[data-s="${curShape}"]`),b=$(`[data-s="${to}"]`);curShape=to;
+  show($('#hand'),1,150);await tween(450,p=>{a.setAttribute('opacity',1-p);b.setAttribute('opacity',p);$('#hand').setAttribute('transform',`translate(${Math.sin(p*9)*10},${Math.cos(p*9)*6})`);});fadeTo($('#hand'),0,200);}
+$$('[data-shape]').forEach(b=>b.onclick=()=>morph(b.dataset.shape));
+const powder=$('#powder');for(let i=0;i<70;i++){const x=110+Math.random()*100,y=232+Math.random()*28-Math.abs(x-160)*.12;powder.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="${1.5+Math.random()*2}" fill="#fff" stroke="#e5e7eb" stroke-width=".5"/>`);}
+async function sugarScene(){if($('#sugarScene').style.display!=='none')return;await fadeTo($('#clayScene'),0,400);$('#clayTools').style.display='none';await fadeTo($('#sugarScene'),1,400);
+  $('#r2').innerHTML='<span>اللون: أبيض</span><span>الطعم: حلو</span><span>الشكل: مكعّب</span>';}
+async function taste(){await show($('#tasteBubble'),1,300);await sleep(1400);await fadeTo($('#tasteBubble'),0,300);}
+const steps2=[
+ {t:'أُحضِرُ قطعة من المعجون، وأصنعُ منها أشكالاً مختلفة (جرّب أزرار الأشكال تحت الصورة!).',btn:'✋ شكّل المعجون',
+  act:async()=>{for(const s of ['snake','star','cube','heart'])await morph(s);},
+  qs:[{p:'١. هل يمكن إعادة قطعة المعجون إلى شكلها الأصلي؟ أُجرّب.',o:['نعم، يمكن إعادتها كرة كما كانت','لا، لا يمكن أبداً'],a:0,ex:'اضغط زر "كرة" وتأكّد بنفسك!'},
+      {p:'٢. ما التغيّرات التي حدثت على المعجون؟',o:['تغيّر شكله فقط','تغيّر لونه ورائحته','تكوّنت مادة جديدة'],a:0,ex:'تغيّر الشكل فقط، أما اللون والرائحة والكتلة فبقيت كما هي.'}]},
+ {t:'٣. أُحضِرُ قطعة من السكر. ما لونها؟ ما طعمها؟',btn:'🍬 أحضر قطعة السكر وتذوّقها',
+  act:async()=>{await morph('ball');await sugarScene();await taste();},
+  qs:[{p:'ما لون قطعة السكر؟',o:['أبيض','بني','أسود'],a:0},{p:'ما طعمها؟',o:['حلو','مالح','مُرّ'],a:0}]},
+ {t:'٤. أطحنُ قطعة السكر. ما لونها؟ ما طعمها؟',btn:'🥣 اطحن السكر',
+  act:async()=>{const c=$('#cube2'),pe=$('#pestle');await tween(800,p=>c.setAttribute('transform',`translate(140,${lerp(60,200,ease(p))})`));
+    for(let k=0;k<4;k++){await tween(350,p=>pe.setAttribute('transform',`translate(${lerp(200,150,Math.sin(p*Math.PI))},${lerp(120,135,Math.sin(p*Math.PI))}) rotate(${lerp(25,-10,Math.sin(p*Math.PI))})`));
+      c.setAttribute('opacity',1-(k+1)/4);powder.setAttribute('opacity',(k+1)/4);}
+    $('#r2').innerHTML='<span>اللون: أبيض</span><span>الطعم: حلو</span><span>الشكل: مسحوق ناعم</span>';await taste();},
+  qs:[{p:'ما لون السكر بعد طحنه؟',o:['أبيض','تغيّر إلى بني'],a:0},{p:'ما طعمه بعد الطحن؟',o:['حلو كما كان','أصبح مالحاً','فقد طعمه'],a:0}]},
+ {t:'أفكّر وأقارن…',
+  qs:[{p:'٥. ما التغيّرات التي حدثت على قطعة السكر؟',o:['تغيّر شكلها وحجم حبيباتها فقط','تغيّر طعمها','تحوّلت إلى مادة جديدة'],a:0,ex:'تحوّلت من مكعّب إلى مسحوق، لكنها بقيت سكراً.'},
+      {p:'٦. هل حافظ كلٌّ من المعجون والسكر على خصائص مكوّناتهما؟',o:['نعم، لم تتغيّر خصائصهما','لا، تغيّرت خصائصهما'],a:0,ex:'لم تتكوّن مادة جديدة — هذا تغيّر فيزيائي.'}]},
+];
+buildSteps($('#steps2'),'e2',steps2);
+/* conclusions activity 2 */
+[['0',0],['1',1]].forEach(([k,a])=>{const box=$(`[data-conc="${k}"]`);reg('c2-'+k);let tried=false;
+  box.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{if(i===a){b.classList.add('ok');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);beep(1);if(!tried)award('c2-'+k);}else{tried=true;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');beep(0);}});});
+
+/* ================== EXPERIMENT 3 ================== */
+const salt3=$('#salt3'),crust3=$('#crust3');const saltPos=[];
+for(let i=0;i<34;i++){const x=118+Math.random()*82,y=212+Math.random()*14;saltPos.push([x,y]);salt3.insertAdjacentHTML('beforeend',`<rect x="${x}" y="${y-140}" width="5" height="5" fill="#fff" stroke="#94a3b8" stroke-width=".6" transform="rotate(${Math.random()*40} ${x} ${y})" opacity="0"/>`);}
+for(let i=0;i<40;i++){const x=116+Math.random()*88,y=220+Math.random()*9;crust3.insertAdjacentHTML('beforeend',`<rect x="${x}" y="${y}" width="${3+Math.random()*4}" height="${3+Math.random()*3}" fill="#fff" stroke="#cbd5e1" stroke-width=".6"/>`);}
+async function balTo(v){const t=$('#balTxt');const s=parseFloat(t.textContent);await tween(900,p=>t.textContent=lerp(s,v,p).toFixed(1)+' g');}
+async function base3(which){if(which==='burn'){await fadeTo($('#bal3'),0,300);await fadeTo($('#burn3'),1,300);}else{await fadeTo($('#burn3'),0,300);await fadeTo($('#bal3'),1,300);}}
+const w3=$('#w3');function water3(h){attr(w3,{y:230-h,height:h});}
+const steps3=[
+ {t:'١. أقيسُ كتلة كأس فارغة على الميزان الإلكتروني.',btn:'⚖️ ضع الكأس الفارغة',
+  act:async()=>{const b=$('#bk3');b.setAttribute('transform','translate(0,-60)');await show(b,1,200);await tween(600,p=>b.setAttribute('transform',`translate(0,${lerp(-60,0,ease(p))})`));await balTo(100);$('#r3a').textContent='كتلة الكأس الفارغة: ١٠٠ غ';},
+  qs:[{p:'كتلة الكأس الفارغة =',o:['١٠٠ غ','١٢٠ غ','٢٠ غ'],a:0}]},
+ {t:'أضعُ في الكأس كمية من الملح وأقيس كتلتها مرة أخرى.',btn:'🧂 أضف الملح',
+  act:async()=>{await show($('#spoon3'),1,300);const rs=[...salt3.children];
+    await tween(1100,p=>rs.forEach((r,i)=>{const q=Math.min(1,Math.max(0,p*1.6-i/rs.length*.6));const[x,y]=saltPos[i];r.setAttribute('opacity',q>0?1:0);r.setAttribute('y',lerp(y-140,y,ease(q)));}));
+    await fadeTo($('#spoon3'),0,300);await balTo(120);$('#r3b').textContent='كتلة الكأس مع الملح: ١٢٠ غ';},
+  qs:[{num:1,p:'أحسبُ كتلة الملح فقط (١٢٠ − ١٠٠):',unit:'غ',a:20,ex:'كتلة الملح = ١٢٠ − ١٠٠ = ٢٠ غ',hint:'اطرح كتلة الكأس الفارغة من كتلة الكأس مع الملح.'}]},
+ {t:'٢. أضيفُ ماءً حتى منتصف الكأس، وأحرّكه جيداً.',btn:'💧 أضف الماء وحرّك',
+  act:async()=>{await show($('#bottle3'),1,300);await tween(1300,p=>water3(70*ease(p)));await fadeTo($('#bottle3'),0,300);
+    const rod=$('#rod3');await show(rod,1,200);const rs=[...salt3.children];
+    await tween(3000,p=>{const a=Math.sin(p*Math.PI*8);attr(rod,{x1:160+a*14,x2:160-a*30});rs.forEach((r,i)=>r.setAttribute('opacity',Math.max(0,1-p*1.4+((i%5)*.08))));});
+    rs.forEach(r=>r.setAttribute('opacity',0));await fadeTo(rod,0,300);await balTo(190);},
+  qs:[{p:'ماذا ألاحظ؟',o:['اختفت حبيبات الملح؛ لقد ذاب الملح في الماء','الملح طفا فوق الماء','تغيّر لون الماء إلى الأبيض'],a:0,ex:'ذاب الملح في الماء ولم نعد نراه، لكنه ما زال موجوداً!'},
+      {p:'٣. ما نوع المخلوط الناتج؟',o:['مخلوط متجانس (محلول)','مخلوط غير متجانس'],a:0,ex:'الماء المالح مخلوط متجانس: لا نستطيع تمييز مكوّناته بالعين.'}]},
+ {t:'٤. أسخّنُ الكأس حتى يتبخّر جميع الماء، وأسجّل ملاحظاتي.',btn:'🔥 سخّن حتى يتبخّر الماء',
+  act:async()=>{await base3('burn');await show($('#steam3'),1,400);await tween(4200,p=>{water3(70*(1-p));crust3.setAttribute('opacity',Math.max(0,(p-.35)/.65));});await fadeTo($('#steam3'),0,600);},
+  qs:[{p:'ماذا لاحظت بعد تبخّر الماء؟',o:['تبخّر الماء وبقيت بلّورات الملح البيضاء في قاع الكأس','اختفى الملح مع الماء','تحوّل الملح إلى مادة سوداء'],a:0,ex:'الماء تبخّر، أما الملح فبقي في الكأس.'}]},
+ {t:'٥. أقيسُ كتلة الكأس والملح المتبقّي بعد التسخين.',btn:'⚖️ أعد الكأس إلى الميزان',
+  act:async()=>{$('#balTxt').textContent='0.0 g';await base3('bal');await balTo(120);toast('الميزان يقرأ ١٢٠ غ — نفس القراءة قبل إضافة الماء! 🤩');},
+  qs:[{p:'٦. ما العلاقة بين كتلة الملح قبل إضافة الماء وبعد تبخّر الماء جميعه؟',o:['متساوية (٢٠ غ)','قلّت كتلة الملح','زادت كتلة الملح'],a:0,ex:'الكتلة لم تتغيّر: ١٢٠ − ١٠٠ = ٢٠ غ.'},
+      {p:'٧. برأيك، هل سيحدث تغيّر على طعم الملح قبل تبخّر الماء وبعده؟',o:['لا، يبقى طعمه مالحاً','نعم، يصبح حلواً'],a:0,ex:'الملح هو الملح — طعمه لم يتغيّر.'}]},
+ {t:'أستنتج أنّ…',
+  qs:[{p:'الملح بعد ذوبانه في الماء احتفظ بـ:',o:['كتلته وطعمه ولونه','شكله فقط','لا شيء من صفاته'],a:0,ex:'تُسمّى التغيّرات الحادثة في الأنشطة السابقة <b>تغيّرات فيزيائية (طبيعية)</b>.'}]},
+];
+buildSteps($('#steps3'),'e3',steps3);
+/* props table */
+$$('#tblProps .tglcell').forEach(td=>{td.innerHTML='<button data-v="1">تتغيّر</button><button data-v="0">لا تتغيّر</button>';td.querySelectorAll('button').forEach(b=>b.onclick=()=>{td.querySelectorAll('button').forEach(x=>x.className='');b.className='sel';td.dataset.v=b.dataset.v;});});
+reg('props');$('#chkProps').onclick=()=>{let ok=0;const cs=$$('#tblProps .tglcell');cs.forEach(td=>{const s=td.querySelector('.sel');if(!s)return;const g=td.dataset.v===td.dataset.a;s.className=g?'ok':'no';if(g)ok++;});
+  $('#fbProps').innerHTML=ok===cs.length?'✅ ممتاز! تتغيّر: الحالة والشكل والحجم • تبقى ثابتة: اللون والطعم والكتلة.':`صحيح ${toNum(ok)} من ${toNum(cs.length)}`;beep(ok===cs.length);if(ok===cs.length)award('props');};
+$$('[data-model]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.model).classList.add('show');});
+
+/* ================== EXPERIMENT 4 ================== */
+let goggles=false;const st4=$('#st4');
+$('#gog').onclick=()=>{goggles=!goggles;$('#gog').classList.toggle('on',goggles);$('#gog').textContent=goggles?'🥽 النظارات مرتداة ✓':'🥽 ارتدِ النظارات الواقية';st4.classList.toggle('goggles-on',goggles);if(goggles)beep(1);};
+$('#water4').onclick=()=>{beep(0);toast('⛔ ممنوع! لا نضيف الماء أبداً إلى شريط المغنيسيوم المشتعل — فهذا خطِر.',1);};
+const rib=$('#rib'),ash=$('#ash'),glow=$('#glow');
+const steps4=[
+ {t:'١. أُحضِرُ شريطاً من المغنيسيوم وأتفحّصه من حيث اللون والشكل.',
+  qs:[{p:'كيف يبدو شريط المغنيسيوم؟',o:['شريط فلزّي رمادي فضي','مسحوق أبيض','سائل لامع'],a:0}]},
+ {t:'٢. أنظّف الشريط بورق الصنفرة قبل إشعاله.',btn:'🧽 نظّف بالصنفرة',
+  act:async()=>{const pa=$('#paper4');await show(pa,1,200);await tween(1800,p=>{pa.setAttribute('transform',`translate(${150+Math.sin(p*Math.PI*6)*45},${176})`);});
+    rib.setAttribute('fill','url(#mgShiny)');await fadeTo(pa,0,300);toast('أصبح الشريط فضياً لامعاً ✨');},
+  qs:[{p:'لماذا ننظّف الشريط بورق الصنفرة؟',o:['لإزالة الطبقة الباهتة عن سطحه فيظهر لونه الفضي اللامع ويشتعل بسهولة','لتغيير لونه إلى الأبيض','لجعله أطول'],a:0}]},
+ {t:'أُشعِلُ بمساعدة معلّمي شريط المغنيسيوم. (تذكّر قواعد الأمان!)',btn:'🔥 أشعل الشريط',
+  act:async()=>{if(!goggles){beep(0);toast('⚠️ توقّف! ارتدِ النظارات الواقية أولاً (الزر تحت الصورة).',1);$('#gog').animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500,iterations:2});return false;}
+    await fadeTo($('#flame4'),1,300);await sleep(700);const fl=$('#flash4');
+    await tween(4200,p=>{const x=238-120*p;attr(rib,{width:Math.max(0,x-118)});attr(ash,{x:x,width:238-x});attr(glow,{cx:x,r:28+Math.sin(p*60)*5});fl.style.opacity=.55+Math.sin(p*50)*.15;});
+    attr(glow,{r:0});fl.style.opacity=0;await fadeTo($('#flame4'),0,300);},
+  qs:[{p:'ماذا تلاحظ عند احتراق المغنيسيوم؟',o:['يشتعل بضوء أبيض ساطع جداً','لا يحدث له شيء','ينصهر ويصبح سائلاً'],a:0}]},
+ {t:'٣. أجمعُ المادة الناتجة عن عملية الاحتراق وأصفها.',btn:'🥄 اجمع المادة الناتجة',
+  act:async()=>{await tween(700,p=>ash.setAttribute('opacity',1-p));await show($('#heap4'),1,500);},
+  qs:[{p:'صف المادة الناتجة:',o:['مسحوق أبيض هشّ (رماد)','شريط فضي لامع','سائل شفاف'],a:0}]},
+ {t:'٥. أقارن…',
+  qs:[{p:'هل المادة الناتجة بعد الحرق مادة جديدة تختلف صفاتها عن صفات المغنيسيوم؟',o:['نعم، مادة جديدة (أكسيد المغنيسيوم) صفاتها مختلفة','لا، هي المغنيسيوم نفسه'],a:0,ex:'اختلف اللون والشكل، ولا يمكن إرجاعها شريطاً لامعاً.'}]},
+ {t:'٦. أكرّر الخطوات بحرق كمية من السكر في جفنة، وألاحظ التغيّرات.',btn:'🍬 سخّن السكر في الجفنة',
+  act:async()=>{await fadeTo($('#mgScene'),0,400);await fadeTo($('#sgScene'),1,400);await fadeTo($('#flame4'),1,300);
+    const f=$('#sgFill'),g=$('#sgGrains');const cols=[[255,255,255],[253,230,138],[180,83,9],[30,20,15]];
+    await tween(1500,p=>{g.setAttribute('opacity',1-p);});
+    for(let k=0;k<3;k++){if(k===1){show($('#smoke4'),1,600);}if(k===2)show($('#smell4'),1,500);
+      await tween(1700,p=>{const c=cols[k].map((v,j)=>Math.round(lerp(v,cols[k+1][j],p)));f.setAttribute('fill',`rgb(${c})`);});}
+    await sleep(800);await fadeTo($('#flame4'),0,300);},
+  qs:[{p:'ماذا لاحظت عند حرق السكر؟',o:['انصهر ثم تحوّل لونه إلى البني ثم الأسود، مع دخان ورائحة احتراق','ذاب واختفى','بقي أبيض كما هو'],a:0,ex:'تكوّنت مادة سوداء (فحم) ومواد أخرى لها لون ورائحة جديدة.'},
+      {p:'هل يبقى طعم المادة السوداء حلواً كالسكر؟',o:['لا، لم تعد سكراً؛ إنها مادة جديدة','نعم، تبقى حلوة'],a:0,ex:'تحذير: لا نتذوّق المواد في المختبر إلا بإذن المعلّم!'}]},
+ {t:'٧. يُسمّى التغيّر الحادث عند حرق كلٍّ من المغنيسيوم والسكر تغيّراً كيميائياً. لماذا؟',
+  qs:[{p:'لماذا يُسمّى تغيّراً كيميائياً؟',o:['لأنه نتجت عنه مواد جديدة تختلف في صفاتها وتركيبها عن المواد الأصلية','لأنه تغيّر فيه الشكل فقط','لأنه حدث في المختبر'],a:0}]},
+];
+buildSteps($('#steps4'),'e4',steps4);
+/* Mg table */
+(()=>{const o=['فضي لامع','أبيض','أسود','شريط','مسحوق (رماد)','صلبة','سائلة','غازية'];
+  $$('#tblMg td[data-a]').forEach((td,i)=>{const col=i%3;const list=col===0?o.slice(0,3):col===1?o.slice(3,5):o.slice(5);td.innerHTML=`<select><option value="">اختر…</option>${list.map(x=>`<option>${x}</option>`).join('')}</select>`;});
+  reg('mg');$('#chkMg').onclick=()=>{let ok=0,all=0;$$('#tblMg td[data-a]').forEach(td=>{all++;const s=td.querySelector('select');const g=s.value===td.dataset.a;s.className=g?'ok':'no';if(g)ok++;});
+    $('#fbMg').innerHTML=ok===all?'✅ ممتاز! تغيّر اللون والشكل = مادة جديدة.':`صحيح ${toNum(ok)} من ${toNum(all)}`;beep(ok===all);if(ok===all)award('mg');};})();
+
+/* ================== CONCEPT MAP ================== */
+const chipsAll=['تغيّرات كيميائية','لا تنتج مادة جديدة','الشكل','اللون','الرائحة','الطعم','ذوبان الملح','حرق المغنيسيوم','احتراق السكر','الكتلة','تنتج مادة جديدة'];
+let selChip=null,actBlank=null;
+function buildBank(){const bank=$('#bank');bank.innerHTML='';$$('#cmap .blank').forEach(b=>{b.textContent='؟';b.className='blank';delete b.dataset.v;});
+  [...chipsAll].sort(()=>Math.random()-.5).forEach(t=>{const c=document.createElement('button');c.className='chip';c.textContent=t;c.onclick=()=>chipClick(c);bank.appendChild(c);});selChip=null;actBlank=null;$('#fbMap').textContent='';}
+function place(b,c){if(b.dataset.v)returnChip(b);b.dataset.v=c.textContent;b.textContent=c.textContent;b.className='blank filled';c.remove();selChip=null;actBlank=null;}
+function returnChip(b){const c=document.createElement('button');c.className='chip';c.textContent=b.dataset.v;c.onclick=()=>chipClick(c);$('#bank').appendChild(c);delete b.dataset.v;b.textContent='؟';b.className='blank';}
+function chipClick(c){if(actBlank){place(actBlank,c);return;}$$('.chip').forEach(x=>x.classList.remove('sel'));if(selChip===c){selChip=null;return;}selChip=c;c.classList.add('sel');}
+$$('#cmap .blank').forEach(b=>b.onclick=()=>{if(selChip){place(b,selChip);return;}if(b.dataset.v){returnChip(b);return;}$$('.blank').forEach(x=>x.classList.remove('act'));actBlank=b;b.classList.add('act');});
+reg('map');$('#chkMap').onclick=()=>{let ok=0;const bl=$$('#cmap .blank');bl.forEach(b=>{const g=b.dataset.v&&b.dataset.a.split('|').includes(b.dataset.v);b.classList.remove('filled','act');b.classList.add(g?'ok':'no');if(g)ok++;});
+  const all=ok===bl.length;$('#fbMap').innerHTML=all?'🎉 أحسنت! الخارطة المفاهيمية مكتملة وصحيحة.':`صحيح ${toNum(ok)} من ${toNum(bl.length)} — اضغط على الفراغ الأحمر لإرجاع البطاقة وجرّب مجدداً.`;beep(all);if(all)award('map');};
+$('#resetMap').onclick=buildBank;buildBank();
+
+/* ================== SORT GAME ================== */
+const SORT=[['🎂','خَبز الكعك','c','تكوّنت مادة جديدة (الكعك) لا تعود طحيناً وبيضاً.'],['🕯️','احتراق الشمعة','c','الاحتراق ينتج مواد جديدة: دخان وغازات.'],['🪚','نَشر الخشب','p','الخشب بقي خشباً، تغيّر شكله وحجمه فقط.'],['⚗️','تبخّر الكحول','p','تغيّرت الحالة من سائل إلى غاز فقط.'],
+ ['🧊','انصهار الجليد','p','تغيّرت الحالة فقط، وما زال ماءً.'],['🥄','صدأ الفضة','c','تكوّنت طبقة جديدة على سطح الفضة.'],['🍎','تعفّن الفاكهة','c','تكوّنت مواد جديدة بلون ورائحة وطعم مختلف.'],['🔥','اشتعال عود ثقاب','c','الاشتعال ينتج مواد جديدة.'],
+ ['🟣','تغيير شكل المعجون','p','تغيّر الشكل فقط.'],['🧂','ذوبان الملح في الماء','p','يمكن استرجاع الملح بالتبخير بالكتلة نفسها.'],['🍬','طحن السكر','p','بقي سكراً حلواً أبيض.'],['✨','حرق شريط المغنيسيوم','c','نتج مسحوق أبيض: مادة جديدة.'],
+ ['🕯️','صهر الشمع','p','الشمع المنصهر يتجمّد ويعود شمعاً.'],['🥫','تكوّن طبقة على سطح الألومنيوم بسبب الهواء','c','تفاعل الألومنيوم مع الهواء فتكوّنت مادة جديدة.'],['⏳','فصل الرمل عن الماء بالترشيح','p','لم تتكوّن مواد جديدة؛ فصلنا المكوّنات فقط.'],['🟤','حرق السكر','c','تحوّل إلى مادة سوداء برائحة جديدة.']];
+let sIdx=0,sOrder=[],sLock=false;SORT.forEach((_,i)=>reg('sort-'+i));
+function sortStart(){sOrder=SORT.map((_,i)=>i).sort(()=>Math.random()-.5);sIdx=0;$('#pileP').innerHTML='';$('#pileC').innerHTML='';$('#sfb').textContent='';sortShow();}
+function sortShow(){const c=$('#scard');if(sIdx>=sOrder.length){c.innerHTML='<div class="em">🏆</div><div class="tx">انتهى التحدّي!</div>';$('#sortCount').textContent='✓';return;}
+  const it=SORT[sOrder[sIdx]];c.innerHTML=`<div class="em">${it[0]}</div><div class="tx">${it[1]}</div>`;$('#sortCount').textContent=`${toNum(sIdx+1)} / ${toNum(SORT.length)}`;sLock=false;c.dataset.tried='';}
+$$('.bin').forEach(b=>b.onclick=async()=>{if(sLock||sIdx>=sOrder.length)return;const i=sOrder[sIdx],it=SORT[i],c=$('#scard');
+  if(b.dataset.k===it[2]){sLock=true;beep(1);if(!c.dataset.tried)award('sort-'+i);c.classList.remove('ok');void c.offsetWidth;c.classList.add('ok');
+    $('#sfb').innerHTML=`<span style="color:#15803d">✅ صحيح! ${it[3]}</span>`;$(it[2]==='p'?'#pileP':'#pileC').insertAdjacentHTML('beforeend',`<span>${it[0]} ${it[1]}</span>`);await sleep(1300);sIdx++;sortShow();}
+  else{beep(0);c.dataset.tried='1';c.classList.remove('no');void c.offsetWidth;c.classList.add('no');$('#sfb').innerHTML='<span style="color:#b91c1c">✗ فكّر مرة أخرى: هل تكوّنت مادة جديدة؟</span>';}});
+$('#sortAgain').onclick=sortStart;sortStart();
+
+/* ================== QUIZ ================== */
+const QUIZ=[
+ {p:'١. أيٌّ من الآتية يُعدّ تغيّراً كيميائياً؟',o:['لمعان الذهب عند تعرّضه للضوء','صهر الشمع','تكوّن طبقة على سطح الألومنيوم نتيجة تعرّضه للهواء الجوي','فصل الرمل عن الماء بطريقة الترشيح'],a:2,ex:'تكوّنت مادة جديدة على سطح الألومنيوم.'},
+ {p:'٢. ما حالة المادة التي تأخذ حجم الوعاء الذي توضع فيه؟',o:['صلبة','سائلة','صلبة وسائلة','غازية'],a:3,ex:'الغاز يملأ الوعاء كاملاً فيأخذ شكله وحجمه.'},
+ {p:'٣. أيّ العبارات الآتية لا تمثّل تغيّراً كيميائياً؟',o:['انصهار الجليد','صدأ الفضة','اشتعال عود ثقاب','تعفّن الفاكهة'],a:0,ex:'انصهار الجليد تغيّر في الحالة فقط.'},
+ {p:'٤. يُعدّ انصهار الشمع تغيّراً فيزيائياً واحتراقه تغيّراً كيميائياً، لأن:',o:['في الانصهار تتغيّر الحالة فقط، وفي الاحتراق تتكوّن مواد جديدة','كلاهما ينتج مواد جديدة','في الانصهار تتكوّن مادة جديدة','لا فرق بينهما'],a:0},
+ {p:'٥. عند ذوبان الملح في الماء ثم تبخير الماء، فإن كتلة الملح:',o:['تبقى كما هي','تقلّ','تزداد','تصبح صفراً'],a:0},
+ {p:'٦. ما المادة الناتجة عن حرق شريط المغنيسيوم؟',o:['مسحوق أبيض','سائل فضي','غاز أخضر','شريط أطول'],a:0},
+ {p:'٧. دقائق المادة في الحالة الغازية:',o:['متباعدة وتماسكها ضعيف جداً','متماسكة ومتراصّة','متقاربة وأقل تماسكاً','ثابتة لا تتحرك'],a:0},
+ {p:'٨. أيّ الآتية دليل على حدوث تغيّر كيميائي؟',o:['تكوّن مادة جديدة بلون ورائحة مختلفين','تغيّر الشكل','تغيّر الحالة من صلب إلى سائل','تغيّر الحجم'],a:0},
+ {p:'٩. ما الذي يجب فعله عند إجراء تجربة حرق المغنيسيوم؟',o:['لبس النظارات الواقية وعدم إضافة الماء للشريط المشتعل','سكب الماء على الشريط ليشتعل أفضل','النظر إلى الضوء مباشرة لوقت طويل','تذوّق المادة الناتجة'],a:0},
+ {p:'١٠. طحن قطعة السكر وتحويلها إلى مسحوق هو تغيّر:',o:['فيزيائي','كيميائي','فيزيائي وكيميائي معاً','ليس تغيّراً'],a:0},
+];
+QUIZ.forEach((q,i)=>$('#quiz').appendChild(mcq(q,'quiz-'+i)));
+$('#finish').onclick=()=>{const got=QUIZ.filter((_,i)=>earned.has('quiz-'+i)).length;const pct=Math.round(earned.size/TOTAL*100);
+  const stars=pct>=90?'⭐⭐⭐':pct>=60?'⭐⭐':pct>=30?'⭐':'☆';
+  $('#result').innerHTML=`<div class="result"><div>نتيجة الاختبار (من أول محاولة)</div><div class="big">${toNum(got)} / ${toNum(QUIZ.length)}</div>
+   <div>مجموع نقاطك في المختبر كاملاً: <b>${toNum(earned.size*10)}</b> من ${toNum(TOTAL*10)} (${toNum(pct)}٪)</div><div class="stars">${stars}</div>
+   <div>${pct>=90?'🏆 عالِم صغير! أتقنت الدرس.':pct>=60?'👏 أداء رائع! أكمل باقي الأنشطة لتحصل على النجوم كاملة.':'🌱 بداية جيدة! عُد إلى التجارب وأكملها.'}</div>
+   <button class="tbtn" style="margin-top:10px" onclick="if(confirm('مسح جميع النقاط والبدء من جديد؟')){localStorage.removeItem('pc_earned');location.reload()}">↺ ابدأ من جديد</button></div>`;
+  beep(true);$('#result').scrollIntoView({behavior:'smooth',block:'center'});};
+
+/* ================== NAV ================== */
+const links=$$('.navin a');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on){const n=$('.navin');n.scrollTo({left:a.offsetLeft-n.clientWidth/2+a.offsetWidth/2,behavior:'smooth'});}});}}),{rootMargin:'-45% 0px -50% 0px'});
+$$('.sec').forEach(s=>io.observe(s));
+/* hero bubbles */
+for(let i=0;i<14;i++){const b=document.createElement('span');b.className='bubble';const s=8+Math.random()*26;Object.assign(b.style,{width:s+'px',height:s+'px',left:Math.random()*100+'%',animationDuration:6+Math.random()*8+'s',animationDelay:-Math.random()*10+'s'});$('.hero').appendChild(b);}
+updScore(false);
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="g5u2" data-lesson="الدرس الأول: التغيّرات الفيزيائية والكيميائية" data-crumb="الصف الخامس • العلوم • الفصل الأول" data-back="grade-5-s1.html" data-book="العلوم والحياة ٥ – الفصل الأول"></script>
+</body>
+</html>

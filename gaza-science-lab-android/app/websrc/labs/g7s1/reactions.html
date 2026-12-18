@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<title>تجارب درس التفاعلات الكيميائية</title>
+<style>
+:root{
+  --b900:#06245a; --b800:#0b3d91; --b700:#1352c4; --b600:#1e66e0; --b500:#3b82f6;
+  --b300:#93c5fd; --b200:#bfdbfe; --b100:#dbeafe; --b50:#eff6ff;
+  --ok:#0f9d58; --bad:#d93025; --ink:#0f1f3d; --muted:#4b5d7a;
+  --card:#ffffff; --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+  background:linear-gradient(180deg,var(--b50),#e6efff 60%,var(--b100));color:var(--ink);line-height:1.8;
+  padding-bottom:env(safe-area-inset-bottom)}
+header.hero{background:radial-gradient(circle at 20% 0%,#2f7bff 0,transparent 55%),linear-gradient(135deg,var(--b900),var(--b700));
+  color:#fff;padding:26px 18px 34px;text-align:center;border-radius:0 0 28px 28px;box-shadow:0 8px 24px #0b3d9140}
+.hero .tag{display:inline-block;background:#ffffff26;border:1px solid #ffffff40;padding:3px 14px;border-radius:30px;font-size:.85rem}
+.hero h1{margin:10px 0 4px;font-size:1.75rem}
+.hero p{margin:0;opacity:.9;font-size:.95rem}
+nav{position:sticky;top:0;z-index:20;background:#0b3d91ee;backdrop-filter:blur(8px);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;color:#fff;text-decoration:none;font-size:.88rem;padding:6px 12px;border-radius:30px;background:#ffffff1f;white-space:nowrap}
+nav a:active{background:#ffffff40}
+main{max-width:760px;margin:auto;padding:14px}
+section{margin:22px 0}
+h2{color:var(--b800);font-size:1.3rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .num{background:var(--b700);color:#fff;border-radius:10px;padding:0 10px;font-size:.95rem}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 4px 18px #0b3d911a;padding:16px;margin:12px 0;border:1px solid var(--b100)}
+.note{background:var(--b100);border-right:5px solid var(--b600);border-radius:12px;padding:10px 14px;margin:10px 0}
+.src{font-size:.78rem;color:var(--muted)}
+.btn{font:inherit;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:700;transition:transform .1s,background .2s}
+.btn:active{transform:scale(.96)}
+.btn-p{background:var(--b700);color:#fff}
+.btn-p:disabled{background:#9db5dd;cursor:default}
+.btn-o{background:#fff;color:var(--b700);border:2px solid var(--b300)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.exp-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.exp-head h3{margin:0;color:var(--b800);font-size:1.12rem}
+.badge{font-size:.78rem;border-radius:30px;padding:2px 10px;background:var(--b100);color:var(--b800)}
+.badge.ok{background:#d6f5e3;color:var(--ok)} .badge.bad{background:#fde2e0;color:var(--bad)}
+.stage{background:linear-gradient(180deg,#f4f8ff,#e3edff);border-radius:14px;margin:10px 0;overflow:hidden;border:1px solid var(--b100)}
+.stage svg{display:block;width:100%;height:auto}
+.obs{display:none;margin-top:8px}
+.obs.show{display:block;animation:fade .5s}
+.choice{display:flex;gap:8px;margin-top:8px}
+.choice .btn{flex:1}
+.fb{margin-top:8px;padding:8px 12px;border-radius:10px;display:none}
+.fb.ok{display:block;background:#e3f7ec;color:#0b6b3c}
+.fb.bad{display:block;background:#fdeceb;color:#a3261d}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden}
+th{background:var(--b700);color:#fff;padding:8px}
+td{border:1px solid var(--b100);padding:8px;text-align:center;vertical-align:top;min-height:40px}
+.pill{display:inline-block;background:var(--b100);border-radius:20px;padding:2px 10px;margin:3px;font-size:.9rem}
+.def{display:grid;gap:10px}
+@media(min-width:600px){.def{grid-template-columns:1fr 1fr}}
+.def .card{margin:0}
+.def h4{margin:0 0 6px;color:var(--b700)}
+/* equation */
+.eq{display:flex;align-items:stretch;gap:6px;direction:rtl;margin:10px 0}
+.eq .box{flex:1;background:var(--b100);border:2px solid var(--b300);border-radius:12px;padding:8px;text-align:center;font-weight:700;color:var(--b800);display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:70px}
+.eq .arrow{flex:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem;color:var(--bad);font-weight:700;text-align:center}
+.eq .arrow .line{width:100%;height:3px;background:var(--b700);position:relative;margin:4px 0}
+.eq .arrow .line:after{content:"";position:absolute;left:-2px;top:-6px;border:7.5px solid transparent;border-right:12px solid var(--b700);border-left:0}
+.verbal{font-weight:700;color:var(--b800);text-align:center;font-size:1.02rem;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.verbal .cond{display:flex;flex-direction:column;align-items:center;font-size:.8rem;color:#c0392b;min-width:110px}
+.verbal .cond .line{width:100%;height:2px;background:var(--b600);position:relative;margin:2px 0}
+.verbal .cond .line:after{content:"";position:absolute;left:-2px;top:-5px;border:6px solid transparent;border-right:10px solid var(--b600);border-left:0}
+/* sorter */
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;min-height:44px}
+.chip{background:#fff;border:2px solid var(--b300);border-radius:30px;padding:6px 14px;font-weight:700;color:var(--b800);cursor:pointer;user-select:none;transition:all .15s}
+.chip.sel{background:var(--b700);color:#fff;border-color:var(--b700);transform:scale(1.06);box-shadow:0 4px 12px #1352c455}
+.chip.right{border-color:var(--ok);background:#e3f7ec;color:#0b6b3c}
+.chip.wrong{border-color:var(--bad);background:#fdeceb;color:#a3261d}
+.zones{display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr}
+.zone{border:2px dashed var(--b300);border-radius:14px;min-height:110px;padding:6px;background:var(--b50);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:background .2s}
+.zone.hot{background:var(--b100);border-color:var(--b600)}
+.zone .zt{font-size:.82rem;font-weight:700;color:var(--b700);text-align:center}
+.zone .chip{font-size:.82rem;padding:4px 10px}
+.toggle{display:flex;align-items:center;gap:8px;background:var(--b50);border:1px solid var(--b200);border-radius:30px;padding:6px 12px;cursor:pointer;font-weight:700;color:var(--b800);user-select:none}
+.toggle .sw{width:42px;height:24px;border-radius:20px;background:#b8c4d8;position:relative;transition:background .2s}
+.toggle .sw:after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:right .2s}
+.toggle.on .sw{background:var(--b600)} .toggle.on .sw:after{right:21px}
+.status{margin-top:8px;padding:8px 12px;border-radius:10px;font-weight:700;text-align:center}
+.status.on{background:#e3f7ec;color:#0b6b3c}.status.off{background:#fff4e0;color:#8a5a00}
+/* quiz */
+.q{margin:14px 0}
+.q p{font-weight:700;margin:0 0 6px}
+.opt{display:block;width:100%;text-align:right;margin:6px 0;background:#fff;border:2px solid var(--b200);border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.opt.right{border-color:var(--ok);background:#e3f7ec}
+.opt.wrong{border-color:var(--bad);background:#fdeceb}
+textarea{width:100%;font:inherit;border:2px solid var(--b200);border-radius:12px;padding:10px;min-height:80px}
+.answer{display:none;margin-top:8px}
+.answer.show{display:block;animation:fade .4s}
+.score{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;font-size:.85rem;background:var(--b800);color:#fff;border-radius:30px;padding:6px 16px;font-weight:700;box-shadow:0 6px 18px #0b3d9155;z-index:10}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+/* svg anims */
+.flame{transform-box:fill-box;transform-origin:50% 100%;opacity:0;transition:opacity .4s}
+.run .flame{opacity:1;animation:flick .25s infinite alternate}
+@keyframes flick{from{transform:scaleY(1) scaleX(1)}to{transform:scaleY(1.15) scaleX(.92)}}
+.smoke{opacity:0}
+.run .smoke{animation:smoke 2.2s infinite ease-out}
+@keyframes smoke{0%{opacity:0;transform:translateY(0)}30%{opacity:.6}100%{opacity:0;transform:translateY(-55px) translateX(8px)}}
+.bub{opacity:0}
+.run .bub{animation:bub 1.2s infinite ease-in}
+@keyframes bub{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-30px)}}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="hero">
+  <span class="tag">العلوم والحياة · الصف السابع · الدرس الحادي عشر</span>
+  <h1>⚗️ التفاعلات الكيميائية</h1>
+  <p>مختبر تفاعلي: نفّذ التجارب بنفسك ولاحظ واستنتج</p>
+</header>
+
+<nav>
+  <a href="#act1">🔬 نشاط (١): المواد تتغيّر</a>
+  <a href="#defs">📘 الاستنتاج</a>
+  <a href="#equation">➡️ المعادلة الكيميائية</a>
+  <a href="#photo">🌿 البناء الضوئي</a>
+  <a href="#electro">⚡ تحليل الماء</a>
+  <a href="#quiz">📝 أختبر نفسي</a>
+</nav>
+
+<main>
+
+<!-- ============ ACTIVITY 1 ============ -->
+<section id="act1">
+  <h2><span class="num">نشاط ١</span> المواد تتغيّر</h2>
+  <div class="note">تتأثر المواد بنوعين من التغيّرات: <b>تغيرات فيزيائية</b>، و<b>تغيرات كيميائية</b>. للتمييز بينهما نفّذ التجارب الست الآتية، ولاحظ ما يحدث، ثم صنّف كل تغيّر.</div>
+  <div id="exps"></div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;color:var(--b800)">١- صنّف التغيرات السابقة إلى تغيرات فيزيائية وتغيرات كيميائية</h3>
+    <table>
+      <thead><tr><th>تغيرات فيزيائية</th><th>تغيرات كيميائية</th></tr></thead>
+      <tbody><tr><td id="colPhys"></td><td id="colChem"></td></tr></tbody>
+    </table>
+    <p class="src">يمتلئ الجدول تلقائياً عندما تصنّف كل تجربة تصنيفاً صحيحاً.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;color:var(--b800)">٢- أي هذه التغيرات ينتج عنها مواد تختلف كليّاً عن المواد الأصلية؟</h3>
+    <p class="src">اختر كل التغيرات التي تراها صحيحة ثم اضغط «تحقق».</p>
+    <div class="chips" id="q2chips"></div>
+    <div class="row" style="justify-content:center"><button class="btn btn-p" id="q2check">تحقق</button></div>
+    <div class="fb" id="q2fb"></div>
+  </div>
+</section>
+
+<!-- ============ DEFINITIONS ============ -->
+<section id="defs">
+  <h2><span class="num">📘</span> ماذا نستنتج؟</h2>
+  <div class="def">
+    <div class="card">
+      <h4>🧊 التغير الفيزيائي</h4>
+      تغيّر في <b>شكل</b> المادة دون التأثير على تركيبها الكيميائي.
+      <div style="margin-top:6px"><span class="pill">رمل في ماء</span><span class="pill">جليد</span><span class="pill">زبدة سائحة</span></div>
+    </div>
+    <div class="card">
+      <h4>🔥 التغير الكيميائي</h4>
+      تغيّر في <b>التركيب الكيميائي</b> للمادة، وينتج عنه مادة أو مواد جديدة ذات خواص مختلفة، ويُطلق عليه اسم <b>التفاعل الكيميائي</b>.
+      <div style="margin-top:6px"><span class="pill">صدأ الحديد</span><span class="pill">بيضة مسلوقة</span><span class="pill">سكر محترق</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EQUATION ============ -->
+<section id="equation">
+  <h2><span class="num">➡️</span> المعادلة الكيميائية</h2>
+  <div class="card">
+    يُعبَّر عن التفاعل الكيميائي بـ<b>معادلة كيميائية</b> تبيّن <b>المواد المتفاعلة (المتفاعلات)</b> و<b>المواد الناتجة (النواتج)</b> و<b>عوامل مساعدة</b> تساعد في حدوث التفاعل تُسمّى <b>ظروف التفاعل</b>.
+    <div class="eq">
+      <div class="box">المواد المتفاعلة<small>(المتفاعلات)</small></div>
+      <div class="arrow">العوامل المساعدة<div class="line"></div><small style="color:var(--muted)">ظروف التفاعل</small></div>
+      <div class="box">المواد الناتجة<small>(النواتج)</small></div>
+    </div>
+    <p class="src">نقرأ المعادلة من اليمين إلى اليسار باتجاه السهم: المتفاعلات ← النواتج.</p>
+  </div>
+</section>
+
+<!-- ============ PHOTOSYNTHESIS ============ -->
+<section id="photo">
+  <h2><span class="num">🌿</span> تجربة: التفاعل في عملية البناء الضوئي</h2>
+  <div class="card">
+    <div class="verbal">
+      <span>الماء + ثاني أكسيد الكربون</span>
+      <span class="cond">ضوء الشمس<span class="line"></span>مادة كلوروفيل</span>
+      <span>سكر الغلوكوز + الأكسجين</span>
+    </div>
+    <div class="note" style="margin-top:12px">شغّل العوامل المساعدة وأطفئها، ولاحظ متى يحدث التفاعل في النبتة.</div>
+    <div class="row" style="justify-content:center">
+      <div class="toggle" id="tSun"><span class="sw"></span>☀️ ضوء الشمس</div>
+      <div class="toggle on" id="tChl"><span class="sw"></span>🍃 مادة كلوروفيل</div>
+    </div>
+    <div class="stage" id="plantStage">
+      <svg viewBox="0 0 340 250" id="plantSvg">
+        <defs>
+          <radialGradient id="sunG"><stop offset="0" stop-color="#fff6a8"/><stop offset="1" stop-color="#ffb300"/></radialGradient>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="sky1" stop-color="#5a6c8a"/><stop offset="1" id="sky2" stop-color="#8fa2c0"/></linearGradient>
+        </defs>
+        <rect width="340" height="250" fill="url(#skyG)" id="sky"/>
+        <g id="sun" opacity=".15" style="transition:opacity .6s">
+          <circle cx="50" cy="45" r="24" fill="url(#sunG)"/>
+          <g stroke="#ffc107" stroke-width="3" stroke-linecap="round">
+            <line x1="50" y1="8" x2="50" y2="15"/><line x1="50" y1="75" x2="50" y2="82"/><line x1="13" y1="45" x2="20" y2="45"/><line x1="80" y1="45" x2="87" y2="45"/>
+            <line x1="24" y1="19" x2="29" y2="24"/><line x1="71" y1="66" x2="76" y2="71"/><line x1="76" y1="19" x2="71" y2="24"/><line x1="24" y1="71" x2="29" y2="66"/>
+          </g>
+        </g>
+        <rect x="0" y="205" width="340" height="45" fill="#7b5233"/>
+        <path d="M170 205 C168 180 172 150 170 95" stroke="#3f7d2a" stroke-width="6" fill="none"/>
+        <g id="leaves" style="transition:fill .6s">
+          <path class="leaf" d="M170 150 C140 130 115 140 105 155 C130 165 155 162 170 150Z"/>
+          <path class="leaf" d="M170 125 C200 100 228 108 238 122 C212 135 190 135 170 125Z"/>
+          <path class="leaf" d="M170 100 C150 70 160 50 172 42 C185 60 183 82 170 100Z"/>
+        </g>
+        <!-- roots -->
+        <g stroke="#e9d3b4" stroke-width="2" fill="none"><path d="M170 205 C165 220 155 230 145 240"/><path d="M170 205 C175 222 188 230 198 242"/><path d="M170 205 L170 245"/></g>
+        <g id="particles"></g>
+        <text x="285" y="235" font-size="11" fill="#fff" text-anchor="middle">التربة (الماء)</text>
+      </svg>
+    </div>
+    <div class="status off" id="photoStatus">لا يحدث التفاعل… شغّل ضوء الشمس</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 4px;color:var(--b800)">سؤال: تأمّل المعادلة ثم أجب</h3>
+    <p class="src" style="margin:0">١. حدد المواد المتفاعلة. ٢. حدد المواد الناتجة. ٣. ما العوامل المساعدة في إتمام عملية البناء الضوئي؟<br>اضغط على البطاقة ثم اضغط على المكان المناسب لها.</p>
+    <div class="chips" id="phChips"></div>
+    <div class="zones">
+      <div class="zone" data-z="r"><div class="zt">١. المواد المتفاعلة</div></div>
+      <div class="zone" data-z="c"><div class="zt">٣. العوامل المساعدة</div></div>
+      <div class="zone" data-z="p"><div class="zt">٢. المواد الناتجة</div></div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn btn-p" id="phCheck">تحقق</button><button class="btn btn-o" id="phReset">إعادة</button></div>
+    <div class="fb" id="phFb"></div>
+  </div>
+</section>
+
+<!-- ============ ELECTROLYSIS ============ -->
+<section id="electro">
+  <h2><span class="num">⚡</span> تجربة: التحليل الكهربائي للماء</h2>
+  <div class="card">
+    <div class="note">من أسئلة «أختبر نفسي»: يتحلّل الماء كهربائياً إلى مكوّناته من الأكسجين والهيدروجين. أغلق الدائرة الكهربائية ولاحظ.</div>
+    <div class="stage">
+      <svg viewBox="0 0 340 275" id="elSvg">
+        <!-- battery -->
+        <g transform="translate(130,12)">
+          <rect x="0" y="0" width="80" height="34" rx="6" fill="#263a5e"/>
+          <rect x="80" y="10" width="6" height="14" rx="2" fill="#263a5e"/>
+          <text x="40" y="22" fill="#fff" font-size="12" text-anchor="middle">بطارية</text>
+          <text x="8" y="24" fill="#ff8a80" font-size="16" font-weight="bold">+</text>
+          <text x="66" y="24" fill="#90caf9" font-size="18" font-weight="bold">−</text>
+        </g>
+        <!-- wires: + to left electrode, - to right electrode (through the bottom) -->
+        <path d="M136 29 H18 V256 H95 V240" stroke="#c62828" stroke-width="3" fill="none"/>
+        <path d="M216 29 H322 V256 H245 V240" stroke="#1565c0" stroke-width="3" fill="none"/>
+        <!-- switch on left wire -->
+        <rect x="8" y="70" width="20" height="44" fill="#eef4ff"/>
+        <circle cx="18" cy="72" r="4" fill="#333"/><circle cx="18" cy="112" r="4" fill="#333"/>
+        <line id="swLine" x1="18" y1="112" x2="36" y2="78" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+        <text x="52" y="96" font-size="10" fill="#333" text-anchor="middle">مفتاح</text>
+        <!-- container -->
+        <path d="M40 120 V240 Q40 250 50 250 H290 Q300 250 300 240 V120" stroke="#5b7bb5" stroke-width="3" fill="#cfe5ff88"/>
+        <rect x="42" y="135" width="256" height="113" fill="#8ec5ff88"/>
+        <!-- inverted tubes filled with water -->
+        <rect x="80" y="62" width="30" height="176" rx="4" fill="#8ec5ffaa" stroke="#5b7bb5" stroke-width="2"/>
+        <rect id="gasL" x="82" y="64" width="26" height="0" fill="#f2f8ff"/>
+        <rect x="230" y="62" width="30" height="176" rx="4" fill="#8ec5ffaa" stroke="#5b7bb5" stroke-width="2"/>
+        <rect id="gasR" x="232" y="64" width="26" height="0" fill="#f2f8ff"/>
+        <!-- electrodes -->
+        <rect x="91" y="205" width="8" height="40" fill="#555"/>
+        <rect x="241" y="205" width="8" height="40" fill="#555"/>
+        <text x="95" y="268" font-size="9" text-anchor="middle" fill="#c62828">قطب موجب (+)</text>
+        <text x="245" y="268" font-size="9" text-anchor="middle" fill="#1565c0">قطب سالب (−)</text>
+        <g id="elBubbles"></g>
+        <text id="lblL" x="95" y="56" font-size="12" text-anchor="middle" fill="#0b3d91" font-weight="bold" opacity="0" style="transition:opacity .6s">أكسجين</text>
+        <text id="lblR" x="245" y="56" font-size="12" text-anchor="middle" fill="#0b3d91" font-weight="bold" opacity="0" style="transition:opacity .6s">هيدروجين</text>
+        <text x="170" y="236" font-size="12" text-anchor="middle" fill="#0b3d91">ماء</text>
+      </svg>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn btn-p" id="elBtn">⚡ أغلق الدائرة (شغّل التيار)</button>
+      <button class="btn btn-o" id="elReset">إعادة</button>
+    </div>
+    <div class="status off" id="elStatus">الدائرة مفتوحة: لا يمر تيار كهربائي، ولا يحدث تفاعل.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 4px;color:var(--b800)">السؤال الثالث: عبّر عن التفاعل بمعادلة كيميائية لفظية</h3>
+    <p class="src" style="margin:0">مبيّناً المواد المتفاعلة والمواد الناتجة وظروف التفاعل. ضع كل بطاقة في مكانها (انتبه: بعض البطاقات لا تنتمي لهذا التفاعل).</p>
+    <div class="chips" id="elChips"></div>
+    <div class="zones">
+      <div class="zone" data-z="r"><div class="zt">المواد المتفاعلة</div></div>
+      <div class="zone" data-z="c"><div class="zt">ظروف التفاعل</div></div>
+      <div class="zone" data-z="p"><div class="zt">المواد الناتجة</div></div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn btn-p" id="elCheck">تحقق</button><button class="btn btn-o" id="elReset2">إعادة</button></div>
+    <div class="fb" id="elFb"></div>
+    <div class="answer" id="elAns">
+      <div class="verbal" style="margin-top:10px">
+        <span>الماء</span>
+        <span class="cond">تيار كهربائي<span class="line"></span>&nbsp;</span>
+        <span>الهيدروجين + الأكسجين</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <h2><span class="num">📝</span> أختبر نفسي</h2>
+  <div class="card" id="quizBox"></div>
+</section>
+
+<div class="score" id="score">⭐ نقاطك: 0</div>
+</main>
+
+<footer>تجارب تفاعلية مبنية على الرزمة التعليمية «العلوم والحياة» – الدرس الحادي عشر: التفاعلات الكيميائية</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+let score = 0;
+function addScore(n){ score += n; $("#score").textContent = "⭐ نقاطك: " + score; }
+
+/* ================= ACTIVITY 1: SIX EXPERIMENTS ================= */
+const EXPS = [
+ { id:"rust", name:"صدأ الحديد", icon:"🔩", type:"chem", dur:5000,
+   btn:"عرّض الحديد للماء والهواء",
+   obs:"تغيّر لون الحديد اللامع الرمادي إلى طبقة بنية محمرّة هشّة تتفتت على سطحه. الصدأ مادة تختلف عن الحديد الأصلي.",
+   why:"تكوّنت مادة جديدة (الصدأ) ذات خواص مختلفة عن الحديد، فهو تغيّر في التركيب الكيميائي." },
+ { id:"sand", name:"رمل في ماء", icon:"🏖️", type:"phys", dur:4000,
+   btn:"أضف الرمل إلى الماء",
+   obs:"اختلط الرمل بالماء ثم ترسّب في قاع الكأس. بقي الرمل رملاً وبقي الماء ماءً.",
+   why:"لم تتكوّن مادة جديدة، ولم يتغيّر التركيب الكيميائي للرمل أو الماء." },
+ { id:"egg", name:"بيضة مسلوقة", icon:"🥚", type:"chem", dur:5000,
+   btn:"اسلق البيضة",
+   obs:"بياض البيضة كان سائلاً شفافاً فأصبح صلباً أبيض اللون، وتماسك الصفار. ولا يمكن إرجاع البيضة نيئة مرة أخرى.",
+   why:"تغيّر التركيب الكيميائي لمكوّنات البيضة ونتجت مادة ذات خواص مختلفة." },
+ { id:"ice", name:"جليد", icon:"🧊", type:"phys", dur:5000,
+   btn:"اترك الجليد في الغرفة",
+   obs:"انصهر الجليد وتحوّل من الحالة الصلبة إلى ماء سائل. جرّب زر «أعد التجميد» لترى أنه يعود جليداً!",
+   why:"تغيّر شكل المادة (حالتها) فقط، فالجليد والماء مادة واحدة لم يتغيّر تركيبها الكيميائي." },
+ { id:"sugar", name:"سكر محترق", icon:"🍬", type:"chem", dur:6000,
+   btn:"سخّن السكر",
+   obs:"تغيّر لون السكر الأبيض إلى البني ثم الأسود، وتصاعد دخان ورائحة احتراق. المادة السوداء ليست حلوة كالسكر.",
+   why:"نتجت مواد جديدة تختلف كلياً عن السكر الأصلي، فهو تغيّر في التركيب الكيميائي." },
+ { id:"butter", name:"زبدة سائحة", icon:"🧈", type:"phys", dur:5000,
+   btn:"سخّن الزبدة",
+   obs:"تحوّلت الزبدة من الحالة الصلبة إلى سائل. جرّب زر «برّد الزبدة» لترى أنها تتجمد من جديد!",
+   why:"تغيّر شكل الزبدة فقط دون أن يتغيّر تركيبها الكيميائي." }
+];
+
+const flame = (x,y) => `
+  <g transform="translate(${x},${y})">
+   <path class="flame" d="M-14 0 C-16 -14 -6 -18 -4 -30 C2 -20 6 -22 6 -32 C14 -20 16 -10 14 0Z" fill="#ff7a1a"/>
+   <path class="flame" d="M-7 0 C-8 -8 -2 -12 0 -18 C4 -12 8 -8 7 0Z" fill="#ffd54f"/>
+   <rect x="-26" y="0" width="52" height="10" rx="3" fill="#4b5d7a"/>
+  </g>`;
+
+const SCENES = {
+ rust: `
+  <svg viewBox="0 0 320 190">
+   <rect x="20" y="40" width="280" height="130" rx="8" fill="#7a5a3a"/>
+   <rect x="30" y="50" width="260" height="110" rx="6" fill="#9a7650"/>
+   <g id="metal">
+     <rect x="90" y="70" width="140" height="70" rx="6" fill="#9aa6b2" class="t-col" style="transition:fill 4.5s"/>
+     <circle cx="130" cy="105" r="26" fill="none" stroke="#9aa6b2" stroke-width="10" class="t-str" style="transition:stroke 4.5s"/>
+     <circle cx="205" cy="90" r="7" fill="#7d8894"/><circle cx="205" cy="122" r="7" fill="#7d8894"/>
+   </g>
+   <g class="rustspots" style="opacity:0;transition:opacity 4.5s">
+     <circle cx="100" cy="80" r="10" fill="#a14a1d"/><circle cx="160" cy="130" r="12" fill="#8b3a14"/>
+     <circle cx="215" cy="105" r="9" fill="#b8571f"/><circle cx="118" cy="128" r="7" fill="#c26a2c"/>
+     <circle cx="150" cy="82" r="8" fill="#9c4318"/><circle cx="190" cy="75" r="6" fill="#b04f1c"/>
+   </g>
+   <g class="drops" opacity="0">
+     <path d="M120 10 q5 8 0 12 q-5 -4 0 -12z" fill="#4aa3ff"/><path d="M180 0 q5 8 0 12 q-5 -4 0 -12z" fill="#4aa3ff"/><path d="M220 14 q5 8 0 12 q-5 -4 0 -12z" fill="#4aa3ff"/>
+   </g>
+   <text class="clock" x="160" y="30" font-size="13" text-anchor="middle" fill="#0b3d91" font-weight="bold"></text>
+  </svg>`,
+ sand: `
+  <svg viewBox="0 0 320 190">
+   <path d="M105 30 V170 Q105 180 115 180 H205 Q215 180 215 170 V30" fill="#dff0ff" stroke="#5b7bb5" stroke-width="3"/>
+   <rect x="107" y="60" width="106" height="118" fill="#8ec5ffaa" class="water" style="transition:fill 1s"/>
+   <g class="grains"></g>
+   <text x="160" y="22" font-size="12" text-anchor="middle" fill="#0b3d91">ماء</text>
+  </svg>`,
+ egg: `
+  <svg viewBox="0 0 320 190">
+   ${flame(85,160)}
+   <path d="M40 95 H130 V145 Q130 155 120 155 H50 Q40 155 40 145Z" fill="#9aa6b2"/>
+   <rect x="42" y="100" width="86" height="50" fill="#8ec5ff"/>
+   <ellipse cx="85" cy="128" rx="16" ry="20" fill="#f5ebd8"/>
+   <g class="bubs"><circle class="bub" cx="60" cy="140" r="3" fill="#fff"/><circle class="bub" cx="110" cy="135" r="3" fill="#fff" style="animation-delay:.4s"/><circle class="bub" cx="95" cy="145" r="2" fill="#fff" style="animation-delay:.8s"/></g>
+   <text x="85" y="88" font-size="12" text-anchor="middle" fill="#0b3d91">ماء يغلي</text>
+   <!-- inside the egg -->
+   <ellipse cx="240" cy="120" rx="66" ry="30" fill="#e6eef9" stroke="#b9c8e0"/>
+   <ellipse class="white" cx="240" cy="116" rx="52" ry="22" fill="#fffde6" fill-opacity=".35" stroke="#e8dfb0" style="transition:all 4.5s"/>
+   <circle class="yolk" cx="240" cy="114" r="14" fill="#ffb300" style="transition:fill 4.5s"/>
+   <text class="eggLbl" x="240" y="168" font-size="12" text-anchor="middle" fill="#0b3d91">داخل البيضة: بياض سائل شفاف</text>
+  </svg>`,
+ ice: `
+  <svg viewBox="0 0 320 190">
+   <ellipse cx="160" cy="160" rx="120" ry="18" fill="#cfd8e6"/>
+   <ellipse class="puddle" cx="160" cy="156" rx="85" ry="10" fill="#7fbfff" style="transform-box:fill-box;transform-origin:center;transform:scale(.1,.3);transition:transform 4.5s"/>
+   <g class="cubes">
+    <rect x="95" y="105" width="40" height="40" rx="5" fill="#e3f4ff" stroke="#9fd0ff" stroke-width="2" style="transform-box:fill-box;transform-origin:50% 100%;transition:transform 4.5s"/>
+    <rect x="140" y="98" width="44" height="47" rx="5" fill="#e3f4ff" stroke="#9fd0ff" stroke-width="2" style="transform-box:fill-box;transform-origin:50% 100%;transition:transform 4.5s"/>
+    <rect x="189" y="108" width="36" height="37" rx="5" fill="#e3f4ff" stroke="#9fd0ff" stroke-width="2" style="transform-box:fill-box;transform-origin:50% 100%;transition:transform 4.5s"/>
+   </g>
+   <text class="tLbl" x="160" y="30" font-size="13" text-anchor="middle" fill="#0b3d91" font-weight="bold"></text>
+  </svg>`,
+ sugar: `
+  <svg viewBox="0 0 320 190">
+   ${flame(160,170)}
+   <path d="M95 140 H225 Q222 165 200 165 H120 Q98 165 95 140Z" fill="#7d8894"/>
+   <rect x="225" y="140" width="70" height="8" rx="4" fill="#3d3d3d"/>
+   <path class="sugarHeap" d="M115 142 Q160 100 205 142Z" fill="#ffffff" stroke="#ddd"/>
+   <g fill="#888">
+    <circle class="smoke" cx="140" cy="110" r="10"/><circle class="smoke" cx="165" cy="105" r="12" style="animation-delay:.7s"/><circle class="smoke" cx="185" cy="112" r="9" style="animation-delay:1.3s"/>
+   </g>
+   <text class="sLbl" x="160" y="30" font-size="13" text-anchor="middle" fill="#0b3d91" font-weight="bold">سكر أبيض</text>
+  </svg>`,
+ butter: `
+  <svg viewBox="0 0 320 190">
+   ${flame(160,170)}
+   <path d="M85 140 H235 Q232 165 210 165 H110 Q88 165 85 140Z" fill="#7d8894"/>
+   <rect x="235" y="140" width="70" height="8" rx="4" fill="#3d3d3d"/>
+   <ellipse class="bpool" cx="160" cy="142" rx="60" ry="7" fill="#ffd54f" style="transform-box:fill-box;transform-origin:center;transform:scale(.1,.3);transition:transform 4.5s"/>
+   <rect class="block" x="130" y="102" width="60" height="38" rx="4" fill="#fff3a6" stroke="#e8cf5a" style="transform-box:fill-box;transform-origin:50% 100%;transition:transform 4.5s"/>
+  </svg>`
+};
+
+function buildExps(){
+  const wrap = $("#exps");
+  EXPS.forEach((e,i)=>{
+    const c = document.createElement("div");
+    c.className = "card"; c.id = "exp-"+e.id;
+    c.innerHTML = `
+     <div class="exp-head"><h3>${e.icon} التجربة ${i+1}: ${e.name}</h3><span class="badge" id="bd-${e.id}">لم تُنفَّذ</span></div>
+     <div class="stage" id="st-${e.id}">${SCENES[e.id]}</div>
+     <div class="row">
+       <button class="btn btn-p" id="run-${e.id}">▶ ${e.btn}</button>
+       ${e.id==="ice"?`<button class="btn btn-o" id="rev-ice" disabled>❄️ أعد التجميد</button>`:""}
+       ${e.id==="butter"?`<button class="btn btn-o" id="rev-butter" disabled>❄️ برّد الزبدة</button>`:""}
+       <button class="btn btn-o" id="rs-${e.id}">↺ إعادة</button>
+     </div>
+     <div class="obs" id="obs-${e.id}">
+       <div class="note"><b>👁️ الملاحظة:</b> ${e.obs}</div>
+       <b>ما نوع هذا التغيّر؟</b>
+       <div class="choice">
+         <button class="btn btn-o" data-a="phys">تغيّر فيزيائي</button>
+         <button class="btn btn-o" data-a="chem">تغيّر كيميائي</button>
+       </div>
+       <div class="fb" id="fb-${e.id}"></div>
+     </div>`;
+    wrap.appendChild(c);
+    $("#run-"+e.id).onclick = ()=>runExp(e);
+    $("#rs-"+e.id).onclick = ()=>resetExp(e);
+    c.querySelectorAll(".choice .btn").forEach(b=>b.onclick=()=>answerExp(e,b.dataset.a));
+  });
+  // sand grains
+  const g = document.querySelector("#st-sand .grains");
+  for(let k=0;k<90;k++){
+    const c = document.createElementNS(NS,"circle");
+    const x = 140+Math.random()*40, y = 20+Math.random()*15;
+    const tx = 110+Math.random()*100, ty = 160+Math.random()*16;
+    c.setAttribute("cx",x); c.setAttribute("cy",y); c.setAttribute("r",2+Math.random()*1.5);
+    c.setAttribute("fill",["#d8b46a","#c9a055","#e2c27e","#b98d45"][k%4]);
+    c.dataset.dx = tx-x; c.dataset.dy = ty-y;
+    c.style.transition = `transform ${1.5+Math.random()*2}s cubic-bezier(.3,.1,.6,1) ${Math.random()*0.8}s`;
+    g.appendChild(c);
+  }
+  $("#rev-ice").onclick = ()=>{ setIce(false); $("#rev-ice").disabled=true; $("#run-ice").disabled=false; $("#st-ice .tLbl").textContent="في المجمّد ❄️: عاد جليداً"; };
+  $("#rev-butter").onclick = ()=>{ setButter(false); $("#rev-butter").disabled=true; $("#run-butter").disabled=false; };
+}
+
+function setIce(melt){
+  const st=$("#st-ice");
+  st.querySelectorAll(".cubes rect").forEach(r=>r.style.transform = melt?"scale(.15,.05)":"scale(1,1)");
+  st.querySelector(".puddle").style.transform = melt?"scale(1,1)":"scale(.1,.3)";
+}
+function setButter(melt){
+  const st=$("#st-butter");
+  st.querySelector(".block").style.transform = melt?"scale(.2,.05)":"scale(1,1)";
+  st.querySelector(".bpool").style.transform = melt?"scale(1,1)":"scale(.1,.3)";
+  st.querySelector("svg").classList.toggle("run",melt);
+}
+
+function runExp(e){
+  const st = $("#st-"+e.id), svg = st.querySelector("svg");
+  $("#run-"+e.id).disabled = true;
+  svg.classList.add("run");
+  $("#bd-"+e.id).textContent = "جارٍ التنفيذ…";
+  if(e.id==="rust"){
+    const d=st.querySelector(".drops"); d.setAttribute("opacity",1);
+    d.animate([{transform:"translateY(0)"},{transform:"translateY(70px)",opacity:0}],{duration:900,iterations:4});
+    setTimeout(()=>{
+      st.querySelector(".t-col").style.fill="#8a4a24";
+      st.querySelector(".t-str").style.stroke="#8a4a24";
+      st.querySelector(".rustspots").style.opacity=1;
+    },400);
+    let day=0; const cl=st.querySelector(".clock");
+    const t=setInterval(()=>{day+=2; cl.textContent="بعد "+day+" يوماً"; if(day>=20)clearInterval(t);},450);
+  }
+  if(e.id==="sand"){
+    st.querySelectorAll(".grains circle").forEach(c=>c.style.transform=`translate(${c.dataset.dx}px,${c.dataset.dy}px)`);
+    const w=st.querySelector(".water"); w.style.fill="#c9b27aaa";
+    setTimeout(()=>w.style.fill="#8ec5ffaa",2600);
+  }
+  if(e.id==="egg"){
+    setTimeout(()=>{
+      const w=st.querySelector(".white"); w.style.fill="#ffffff"; w.style.fillOpacity="1"; w.style.stroke="#ddd";
+      st.querySelector(".yolk").style.fill="#f6c445";
+      st.querySelector(".eggLbl").textContent="بعد السلق: بياض صلب أبيض";
+    },300);
+  }
+  if(e.id==="ice"){ setIce(true); st.querySelector(".tLbl").textContent="في درجة حرارة الغرفة ☀️"; setTimeout(()=>$("#rev-ice").disabled=false,e.dur); }
+  if(e.id==="sugar"){
+    const h=st.querySelector(".sugarHeap"), l=st.querySelector(".sLbl");
+    h.animate([{fill:"#ffffff"},{fill:"#d9a441",offset:.45},{fill:"#7a3f12",offset:.75},{fill:"#1d120b"}],{duration:e.dur,fill:"forwards"});
+    setTimeout(()=>l.textContent="بنّي (كراميل)…",e.dur*.4);
+    setTimeout(()=>l.textContent="أسود + دخان 💨",e.dur*.8);
+  }
+  if(e.id==="butter"){ setButter(true); setTimeout(()=>$("#rev-butter").disabled=false,e.dur); }
+  setTimeout(()=>{
+    if(e.id!=="butter") svg.classList.remove("run");
+    if(e.id==="sugar"||e.id==="egg") svg.classList.add("done");
+    $("#obs-"+e.id).classList.add("show");
+    if(!e.answered) $("#bd-"+e.id).textContent = "صنّف التغيّر";
+  }, e.dur);
+}
+
+function resetExp(e){
+  const st=$("#st-"+e.id);
+  st.innerHTML = SCENES[e.id];
+  if(e.id==="sand"){ // rebuild grains
+    const g=st.querySelector(".grains");
+    for(let k=0;k<90;k++){
+      const c=document.createElementNS(NS,"circle");
+      const x=140+Math.random()*40,y=20+Math.random()*15,tx=110+Math.random()*100,ty=160+Math.random()*16;
+      c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",2+Math.random()*1.5);
+      c.setAttribute("fill",["#d8b46a","#c9a055","#e2c27e","#b98d45"][k%4]);
+      c.dataset.dx=tx-x;c.dataset.dy=ty-y;c.style.transition=`transform ${1.5+Math.random()*2}s cubic-bezier(.3,.1,.6,1) ${Math.random()*.8}s`;
+      g.appendChild(c);
+    }
+  }
+  $("#run-"+e.id).disabled=false;
+  if(e.id==="ice") $("#rev-ice").disabled=true;
+  if(e.id==="butter") $("#rev-butter").disabled=true;
+}
+
+function answerExp(e,a){
+  const fb=$("#fb-"+e.id), bd=$("#bd-"+e.id);
+  const label = e.type==="chem"?"تغيّر كيميائي":"تغيّر فيزيائي";
+  if(a===e.type){
+    fb.className="fb ok"; fb.innerHTML=`✅ أحسنت! <b>${e.name}</b> ${label}. ${e.why}`;
+    bd.className="badge ok"; bd.textContent=label;
+    if(!e.answered){ e.answered=true; if(!e.missed) addScore(10);
+      const pill=`<span class="pill">${e.icon} ${e.name}</span>`;
+      (e.type==="chem"?$("#colChem"):$("#colPhys")).insertAdjacentHTML("beforeend",pill);
+    }
+  } else {
+    e.missed=true;
+    fb.className="fb bad"; fb.innerHTML="❌ فكّر مرة أخرى: هل نتجت مادة جديدة تختلف كلياً عن المادة الأصلية؟ أم تغيّر شكلها فقط؟";
+    bd.className="badge bad"; bd.textContent="حاول مجدداً";
+  }
+}
+
+/* Q2 */
+function buildQ2(){
+  const box=$("#q2chips");
+  EXPS.forEach(e=>{
+    const c=document.createElement("span"); c.className="chip"; c.textContent=e.icon+" "+e.name; c.dataset.id=e.id;
+    c.onclick=()=>{ c.classList.toggle("sel"); c.classList.remove("right","wrong"); };
+    box.appendChild(c);
+  });
+  let done=false;
+  $("#q2check").onclick=()=>{
+    let ok=true;
+    box.querySelectorAll(".chip").forEach(c=>{
+      const e=EXPS.find(x=>x.id===c.dataset.id), sel=c.classList.contains("sel"), want=e.type==="chem";
+      c.classList.remove("right","wrong");
+      if(sel&&want) c.classList.add("right");
+      else if(sel!==want){ ok=false; if(sel) c.classList.add("wrong"); }
+    });
+    const fb=$("#q2fb");
+    if(ok){ fb.className="fb ok"; fb.innerHTML="✅ صحيح! <b>صدأ الحديد، والبيضة المسلوقة، والسكر المحترق</b> ينتج عنها مواد تختلف كلياً عن المواد الأصلية؛ لذلك هي تغيرات كيميائية (تفاعلات كيميائية)."; if(!done){done=true;addScore(10);} }
+    else { fb.className="fb bad"; fb.textContent="❌ ليست كل الإجابات صحيحة. تذكّر: في التغيّر الفيزيائي تبقى المادة نفسها ويتغيّر شكلها فقط."; }
+  };
+}
+
+/* ================= SORTER (tap chip → tap zone) ================= */
+function makeSorter({chipsEl, zonesRoot, items, checkBtn, resetBtn, fbEl, okMsg, onOk}){
+  let selected=null, awarded=false;
+  const zones=zonesRoot.querySelectorAll(".zone");
+  function render(){
+    chipsEl.innerHTML="";
+    zones.forEach(z=>z.querySelectorAll(".chip").forEach(c=>c.remove()));
+    items.forEach(it=>{
+      it.at=null;
+      const c=document.createElement("span"); c.className="chip"; c.textContent=it.t; it.el=c;
+      c.onclick=(ev)=>{ ev.stopPropagation();
+        if(it.at && selected && selected!==it){ const z=c.parentElement; selected.at=z.dataset.z; z.appendChild(selected.el); selected.el.classList.remove("right","wrong"); selected=null; clearSel(); return; }
+        if(it.at){ it.at=null; chipsEl.appendChild(c); c.classList.remove("right","wrong"); selected=null; clearSel(); return; }
+        clearSel(); selected=it; c.classList.add("sel"); zones.forEach(z=>z.classList.add("hot"));
+      };
+      chipsEl.appendChild(c);
+    });
+    fbEl.className="fb";
+  }
+  function clearSel(){ items.forEach(i=>i.el&&i.el.classList.remove("sel")); zones.forEach(z=>z.classList.remove("hot")); }
+  zones.forEach(z=>z.onclick=()=>{ if(!selected) return; selected.at=z.dataset.z; z.appendChild(selected.el); selected.el.classList.remove("right","wrong"); selected=null; clearSel(); });
+  checkBtn.onclick=()=>{
+    let ok=true;
+    items.forEach(it=>{
+      it.el.classList.remove("right","wrong");
+      if(it.at){ if(it.at===it.z) it.el.classList.add("right"); else {it.el.classList.add("wrong"); ok=false;} }
+      else if(it.z) ok=false;
+    });
+    if(ok){ fbEl.className="fb ok"; fbEl.innerHTML=okMsg; if(!awarded){awarded=true;addScore(15);} onOk&&onOk(); }
+    else { fbEl.className="fb bad"; fbEl.textContent="❌ بعض البطاقات في غير مكانها أو لم توضع بعد. البطاقات الحمراء تحتاج إلى تصحيح."; }
+  };
+  resetBtn.onclick=render;
+  render();
+}
+
+/* ================= PHOTOSYNTHESIS SIM ================= */
+const plant={sun:false,chl:true,timer:null};
+function updatePlant(){
+  $("#tSun").classList.toggle("on",plant.sun);
+  $("#tChl").classList.toggle("on",plant.chl);
+  $("#sun").setAttribute("opacity",plant.sun?1:.15);
+  $("#sky1").setAttribute("stop-color",plant.sun?"#4aa3ff":"#5a6c8a");
+  $("#sky2").setAttribute("stop-color",plant.sun?"#cfe8ff":"#8fa2c0");
+  document.querySelectorAll("#leaves .leaf").forEach(l=>l.setAttribute("fill",plant.chl?"#3faa3a":"#e8e6c8"));
+  const s=$("#photoStatus");
+  const on=plant.sun&&plant.chl;
+  if(on){ s.className="status on"; s.textContent="✅ يحدث التفاعل: يدخل ثاني أكسيد الكربون والماء، ويخرج الأكسجين ويتكوّن سكر الغلوكوز."; }
+  else if(!plant.sun&&!plant.chl){ s.className="status off"; s.textContent="⛔ لا يحدث التفاعل: لا يوجد ضوء شمس ولا مادة كلوروفيل."; }
+  else if(!plant.sun){ s.className="status off"; s.textContent="⛔ لا يحدث التفاعل… ينقص ضوء الشمس."; }
+  else { s.className="status off"; s.textContent="⛔ لا يحدث التفاعل… تنقص مادة الكلوروفيل."; }
+  clearInterval(plant.timer);
+  if(on) plant.timer=setInterval(spawnPlantParticles,500);
+}
+function svgText(parent,x,y,txt,color,size){ const t=document.createElementNS(NS,"text"); t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("fill",color);t.setAttribute("font-size",size||10);t.setAttribute("font-weight","bold");t.setAttribute("text-anchor","middle");t.textContent=txt;parent.appendChild(t);return t;}
+function spawnPlantParticles(){
+  const g=$("#particles");
+  const r=Math.random();
+  let el, kf, dur=2400;
+  if(r<.3){ // CO2 entering
+    el=svgText(g,320,90+Math.random()*40,"CO₂","#455a64",11);
+    kf=[{transform:"translate(0,0)",opacity:0},{opacity:1,offset:.2},{transform:"translate(-95px,10px)",opacity:0}];
+  } else if(r<.55){ // water up
+    el=document.createElementNS(NS,"circle"); el.setAttribute("cx",170);el.setAttribute("cy",235);el.setAttribute("r",4);el.setAttribute("fill","#1e88e5");g.appendChild(el);
+    kf=[{transform:"translate(0,0)",opacity:0},{opacity:1,offset:.15},{transform:"translate(0,-110px)",opacity:0}];
+  } else if(r<.82){ // O2 out
+    const leafs=[[120,152],[220,120],[172,60]]; const p=leafs[Math.floor(Math.random()*3)];
+    el=svgText(g,p[0],p[1],"O₂","#d32f2f",11);
+    kf=[{transform:"translate(0,0)",opacity:0},{opacity:1,offset:.2},{transform:`translate(${(Math.random()-.5)*60}px,-60px)`,opacity:0}];
+  } else { // glucose sparkle
+    const leafs=[[135,152],[205,122],[171,75]]; const p=leafs[Math.floor(Math.random()*3)];
+    el=svgText(g,p[0],p[1],"غلوكوز ✦","#6a1b9a",9);
+    kf=[{transform:"scale(.6)",opacity:0},{opacity:1,offset:.3},{transform:"scale(1)",opacity:0}];
+    el.style.transformBox="fill-box"; el.style.transformOrigin="center";
+  }
+  el.animate(kf,{duration:dur,easing:"ease-out"}).onfinish=()=>el.remove();
+}
+$("#tSun").onclick=()=>{plant.sun=!plant.sun;updatePlant();};
+$("#tChl").onclick=()=>{plant.chl=!plant.chl;updatePlant();};
+
+/* ================= ELECTROLYSIS SIM ================= */
+const el={on:false,t:null,h:0};
+function elSet(on){
+  el.on=on;
+  $("#swLine").setAttribute("x2",on?18:36); $("#swLine").setAttribute("y2",on?72:78);
+  $("#elBtn").textContent = on?"⏸ افتح الدائرة (أوقف التيار)":"⚡ أغلق الدائرة (شغّل التيار)";
+  const s=$("#elStatus");
+  if(on){ s.className="status on"; s.textContent="⚡ يمر التيار الكهربائي: تتصاعد فقاعات غاز عند القطبين ويتجمّع الغاز في الأنبوبين."; }
+  else { s.className="status off"; s.textContent= el.h>0?"⏸ توقّف التيار فتوقّف التفاعل. التيار الكهربائي شرط لحدوث هذا التفاعل.":"الدائرة مفتوحة: لا يمر تيار كهربائي، ولا يحدث تفاعل."; }
+  clearInterval(el.t);
+  if(on) el.t=setInterval(elTick,120);
+}
+function elTick(){
+  const g=$("#elBubbles");
+  [[95,1],[245,2]].forEach(([x,rate])=>{
+    if(Math.random()<.35*rate){
+      const c=document.createElementNS(NS,"circle"); c.setAttribute("cx",x-6+Math.random()*12); c.setAttribute("cy",210); c.setAttribute("r",1.5+Math.random()*2);
+      c.setAttribute("fill","#fff"); c.setAttribute("stroke","#5b7bb5"); c.setAttribute("stroke-width",".5"); g.appendChild(c);
+      const top=66+ (x<150?gasL:gasR) ;
+      c.animate([{transform:"translateY(0)"},{transform:`translateY(${top-210}px)`}],{duration:1400,easing:"ease-in"}).onfinish=()=>c.remove();
+    }
+  });
+  if(el.h<110){ el.h+=0.6; gasL=el.h/2; gasR=el.h;
+    $("#gasL").setAttribute("height",gasL); $("#gasR").setAttribute("height",gasR); }
+  if(el.h>20){ $("#lblL").setAttribute("opacity",1); $("#lblR").setAttribute("opacity",1); }
+}
+let gasL=0,gasR=0;
+$("#elBtn").onclick=()=>elSet(!el.on);
+$("#elReset").onclick=()=>{ el.h=0;gasL=0;gasR=0; $("#gasL").setAttribute("height",0);$("#gasR").setAttribute("height",0);
+  $("#lblL").setAttribute("opacity",0);$("#lblR").setAttribute("opacity",0);$("#elBubbles").innerHTML=""; elSet(false); };
+
+/* ================= QUIZ ================= */
+const QUIZ=[
+ {q:"ماذا تمثل المعادلة الكيميائية؟", o:["المواد المتفاعلة","المواد الناتجة","ظروف التفاعل","المواد المتفاعلة والمواد الناتجة وظروف التفاعل"], a:3, src:"أختبر نفسي – السؤال الأول (٧)"},
+ {q:"التغيّر في شكل المادة دون التأثير على تركيبها الكيميائي يُسمّى:", o:["تغيّراً كيميائياً","تغيّراً فيزيائياً","تفاعلاً كيميائياً","معادلة كيميائية"], a:1},
+ {q:"التغيّر الذي ينتج عنه مادة أو مواد جديدة ذات خواص مختلفة يُطلق عليه اسم:", o:["التفاعل الكيميائي","التغيّر الفيزيائي","الانصهار","الذوبان"], a:0},
+ {q:"أيّ مما يأتي يُعدّ تغيّراً كيميائياً؟", o:["انصهار الجليد","رمل في ماء","صدأ الحديد","زبدة سائحة"], a:2},
+ {q:"أيّ مما يأتي يُعدّ تغيّراً فيزيائياً؟", o:["سكر محترق","بيضة مسلوقة","صدأ الحديد","زبدة سائحة"], a:3},
+ {q:"العوامل المساعدة التي تساعد في حدوث التفاعل تُسمّى:", o:["النواتج","المتفاعلات","ظروف التفاعل","المركّبات"], a:2},
+ {q:"في معادلة البناء الضوئي، ما المواد الناتجة؟", o:["الماء + ثاني أكسيد الكربون","سكر الغلوكوز + الأكسجين","ضوء الشمس + مادة كلوروفيل","الماء + الأكسجين"], a:1},
+ {q:"في معادلة البناء الضوئي، ما المواد المتفاعلة؟", o:["الماء + ثاني أكسيد الكربون","سكر الغلوكوز + الأكسجين","ضوء الشمس + مادة كلوروفيل","الأكسجين + ثاني أكسيد الكربون"], a:0},
+ {q:"ما العوامل المساعدة في إتمام عملية البناء الضوئي؟", o:["الماء والأكسجين","ضوء الشمس ومادة كلوروفيل","سكر الغلوكوز","ثاني أكسيد الكربون"], a:1}
+];
+const LET=["أ","ب","ج","د"];
+function buildQuiz(){
+  const box=$("#quizBox");
+  QUIZ.forEach((x,i)=>{
+    const d=document.createElement("div"); d.className="q";
+    d.innerHTML=`<p>${i+1}- ${x.q}</p>${x.src?`<div class="src">${x.src}</div>`:""}`;
+    let done=false;
+    x.o.forEach((t,j)=>{
+      const b=document.createElement("button"); b.className="opt"; b.textContent=LET[j]+"- "+t;
+      b.onclick=()=>{ if(done) return;
+        if(j===x.a){ b.classList.add("right"); done=true; addScore(5); }
+        else { b.classList.add("wrong"); d.querySelectorAll(".opt")[x.a].classList.add("right"); done=true; }
+      };
+      d.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+  const res=document.createElement("button"); res.className="btn btn-o"; res.textContent="↺ أعد الاختبار";
+  res.onclick=()=>{ box.innerHTML=""; buildQuiz(); }; box.appendChild(res);
+}
+
+/* ================= INIT ================= */
+buildExps(); buildQ2(); updatePlant(); buildQuiz();
+
+makeSorter({
+  chipsEl:$("#phChips"), zonesRoot:$("#photo .zones"),
+  items:[{t:"الماء",z:"r"},{t:"ثاني أكسيد الكربون",z:"r"},{t:"سكر الغلوكوز",z:"p"},{t:"الأكسجين",z:"p"},{t:"ضوء الشمس",z:"c"},{t:"مادة كلوروفيل",z:"c"}].sort(()=>Math.random()-.5),
+  checkBtn:$("#phCheck"), resetBtn:$("#phReset"), fbEl:$("#phFb"),
+  okMsg:"✅ ممتاز! <b>المتفاعلات:</b> الماء وثاني أكسيد الكربون. <b>النواتج:</b> سكر الغلوكوز والأكسجين. <b>العوامل المساعدة:</b> ضوء الشمس ومادة كلوروفيل."
+});
+makeSorter({
+  chipsEl:$("#elChips"), zonesRoot:$("#electro .card:last-child .zones"),
+  items:[{t:"الماء",z:"r"},{t:"الهيدروجين",z:"p"},{t:"الأكسجين",z:"p"},{t:"تيار كهربائي",z:"c"},{t:"ضوء الشمس",z:null},{t:"سكر الغلوكوز",z:null}].sort(()=>Math.random()-.5),
+  checkBtn:$("#elCheck"), resetBtn:$("#elReset2"), fbEl:$("#elFb"),
+  okMsg:"✅ أحسنت! يتحلّل <b>الماء</b> (مادة متفاعلة) بوجود <b>التيار الكهربائي</b> (ظرف التفاعل) إلى <b>الهيدروجين والأكسجين</b> (مواد ناتجة).",
+  onOk:()=>$("#elAns").classList.add("show")
+});
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="matter" data-lesson="الدرس الحادي عشر: التفاعلات الكيميائية" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تجارب درس الغلاف الجوي</title>
+<style>
+:root{--p1:#e91e63;--p2:#f06292;--p3:#f8bbd0;--p4:#fce4ec;--dk:#880e4f;--ok:#2e7d32;--bad:#c62828}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#fce4ec,#fff0f6);color:#4a1030;line-height:1.8}
+header{background:linear-gradient(135deg,var(--dk),var(--p1),var(--p2));color:#fff;text-align:center;padding:22px 12px 16px;border-radius:0 0 26px 26px;box-shadow:0 4px 14px #e91e6355}
+header h1{font-size:1.6rem}header p{opacity:.92;font-size:.95rem}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 8px;background:#fff0f6ee;backdrop-filter:blur(6px)}
+nav button{flex:0 0 auto;border:2px solid var(--p2);background:#fff;color:var(--dk);padding:7px 13px;border-radius:20px;font:inherit;font-size:.88rem;font-weight:bold}
+nav button.on{background:var(--p1);color:#fff;border-color:var(--p1)}
+main{max-width:760px;margin:auto;padding:12px}
+section{display:none}section.on{display:block;animation:f .35s}
+@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #e91e6322;border-top:5px solid var(--p2)}
+h2{color:var(--p1);font-size:1.25rem;margin-bottom:6px}h3{color:var(--dk);font-size:1.05rem;margin:8px 0 4px}
+.tag{display:inline-block;background:var(--p1);color:#fff;border-radius:10px;padding:1px 10px;font-size:.8rem;margin-bottom:6px}
+.btn{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:bold;margin:4px 2px;cursor:pointer;box-shadow:0 3px 8px #e91e6344}
+.btn.sec{background:#fff;color:var(--p1);border:2px solid var(--p2);box-shadow:none}
+.q{background:var(--p4);border-radius:12px;padding:10px;margin:8px 0}
+.ans{display:none;background:#fff;border-right:4px solid var(--p1);padding:6px 10px;margin-top:6px;border-radius:8px}
+.ans.show{display:block}
+.q .btn{padding:5px 12px;font-size:.85rem}
+.note{background:#fff8fb;border:1px dashed var(--p2);border-radius:12px;padding:10px;font-size:.92rem}
+svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.legend span{display:flex;align-items:center;gap:5px;font-size:.9rem}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.info{min-height:60px;background:var(--p4);border-radius:12px;padding:10px;margin-top:8px;text-align:center;font-weight:bold}
+.layer{border-radius:12px;padding:10px 12px;margin:6px 0;color:#fff;cursor:pointer;transition:.2s}
+.layer:active{transform:scale(.98)}
+.layer b{font-size:1.02rem}.layer .d{display:none;font-size:.92rem;margin-top:6px;background:#ffffff26;border-radius:8px;padding:8px}
+.layer.open .d{display:block}
+.trend{float:left;font-size:.8rem;background:#ffffff33;border-radius:8px;padding:0 8px}
+input[type=range]{width:100%;accent-color:var(--p1)}
+input[type=number]{width:90px;padding:6px;border:2px solid var(--p3);border-radius:10px;font:inherit;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.big{font-size:1.6rem;color:var(--p1);font-weight:bold;text-align:center}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px}
+.frac span:first-child{border-bottom:2px solid #4a1030;padding:0 6px}
+.meter{height:22px;background:#eee;border-radius:12px;overflow:hidden;margin:8px 0}
+.meter div{height:100%;background:linear-gradient(90deg,var(--p2),var(--p1));width:0;transition:.6s;border-radius:12px}
+ol,ul{padding-right:22px}
+.opt{display:block;width:100%;text-align:right;background:#fff;border:2px solid var(--p3);border-radius:12px;padding:8px 12px;margin:5px 0;font:inherit;cursor:pointer}
+.opt.right{background:#e8f5e9;border-color:var(--ok)}.opt.wrong{background:#ffebee;border-color:var(--bad)}
+.score{text-align:center;font-size:1.2rem;font-weight:bold;color:var(--dk)}
+.steps li{margin:3px 0}.steps li.done{color:var(--p1);font-weight:bold}
+footer{text-align:center;font-size:.8rem;color:var(--dk);padding:20px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+<h1>🌸 الغلاف الجوي 🌸</h1>
+<p>تجارب وأنشطة الدرس السادس — وفق الرزمة التعليمية</p>
+</header>
+<nav id="nav">
+<button data-s="s1" class="on">① مكونات الغلاف</button>
+<button data-s="s2">② الطبقات</button>
+<button data-s="s3">③ الرطوبة</button>
+<button data-s="s4">④ دورة الماء</button>
+<button data-s="s5">⑤ اختبر نفسي</button>
+</nav>
+<main>
+
+<!-- ============ 1 ============ -->
+<section id="s1" class="on">
+<div class="card">
+<span class="tag">نشاط (١)</span>
+<h2>مكونات الغلاف الجوي</h2>
+<p>تأمّل الشكل الذي يبين تركيب الغلاف الجوي. <b>المس أي جزء من الدائرة</b> لتعرف نسبته.</p>
+<svg viewBox="0 0 300 260" id="pie"></svg>
+<div class="legend">
+<span><i style="background:#7b1fa2"></i>نيتروجين ٧٨٪</span>
+<span><i style="background:#f06292"></i>أكسجين ٢١٪</span>
+<span><i style="background:#ffd54f"></i>غازات أخرى ١٪</span>
+</div>
+<div class="info" id="pieInfo">👆 اختر جزءًا من الشكل</div>
+</div>
+
+<div class="card">
+<h3>أجب عن الأسئلة الآتية:</h3>
+<div class="q">١- ما أكثر الغازات انتشاراً في الغلاف الجوي؟ <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans">غاز <b>النيتروجين</b> بنسبة ٧٨٪.</div></div>
+<div class="q">٢- اختر ثلاثة غازات من الغازات المكونة للغلاف الجوي مبيناً أهمية كل منها للمكونات الحية وغير الحية. <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans">من الغازات المكونة للغلاف الجوي: <b>الأكسجين</b> و<b>النيتروجين</b> (المكونات الأساسية)، و<b>بخار الماء</b> و<b>ثاني أكسيد الكربون</b> (بنسب ضئيلة). <br>💡 ناقش أهمية كل غاز مع معلمك وزملائك.</div></div>
+<div class="q">٣- اكتب رمز عنصرين من العناصر المكونة للغلاف الجوي. <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans">النيتروجين: <b>N</b> — الأكسجين: <b>O</b></div></div>
+<div class="q">٤- ما الصيغة الجزيئية لمركب بخار الماء؟ <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans"><b dir="ltr">H₂O</b></div></div>
+<div class="q">٥- ماذا تتوقّع أن يحدث لنسب الغازات الأخرى عندما ترتفع نسبة بخار الماء في الغلاف الجوي؟ <button class="btn sec" onclick="t(this)">جرّب</button>
+<div class="ans">
+حرّك المؤشر لزيادة نسبة بخار الماء ولاحظ:
+<input type="range" min="0" max="4" step="0.5" value="0" id="vap">
+<div id="vapOut" class="note"></div>
+</div></div>
+<div class="q">٦- ماذا تتوقّع أن يحدث على الأرض في حال اختلاف نسب الغازات المكونة للغلاف الجوي؟ <button class="btn sec" onclick="t(this)">فكّر</button>
+<div class="ans">سؤال توقّع: ناقش إجابتك مع معلمك. تذكّر أن الغلاف الجوي مهم للحياة على الأرض بمكوناته الحية وغير الحية.</div></div>
+</div>
+
+<div class="card note">
+📖 <b>من الرزمة:</b> يعدُّ غازا الأكسجين والنيتروجين من المكونات الأساسية للغلاف الجوي، وبالإضافة إلى مجموعة من الغازات الأخرى التي تتواجد بنسب ضئيلة، مثل: بخار الماء وثاني أكسيد الكربون، بالإضافة إلى الغازات السابقة، فإن الغلاف الجوي يحوي نسبة من الغبار العالق المكوَّن في الغالب من المعادن والمركبات العضوية الموجودة على سطح الأرض، أو تلك الناتجة عن النيازك.
+</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+<div class="card">
+<h2>طبقات الغلاف الجوي</h2>
+<p>المس كل طبقة لتظهر خصائصها (من الأعلى إلى سطح الأرض):</p>
+<div id="layers"></div>
+</div>
+
+<div class="card">
+<span class="tag">تجربة رقمية</span>
+<h3>🌡️ تناقص درجة الحرارة في طبقة التروبوسفير</h3>
+<p>تتناقص درجة الحرارة في التروبوسفير بمعدل <b>٦٫٥ °س</b> كلما ارتفعنا <b>١ كم</b> إلى الأعلى.</p>
+<div class="row">درجة الحرارة عند سطح الأرض: <input type="number" id="t0" value="25"> °س</div>
+<div>الارتفاع: <b id="hv">0</b> كم</div>
+<input type="range" id="h" min="0" max="10" step="0.5" value="0">
+<svg viewBox="0 0 300 150" id="mount"></svg>
+<div class="big" id="tOut"></div>
+<div class="note" id="tCalc"></div>
+</div>
+
+<div class="card">
+<h3>🧠 رتّب: أي طبقة؟</h3>
+<p>اختر الطبقة المناسبة لكل وصف:</p>
+<div id="match"></div>
+</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+<div class="card">
+<h2>الرطوبة</h2>
+<p>تعرّف الرّطوبة بأنها <b>كمية بخار الماء الموجودة في الهواء الجوي</b>، وتتشكل نتيجة تبخر الماء من مصادره المختلفة. ويمكن قياسها مباشرة باستخدام جهاز <b>الهيجروميتر</b>.</p>
+<div class="note" style="text-align:center;margin-top:8px">
+الرطوبة النسبية =
+<span class="frac"><span>كتلة بخار الماء الموجود فعلياً في حجم معين من الهواء</span><span>كتلة البخار اللازم لإشباع الحجم نفسه عند درجة الحرارة نفسها</span></span>
+× ١٠٠٪
+</div>
+</div>
+
+<div class="card">
+<span class="tag">حاسبة الرطوبة النسبية</span>
+<h3>💧 احسب بنفسك</h3>
+<div class="row">المحتوى الفعلي لبخار الماء: <input type="number" id="act" value="18" min="0"> غم/م³</div>
+<div class="row">محتوى الإشباع لبخار الماء: <input type="number" id="sat" value="24" min="1"> غم/م³</div>
+<svg viewBox="0 0 300 140" id="cube"></svg>
+<div class="meter"><div id="rhBar"></div></div>
+<div class="big" id="rhOut"></div>
+<div class="note" id="rhSteps"></div>
+<div class="row" style="justify-content:center">
+<button class="btn sec" onclick="setRH(18,24)">مثال الرزمة (١٨ ، ٢٤)</button>
+<button class="btn sec" onclick="setRH(12,24)">سؤال الرزمة (١٢ ، ٢٤)</button>
+</div>
+</div>
+
+<div class="card">
+<span class="tag">سؤال</span>
+<p>إذا علمت أنّ متراً مكعباً من الهواء يحتوي على ١٢ غم من بخار الماء، وأن أقصى كمية يمكن لهذا الحجم من الهواء حملها هي ٢٤ غم من بخار الماء عند درجة الحرارة نفسها، احسب الرطوبة النسبية.</p>
+<div class="row">إجابتك: <input type="number" id="myRH"> ٪ <button class="btn" onclick="chkRH()">تحقّق</button></div>
+<div id="rhFb" class="info" style="display:none"></div>
+</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+<div class="card">
+<span class="tag">نشاط (٢)</span>
+<h2>دورة الماء في الطبيعة</h2>
+<p><b>المواد والأدوات:</b> كأس زجاجي شفاف، وماء دافئ، ووعاء بلاستيكي، ونايلون خاص بتغليف الأطعمة، وقلم فلوماستر.</p>
+<h3>خطوات العمل:</h3>
+<ol class="steps" id="steps">
+<li>املأ الكأس بالماء إلى منتصفه محدداً مستوى الماء بالقلم.</li>
+<li>ضع الكأس في الوعاء البلاستيكي.</li>
+<li>غطّ الوعاء البلاستيكي بإحكام بالنايلون، وضعه في مكان مشمس. ولماذا؟</li>
+<li>انتظر فترة مناسبة من الزمن.</li>
+<li>سجّل ملاحظتك.</li>
+</ol>
+</div>
+
+<div class="card">
+<h3>🔬 المختبر الافتراضي</h3>
+<svg viewBox="0 0 320 260" id="lab"></svg>
+<div class="row" style="justify-content:center">
+<button class="btn" id="nextBtn" onclick="nextStep()">الخطوة ١: املأ الكأس</button>
+<button class="btn sec" onclick="resetLab()">↺ إعادة</button>
+</div>
+<div class="row" style="justify-content:center">
+<label><input type="radio" name="pl" value="sun" checked onchange="place=this.value;drawLab()"> ☀️ مكان مشمس</label>
+<label><input type="radio" name="pl" value="shade" onchange="place=this.value;drawLab()"> 🌥️ مكان مظلل</label>
+</div>
+<div class="info" id="labInfo">ابدأ التجربة بالضغط على الزر.</div>
+</div>
+
+<div class="card" id="obs" style="display:none">
+<h3>📝 سجّل ملاحظتك وأجب:</h3>
+<div class="q">ما سبب انخفاض مستوى سطح الماء في الكأس؟ <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans">لأن أشعة الشمس تسخّن الماء فيتبخر جزء منه ويتحول إلى بخار.</div></div>
+<div class="q">ما اسم العملية التي يتم فيها تحوّل الماء من الحالة السائلة إلى الحالة الغازية؟ <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans"><b>التبخر</b></div></div>
+<div class="q">ما مصدر قطرات الماء المتجمعة في الوعاء البلاستيكي؟ <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans">مصدرها الماء الذي تبخر من الكأس، ثم تكاثف على النايلون وتساقط في الوعاء.</div></div>
+<div class="q">ما اسم العملية التي يتم فيها تحوّل الماء من الحالة الغازية إلى الحالة السائلة؟ <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans"><b>التكاثف</b></div></div>
+<div class="q">لماذا نضع الوعاء في مكان مشمس؟ <button class="btn sec" onclick="t(this)">الإجابة</button>
+<div class="ans">لأن أشعة الشمس تسخّن الماء فيتبخر (جرّب المكان المظلل وقارن سرعة التبخر).</div></div>
+</div>
+
+<div class="card">
+<h3>🌍 دورة الماء في الطبيعة</h3>
+<svg viewBox="0 0 340 220" id="cycle"></svg>
+<div class="row" style="justify-content:center"><button class="btn" onclick="cyc()">▶ شغّل الدورة</button></div>
+<div class="info" id="cycInfo">اضغط تشغيل لمتابعة مراحل دورة الماء.</div>
+<div class="note" style="margin-top:8px">📖 <b>من الرزمة:</b> عندما ترسل الشمس أشعتها إلى سطح الأرض، تسخن المياه السطحية وتتبخر من البحار والمحيطات، فتحمله تيارات الهواء الساخنة الملامسة لسطح الأرض إلى طبقات الجو العليا، حيث يتكاثف متحولاً إلى قطرات ماء صغيرة تتجمع في الغيوم، وعندما يكبر حجمها ويزداد وزنها تتساقط على سطح الأرض بأحد أشكال الهطول: (المطر، البرد، والثلج).</div>
+</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+<div class="card">
+<h2>✍️ اختبر نفسي</h2>
+<p>اختر رمز الإجابة الصحيحة:</p>
+<div id="quiz"></div>
+<div class="score" id="score"></div>
+<div class="row" style="justify-content:center"><button class="btn sec" onclick="buildQuiz()">↺ إعادة الاختبار</button></div>
+</div>
+</section>
+</main>
+<footer>🌸 تجارب درس الغلاف الجوي — من الرزمة التعليمية 🌸</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));$(b.dataset.s).classList.add('on');scrollTo({top:0,behavior:'smooth'});});
+function t(b){b.nextElementSibling.classList.toggle('show')}
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace('.','٫');
+const r1=x=>Math.round(x*10)/10;
+
+/* ---- pie ---- */
+const gases=[{n:'النيتروجين',p:78,c:'#7b1fa2',s:'N₂'},{n:'الأكسجين',p:21,c:'#f06292',s:'O₂'},{n:'غازات أخرى (مثل بخار الماء وثاني أكسيد الكربون)',p:1,c:'#ffd54f',s:''}];
+(function(){let a=-Math.PI/2,h='',cx=150,cy=130,R=105;
+ gases.forEach((g,i)=>{const b=a+g.p/100*2*Math.PI,m=(a+b)/2,big=b-a>Math.PI?1:0;
+  const p=`M${cx},${cy} L${cx+R*Math.cos(a)},${cy+R*Math.sin(a)} A${R},${R} 0 ${big} 1 ${cx+R*Math.cos(b)},${cy+R*Math.sin(b)}Z`;
+  h+=`<path d="${p}" fill="${g.c}" stroke="#fff" stroke-width="2" data-i="${i}" style="cursor:pointer;transition:.2s" transform-origin="${cx} ${cy}"/>`;
+  if(g.p>5)h+=`<text x="${cx+R*.6*Math.cos(m)}" y="${cy+R*.6*Math.sin(m)}" fill="#fff" font-size="16" font-weight="bold" text-anchor="middle" pointer-events="none">${ar(g.p)}٪</text>`;
+  a=b;});
+ $('pie').innerHTML=h;
+ $('pie').querySelectorAll('path').forEach(p=>p.onclick=()=>{const g=gases[p.dataset.i];
+  $('pie').querySelectorAll('path').forEach(q=>q.setAttribute('transform',''));
+  p.setAttribute('transform','scale(1.07)');
+  $('pieInfo').innerHTML=`${g.n} ${g.s?'<span dir="ltr">('+g.s+')</span>':''}: <span style="color:${g.c==='#ffd54f'?'#f57f17':g.c};font-size:1.3rem">${ar(g.p)}٪</span>`;});
+})();
+function vap(){const v=+$('vap').value,rest=100-v,base=[78,21,1];
+ const vals=base.map(x=>r1(x*rest/100));
+ $('vapOut').innerHTML=`بخار الماء = <b>${ar(v)}٪</b><br>النيتروجين ≈ <b>${ar(vals[0])}٪</b> — الأكسجين ≈ <b>${ar(vals[1])}٪</b><br>`+(v>0?'📉 عندما ترتفع نسبة بخار الماء <b>تقلّ نسب الغازات الأخرى</b> لأن مجموع النسب يبقى ١٠٠٪.':'حرّك المؤشر...');}
+$('vap').oninput=vap;vap();
+
+/* ---- layers ---- */
+const L=[
+ {n:'خامساً- الغلاف الخارجي (طبقة الإكسوسفير)',c:'#4a0e2e',tr:'تتلاشى في الفضاء',d:'الطبقة الأخيرة من الغلاف الجوي، وتحتوي على القليل من الذرّات، وتمتد من أعلى طبقة الثيرموسفير إلى أن تتلاشى في الفضاء الخارجي، حيث لا يوجد فاصل واضح بين نهايتها والفضاء الخارجي.'},
+ {n:'رابعاً- الغلاف الحراري (الثيرموسفير)',c:'#880e4f',tr:'🌡️⬆ الحرارة تزداد',d:'يُعدّ غلافاً خارجياً خاصاً يغطي كوكب الأرض، تزداد درجة حرارة هذه الطبقة تدريجياً بالارتفاع إلى أعلى بما يزيد عن ١٠٠٠ درجة سلسيوس؛ لأن الجزيئات الموجودة في هذه الطبقة تمتصّ حرارة من الشمس مباشرة.'},
+ {n:'ثالثاً- الغلاف المتوسط (الميزوسفير)',c:'#ad1457',tr:'🌡️⬇ الحرارة تقل',d:'تقلّ درجات الحرارة فيها كلما زاد الارتفاع عن سطح الأرض، وتعدّ من أبرد طبقات الغلاف الجوي؛ إذ تقلّ فيها درجة الحرارة عن طبقة الستراتوسفير بنحو ١٠٠ درجة سلسيوس.'},
+ {n:'ثانياً- الغلاف الطبقي (الستراتوسفير)',c:'#d81b60',tr:'🌡️⬆ الحرارة تزداد',d:'تتميز هذه الطبقة بالاستقرار التام في جوّها، حيث ينعدم فيها بخار الماء وتكون جافّة، وتزداد درجة الحرارة فيها كلما ارتفعنا إلى الأعلى، كما تخلو من الظواهر الجوية كالغيوم، والضباب، والأمطار.'},
+ {n:'أولاً- الطبقة المناخية (التروبوسفير)',c:'#ec407a',tr:'🌡️⬇ الحرارة تقل',d:'أقرب طبقات الغلاف الجوي إلى سطح الأرض، تحتوي على (٧٥٪) من الهواء الجوي، وتحمل جميع بخار الماء الموجود في الغلاف الجوي، تحدث التقلبات الجوية فيها بسبب الهبوط التدريجي لدرجة الحرارة، حيث تتناقص درجة الحرارة فيها بمعدل ٦٫٥ °س كلما ارتفعنا ١ كم إلى الأعلى.'}];
+$('layers').innerHTML=L.map(l=>`<div class="layer" style="background:${l.c}" onclick="this.classList.toggle('open')"><span class="trend">${l.tr}</span><b>${l.n}</b><div class="d">${l.d}</div></div>`).join('')+`<div class="layer" style="background:#6d4c41;text-align:center;cursor:default">🌍 سطح الأرض</div>`;
+
+function temp(){const h=+$('h').value,t0=+$('t0').value||0,T=r1(t0-6.5*h);
+ $('hv').textContent=ar(h);$('tOut').textContent=ar(T)+' °س';
+ $('tCalc').innerHTML=`درجة الحرارة = ${ar(t0)} − (٦٫٥ × ${ar(h)}) = ${ar(r1(t0))} − ${ar(r1(6.5*h))} = <b>${ar(T)} °س</b>`;
+ const y=130-h*11;
+ $('mount').innerHTML=`<rect width="300" height="150" fill="#fce4ec" rx="12"/><polygon points="20,135 150,15 280,135" fill="#f8bbd0" stroke="#e91e63" stroke-width="2"/><polygon points="125,38 150,15 175,38 160,34 150,42 140,34" fill="#fff"/><rect x="0" y="135" width="300" height="15" fill="#ad1457"/>
+ <line x1="20" y1="${y}" x2="280" y2="${y}" stroke="#880e4f" stroke-dasharray="4"/><text x="150" y="${y-14}" font-size="22" text-anchor="middle">🧗‍♀️</text>
+ <text x="285" y="${y+4}" font-size="11" fill="#880e4f" text-anchor="end">${ar(h)} كم</text><text x="18" y="${y-4}" font-size="12" font-weight="bold" fill="#e91e63">${ar(T)}°س</text>`;}
+$('h').oninput=temp;$('t0').oninput=temp;temp();
+
+const M=[['أقرب طبقات الغلاف الجوي إلى سطح الأرض وتحمل جميع بخار الماء',4],['جافة ومستقرة تماماً وتخلو من الغيوم والضباب والأمطار',3],['من أبرد طبقات الغلاف الجوي',2],['تزيد درجة حرارتها عن ١٠٠٠ درجة سلسيوس',1],['لا يوجد فاصل واضح بين نهايتها والفضاء الخارجي',0]];
+const short=['الإكسوسفير','الثيرموسفير','الميزوسفير','الستراتوسفير','التروبوسفير'];
+$('match').innerHTML=M.map((m,i)=>`<div class="q">${m[0]}<br><select data-a="${m[1]}" onchange="mm(this)" style="font:inherit;padding:4px;border-radius:8px;border:2px solid #f8bbd0;margin-top:4px"><option value="">— اختر —</option>${short.map((s,j)=>`<option value="${j}">${s}</option>`).join('')}</select> <span></span></div>`).join('');
+function mm(s){s.nextElementSibling.textContent=s.value===''?'':(s.value==s.dataset.a?'✅ أحسنت':'❌ حاول مرة أخرى')}
+
+/* ---- humidity ---- */
+function rh(){const a=+$('act').value,s=+$('sat').value;
+ if(!(s>0)||a<0){$('rhOut').textContent='أدخل قيماً صحيحة';return}
+ if(a>s){$('rhOut').textContent='⚠️ الكمية الفعلية لا تزيد عن كمية الإشباع';$('rhBar').style.width='100%';return}
+ const v=r1(a/s*100);$('rhOut').textContent='الرطوبة النسبية = '+ar(v)+'٪';$('rhBar').style.width=v+'%';
+ $('rhSteps').innerHTML=`الرطوبة النسبية = <span class="frac"><span>${ar(a)}</span><span>${ar(s)}</span></span> × ١٠٠٪ = <b>${ar(v)}٪</b>`;
+ let d='';const n=Math.round(s),f=Math.round(a);
+ for(let i=0;i<Math.min(n,40);i++){const x=40+(i%10)*24,y=30+Math.floor(i/10)*24;d+=`<circle cx="${x}" cy="${y}" r="8" fill="${i<f*Math.min(n,40)/n?'#e91e63':'#fff'}" stroke="#f06292"/>`}
+ $('cube').innerHTML=`<rect x="20" y="10" width="260" height="${Math.ceil(Math.min(n,40)/10)*24+16}" rx="12" fill="#fce4ec" stroke="#e91e63" stroke-width="2"/>${d}<text x="150" y="135" text-anchor="middle" font-size="11" fill="#880e4f">● بخار ماء موجود فعلياً   ○ ما يتبقى للوصول للإشباع</text>`;}
+$('act').oninput=rh;$('sat').oninput=rh;rh();
+function setRH(a,s){$('act').value=a;$('sat').value=s;rh()}
+function chkRH(){const v=+$('myRH').value,e=$('rhFb');e.style.display='block';
+ e.innerHTML=v===50?'✅ إجابة صحيحة! (١٢ ÷ ٢٤) × ١٠٠٪ = ٥٠٪':'❌ حاول مرة أخرى — استخدم العلاقة: (الفعلي ÷ الإشباع) × ١٠٠٪';}
+
+/* ---- lab ---- */
+let step=0,place='sun',prog=0,timer=null;
+const btnTxt=['الخطوة ١: املأ الكأس','الخطوة ٢: ضع الكأس في الوعاء','الخطوة ٣: غطِّ بالنايلون','الخطوة ٤: انتظر فترة من الزمن','الخطوة ٥: سجّل ملاحظتك','✔ انتهت التجربة'];
+function nextStep(){if(step>=5)return;if(step===3){wait();return}step++;upd();}
+function upd(){$('nextBtn').textContent=btnTxt[step];
+ document.querySelectorAll('#steps li').forEach((li,i)=>li.classList.toggle('done',i<step));
+ const msg=['ابدأ التجربة بالضغط على الزر.','✏️ ملأنا الكأس بالماء الدافئ إلى منتصفه وحددنا مستوى الماء بالقلم.','🥣 وضعنا الكأس داخل الوعاء البلاستيكي.','🎞️ غطّينا الوعاء بإحكام بالنايلون ووضعناه في '+(place==='sun'?'مكان مشمس.':'مكان مظلل.'),'',''];
+ if(msg[step])$('labInfo').innerHTML=msg[step];
+ if(step===5){$('obs').style.display='block';$('labInfo').innerHTML='👀 <b>الملاحظة:</b> انخفض مستوى الماء في الكأس عن العلامة، وتجمعت قطرات ماء على النايلون وتساقطت في الوعاء البلاستيكي.';}
+ drawLab();}
+function wait(){if(timer)return;$('nextBtn').disabled=true;
+ timer=setInterval(()=>{prog+=place==='sun'?2:0.4;if(prog>=100){prog=100;clearInterval(timer);timer=null;$('nextBtn').disabled=false;step=4;upd();}
+  $('labInfo').innerHTML=(place==='sun'?'☀️ الشمس تسخّن الماء... التبخر سريع':'🌥️ في الظل... التبخر بطيء جداً')+` (${ar(Math.round(prog))}٪)`;drawLab();},80);}
+function resetLab(){clearInterval(timer);timer=null;step=0;prog=0;$('nextBtn').disabled=false;$('obs').style.display='none';upd();}
+function drawLab(){const k=prog/100,sun=place==='sun';let s=`<rect width="320" height="260" rx="14" fill="${sun?'#fff3f8':'#eceff1'}"/>`;
+ s+=sun?`<circle cx="45" cy="40" r="22" fill="#ffca28"/><g stroke="#ffca28" stroke-width="3">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${45+28*Math.cos(r)}" y1="${40+28*Math.sin(r)}" x2="${45+36*Math.cos(r)}" y2="${40+36*Math.sin(r)}"/>`}).join('')}</g>`:`<text x="30" y="55" font-size="36">🌥️</text>`;
+ s+=`<rect x="0" y="235" width="320" height="25" fill="#d7ccc8"/>`;
+ if(step>=2){s+=`<path d="M70,130 L85,235 L235,235 L250,130 Z" fill="#f8bbd033" stroke="#e91e63" stroke-width="3"/>`;
+  const bw=Math.min(18,k*18);if(bw>0)s+=`<path d="M${83-bw*0.05},${235-bw} L85,235 L235,235 L${237+bw*0.05},${235-bw}Z" fill="#64b5f6aa"/>`;}
+ const gx=130,gw=60,gt=140,gb=230;
+ if(step>=1){const full=(gt+gb)/2,lvl=full+k*22;
+  s+=`<rect x="${gx}" y="${lvl}" width="${gw}" height="${gb-lvl}" fill="#64b5f6cc"/>`;
+  s+=`<line x1="${gx-6}" y1="${full}" x2="${gx+gw+6}" y2="${full}" stroke="#d81b60" stroke-width="3"/><text x="${gx+gw+10}" y="${full+4}" font-size="10" fill="#d81b60">العلامة</text>`;
+  if(timer||(k>0&&k<1))for(let i=0;i<5;i++){const yy=lvl-10-((Date.now()/20+i*30)%60);s+=`<text x="${gx+8+i*11}" y="${yy}" font-size="12" fill="#90a4ae" opacity=".8">~</text>`}}
+ s+=`<path d="M${gx},${gt} L${gx},${gb} L${gx+gw},${gb} L${gx+gw},${gt}" fill="none" stroke="#880e4f" stroke-width="3"/>`;
+ if(step>=3){s+=`<path d="M62,128 Q160,${118+k*10} 258,128" fill="none" stroke="#ce93d8" stroke-width="4"/>`;
+  const n=Math.floor(k*14);for(let i=0;i<n;i++){const x=80+i*12;s+=`<ellipse cx="${x}" cy="${126+k*6-Math.abs(x-160)/30}" rx="3" ry="4" fill="#42a5f5"/>`}
+  if(k>.3)for(let i=0;i<3;i++){const x=95+i*55+(i==1?60:0),y=140+((Date.now()/8+i*40)%80);if(x<gx-4||x>gx+gw+4)s+=`<ellipse cx="${x}" cy="${y}" rx="2.5" ry="4" fill="#42a5f5"/>`}}
+ $('lab').innerHTML=s;}
+drawLab();
+
+/* ---- cycle ---- */
+const CS=[['☀️ ترسل الشمس أشعتها إلى سطح الأرض فتسخن المياه السطحية.','sun'],['♨️ التبخر: يتبخر الماء من البحار والمحيطات.','evap'],['🌬️ تحمل تيارات الهواء الساخنة البخار إلى طبقات الجو العليا.','up'],['☁️ التكاثف: يتحول البخار إلى قطرات ماء صغيرة تتجمع في الغيوم.','cond'],['🌧️ الهطول: يكبر حجم القطرات ويزداد وزنها فتتساقط بأحد أشكال الهطول: المطر، البرد، والثلج.','rain']];
+let ci=-1,ct=null;
+function drawCyc(){const on=k=>CS.findIndex(c=>c[1]===k)<=ci;let s=`<rect width="340" height="220" rx="14" fill="#fff0f6"/>`;
+ s+=`<circle cx="40" cy="38" r="20" fill="#ffca28" opacity="${on('sun')?1:.35}"/>`;
+ s+=`<path d="M0,170 Q60,160 120,170 L170,170 L340,95 L340,220 L0,220Z" fill="#a1887f"/><path d="M0,172 Q60,162 140,172 L140,220 L0,220Z" fill="#42a5f5"/><text x="45" y="200" font-size="12" fill="#fff">بحر</text>`;
+ s+=`<polygon points="300,60 340,95 260,120" fill="#8d6e63"/><polygon points="300,60 318,76 284,76" fill="#fff"/>`;
+ if(on('evap'))for(let i=0;i<4;i++)s+=`<text x="${25+i*25}" y="${155-(on('up')?30:0)}" font-size="16" fill="#e91e63">⇡</text>`;
+ if(on('up'))s+=`<path d="M70,120 Q120,70 180,60" fill="none" stroke="#f06292" stroke-width="3" stroke-dasharray="6"/>`;
+ s+=`<g opacity="${on('cond')?1:.25}"><ellipse cx="200" cy="50" rx="40" ry="18" fill="${on('rain')?'#90a4ae':'#fff'}" stroke="#f48fb1"/><ellipse cx="230" cy="42" rx="28" ry="16" fill="${on('rain')?'#90a4ae':'#fff'}" stroke="#f48fb1"/></g>`;
+ if(on('rain'))for(let i=0;i<7;i++)s+=`<line x1="${180+i*10}" y1="72" x2="${175+i*10}" y2="${100+(i%3)*12}" stroke="#1e88e5" stroke-width="2"/>`;
+ $('cycle').innerHTML=s;}
+function cyc(){clearInterval(ct);ci=-1;drawCyc();ct=setInterval(()=>{ci++;if(ci>=CS.length){clearInterval(ct);return}$('cycInfo').innerHTML=CS[ci][0];drawCyc();},1800);}
+drawCyc();
+
+/* ---- quiz ---- */
+const Q=[
+ ['ما القوة التي تبقي الغازات المكونة للغلاف الجوي محيطة بالأرض؟',['قوة الاحتكاك','قوة الجاذبية الأرضية','قوة الفعل','قوة رد الفعل'],1],
+ ['أيّ طبقات الغلاف الجوي الآتية تخلو من الظواهر الجوية؟',['التروبوسفير','الميزوسفير','الستراتوسفير','الثيرموسفير'],2],
+ ['ما كتلة بخار الماء اللازمة لإشباع حجم معين من الهواء، إذا علمت أنّ كتلة بخار الماء الموجودة فعلياً في نفس الحجم من الهواء عند نفس درجة الحرارة تساوي (١٥) غم ورطوبته النسبية تساوي ٦٠٪؟',['١٠','١٥','٢٥','٤٠'],2,'لأن ١٥ ÷ ٢٥ × ١٠٠٪ = ٦٠٪'],
+ ['ما أكثر الغازات انتشاراً في الغلاف الجوي؟',['الأكسجين','النيتروجين','بخار الماء','ثاني أكسيد الكربون'],1],
+ ['ما الجهاز الذي يقيس الرطوبة مباشرة؟',['الهيجروميتر','الباروميتر','الثيرموميتر','الأنيموميتر'],0],
+ ['أي طبقة تحمل جميع بخار الماء الموجود في الغلاف الجوي؟',['الستراتوسفير','الإكسوسفير','التروبوسفير','الميزوسفير'],2],
+ ['ما اسم العملية التي يتحول فيها الماء من الحالة الغازية إلى الحالة السائلة؟',['التبخر','الهطول','التكاثف','الإشباع'],2]];
+let sc=0,done=0;
+function buildQuiz(){sc=0;done=0;$('score').textContent='';const L='أبجد';
+ $('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${ar(i+1)}- ${q[0]}</b>${q[1].map((o,j)=>`<button class="opt" onclick="pick(this,${i},${j})">${L[j]}. ${o}</button>`).join('')}<div class="ans"></div></div>`).join('');}
+function pick(b,i,j){const box=b.parentElement;if(box.dataset.d)return;box.dataset.d=1;done++;
+ const bs=box.querySelectorAll('.opt');bs[Q[i][2]].classList.add('right');
+ if(j===Q[i][2]){sc++;}else b.classList.add('wrong');
+ if(Q[i][3]){const a=box.querySelector('.ans');a.textContent='💡 '+Q[i][3];a.classList.add('show')}
+ if(done===Q.length)$('score').innerHTML=`نتيجتك: ${ar(sc)} من ${ar(Q.length)} ${sc===Q.length?'🌸 ممتاز!':'💪'}`;}
+buildQuiz();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="air" data-lesson="الدرس السادس: الغلاف الجوي" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

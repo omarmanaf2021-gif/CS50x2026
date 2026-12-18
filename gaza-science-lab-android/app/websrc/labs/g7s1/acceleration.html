@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b21b6">
+<title>تجارب درس التسارع الثابت</title>
+<style>
+:root{
+  --p900:#2e1065;--p800:#4c1d95;--p700:#5b21b6;--p600:#7c3aed;--p500:#8b5cf6;
+  --p300:#c4b5fd;--p200:#ddd6fe;--p100:#ede9fe;--p50:#f5f3ff;
+  --ok:#16a34a;--bad:#dc2626;--warn:#f59e0b;--ink:#1e1b2e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+  background:linear-gradient(180deg,var(--p100),var(--p50) 40%,#fff);color:var(--ink);line-height:1.8;font-size:17px}
+header{background:linear-gradient(135deg,var(--p900),var(--p600));color:#fff;padding:22px 16px 26px;text-align:center;
+  border-radius:0 0 28px 28px;box-shadow:0 6px 20px rgba(76,29,149,.35)}
+header .tag{display:inline-block;background:rgba(255,255,255,.18);padding:2px 14px;border-radius:20px;font-size:14px}
+header h1{margin:8px 0 4px;font-size:30px}
+header p{margin:0;opacity:.9;font-size:15px}
+nav{position:sticky;top:0;z-index:20;background:rgba(245,243,255,.96);backdrop-filter:blur(6px);
+  display:flex;gap:8px;overflow-x:auto;padding:10px 10px;border-bottom:2px solid var(--p200);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:2px solid var(--p300);background:#fff;color:var(--p800);border-radius:22px;
+  padding:6px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+nav button.active{background:var(--p700);color:#fff;border-color:var(--p700)}
+main{max-width:860px;margin:0 auto;padding:14px 12px 60px}
+section{display:none}
+section.show{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 3px 14px rgba(91,33,182,.12);border:1px solid var(--p200)}
+.card h2{margin:0 0 8px;color:var(--p800);font-size:21px}
+.card h3{margin:6px 0;color:var(--p700);font-size:18px}
+.badge{display:inline-block;background:var(--p600);color:#fff;border-radius:10px;padding:0 10px;font-size:14px;margin-left:6px}
+.src{font-size:13px;color:#6b5f8a}
+canvas{width:100%;display:block;border-radius:14px;background:#eef;touch-action:manipulation}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{border:none;background:var(--p700);color:#fff;font:inherit;font-weight:700;padding:9px 16px;border-radius:12px;cursor:pointer;
+  box-shadow:0 3px 0 var(--p900)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p900)}
+.btn.sec{background:var(--p100);color:var(--p800);box-shadow:0 3px 0 var(--p300)}
+.btn.small{padding:5px 12px;font-size:14px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
+.ro{background:var(--p50);border:2px solid var(--p200);border-radius:12px;padding:6px;text-align:center}
+.ro b{display:block;font-size:22px;color:var(--p800)}
+.ro span{font-size:13px;color:#5b4b80}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+th,td{border:1px solid var(--p300);padding:6px 4px;text-align:center}
+th{background:var(--p100);color:var(--p900)}
+td.hl{background:#fef3c7;transition:background .3s}
+.formula{background:linear-gradient(135deg,var(--p50),var(--p100));border:2px solid var(--p500);border-radius:16px;padding:12px;margin:10px 0;text-align:center;font-weight:700}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}
+.frac>span:first-child{border-bottom:2px solid var(--p800);padding:0 6px}
+.frac>span{padding:0 6px}
+.q{border-right:4px solid var(--p500);background:var(--p50);border-radius:10px;padding:8px 10px;margin:8px 0}
+.ans{display:none;margin-top:6px;background:#ecfdf5;border:1px dashed var(--ok);border-radius:10px;padding:6px 10px}
+.ans.show{display:block;animation:fade .3s}
+.q .btn{margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--p600)}
+.slider{margin:6px 0}
+.slider label{display:flex;justify-content:space-between;font-weight:700;color:var(--p800)}
+input.cell{width:58px;font:inherit;text-align:center;border:2px solid var(--p300);border-radius:8px;padding:2px}
+input.cell.ok{border-color:var(--ok);background:#dcfce7}
+input.cell.no{border-color:var(--bad);background:#fee2e2}
+.steps div{opacity:0;transform:translateX(-10px);transition:all .4s;margin:4px 0}
+.steps div.on{opacity:1;transform:none}
+.case{border:2px solid var(--p200);border-radius:14px;padding:10px;margin:10px 0;background:#fff}
+.case .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.case.right{border-color:var(--ok);background:#f0fdf4}
+.case.wrong{border-color:var(--bad);background:#fef2f2}
+.fb{margin-top:6px;font-size:15px}
+.score{font-size:20px;text-align:center;font-weight:800;color:var(--p800)}
+.note{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:8px 10px;font-size:15px}
+.pedal{display:inline-block;padding:4px 12px;border-radius:10px;font-weight:700;border:2px solid #aaa;color:#777;background:#f3f3f3;margin:2px}
+.pedal.gas.on{background:#16a34a;color:#fff;border-color:#166534}
+.pedal.brake.on{background:#dc2626;color:#fff;border-color:#991b1b}
+footer{text-align:center;color:#6b5f8a;font-size:13px;padding:20px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.home-grid .card{cursor:pointer;margin:0}
+.home-grid .card:hover{border-color:var(--p500)}
+.big{font-size:34px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <span class="tag">العلوم والحياة · الصف السابع · الوحدة الثانية</span>
+  <h1>التّسارع الثابت</h1>
+  <p>الدرس الثاني — تجارب وأنشطة تفاعلية من الرزمة التعليمية</p>
+</header>
+
+<nav id="nav">
+  <button data-s="home" class="active">الرئيسية</button>
+  <button data-s="e1">نشاط (١) رحلة إلى الساحل</button>
+  <button data-s="law">مفهوم التسارع</button>
+  <button data-s="e2">مثال: سيارة السباق</button>
+  <button data-s="e3">مثال: الكرة على السطح المائل</button>
+  <button data-s="e4">سؤال: عداد سرعة نور</button>
+  <button data-s="e5">سؤال: السرعة المتزايدة</button>
+</nav>
+
+<main>
+<!-- HOME -->
+<section id="home" class="show">
+  <div class="card">
+    <h2>مرحباً بك 👋</h2>
+    <p>هذه الصفحة تحوّل أنشطة وأمثلة وأسئلة درس <b>التسارع الثابت</b> (صفحة ٢٨–٢٩ من الرزمة) إلى تجارب تفاعلية تشاهدها وتتحكم بها. اختر تجربة:</p>
+  </div>
+  <div class="home-grid">
+    <div class="card" data-go="e1"><div class="big">🚗</div><h3>نشاط (١): رحلة إلى الساحل</h3><p>شاهد عدّاد سرعة سيارة إياد وسجّل القراءات كل ثانية.</p></div>
+    <div class="card" data-go="law"><div class="big">📐</div><h3>مفهوم التسارع وقانونه</h3><p>التعريف ووحدة القياس والعلاقة الرياضية.</p></div>
+    <div class="card" data-go="e2"><div class="big">🏎️</div><h3>مثال: سيارة السباق</h3><p>من ٤ م/ث إلى ٣٦ م/ث خلال ٤ ثوانٍ.</p></div>
+    <div class="card" data-go="e3"><div class="big">⚽</div><h3>مثال: كرة على سطح مائل</h3><p>احسب الزمن اللازم لتصبح سرعتها ٢٠ م/ث.</p></div>
+    <div class="card" data-go="e4"><div class="big">⏱️</div><h3>سؤال: عداد سرعة نور</h3><p>أكمل الجدول واحسب التسارع وحدّد فترة الفرملة.</p></div>
+    <div class="card" data-go="e5"><div class="big">🤔</div><h3>سؤال: متى تكون السرعة متزايدة؟</h3><p>اختبر نفسك في خمس حالات.</p></div>
+  </div>
+</section>
+
+<!-- E1 -->
+<section id="e1">
+  <div class="card">
+    <h2><span class="badge">نشاط (١)</span>رحلة إلى الساحل</h2>
+    <p>ركب إياد بجوار والده في رحلة إلى الساحل الفلسطيني، وفي بداية الرحلة بدأ بتصوير فيلم فيديو لعدّاد السرعة، ونقل البيانات التي حصل عليها إلى لوحة رسم فيها السيارة. شغّل التجربة وراقب العدّاد واللوحات.</p>
+    <canvas id="c1" width="800" height="340"></canvas>
+    <div class="controls">
+      <button class="btn" id="e1play">▶ تشغيل</button>
+      <button class="btn sec" id="e1step">⏭ ثانية واحدة</button>
+      <button class="btn sec" id="e1reset">↺ إعادة</button>
+    </div>
+    <div class="readouts">
+      <div class="ro"><span>الزمن (ز)</span><b id="e1t">٠٫٠ ث</b></div>
+      <div class="ro"><span>السرعة (ع)</span><b id="e1v">٠٫٠ م/ث</b></div>
+    </div>
+    <h3>لوحة إياد (تمتلئ أثناء التجربة)</h3>
+    <table>
+      <tr><th>الزمن (ث)</th><td>٠</td><td>١</td><td>٢</td><td>٣</td><td>٤</td></tr>
+      <tr><th>السرعة (م/ث)</th><td id="e1c0">؟</td><td id="e1c1">؟</td><td id="e1c2">؟</td><td id="e1c3">؟</td><td id="e1c4">؟</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>اعتماداً على لوحة إياد، أجب عن الأسئلة الآتية:</h3>
+    <div class="q">١- ما مقدار التغير في السرعة خلال الفترة الزمنية (ز١ = صفر، ز٢ = ١ ثانية)؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans">التغير في السرعة = ٣ − ٠ = <b>٣ م/ث</b></div></div>
+    <div class="q">٢- ما النسبة بين التغير في السرعة إلى التغير في الزمن؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans">النسبة = ٣ ÷ (١ − ٠) = <b>٣ م/ث²</b></div></div>
+    <div class="q">٣- ما مقدار التغير في السرعة خلال الفترة الزمنية (ز١ = صفر، ز٢ = ٤ ثوانٍ)؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans">التغير في السرعة = ١٢ − ٠ = <b>١٢ م/ث</b>، والنسبة بين التغير في السرعة إلى التغير في الزمن = ١٢ ÷ ٤ = <b>٣ م/ث²</b></div></div>
+    <div class="q">٥- هل كانت سرعة السيارة ثابتة؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans"><b>لا</b>، السرعة تزداد بمقدار ٣ م/ث في كل ثانية (٠ ← ٣ ← ٦ ← ٩ ← ١٢).</div></div>
+    <div class="q">٦- ما العلاقة بين النسبة في البند ٢ والنسبة في البند ٤ (الفترة من صفر إلى ٤ ثوانٍ)؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans">النسبتان <b>متساويتان</b> (٣ م/ث² في الحالتين)، أي أن السيارة تتحرك بتسارع ثابت.</div></div>
+    <p class="src">ملاحظة: ترقيم الأسئلة كما ورد في الرزمة.</p>
+  </div>
+</section>
+
+<!-- LAW -->
+<section id="law">
+  <div class="card">
+    <h2>التسارع</h2>
+    <p><b>التسارع:</b> هو الكمية الفيزيائية الناتجة عن حساب النسبة بين التغير في السرعة إلى التغير في الزمن، ووحدة قياسه <b>م/ث²</b>.</p>
+    <div class="formula">التسارع (ت) =
+      <span class="frac"><span>التغير في السرعة (Δ ع)</span><span>التغير في الزمن (Δ ز)</span></span></div>
+    <div class="formula">التسارع (ت) =
+      <span class="frac"><span>السرعة النهائية (ع٢) − السرعة الابتدائية (ع١)</span><span>(Δ ز)</span></span></div>
+    <p>حيث Δ ز هي الفترة الزمنية التي حدث خلالها التغير في السرعة.</p>
+  </div>
+  <div class="card">
+    <h3>جرّب الحاسبة 🧮</h3>
+    <div class="slider"><label><span>السرعة الابتدائية ع١</span><span id="lv1o"></span></label><input type="range" id="lv1" min="0" max="40" value="0"></div>
+    <div class="slider"><label><span>السرعة النهائية ع٢</span><span id="lv2o"></span></label><input type="range" id="lv2" min="0" max="40" value="12"></div>
+    <div class="slider"><label><span>الفترة الزمنية Δ ز</span><span id="ldto"></span></label><input type="range" id="ldt" min="1" max="10" value="4"></div>
+    <div class="formula" id="lres"></div>
+  </div>
+</section>
+
+<!-- E2 -->
+<section id="e2">
+  <div class="card">
+    <h2><span class="badge">مثال</span>سيارة السباق</h2>
+    <p>سيارة سباق تتزايد سرعتها من ٤ م/ث إلى ٣٦ م/ث خلال فترة زمنية مقدارها ٤ ثوانٍ، فما مقدار تسارع السيارة؟</p>
+    <canvas id="c2" width="800" height="240"></canvas>
+    <div class="controls">
+      <button class="btn" id="e2play">▶ تشغيل</button>
+      <button class="btn sec" id="e2reset">↺ إعادة</button>
+    </div>
+    <div class="readouts">
+      <div class="ro"><span>الزمن</span><b id="e2t">٠ ث</b></div>
+      <div class="ro"><span>السرعة</span><b id="e2v">٤ م/ث</b></div>
+    </div>
+    <h3>الحل خطوة بخطوة</h3>
+    <div class="steps" id="e2steps">
+      <div>التسارع (ت) = (ع٢ − ع١) ÷ Δ ز</div>
+      <div>= (٣٦ − ٤) ÷ ٤</div>
+      <div>= ٣٢ ÷ ٤</div>
+      <div><b>= ٨ م/ث²</b> ✅</div>
+    </div>
+    <button class="btn small sec" id="e2show">اعرض خطوة</button>
+  </div>
+</section>
+
+<!-- E3 -->
+<section id="e3">
+  <div class="card">
+    <h2><span class="badge">مثال</span>كرة على سطح مائل</h2>
+    <p>تدحرجت كرة بسرعة ابتدائية مقدارها ٥ م/ث على سطح مائل لأسفل بتسارع مقداره ٣ م/ث²، احسب الزمن اللازم حتى تصبح سرعتها ٢٠ م/ث.</p>
+    <canvas id="c3" width="800" height="380"></canvas>
+    <div class="controls">
+      <button class="btn" id="e3play">▶ دحرج الكرة</button>
+      <button class="btn sec" id="e3reset">↺ إعادة</button>
+    </div>
+    <div class="readouts">
+      <div class="ro"><span>الزمن</span><b id="e3t">٠٫٠ ث</b></div>
+      <div class="ro"><span>السرعة</span><b id="e3v">٥٫٠ م/ث</b></div>
+    </div>
+    <table>
+      <tr><th>الزمن (ث)</th><td>٠</td><td>١</td><td>٢</td><td>٣</td><td>٤</td><td>٥</td></tr>
+      <tr><th>السرعة (م/ث)</th><td id="e3c0">؟</td><td id="e3c1">؟</td><td id="e3c2">؟</td><td id="e3c3">؟</td><td id="e3c4">؟</td><td id="e3c5">؟</td></tr>
+    </table>
+    <h3>الحل خطوة بخطوة</h3>
+    <div class="steps" id="e3steps">
+      <div>التسارع (ت) = (ع٢ − ع١) ÷ Δ ز</div>
+      <div>٣ = (٢٠ − ٥) ÷ Δ ز</div>
+      <div>٣ × Δ ز = ١٥</div>
+      <div><b>Δ ز = ٥ ثوانٍ</b> ✅</div>
+    </div>
+    <button class="btn small sec" id="e3show">اعرض خطوة</button>
+  </div>
+</section>
+
+<!-- E4 -->
+<section id="e4">
+  <div class="card">
+    <h2><span class="badge">سؤال</span>عداد سرعة نور</h2>
+    <p>ركبت نور في المقعد الأمامي للسيارة بجانب والدها، وأخذت تراقب عدّاد السرعة من لحظة انطلاق السيارة من السكون في خط أفقي مستقيم حيث دوّنت قيم السرعة والزمن.</p>
+    <canvas id="c4" width="800" height="330"></canvas>
+    <div class="controls">
+      <button class="btn" id="e4play">▶ تشغيل</button>
+      <button class="btn sec" id="e4step">⏭ ثانية واحدة</button>
+      <button class="btn sec" id="e4reset">↺ إعادة</button>
+    </div>
+    <div style="text-align:center"><span class="pedal gas" id="gas">دواسة البنزين</span><span class="pedal brake" id="brake">دواسة الفرامل (الكوابح)</span></div>
+  </div>
+  <div class="card">
+    <h3>١- أكمل الصف الثاني من الجدول</h3>
+    <p class="note">💡 للتحويل من كم/س إلى م/ث: نضرب في ١٠٠٠ ونقسم على ٣٦٠٠ (أي نقسم على ٣٫٦). مثال: ١٨ كم/س = ١٨٠٠٠ م ÷ ٣٦٠٠ ث = ٥ م/ث</p>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>السرعة (كم/س)</th><td id="k0">٠</td><td id="k1">١٨</td><td id="k2">٣٦</td><td id="k3">٥٤</td><td id="k4">٧٢</td><td id="k5">٣٦</td><td id="k6">٠</td></tr>
+      <tr><th>السرعة (م/ث)</th><td>٠</td><td>٥</td><td>١٠</td><td>١٥</td>
+        <td><input class="cell" data-a="20" inputmode="numeric"></td>
+        <td><input class="cell" data-a="10" inputmode="numeric"></td>
+        <td><input class="cell" data-a="0" inputmode="numeric"></td></tr>
+      <tr><th>الزمن (ث)</th><td>٠</td><td>١</td><td>٢</td><td>٣</td><td>٤</td><td>٥</td><td>٦</td></tr>
+    </table></div>
+    <div class="controls"><button class="btn small" id="e4check">تحقق ✔</button><button class="btn small sec" id="e4fill">اعرض الحل</button></div>
+    <div id="e4msg" class="fb"></div>
+  </div>
+  <div class="card">
+    <div class="q">٢- ما مقدار تسارع السيارة خلال الثانيتين الابتدائيتين من بدء الحركة بوحدة م/ث²؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans">ت = (١٠ − ٠) ÷ (٢ − ٠) = <b>٥ م/ث²</b></div></div>
+    <div class="q">٣- ما مقدار تسارع السيارة خلال الثانيتين الأخيرتين بوحدة م/ث²؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans">ت = (٠ − ٢٠) ÷ (٦ − ٤) = <b>−١٠ م/ث²</b> (الإشارة السالبة تعني أن السرعة تتناقص)</div></div>
+    <div class="q">٤- في أي الفترات الزمنية كان السائق يدوس على دواسة الفرامل (الكوابح)؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans">من الثانية <b>٤ إلى الثانية ٦</b>، لأن السرعة تناقصت من ٢٠ م/ث إلى صفر.</div></div>
+    <div class="q">٥- صف حركة السيارة؟
+      <br><button class="btn small sec" data-ans>الإجابة</button>
+      <div class="ans">انطلقت السيارة من السكون وتزايدت سرعتها بمقدار ثابت (٥ م/ث كل ثانية) خلال الثواني الأربع الأولى، أي تحركت بتسارع ثابت، ثم تناقصت سرعتها بمقدار ١٠ م/ث كل ثانية حتى توقفت عند الثانية السادسة.</div></div>
+  </div>
+</section>
+
+<!-- E5 -->
+<section id="e5">
+  <div class="card">
+    <h2><span class="badge">سؤال</span>في أي الحالات الآتية تكون السرعة متزايدة؟</h2>
+    <p>اختر الإجابة لكل حالة، ثم اقرأ التوضيح.</p>
+    <div id="cases"></div>
+    <div class="score" id="score"></div>
+    <div class="controls"><button class="btn sec" id="e5reset">↺ أعد المحاولة</button></div>
+  </div>
+</section>
+</main>
+<footer>مبني على الرزمة التعليمية — العلوم والحياة للصف السابع ٢٠٢٤ — الدرس الثاني: التّسارع الثابت</footer>
+
+<script>
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=(n,d=0)=>{let s=(typeof n==='number')?n.toFixed(d):String(n);return s.replace(/\d/g,c=>AR[c]).replace('.','٫').replace('-','−');};
+const $=id=>document.getElementById(id);
+
+/* nav */
+function go(s){document.querySelectorAll('section').forEach(x=>x.classList.toggle('show',x.id===s));
+  document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.s===s);if(b.dataset.s===s)b.scrollIntoView({inline:'center',block:'nearest'});});
+  window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>go(c.dataset.go));
+document.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{const a=b.nextElementSibling;a.classList.toggle('show');b.textContent=a.classList.contains('show')?'إخفاء':'الإجابة';});
+
+/* hi-dpi canvas */
+function setup(c){const r=window.devicePixelRatio||1;const W=Math.round(Math.max(300,Math.min(800,window.innerWidth-58))),H=c.height;c.style.aspectRatio=W+'/'+H;c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);x.W=W;x.H=H;return x;}
+
+/* drawing helpers */
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
+function car(x,cx,by,s,col,wheelA){ // side view facing right, bottom at by
+  x.save();x.translate(cx,by);x.scale(s,s);
+  x.fillStyle=col;rrect(x,-45,-26,90,18,6);x.fill();
+  x.beginPath();x.moveTo(-28,-26);x.lineTo(-18,-42);x.lineTo(16,-42);x.lineTo(30,-26);x.closePath();x.fill();
+  x.fillStyle='#bfe3ff';x.beginPath();x.moveTo(-23,-27);x.lineTo(-16,-39);x.lineTo(-1,-39);x.lineTo(-1,-27);x.closePath();x.fill();
+  x.beginPath();x.moveTo(2,-27);x.lineTo(2,-39);x.lineTo(14,-39);x.lineTo(25,-27);x.closePath();x.fill();
+  x.fillStyle='#fde047';x.fillRect(40,-22,5,5);
+  for(const wx of[-26,26]){x.save();x.translate(wx,-8);x.fillStyle='#222';x.beginPath();x.arc(0,0,9,0,7);x.fill();
+    x.rotate(wheelA||0);x.strokeStyle='#bbb';x.lineWidth=2;x.beginPath();x.moveTo(-6,0);x.lineTo(6,0);x.moveTo(0,-6);x.lineTo(0,6);x.stroke();x.restore();}
+  x.restore();}
+function gauge(x,cx,cy,R,val,max,unit,step){
+  x.save();x.fillStyle='#2e1065';x.beginPath();x.arc(cx,cy,R+6,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+  const a0=Math.PI*0.75,a1=Math.PI*2.25;
+  x.strokeStyle='#7c3aed';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R-6,a0,a1);x.stroke();
+  x.fillStyle='#2e1065';x.font=`bold ${Math.round(R*0.17)}px Tahoma`;x.textAlign='center';x.textBaseline='middle';
+  for(let v=0;v<=max;v+=step){const a=a0+(a1-a0)*v/max;
+    x.beginPath();x.moveTo(cx+Math.cos(a)*(R-6),cy+Math.sin(a)*(R-6));x.lineTo(cx+Math.cos(a)*(R-14),cy+Math.sin(a)*(R-14));x.stroke();
+    x.fillText(ar(v),cx+Math.cos(a)*(R-26),cy+Math.sin(a)*(R-26));}
+  const a=a0+(a1-a0)*Math.min(val,max)/max;
+  x.strokeStyle='#dc2626';x.lineWidth=4;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*(R-16),cy+Math.sin(a)*(R-16));x.stroke();
+  x.fillStyle='#2e1065';x.beginPath();x.arc(cx,cy,5,0,7);x.fill();
+  x.font=`bold ${Math.round(R*0.2)}px Tahoma`;x.fillText(ar(val,1),cx,cy+R*0.42);
+  x.font=`${Math.round(R*0.15)}px Tahoma`;x.fillText(unit,cx,cy+R*0.66);x.restore();}
+function sky(x,H){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#c7d2fe');g.addColorStop(1,'#f5f3ff');x.fillStyle=g;x.fillRect(0,0,x.W,H);}
+function hills(x,y,off){x.fillStyle='#86efac';x.beginPath();x.moveTo(0,y);for(let i=0;i<=x.W;i+=20)x.lineTo(i,y-25-18*Math.sin((i+off)/90));x.lineTo(x.W,y);x.fill();}
+
+/* generic animator */
+function anim(o){let t=0,run=false,last=0,target=o.T;
+  function frame(ts){if(!run)return;const dt=Math.min(.05,(ts-last)/1000)*(o.speed||1);last=ts;t=Math.min(target,t+dt);o.draw(t);
+    if(t>=target){run=false;o.onStop&&o.onStop();return;}requestAnimationFrame(frame);}
+  return{play(){if(t>=o.T)t=0;target=o.T;run=true;last=performance.now();requestAnimationFrame(frame);},
+    step(){if(t>=o.T)t=0;target=Math.min(o.T,Math.floor(t+1e-6)+1);run=true;last=performance.now();requestAnimationFrame(frame);},
+    reset(){run=false;t=0;o.draw(0);},get t(){return t}};}
+
+/* ===== E1: road trip ===== */
+(function(){const x=setup($('c1'));const a=3,T=4;
+  const pos=t=>0.5*a*t*t; // metres
+  function draw(t){const W=x.W,H=x.H;sky(x,H);hills(x,200,0);
+    x.fillStyle='#d6b98c';x.fillRect(0,200,W,20);x.fillStyle='#4b5563';x.fillRect(0,220,W,70);x.fillStyle='#d6b98c';x.fillRect(0,290,W,70);
+    x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([22,16]);x.beginPath();x.moveTo(0,255);x.lineTo(W,255);x.stroke();x.setLineDash([]);
+    const L=40,R=W-40,sc=(R-L)/24;
+    // signs at each second passed (staggered rows)
+    for(let k=0;k<=4;k++){if(t+1e-6<k)break;const px=L+pos(k)*sc;const by=(W<560?150:60)+(4-k)*0+ (k%2?0:0);const row=(W<560?118:20)+k*0;const yb=row+ (4-k)*16;
+      x.fillStyle='#7c2d12';x.fillRect(px-1.5,yb+20,3,222-yb-20);
+      const bx=Math.max(2,Math.min(W-74,px-36));
+      x.fillStyle='#fff';x.strokeStyle='#5b21b6';x.lineWidth=1.5;rrect(x,bx,yb-14,72,34,6);x.fill();x.stroke();
+      x.fillStyle='#2e1065';x.font='bold 11px Tahoma';x.textAlign='center';
+      x.fillText(k===0?'صفر ثانية':'بعد '+ar(k)+(k<3?' ثانية':' ثوانٍ'),bx+36,yb);
+      x.fillStyle='#7c3aed';x.fillText('ع = '+ar(a*k)+' م/ث',bx+36,yb+14);
+      $('e1c'+k).textContent=ar(a*k);$('e1c'+k).classList.add('hl');}
+    car(x,L+pos(t)*sc,275,0.9,'#7c3aed',pos(t)/0.3);
+    {const R=W<560?50:70;gauge(x,W-R-12,R+12,R,a*t,15,'م/ث',3);}
+    $('e1t').textContent=ar(t,1)+' ث';$('e1v').textContent=ar(a*t,1)+' م/ث';}
+  const A=anim({T,draw,speed:.8});
+  function clr(){for(let k=0;k<=4;k++){$('e1c'+k).textContent='؟';$('e1c'+k).classList.remove('hl');}}
+  $('e1play').onclick=()=>{if(A.t>=T)clr();A.play();};$('e1step').onclick=()=>{if(A.t>=T)clr();A.step();};$('e1reset').onclick=()=>{clr();A.reset();};draw(0);})();
+
+/* ===== LAW calculator ===== */
+(function(){function u(){const v1=+$('lv1').value,v2=+$('lv2').value,dt=+$('ldt').value;
+  $('lv1o').textContent=ar(v1)+' م/ث';$('lv2o').textContent=ar(v2)+' م/ث';$('ldto').textContent=ar(dt)+' ث';
+  const acc=(v2-v1)/dt;$('lres').innerHTML=`ت = <span class="frac"><span>${ar(v2)} − ${ar(v1)}</span><span>${ar(dt)}</span></span> = <span class="frac"><span>${ar(v2-v1)}</span><span>${ar(dt)}</span></span> = ${ar(+acc.toFixed(2))} م/ث²`;}
+  ['lv1','lv2','ldt'].forEach(i=>$(i).oninput=u);u();})();
+
+/* step reveal */
+function stepper(btn,box){const ds=[...$(box).children];let i=0;$(btn).onclick=()=>{if(i<ds.length){ds[i++].classList.add('on');}if(i>=ds.length){$(btn).textContent='إخفاء الحل';$(btn).onclick=()=>{ds.forEach(d=>d.classList.remove('on'));i=0;$(btn).textContent='اعرض خطوة';stepper(btn,box);};}};}
+stepper('e2show','e2steps');stepper('e3show','e3steps');
+
+/* ===== E2: race car ===== */
+(function(){const x=setup($('c2'));const v1=4,a=8,T=4;const pos=t=>v1*t+0.5*a*t*t; // 80 m
+  function draw(t){const W=x.W,H=x.H;sky(x,H);x.fillStyle='#4b5563';x.fillRect(0,150,W,70);
+    for(let i=0;i<W;i+=40){x.fillStyle=(i/40)%2?'#dc2626':'#fff';x.fillRect(i,146,40,6);x.fillRect(i,218,40,6);}
+    const L=50,R=W-50,sc=(R-L)/80;
+    for(let k=0;k<=4;k++){const px=L+pos(k)*sc;x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;x.beginPath();x.moveTo(px,152);x.lineTo(px,218);x.stroke();
+      if(t+1e-6>=k){const yy=k%2?82:122;const bx=Math.max(26,Math.min(W-26,px));x.strokeStyle='#a78bfa';x.beginPath();x.moveTo(px,yy+20);x.lineTo(px,146);x.stroke();x.fillStyle='#2e1065';x.font='bold 12px Tahoma';x.textAlign='center';x.fillText(ar(k)+' ث',bx,yy);x.fillStyle='#7c3aed';x.fillText(ar(v1+a*k)+' م/ث',bx,yy+16);}}
+    car(x,L+pos(t)*sc,205,0.8,'#dc2626',pos(t)/0.3);
+    x.fillStyle='#2e1065';x.font='bold 16px Tahoma';x.textAlign='center';x.fillText('السرعة تزداد ٨ م/ث في كل ثانية',W/2,30);
+    $('e2t').textContent=ar(t,1)+' ث';$('e2v').textContent=ar(v1+a*t,1)+' م/ث';}
+  const A=anim({T,draw,speed:.7});$('e2play').onclick=()=>A.play();$('e2reset').onclick=()=>A.reset();draw(0);})();
+
+/* ===== E3: incline ===== */
+(function(){const x=setup($('c3'));const v0=5,a=3,T=5;const pos=t=>v0*t+0.5*a*t*t; // 62.5 m
+  function draw(t){const W=x.W,H=x.H;sky(x,H);
+    const X0=40,Y0=70,X1=W-60,Y1=H-50;const len=Math.hypot(X1-X0,Y1-Y0),ux=(X1-X0)/len,uy=(Y1-Y0)/len,sc=(len-40)/62.5;
+    x.fillStyle='#c4b5fd';x.beginPath();x.moveTo(X0,Y0);x.lineTo(X1,Y1);x.lineTo(X0,Y1);x.closePath();x.fill();
+    x.strokeStyle='#5b21b6';x.lineWidth=4;x.beginPath();x.moveTo(X0,Y0);x.lineTo(X1,Y1);x.stroke();
+    x.fillStyle='#4c1d95';x.fillRect(0,Y1,W,H-Y1);
+    const nx=uy,ny=-ux,r=14;
+    for(let k=0;k<=5;k++){const d=pos(k)*sc+20;const px=X0+ux*d,py=Y0+uy*d;
+      x.strokeStyle='#2e1065';x.lineWidth=2;x.beginPath();x.moveTo(px,py);x.lineTo(px-nx*10,py-ny*10);x.stroke();
+      if(t+1e-6>=k){x.fillStyle='#fff';rrect(x,px+nx*30-30,py+ny*30-26,60,34,8);x.fill();
+        x.fillStyle='#2e1065';x.font='bold 11px Tahoma';x.textAlign='center';x.fillText(ar(k)+' ث',px+nx*30,py+ny*30-13);
+        x.fillStyle='#7c3aed';x.fillText(ar(v0+a*k)+' م/ث',px+nx*30,py+ny*30+3);$('e3c'+k).textContent=ar(v0+a*k);$('e3c'+k).classList.add('hl');}}
+    const d=pos(t)*sc+20;const bx=X0+ux*d+nx*r,by=Y0+uy*d+ny*r;
+    x.save();x.translate(bx,by);x.rotate(pos(t)*sc/r);x.fillStyle='#f59e0b';x.beginPath();x.arc(0,0,r,0,7);x.fill();
+    x.strokeStyle='#7c2d12';x.lineWidth=2;x.beginPath();x.moveTo(-r,0);x.lineTo(r,0);x.moveTo(0,-r);x.lineTo(0,r);x.stroke();x.restore();
+    {const R=W<560?48:68;gauge(x,W-R-10,R+10,R,v0+a*t,25,'م/ث',5);}
+    $('e3t').textContent=ar(t,1)+' ث';$('e3v').textContent=ar(v0+a*t,1)+' م/ث';}
+  function clr(){for(let k=0;k<=5;k++){$('e3c'+k).textContent='؟';$('e3c'+k).classList.remove('hl');}}
+  const A=anim({T,draw,speed:.8,onStop(){}});$('e3play').onclick=()=>{if(A.t>=T)clr();A.play();};$('e3reset').onclick=()=>{clr();A.reset();};draw(0);})();
+
+/* ===== E4: Noor ===== */
+(function(){const x=setup($('c4'));const T=6;
+  const v=t=>t<=4?5*t:20-10*(t-4);
+  const dist=t=>t<=4?2.5*t*t:40+20*(t-4)-5*(t-4)*(t-4);
+  function draw(t){const W=x.W,H=x.H;sky(x,H);const off=dist(t)*12;
+    hills(x,200,off*0.3);x.fillStyle='#4b5563';x.fillRect(0,200,W,80);x.fillStyle='#a3e635';x.fillRect(0,280,W,H-280);
+    x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([26,20]);x.lineDashOffset=off;x.beginPath();x.moveTo(W,240);x.lineTo(0,240);x.stroke();x.setLineDash([]);
+    // car fixed, background scrolls (moving right means lines move left)
+    car(x,W*0.3,268,1,'#7c3aed',dist(t)/0.3);
+    const vk=v(t)*3.6;const GR=Math.min(82,W*0.2);gauge(x,W-110-GR,GR+14,GR,vk,100,'كم/س',20);
+    x.fillStyle='#2e1065';rrect(x,W-95,60,85,80,12);x.fill();x.fillStyle='#fff';x.textAlign='center';
+    x.font='13px Tahoma';x.fillText('الزمن',W-52,80);x.font='bold 24px Tahoma';x.fillText(ar(t,1),W-52,108);x.font='13px Tahoma';x.fillText('ثانية',W-52,128);
+    x.fillStyle='#2e1065';x.font='bold 15px Tahoma';x.fillText('السرعة = '+ar(v(t),1)+' م/ث',W*0.62,192);
+    const acc=t<4||t===0? true:false;
+    $('gas').classList.toggle('on',t>0&&t<4);$('brake').classList.toggle('on',t>4&&t<6);
+    for(let k=0;k<=6;k++)$('k'+k).classList.toggle('hl',Math.abs(t-k)<0.05);}
+  const A=anim({T,draw,speed:.7});$('e4play').onclick=()=>A.play();$('e4step').onclick=()=>A.step();$('e4reset').onclick=()=>A.reset();draw(0);
+  const cells=[...document.querySelectorAll('input.cell')];
+  const norm=s=>s.replace(/[٠-٩]/g,d=>AR.indexOf(d)).trim();
+  $('e4check').onclick=()=>{let ok=0;cells.forEach(c=>{const r=norm(c.value)!==''&&+norm(c.value)===+c.dataset.a;c.classList.toggle('ok',r);c.classList.toggle('no',!r);if(r)ok++;});
+    $('e4msg').innerHTML=ok===3?'<b style="color:#16a34a">أحسنت! 🎉 ٧٢ كم/س = ٢٠ م/ث، ٣٦ كم/س = ١٠ م/ث، ٠ كم/س = ٠ م/ث</b>':`<b style="color:#dc2626">صحيح ${ar(ok)} من ٣ — تذكّر: اقسم السرعة بالكيلومتر/ساعة على ٣٫٦</b>`;};
+  $('e4fill').onclick=()=>{cells.forEach(c=>{c.value=ar(+c.dataset.a);c.classList.add('ok');c.classList.remove('no');});$('e4msg').innerHTML='٧٢ ÷ ٣٫٦ = ٢٠ م/ث ، ٣٦ ÷ ٣٫٦ = ١٠ م/ث ، ٠ ÷ ٣٫٦ = ٠ م/ث';};})();
+
+/* ===== E5: quiz ===== */
+(function(){const C=[
+ ['أ','الضغط على دواسة البنزين في السيارة المتحركة.','⛽',true,'السرعة متزايدة: الضغط على دواسة البنزين يزيد سرعة السيارة.'],
+ ['ب','سقوط جسم من قمة برج نحو الأرض.','🗼',true,'السرعة متزايدة: تزداد سرعة الجسم الساقط كلما اقترب من الأرض.'],
+ ['ج','تدحرج كرة على أرض الغرفة ثم توقفها.','⚽',false,'السرعة ليست متزايدة: سرعة الكرة تتناقص حتى تتوقف.'],
+ ['د','مشاركة عدّاء في سباق المائة متر.','🏃',false,'السرعة ليست متزايدة طوال السباق: تتزايد في البداية ثم تصبح تقريباً ثابتة، ثم تتناقص بعد خط النهاية.'],
+ ['هـ','ركض عدّاء في بداية سباق المئة متر.','🏁',true,'السرعة متزايدة: في بداية السباق ينطلق العدّاء من السكون فتزداد سرعته.']];
+ let done=0,score=0;
+ function build(){done=0;score=0;$('score').textContent='';$('cases').innerHTML='';
+  C.forEach(c=>{const d=document.createElement('div');d.className='case';
+   d.innerHTML=`<b>${c[0]}- ${c[2]} ${c[1]}</b><div class="opts"><button class="btn small">✅ متزايدة</button><button class="btn small sec">❌ ليست متزايدة</button></div><div class="fb"></div>`;
+   const bs=d.querySelectorAll('button');bs.forEach((b,i)=>b.onclick=()=>{const pick=i===0,ok=pick===c[3];d.classList.add(ok?'right':'wrong');
+     d.querySelector('.fb').innerHTML=(ok?'✔️ إجابة صحيحة. ':'✖️ إجابة غير صحيحة. ')+c[4];bs.forEach(x=>x.disabled=true);done++;if(ok)score++;
+     if(done===C.length)$('score').textContent=`نتيجتك: ${ar(score)} من ${ar(C.length)} ${score===C.length?'🌟':''}`;});
+   $('cases').appendChild(d);});}
+ $('e5reset').onclick=build;build();})();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="motion" data-lesson="الدرس الثاني: التسارع الثابت" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

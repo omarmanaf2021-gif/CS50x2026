@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر التيار الكهربائي — الصف السادس</title>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f172a; --panel:#111c33; --card:#16233f; --line:#26365a;
+  --ink:#e8eefc; --muted:#9fb0d0; --accent:#60a5fa; --accent2:#38bdf8;
+  --ok:#22c55e; --bad:#ef4444; --copper:#d97706; --board:#0b2545; --board2:#103463;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#1e3a8a55,transparent),var(--bg);color:var(--ink);min-height:100vh;line-height:1.7}
+header{padding:22px 16px 8px;text-align:center}
+header .tag{display:inline-block;background:#60a5fa22;color:var(--accent);border:1px solid #60a5fa55;border-radius:999px;padding:2px 14px;font-size:.85rem;font-weight:700}
+header h1{margin:8px 0 2px;font-size:clamp(1.5rem,4.5vw,2.3rem);font-weight:800}
+header h1 span{color:var(--accent)}
+header p{margin:0;color:var(--muted);font-size:.95rem}
+nav{position:sticky;top:0;z-index:20;background:#0f172ae6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px;overflow-x:auto;justify-content:center;max-width:100%}
+@media(max-width:720px){nav{justify-content:flex-start}}
+nav button{flex:1 1 auto;white-space:nowrap;font:inherit;font-weight:700;font-size:clamp(.78rem,3.2vw,.95rem);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:12px;padding:7px 8px;cursor:pointer}
+nav button.on{color:#0f172a;background:var(--accent);border-color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:16px 12px 60px}
+section{display:none}
+section.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2{font-size:1.4rem;margin:6px 0 10px}
+h3{margin:0 0 6px;font-size:1.1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.comp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.comp svg{width:100%;max-width:150px;height:70px}
+.comp b{display:block;font-size:1.05rem;color:var(--accent)}
+.comp small{color:var(--muted);display:block}
+.def{border-right:4px solid var(--accent);background:#60a5fa14;padding:10px 14px;border-radius:10px;margin:8px 0}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.safety li{margin-bottom:4px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;background:var(--accent);color:#0f172a}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+/* Lab */
+.lab{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:820px){.lab{grid-template-columns:1fr 280px}}
+.boardWrap{background:linear-gradient(160deg,var(--board2),var(--board));border:1px solid #1d4b8f;border-radius:20px;padding:8px;position:relative;box-shadow:inset 0 0 0 1px #ffffff08}
+.boardWrap svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.status{margin-top:8px;border-radius:12px;padding:10px 12px;font-weight:700;font-size:1rem;background:#0b1224;border:1px solid var(--line);min-height:48px;display:flex;align-items:center;gap:8px}
+.status.ok{border-color:#22c55e88;background:#22c55e14;color:#86efac}
+.status.warn{border-color:#f59e0b88;background:#f59e0b14;color:#fcd34d}
+.status.bad{border-color:#ef444488;background:#ef444414;color:#fca5a5;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.palette.mats{grid-template-columns:repeat(4,1fr)}
+@media(min-width:820px){.palette{grid-template-columns:repeat(2,1fr)}.palette.mats{grid-template-columns:repeat(2,1fr)}}
+.pi{touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;cursor:grab;font-weight:700;font-size:.9rem;color:var(--ink)}
+.pi .ico{font-size:1.6rem;line-height:1.2;display:block}
+.pi.sel{border-color:var(--accent);background:#60a5fa1f;box-shadow:0 0 0 3px #60a5fa44}
+.pi.done{opacity:.55}
+.hint{color:var(--muted);font-size:.88rem;margin:6px 0 10px}
+.tasks{list-style:none;padding:0;margin:0}
+.tasks li{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-bottom:1px dashed var(--line);font-size:.95rem}
+.tasks li .ck{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem}
+.tasks li.done .ck{background:var(--ok);border-color:var(--ok);color:#03210f}
+.tasks li.done span{color:#86efac}
+.dragGhost{position:fixed;z-index:99;pointer-events:none;font-size:2.2rem;transform:translate(-50%,-60%);filter:drop-shadow(0 6px 10px #0008)}
+.slotHit{cursor:pointer}
+.slotEmpty{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.flow{stroke-dasharray:3 15;animation:flow linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.shortWire{animation:hot .5s infinite alternate}
+@keyframes hot{to{stroke:#ef4444}}
+.meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.meter .bar{flex:1;height:10px;background:#0b1224;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fde047,#f59e0b);transition:width .4s}
+
+/* materials table */
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-weight:700;font-size:.85rem}
+.pill.c{background:#22c55e22;color:#86efac}
+.pill.i{background:#ef444422;color:#fca5a5}
+.pill.p{background:#64748b33;color:var(--muted)}
+
+/* quiz */
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;gap:6px}
+.opts button{font:inherit;text-align:right;background:#0b1224;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.opts button.right{background:#22c55e22;border-color:var(--ok)}
+.opts button.wrong{background:#ef444422;border-color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{font-size:.9rem;margin-top:6px;color:var(--muted)}
+.score{position:sticky;bottom:10px;text-align:center;background:var(--accent);color:#0f172a;font-weight:800;border-radius:14px;padding:10px;box-shadow:0 8px 20px #0007}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+<header>
+  <span class="tag">العلوم والحياة ٦ · الفصل الثاني · الوحدة المتمازجة الرابعة · الدرس الأول</span>
+  <h1>مختبر <span>التيار الكهربائي</span></h1>
+  <p>تعلّم، ثم ركّب الدارة الكهربائية بنفسك وشاهد المصباح يضيء</p>
+</header>
+
+<nav id="nav">
+  <button data-s="learn" class="on">📘 تعلّم</button>
+  <button data-s="build">🔧 ركّب الدارة</button>
+  <button data-s="mats">🧪 موصل أم عازل؟</button>
+  <button data-s="quiz">✅ اختبر نفسك</button>
+</nav>
+
+<main>
+<!-- ============ LEARN ============ -->
+<section id="learn" class="on">
+  <div class="card">
+    <h2>⚡ ما التيار الكهربائي؟</h2>
+    <div class="def"><b>التيار الكهربائي:</b> حركة الشحنات الكهربائية باتجاه واحد داخل المواد الموصلة لنقل الطاقة الكهربائية.</div>
+    <div class="def"><b>الدارة الكهربائية:</b> المسار المغلق الذي تسري فيه الشحنات الكهربائية، وتتكوّن من مصدر طاقة وأسلاك وأداة كهربائية ومفتاح.</div>
+  </div>
+
+  <div class="card">
+    <h2>🔌 نشاط: انتقال الشحنات الكهربائية</h2>
+    <p style="margin-top:0">نصل كشّافًا كهربائيًا <b>مشحونًا (١)</b> بكشّاف <b>غير مشحون (٢)</b> بسلك نحاس معزول مكشوف الطرفين. اضغط الزر وراقب ورقتي الكشّاف (٢).</p>
+    <svg id="esc" viewBox="0 0 400 190" style="width:100%;max-width:560px;display:block;margin:auto">
+      <g id="escG"></g>
+    </svg>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+      <button class="btn" id="escBtn">🔗 صِل الكشّافين بالسلك</button>
+      <button class="btn ghost" id="escReset">↺ إعادة</button>
+    </div>
+    <p class="hint" id="escMsg" style="text-align:center">الكشّاف (١) مشحون: ورقتاه منفرجتان. الكشّاف (٢) غير مشحون: ورقتاه منطبقتان.</p>
+    <div class="def" id="escConc" style="display:none"><b>أستنتج:</b> انتقل جزء من الشحنات عبر السلك الموصل إلى الكشّاف (٢) فانفرجت ورقتاه وأصبح مشحونًا بشحنة من نوع شحنة الكشّاف (١).
+      الشحنات المتولّدة على الأجسام بعد دلكها وتبقى ساكنة في مكانها فترة مؤقتة تُسمّى <b>كهرباء ساكنة</b>، وإذا تحرّكت عبر المواد الموصلة تُسمّى <b>كهرباء متحرّكة</b>.</div>
+  </div>
+
+  <div class="card">
+    <h2>🧭 نشاط: اتجاه التيار الكهربائي</h2>
+    <div class="two" style="margin-top:6px">
+      <div class="comp" style="text-align:right"><b>➖ التيار الإلكتروني (الفعلي)</b><small style="font-size:.95rem">تدفع البطارية الشحنات <b>السالبة</b> (الإلكترونات) من القطب <b>السالب</b> عبر الأسلاك والمصباح إلى القطب <b>الموجب</b>.</small></div>
+      <div class="comp" style="text-align:right"><b>➕ التيار الاصطلاحي</b><small style="font-size:.95rem">اصطلح العلماء أن يكون اتجاه التيار عكس حركة الشحنات السالبة: من القطب <b>الموجب</b> عبر الأسلاك والمصابيح إلى القطب <b>السالب</b>.</small></div>
+    </div>
+    <p class="hint" style="margin-bottom:0">💡 في لوحة «ركّب الدارة» يمكنك التبديل بين عرض الاتجاهين ومشاهدة حركة التيار.</p>
+  </div>
+
+  <div class="card">
+    <h2>🧩 مكوّنات الدارة الكهربائية ورموزها</h2>
+    <div class="grid">
+      <div class="comp">
+        <svg viewBox="0 0 150 70"><line x1="10" y1="35" x2="66" y2="35" stroke="#e8eefc" stroke-width="3"/><line x1="66" y1="12" x2="66" y2="58" stroke="#e8eefc" stroke-width="3"/><line x1="82" y1="24" x2="82" y2="46" stroke="#e8eefc" stroke-width="6"/><line x1="82" y1="35" x2="140" y2="35" stroke="#e8eefc" stroke-width="3"/><text x="56" y="16" fill="#facc15" font-size="14">+</text><text x="88" y="22" fill="#facc15" font-size="14">−</text></svg>
+        <b>البطارية 🔋</b><small>مصدر الطاقة الكهربائية في الدارة، لها قطب موجب (+) وقطب سالب (−).</small>
+      </div>
+      <div class="comp">
+        <svg viewBox="0 0 150 70"><line x1="10" y1="35" x2="55" y2="35" stroke="#e8eefc" stroke-width="3"/><circle cx="75" cy="35" r="20" fill="none" stroke="#e8eefc" stroke-width="3"/><line x1="61" y1="21" x2="89" y2="49" stroke="#e8eefc" stroke-width="3"/><line x1="89" y1="21" x2="61" y2="49" stroke="#e8eefc" stroke-width="3"/><line x1="95" y1="35" x2="140" y2="35" stroke="#e8eefc" stroke-width="3"/></svg>
+        <b>المصباح 💡</b><small>أداة كهربائية تحوّل الطاقة الكهربائية إلى ضوء وحرارة.</small>
+      </div>
+      <div class="comp">
+        <svg viewBox="0 0 150 70"><line x1="10" y1="40" x2="55" y2="40" stroke="#e8eefc" stroke-width="3"/><circle cx="55" cy="40" r="4" fill="#e8eefc"/><line x1="55" y1="40" x2="92" y2="18" stroke="#e8eefc" stroke-width="3"/><circle cx="95" cy="40" r="4" fill="#e8eefc"/><line x1="95" y1="40" x2="140" y2="40" stroke="#e8eefc" stroke-width="3"/></svg>
+        <b>المفتاح 🔘</b><small>يتحكّم في فتح الدارة وإغلاقها.</small>
+      </div>
+      <div class="comp">
+        <svg viewBox="0 0 150 70"><line x1="10" y1="35" x2="140" y2="35" stroke="#e8eefc" stroke-width="3"/></svg>
+        <b>الأسلاك ➰</b><small>تصل أجزاء الدارة ببعضها ويسري فيها التيار، وتُصنع من النحاس وتُغلّف بالبلاستيك.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>🟢 الدارة المغلقة</h3>
+      <p>المفتاح مغلق والمسار متصل، فيسري التيار <b>ويضيء المصباح</b>.</p>
+    </div>
+    <div class="card">
+      <h3>🔴 الدارة المفتوحة</h3>
+      <p>المفتاح مفتوح أو يوجد انقطاع في المسار، فلا يسري التيار <b>ولا يضيء المصباح</b>.</p>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>🔩 المواد الموصلة</h3>
+      <p>تسمح بمرور التيار الكهربائي، مثل: الفلزات (النحاس، الحديد، الألمنيوم).</p>
+    </div>
+    <div class="card">
+      <h3>🧱 المواد العازلة</h3>
+      <p>لا تسمح بمرور التيار الكهربائي، مثل: البلاستيك، الخشب، المطاط، الزجاج، الورق.</p>
+    </div>
+  </div>
+
+  <div class="card safety">
+    <h3>⚠️ قواعد السلامة</h3>
+    <ul>
+      <li>لا تلمس الأجهزة أو المقابس الكهربائية ويداك مبلّلتان.</li>
+      <li>لا تُدخل أجسامًا معدنية في المقابس الكهربائية.</li>
+      <li>لا تصل طرفي البطارية بسلك مباشرة دون مصباح (دارة قصيرة) لأن السلك يسخن.</li>
+      <li>استخدم البطاريات الصغيرة فقط في تجاربك، ولا تجرّب على كهرباء المنزل.</li>
+    </ul>
+    <button class="btn" onclick="go('build')">ابدأ تركيب الدارة 🔧</button>
+  </div>
+</section>
+
+<!-- ============ BUILD ============ -->
+<section id="build">
+  <h2>🔧 ركّب الدارة الكهربائية</h2>
+  <p class="hint">اسحب القطعة إلى أحد الفراغات المتقطّعة على اللوحة، أو اضغط على القطعة ثم اضغط على الفراغ. اضغط على المفتاح لفتحه أو إغلاقه، واضغط ✕ لإزالة القطعة.</p>
+  <div class="lab">
+    <div>
+      <div class="boardWrap"><svg id="board1" viewBox="0 0 400 300"></svg></div>
+      <div class="status" id="status1">ابدأ بوضع البطارية على اللوحة 🔋</div>
+      <div class="meter">شدّة الإضاءة <div class="bar"><i id="meter1"></i></div></div>
+      <div class="meter" style="flex-wrap:wrap">اتجاه التيار المعروض:
+        <button class="btn" id="dirBtn" style="padding:5px 12px;font-size:.9rem">➕ الاصطلاحي (من + إلى −)</button>
+        <span id="dirTxt"></span></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>القطع</h3>
+        <div class="palette" id="pal1"></div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn ghost" onclick="B1.clear()">🧹 إفراغ اللوحة</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎯 المهمّات</h3>
+        <ul class="tasks" id="tasks"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MATERIALS ============ -->
+<section id="mats">
+  <h2>🧪 نشاط: موصل أم عازل؟</h2>
+  <p class="hint">الدارة جاهزة وفيها فراغ واحد. توقّع أولًا هل المادة موصلة، ثم ضع المادة في الفراغ وراقب المصباح.</p>
+  <div class="lab">
+    <div>
+      <div class="boardWrap"><svg id="board2" viewBox="0 0 400 300"></svg></div>
+      <div class="status" id="status2">ضع مادة في الفراغ أسفل اللوحة 👇</div>
+    </div>
+    <div class="card">
+      <h3>المواد</h3>
+      <div class="palette mats" id="pal2"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📋 جدول النتائج</h3>
+    <table><thead><tr><th>المادة</th><th>هل أضاء المصباح؟</th><th>التصنيف</th></tr></thead><tbody id="results"></tbody></table>
+    <p class="hint" id="conc" style="display:none"></p>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <h2>✅ اختبر نفسك</h2>
+  <div id="qbox"></div>
+  <div class="score" id="score">النتيجة: 0 / 0</div>
+  <div style="text-align:center;margin-top:12px"><button class="btn ghost" onclick="buildQuiz()">🔄 أعد الاختبار</button></div>
+</section>
+</main>
+<footer>درس التيار الكهربائي — العلوم والحياة، الصف السادس، المنهاج الفلسطيني</footer>
+
+<script>
+/* ---------------- navigation ---------------- */
+function go(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+
+/* ---------------- parts ---------------- */
+const PARTS={
+  battery:{name:'بطارية',ico:'🔋'},
+  lamp:{name:'مصباح',ico:'💡'},
+  switch:{name:'مفتاح',ico:'🔘'},
+  wire:{name:'سلك',ico:'➰'}
+};
+const MATS=[
+  {id:'clip',name:'مشبك ورق',ico:'📎',c:true},
+  {id:'eraser',name:'ممحاة',ico:'🧽',c:false},
+  {id:'key',name:'مفتاح حديد',ico:'🗝️',c:true},
+  {id:'wood',name:'عود خشب',ico:'🪵',c:false},
+  {id:'coin',name:'قطعة نقود',ico:'🪙',c:true},
+  {id:'ruler',name:'مسطرة بلاستيك',ico:'📏',c:false},
+  {id:'foil',name:'ورق ألمنيوم',ico:'🥈',c:true},
+  {id:'paper',name:'ورقة',ico:'📄',c:false},
+  {id:'glass',name:'زجاج',ico:'🥛',c:false},
+  {id:'nail',name:'مسمار',ico:'🔩',c:true}
+];
+const MAT=Object.fromEntries(MATS.map(m=>[m.id,m]));
+
+const SLOTS=[
+  {x:200,y:50,v:false},{x:350,y:150,v:true},{x:200,y:250,v:false},{x:50,y:150,v:true,flip:true}
+];
+const COPPER='#e08a2e';
+
+function up(v,x,y,inner){ // keep content upright on vertical slots
+  return v?`<g transform="translate(${x},${y}) rotate(-90)">${inner}</g>`:`<g transform="translate(${x},${y})">${inner}</g>`;
+}
+
+function drawPart(it,v,b,ly=30){
+  const t=it.type;
+  const lead=(a,c)=>`<line x1="${a}" y1="0" x2="${c}" y2="0" stroke="${COPPER}" stroke-width="6" stroke-linecap="round"/>`;
+  if(t==='wire') return lead(-44,44)+up(v,0,ly,`<text text-anchor="middle" font-size="12" fill="#cfe0f7" y="4">سلك</text>`);
+  if(t==='battery') return lead(-44,-28)+lead(28,44)+
+    `<rect x="-30" y="-15" width="52" height="30" rx="5" fill="#1f2937" stroke="#0b0f19"/>
+     <rect x="-30" y="-15" width="16" height="30" rx="4" fill="#f59e0b"/>
+     <rect x="22" y="-7" width="7" height="14" rx="2" fill="#cbd5e1"/>`+
+     up(v,12,0,`<text text-anchor="middle" y="5" font-size="16" font-weight="800" fill="#fff">+</text>`)+
+     up(v,-22,0,`<text text-anchor="middle" y="5" font-size="16" font-weight="800" fill="#1f2937">−</text>`)+
+     up(v,0,ly,`<text text-anchor="middle" font-size="12" fill="#cfe0f7" y="4">بطارية</text>`);
+  if(t==='lamp'){
+    const on=b>0;
+    return lead(-44,-8)+lead(8,44)+
+     `<circle r="${30+20*b}" fill="url(#glow)" opacity="${b}" />
+      <rect x="-9" y="-6" width="18" height="12" rx="2" fill="#94a3b8"/>`+
+      up(v,0,0,`<g transform="translate(0,-14)"><circle r="15" fill="${on?'#fde047':'#e2e8f0'}" fill-opacity="${on?0.6+0.4*b:0.5}" stroke="${on?'#f59e0b':'#94a3b8'}" stroke-width="2"/>
+       <path d="M-6 6 L-3 -3 L0 3 L3 -3 L6 6" fill="none" stroke="${on?'#b45309':'#64748b'}" stroke-width="1.8"/></g>`)+
+      up(v,0,ly,`<text text-anchor="middle" font-size="12" fill="#cfe0f7" y="4">مصباح</text>`);
+  }
+  if(t==='switch'){
+    const c=it.closed;
+    return lead(-44,-20)+lead(20,44)+
+     `<rect x="-26" y="-26" width="52" height="34" rx="6" fill="#0a1f40" opacity=".6"/>
+      <circle cx="-20" cy="0" r="5" fill="#cbd5e1"/><circle cx="20" cy="0" r="5" fill="#cbd5e1"/>
+      <line x1="-20" y1="0" x2="${c?20:14}" y2="${c?0:-22}" stroke="${c?'#22c55e':'#ef4444'}" stroke-width="5" stroke-linecap="round" style="transition:all .2s"/>`+
+      up(v,0,ly,`<text text-anchor="middle" font-size="12" fill="${c?'#86efac':'#fca5a5'}" y="4">مفتاح ${c?'مغلق':'مفتوح'}</text>`);
+  }
+  if(t==='mat'){
+    const m=MAT[it.id];
+    return lead(-44,-28)+lead(28,44)+
+     `<rect x="-30" y="-18" width="60" height="36" rx="9" fill="#fef3c7" stroke="#f59e0b"/>`+
+      up(v,0,0,`<text text-anchor="middle" y="9" font-size="22">${m.ico}</text>`)+
+      up(v,0,ly,`<text text-anchor="middle" font-size="12" fill="#cfe0f7" y="4">${m.name}</text>`);
+  }
+  return '';
+}
+
+/* ---------------- board engine ---------------- */
+function Board(svgId,statusId,opts){
+  const svg=document.getElementById(svgId), status=document.getElementById(statusId);
+  const self={svg,items:[null,null,null,null],fixed:opts.fixed||{},onEval:opts.onEval,meter:opts.meter,lastState:null};
+  for(const k in self.fixed) self.items[k]={...self.fixed[k]};
+
+  self.place=(i,item)=>{ if(self.fixed[i]) return false; if(opts.only!=null && i!==opts.only) return false;
+    self.items[i]=item; self.render(); return true; };
+  self.clear=()=>{ self.items=self.items.map((x,i)=>self.fixed[i]?{...self.fixed[i]}:null); self.render(); };
+
+  self.evaluate=()=>{
+    const it=self.items, B=it.filter(x=>x&&x.type==='battery').length, L=it.filter(x=>x&&x.type==='lamp').length;
+    const S=it.filter(x=>x&&x.type==='switch');
+    const r={B,L,hasSwitch:S.length>0,flow:false,bright:0,short:false,kind:'',msg:''};
+    if(it.every(x=>!x)){r.kind='';r.msg='ابدأ بوضع البطارية على اللوحة 🔋';return r;}
+    if(B===0){r.kind='warn';r.msg='🔋 لا يوجد مصدر طاقة! أضف بطارية إلى الدارة.';return r;}
+    const empty=it.filter(x=>!x).length;
+    if(empty){r.kind='warn';r.msg=`🔓 الدارة مفتوحة: يوجد ${empty===1?'فراغ واحد':empty+' فراغات'} في المسار، فلا يسري التيار.`;return r;}
+    const openSw=S.some(s=>!s.closed);
+    const ins=it.find(x=>x.type==='mat'&&!MAT[x.id].c);
+    if(openSw){r.kind='warn';r.switchOpen=true;r.msg='🔴 المفتاح مفتوح ← الدارة مفتوحة ولا يضيء المصباح. اضغط على المفتاح لإغلاقه.';return r;}
+    if(ins){r.kind='warn';r.insulator=ins.id;r.msg=`🚫 ${MAT[ins.id].name} مادة عازلة لا تسمح بمرور التيار، فلم يضئ المصباح.`;return r;}
+    if(L===0){r.kind='bad';r.short=true;r.flow=true;r.msg='⚠️ دارة قصيرة! طرفا البطارية موصولان بالأسلاك دون مصباح، فيسخن السلك وتفرغ البطارية. هذا خطر!';return r;}
+    r.flow=true; r.bright=Math.min(1,0.6*B/L);
+    const mat=it.find(x=>x.type==='mat');
+    if(mat) r.msg=`✅ ${MAT[mat.id].name} مادة موصلة؛ سمحت بمرور التيار فأضاء المصباح.`;
+    else if(B>=2&&L===1) r.msg='🌟 الدارة مغلقة والإضاءة قوية جدًا! زيادة عدد البطاريات تزيد شدة التيار.';
+    else if(L>=2&&B===1) r.msg='💡💡 الدارة مغلقة، لكن الإضاءة أخفت لأن بطارية واحدة تُضيء مصباحين.';
+    else r.msg='✅ أحسنت! الدارة مغلقة، يسري التيار الكهربائي فيضيء المصباح.';
+    r.kind='ok'; return r;
+  };
+
+  self.render=()=>{
+    const r=self.evaluate();
+    let h=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#fde047" stop-opacity=".95"/><stop offset=".45" stop-color="#facc15" stop-opacity=".45"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/></radialGradient>
+      <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ffffff14"/></pattern></defs>
+      <rect width="400" height="300" fill="url(#dots)"/>`;
+    h+=`<rect x="50" y="50" width="300" height="200" rx="14" fill="none" stroke="${COPPER}" stroke-width="6" class="${r.short?'shortWire':''}"/>`;
+    if(r.flow){
+      const dur=r.short?0.5:(1.6/Math.max(r.bright,0.25));
+      // اتجاه التيار: الاصطلاحي يخرج من القطب الموجب. البطارية في المكانين 0 و1 تجعله مع عقارب الساعة.
+      const bi=self.items.findIndex(x=>x&&x.type==='battery');
+      let cw=bi<=1; if(window.DIR_MODE==='e') cw=!cw;
+      h+=`<rect x="50" y="50" width="300" height="200" rx="14" fill="none" stroke="${r.short?'#fecaca':'#fef08a'}" stroke-width="4" stroke-linecap="round" class="flow" style="animation-duration:${dur}s;animation-direction:${cw?'normal':'reverse'}"/>`;
+      if(svgId==='board1'){
+        const ar=cw?'↻':'↺';
+        h+=`<text x="200" y="158" text-anchor="middle" font-size="40" fill="${window.DIR_MODE==='e'?'#93c5fd':'#fde047'}" opacity=".85">${ar}</text>
+            <text x="200" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#cfe0f7">${window.DIR_MODE==='e'?'اتجاه التيار الإلكتروني':'اتجاه التيار الاصطلاحي'}</text>`;
+      }
+    }
+    SLOTS.forEach((s,i)=>{
+      const it=self.items[i], rot=s.v?' rotate(90)':'';
+      h+=`<g transform="translate(${s.x},${s.y})${rot}" class="slotHit" data-i="${i}">`;
+      h+=`<rect x="-46" y="-30" width="92" height="60" fill="#0e2c55" opacity="${it?0:1}"/>`;
+      if(!it){
+        h+=`<rect x="-42" y="-24" width="84" height="48" rx="10" fill="#ffffff08" stroke="#7cc4ff" stroke-width="2" stroke-dasharray="6 5" class="slotEmpty"/>`+
+           up(s.v,0,0,`<text text-anchor="middle" y="8" font-size="24" fill="#7cc4ff">+</text>`);
+      } else {
+        h+=`<rect x="-46" y="-30" width="92" height="60" fill="transparent"/>`;
+        h+=drawPart(it,s.v,it.type==='lamp'?r.bright:0,s.flip?-34:30);
+        if(!self.fixed[i]) h+=up(s.v,38,-26,`<g class="rm" data-i="${i}"><circle r="10" fill="#ef4444"/><text text-anchor="middle" y="4.5" font-size="13" font-weight="800" fill="#fff">✕</text></g>`);
+      }
+      h+='</g>';
+    });
+    svg.innerHTML=h;
+    status.className='status '+r.kind; status.textContent=r.msg;
+    if(self.meter) document.getElementById(self.meter).style.width=(r.bright*100)+'%';
+    self.lastState=r;
+    if(self.onEval) self.onEval(r,self);
+  };
+
+  svg.addEventListener('click',e=>{
+    const rm=e.target.closest('.rm');
+    if(rm){ const i=+rm.dataset.i; self.items[i]=null; self.render(); return; }
+    const g=e.target.closest('.slotHit'); if(!g) return;
+    const i=+g.dataset.i, it=self.items[i];
+    if(it&&it.type==='switch'){ it.closed=!it.closed; self.render(); return; }
+    if(self.selected){ self.place(i,self.makeItem(self.selected)); }
+  });
+  self.makeItem=opts.makeItem;
+  self.slotAt=(cx,cy)=>{
+    const ctm=svg.getScreenCTM(); if(!ctm) return -1;
+    let best=-1,bd=1e9;
+    SLOTS.forEach((s,i)=>{ const p=svg.createSVGPoint(); p.x=s.x;p.y=s.y; const q=p.matrixTransform(ctm);
+      const d=Math.hypot(q.x-cx,q.y-cy); if(d<bd){bd=d;best=i;} });
+    const scale=ctm.a; return bd<70*scale+20?best:-1;
+  };
+  self.render();
+  return self;
+}
+
+/* ---------------- palette with drag + tap ---------------- */
+function Palette(elId,list,board){
+  const el=document.getElementById(elId);
+  el.innerHTML=list.map(p=>`<div class="pi" data-k="${p.k}"><span class="ico">${p.ico}</span>${p.name}</div>`).join('');
+  let st=null,ghost=null;
+  el.querySelectorAll('.pi').forEach(pi=>{
+    pi.addEventListener('pointerdown',e=>{ st={k:pi.dataset.k,x:e.clientX,y:e.clientY,pi,drag:false}; pi.setPointerCapture(e.pointerId); });
+    pi.addEventListener('pointermove',e=>{
+      if(!st) return;
+      if(!st.drag && Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){
+        st.drag=true; ghost=document.createElement('div'); ghost.className='dragGhost'; ghost.textContent=pi.querySelector('.ico').textContent; document.body.appendChild(ghost);
+      }
+      if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';}
+    });
+    const end=e=>{
+      if(!st) return;
+      if(st.drag){
+        const i=board.slotAt(e.clientX,e.clientY);
+        if(i>=0) board.place(i,board.makeItem(st.k));
+        ghost&&ghost.remove(); ghost=null;
+      } else {
+        const same=board.selected===st.k;
+        el.querySelectorAll('.pi').forEach(x=>x.classList.remove('sel'));
+        board.selected=same?null:st.k;
+        if(!same) pi.classList.add('sel');
+        if(!same && board.only!=null){ board.place(board.only,board.makeItem(st.k)); }
+      }
+      st=null;
+    };
+    pi.addEventListener('pointerup',end);
+    pi.addEventListener('pointercancel',()=>{ghost&&ghost.remove();ghost=null;st=null;});
+  });
+  return el;
+}
+
+/* ---------------- Board 1: free build ---------------- */
+const TASKS=[
+  {id:'lit',t:'ركّب دارة مغلقة يضيء فيها المصباح.'},
+  {id:'sw',t:'أضف مفتاحًا، ثم أغلقه وافتحه لتتحكّم في إضاءة المصباح.'},
+  {id:'b2',t:'اجعل المصباح يضيء بقوّة أكبر (استخدم بطاريتين).'},
+  {id:'l2',t:'أضئ مصباحين معًا ببطارية واحدة، ولاحظ شدة الإضاءة.'},
+  {id:'sh',t:'اكتشف: ماذا يحدث لو لم تضع مصباحًا؟ (دارة قصيرة ⚠️)'}
+];
+const done={}; let swLit=false;
+function renderTasks(){
+  document.getElementById('tasks').innerHTML=TASKS.map(t=>`<li class="${done[t.id]?'done':''}"><div class="ck">${done[t.id]?'✓':''}</div><span>${t.t}</span></li>`).join('')+
+  (Object.keys(done).length===TASKS.length?`<li class="done"><div class="ck">🏆</div><span><b>رائع! أنجزت كل المهمّات.</b></span></li>`:'');
+}
+const B1=Board('board1','status1',{
+  meter:'meter1',
+  makeItem:k=>k==='switch'?{type:'switch',closed:false}:{type:k},
+  onEval:r=>{
+    if(r.flow&&!r.short&&r.L>=1) done.lit=true;
+    if(r.flow&&!r.short&&r.hasSwitch) swLit=true;
+    if(swLit&&r.switchOpen) done.sw=true;
+    if(r.flow&&!r.short&&r.B>=2&&r.L===1) done.b2=true;
+    if(r.flow&&!r.short&&r.L>=2&&r.B===1) done.l2=true;
+    if(r.short) done.sh=true;
+    renderTasks();
+  }
+});
+Palette('pal1',Object.entries(PARTS).map(([k,p])=>({k,...p})),B1);
+
+/* ---------------- Board 2: conductors ---------------- */
+const tested={};
+const B2=Board('board2','status2',{
+  fixed:{0:{type:'battery'},1:{type:'lamp'},3:{type:'wire'}},
+  only:2,
+  makeItem:k=>({type:'mat',id:k}),
+  onEval:(r,b)=>{
+    const m=b.items[2];
+    if(m&&m.type==='mat'){ tested[m.id]=MAT[m.id].c; document.querySelector(`#pal2 .pi[data-k="${m.id}"]`)?.classList.add('done'); }
+    renderResults();
+  }
+});
+B2.only=2;
+Palette('pal2',MATS.map(m=>({k:m.id,name:m.name,ico:m.ico})),B2);
+function renderResults(){
+  document.getElementById('results').innerHTML=MATS.map(m=>{
+    const t=m.id in tested;
+    return `<tr><td>${m.ico} ${m.name}</td><td>${t?(m.c?'نعم 💡':'لا ⚫'):'—'}</td><td>${t?(m.c?'<span class="pill c">موصلة</span>':'<span class="pill i">عازلة</span>'):'<span class="pill p">لم تُختبر</span>'}</td></tr>`;
+  }).join('');
+  const conc=document.getElementById('conc');
+  if(Object.keys(tested).length===MATS.length){
+    conc.style.display='block';
+    conc.innerHTML='🎓 <b>الاستنتاج:</b> المواد الفلزية (المعادن) مثل الحديد والألمنيوم والنحاس موصلة للكهرباء، أما البلاستيك والخشب والمطاط والزجاج والورق فهي مواد عازلة.';
+  }
+}
+renderResults();
+
+/* ---------------- current direction toggle ---------------- */
+window.DIR_MODE='c';
+document.getElementById('dirBtn').onclick=()=>{
+  window.DIR_MODE=window.DIR_MODE==='c'?'e':'c';
+  document.getElementById('dirBtn').textContent=window.DIR_MODE==='c'?'➕ الاصطلاحي (من + إلى −)':'➖ الإلكتروني (من − إلى +)';
+  B1.render();
+};
+
+/* ---------------- electroscopes (charge transfer) ---------------- */
+(function(){
+  const g=document.getElementById('escG');let linked=false,t=0,raf=null;
+  function scope(x,label,spread,charged){
+    const a=spread*28;
+    return `<g transform="translate(${x},0)">
+      <path d="M-40,175 L-40,95 Q-40,70 0,70 Q40,70 40,95 L40,175 Z" fill="#ffffff10" stroke="#9fb0d0" stroke-width="2"/>
+      <rect x="-48" y="172" width="96" height="10" rx="3" fill="#475569"/>
+      <circle cx="0" cy="40" r="13" fill="#e08a2e" stroke="#7c4a12" stroke-width="2"/>
+      <line x1="0" y1="53" x2="0" y2="120" stroke="#e08a2e" stroke-width="4"/>
+      <path d="M0,120 L${-6-a*0.55},${158-a*0.15}" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+      <path d="M0,120 L${6+a*0.55},${158-a*0.15}" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+      ${charged?`<text x="-22" y="30" font-size="14" fill="#fca5a5" font-weight="800">−</text><text x="16" y="30" font-size="14" fill="#fca5a5" font-weight="800">−</text>`:''}
+      <text x="0" y="12" text-anchor="middle" font-size="12" fill="#cfe0f7" font-weight="700">${label}</text></g>`;
+  }
+  function draw(){
+    const k=linked?Math.min(1,t/1.2):0;
+    let h=scope(90,'الكشّاف (١)',1-0.45*k,true)+scope(310,'الكشّاف (٢)',0.55*k+0.02,k>0.3);
+    if(linked){
+      h+=`<path d="M103,40 Q200,0 297,40" fill="none" stroke="#e08a2e" stroke-width="5" stroke-linecap="round"/>`;
+      for(let i=0;i<5;i++){const p=((t*0.8+i/5)%1);const x=103+194*p,y=40-40*4*p*(1-p)*0.5*2;
+        h+=`<circle cx="${x}" cy="${y}" r="4" fill="#93c5fd" opacity="${k<1?1:0.35}"/>`;}
+    }
+    g.innerHTML=h;
+  }
+  function loop(ts){if(!loop.l)loop.l=ts;t+=(ts-loop.l)/1000;loop.l=ts;draw();
+    if(t>1.3){document.getElementById('escConc').style.display='block';
+      document.getElementById('escMsg').textContent='✅ انفرجت ورقتا الكشّاف (٢): انتقلت إليه شحنات سالبة عبر السلك الموصل، وقلّ انفراج ورقتي الكشّاف (١).';}
+    raf=requestAnimationFrame(loop);}
+  document.getElementById('escBtn').onclick=()=>{if(linked)return;linked=true;t=0;loop.l=0;raf=requestAnimationFrame(loop);};
+  document.getElementById('escReset').onclick=()=>{linked=false;t=0;cancelAnimationFrame(raf);draw();
+    document.getElementById('escConc').style.display='none';
+    document.getElementById('escMsg').textContent='الكشّاف (١) مشحون: ورقتاه منفرجتان. الكشّاف (٢) غير مشحون: ورقتاه منطبقتان.';};
+  draw();
+})();
+
+/* ---------------- Quiz ---------------- */
+const QS=[
+  {q:'اتجاه التيار الاصطلاحي في الدارة الكهربائية يكون:',o:['من القطب السالب إلى القطب الموجب عبر الأسلاك','من القطب الموجب إلى القطب السالب عبر الأسلاك والمصابيح','من المصباح إلى المفتاح فقط','لا اتجاه له'],a:1},
+  {q:'الشحنات التي تتولّد على الأجسام بعد دلكها وتبقى ساكنة في مكانها فترة مؤقتة تُسمّى:',o:['كهرباء متحرّكة','كهرباء ساكنة','تيارًا اصطلاحيًا','دارة قصيرة'],a:1},
+  {q:'التيار الكهربائي هو:',o:['حركة الشحنات الكهربائية باتجاه واحد داخل المواد الموصلة','تجمّع الشحنات على سطح الجسم','الضوء الصادر من المصباح','حرارة الأسلاك'],a:0},
+  {q:'ما وظيفة البطارية في الدارة الكهربائية؟',o:['التحكم في فتح الدارة وإغلاقها','تزويد الدارة بالطاقة الكهربائية','تحويل الكهرباء إلى ضوء','عزل الأسلاك'],a:1},
+  {q:'ما وظيفة المفتاح الكهربائي؟',o:['تزويد الدارة بالطاقة','إضاءة المصباح فقط','التحكم في فتح الدارة وإغلاقها','زيادة شدة التيار'],a:2},
+  {q:'يضيء المصباح عندما تكون الدارة:',o:['مفتوحة','مغلقة','بلا بطارية','مقطوعة السلك'],a:1},
+  {q:'أيّ المواد الآتية موصلة للكهرباء؟',o:['الممحاة','المسطرة البلاستيكية','مشبك الورق المعدني','عود الخشب'],a:2},
+  {q:'لماذا تُغلّف الأسلاك الكهربائية بالبلاستيك؟',o:['لأن البلاستيك مادة عازلة تحمينا من الصعق','لأن البلاستيك يوصل الكهرباء','لتزيد شدة الإضاءة','لتجعل السلك أثقل'],a:0},
+  {q:'عند إضافة بطارية ثانية إلى دارة فيها مصباح واحد فإن إضاءة المصباح:',o:['تقلّ','تنطفئ','تزداد','لا تتغير'],a:2},
+  {q:'وصل طرفي البطارية بسلك مباشرة دون مصباح يسمى:',o:['دارة مفتوحة','دارة قصيرة وهي خطرة','دارة آمنة','مادة عازلة'],a:1},
+  {q:'إذا كان المفتاح مفتوحًا فإن:',o:['التيار يسري ويضيء المصباح','الدارة مفتوحة ولا يسري التيار','البطارية تشحن','المصباح يضيء أقوى'],a:1},
+  {q:'من أيّ مادة تُصنع الأسلاك الكهربائية من الداخل غالبًا؟',o:['الخشب','النحاس','المطاط','الزجاج'],a:1}
+];
+let sc=0,ans=0;
+function buildQuiz(){
+  sc=0;ans=0;
+  const box=document.getElementById('qbox');
+  box.innerHTML=QS.map((x,i)=>`<div class="q"><p>${i+1}. ${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+  box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.q,j=+b.dataset.j,wrap=b.parentElement;
+    wrap.querySelectorAll('button').forEach((x,k)=>{x.disabled=true; if(k===QS[i].a) x.classList.add('right');});
+    ans++;
+    if(j===QS[i].a){sc++; wrap.nextElementSibling.textContent='✔️ إجابة صحيحة، أحسنت!';}
+    else {b.classList.add('wrong'); wrap.nextElementSibling.textContent='✖️ الإجابة الصحيحة مظلّلة بالأخضر.';}
+    updScore();
+  });
+  updScore();
+}
+function updScore(){
+  const s=document.getElementById('score');
+  s.textContent=`النتيجة: ${sc} / ${QS.length}`+(ans===QS.length?(sc>=10?' — ممتاز! 🌟':sc>=6?' — جيد، راجع الدرس 👍':' — راجع قسم «تعلّم» وحاول مرة أخرى 📘'):'');
+}
+buildQuiz();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="circuits" data-lesson="الدرس الأول: التيار الكهربائي"></script>
+</body>
+</html>

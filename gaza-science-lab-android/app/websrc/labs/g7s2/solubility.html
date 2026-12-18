@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4b5058">
+<title>الذائبية – تجارب الدرس السابع</title>
+<style>
+  :root{
+    --bg:#e4e5e8; --card:#f4f4f6; --card2:#ebecef; --line:#c9cbd0;
+    --ink:#24262b; --muted:#62666e; --pri:#4b5058; --pri2:#33363c; --acc:#8a8f98;
+    --ok:#4f6b55; --bad:#7a4747; --water:#cfd9e2; --water2:#b7c6d3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",sans-serif;line-height:1.75;font-size:16px}
+  header{background:linear-gradient(160deg,#55595f,#2f3237);color:#fff;padding:26px 16px 22px;text-align:center;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0003}
+  header .tag{display:inline-block;background:#ffffff22;border:1px solid #ffffff44;border-radius:20px;padding:2px 14px;font-size:.85rem}
+  header h1{margin:8px 0 2px;font-size:2rem;letter-spacing:.5px}
+  header p{margin:0;opacity:.85;font-size:.95rem}
+  nav{position:sticky;top:0;z-index:20;background:#d6d7db;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line)}
+  nav a{flex:0 0 auto;text-decoration:none;color:var(--pri2);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 13px;font-size:.88rem}
+  main{max-width:760px;margin:auto;padding:14px 12px 60px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 2px 6px #0000000d}
+  h2{margin:0 0 10px;font-size:1.25rem;color:var(--pri2);display:flex;align-items:center;gap:8px}
+  h2 .n{background:var(--pri);color:#fff;border-radius:10px;padding:0 10px;font-size:.9rem}
+  h3{margin:14px 0 6px;font-size:1.05rem;color:var(--pri)}
+  .src{font-size:.78rem;color:var(--muted);margin-top:-6px;margin-bottom:8px}
+  .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .tool{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:.9rem}
+  .tool b{display:block;font-size:1.6rem;line-height:1.3}
+  ol.steps{padding-inline-start:22px;margin:6px 0}
+  ol.steps li{margin:3px 0}
+  .btn{font:inherit;border:0;border-radius:12px;padding:9px 14px;background:var(--pri);color:#fff;cursor:pointer;box-shadow:0 2px 0 #0003;transition:.15s}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn.light{background:#d9dadf;color:var(--ink);border:1px solid var(--line)}
+  .btn.on,.btn.light.on{background:#2b2d31;color:#fff;outline:3px solid #9aa0a8}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .seg{display:flex;background:#d6d7db;border-radius:14px;padding:4px;gap:4px}
+  .seg button{flex:1;font:inherit;border:0;background:transparent;padding:8px;border-radius:10px;cursor:pointer;color:var(--ink)}
+  .seg button.act{background:var(--pri);color:#fff}
+  .lab{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.lab{grid-template-columns:1.1fr 1fr}}
+  .stage{background:linear-gradient(#f9f9fa,#dcdde1);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden}
+  .stage svg{display:block;width:100%;height:auto;direction:ltr}
+  .chip{display:inline-block;padding:3px 12px;border-radius:14px;font-size:.88rem;font-weight:600;border:1px solid var(--line);background:#e1e2e6}
+  .chip.unsat{background:#dfe3e7}
+  .chip.sat{background:#3f4247;color:#fff}
+  .chip.warn{background:#c9b9a5;color:#2b2b2b}
+  .readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+  .ro{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;font-size:.78rem;color:var(--muted)}
+  .ro b{display:block;font-size:1.1rem;color:var(--ink)}
+  .msg{background:#e2e3e7;border-inline-start:4px solid var(--pri);border-radius:8px;padding:8px 10px;font-size:.93rem;min-height:44px}
+  .progress{display:flex;gap:4px;margin:6px 0 10px}
+  .progress span{flex:1;height:6px;border-radius:4px;background:#cfd1d5}
+  .progress span.done{background:var(--pri)}
+  .progress span.cur{background:#9aa0a8}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:6px}
+  th,td{border:1px solid var(--line);padding:6px;text-align:center}
+  th{background:#d9dadf}
+  input[type=number]{font:inherit;width:110px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;text-align:center}
+  .fb{font-weight:600;margin-inline-start:6px}
+  .fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+  details{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600;color:var(--pri2)}
+  details p{margin:6px 0 2px}
+  .def{background:#fff;border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .def b{color:var(--pri2)}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-size:.92rem}
+  .frac span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+  .calc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .opts button{font:inherit;text-align:start;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer}
+  .opts button.r{background:#d4dcd5;border-color:var(--ok)}
+  .opts button.w{background:#e3d4d4;border-color:var(--bad)}
+  .bal{background:#3a3d42;color:#e9eaec;border-radius:14px;padding:10px;text-align:center}
+  .lcd{font-family:"Courier New",monospace;background:#c5ccc4;color:#1f2a20;border-radius:6px;padding:4px 12px;font-size:1.6rem;display:inline-block;min-width:150px;letter-spacing:2px;margin:4px 0}
+  .stir{animation:stir 0.9s ease-in-out infinite;transform-origin:110px 40px}
+  @keyframes stir{0%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}100%{transform:rotate(-9deg)}}
+  .drop{animation:drop .8s ease-in forwards}
+  @keyframes drop{from{transform:translateY(-70px);opacity:1}to{transform:translateY(80px);opacity:0}}
+  .drip{animation:drip 1s linear infinite}
+  @keyframes drip{from{transform:translateY(0);opacity:1}to{transform:translateY(40px);opacity:0}}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
+  .hidden{display:none!important}
+  .note{font-size:.8rem;color:var(--muted)}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <span class="tag">العلوم والحياة · الوحدة الثالثة · الدرس السابع</span>
+  <h1>الذائبية</h1>
+  <p>نشاط (١): ذائبية المواد — مختبر تفاعلي</p>
+</header>
+
+<nav>
+  <a href="#tools">المواد والأدوات</a>
+  <a href="#lab">التجربة</a>
+  <a href="#results">النتائج</a>
+  <a href="#questions">أسئلة النشاط</a>
+  <a href="#concepts">المفاهيم</a>
+  <a href="#super">فوق المشبع</a>
+  <a href="#calc">مثال وسؤال</a>
+  <a href="#test">أختبر نفسي</a>
+</nav>
+
+<main>
+
+<!-- ============ المواد والأدوات ============ -->
+<section id="tools">
+  <h2><span class="n">١</span> المواد والأدوات</h2>
+  <div class="tools">
+    <div class="tool"><b>🧂</b>ملح الطعام</div>
+    <div class="tool"><b>🍬</b>سكر المائدة</div>
+    <div class="tool"><b>💧</b>ماء مقطر</div>
+    <div class="tool"><b>🥛</b>كأس زجاجية سعة ١٥٠ مل (عدد ٢)</div>
+    <div class="tool"><b>⚖️</b>ميزان حساس</div>
+    <div class="tool"><b>🌡️</b>ميزان حرارة</div>
+    <div class="tool"><b>🥄</b>ملعقة</div>
+    <div class="tool"><b>📄</b>ورقة ترشيح</div>
+    <div class="tool"><b>🔻</b>قمع زجاجي</div>
+    <div class="tool"><b>⚗️</b>دورق زجاجي</div>
+  </div>
+  <h3>خطوات العمل</h3>
+  <ol class="steps">
+    <li>ضع في كأس ١٠٠ غم ماء.</li>
+    <li>أضف تدريجياً كميات قليلة من الملح مع التحريك المستمر؛ حتى يصبح المحلول غير قادر على إذابة المزيد من الملح وبدء ترسب بلورات الملح.</li>
+    <li>رشّح المحلول لفصل البلورات غير الذائبة.</li>
+    <li>زِن المحلول الناتج، ثم احسب كتلة الملح الذائبة.</li>
+    <li>كرّر نفس الخطوات السابقة باستخدام السكر.</li>
+    <li>أجب عن الأسئلة.</li>
+  </ol>
+</section>
+
+<!-- ============ المختبر ============ -->
+<section id="lab">
+  <h2><span class="n">٢</span> نفّذ التجربة</h2>
+  <div class="seg" id="soluteSeg">
+    <button data-s="salt" class="act">🧂 ملح الطعام</button>
+    <button data-s="sugar">🍬 سكر المائدة</button>
+  </div>
+  <div class="progress" id="prog"><span></span><span></span><span></span><span></span></div>
+
+  <div class="lab">
+    <div>
+      <!-- مشهد الكأس -->
+      <div class="stage" id="beakerStage">
+        <svg viewBox="0 0 240 250" id="beakerSvg">
+          <!-- طاولة -->
+          <rect x="0" y="232" width="240" height="18" fill="#b9bbc0"/>
+          <!-- السائل -->
+          <clipPath id="beakerClip"><path d="M60 40 L60 222 Q60 230 68 230 L172 230 Q180 230 180 222 L180 40 Z"/></clipPath>
+          <g clip-path="url(#beakerClip)">
+            <rect id="liquid" x="55" y="230" width="130" height="0" fill="var(--water)"/>
+            <g id="dots"></g>
+            <g id="crystals"></g>
+          </g>
+          <!-- الكأس -->
+          <path d="M56 36 L60 40 L60 222 Q60 230 68 230 L172 230 Q180 230 180 222 L180 40 L184 36" fill="none" stroke="#6c7078" stroke-width="3" stroke-linejoin="round"/>
+          <g stroke="#8c9097" stroke-width="1.4">
+            <line x1="60" y1="200" x2="72" y2="200"/><line x1="60" y1="170" x2="76" y2="170"/>
+            <line x1="60" y1="140" x2="72" y2="140"/><line x1="60" y1="110" x2="76" y2="110"/>
+            <line x1="60" y1="80" x2="72" y2="80"/>
+          </g>
+          <text x="80" y="114" font-size="9" fill="#6c7078" direction="rtl" text-anchor="end">١٠٠ مل</text>
+          <text x="80" y="174" font-size="9" fill="#6c7078" direction="rtl" text-anchor="end">٥٠ مل</text>
+          <!-- ميزان الحرارة -->
+          <g>
+            <rect x="158" y="20" width="8" height="190" rx="4" fill="#fff" stroke="#8c9097"/>
+            <circle cx="162" cy="212" r="7" fill="#7b5b5b"/>
+            <rect id="thermo" x="160" y="150" width="4" height="62" fill="#7b5b5b"/>
+            <text x="170" y="30" font-size="10" fill="#4b5058" id="tempTxt" direction="rtl" text-anchor="end">٢٥°س</text>
+          </g>
+          <!-- قضيب التحريك / الملعقة -->
+          <g id="rod" class="hidden">
+            <line x1="110" y1="10" x2="110" y2="215" stroke="#9aa0a8" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="110" cy="214" rx="8" ry="4" fill="#9aa0a8"/>
+          </g>
+          <!-- حبيبات تسقط -->
+          <g id="falling"></g>
+        </svg>
+      </div>
+      <div class="readouts">
+        <div class="ro">المُضاف<b id="roAdded">0 غم</b></div>
+        <div class="ro">الذائب<b id="roDiss">—</b></div>
+        <div class="ro">الحالة<b><span class="chip" id="chip">—</span></b></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="msg" id="msg">ابدأ بالخطوة ١: ضع ١٠٠ غم ماء مقطر في الكأس.</div>
+
+      <!-- الخطوة ١ -->
+      <div id="st1" style="margin-top:10px">
+        <button class="btn" id="btnWater">💧 ضع ١٠٠ غم ماء في الكأس</button>
+      </div>
+
+      <!-- الخطوة ٢ -->
+      <div id="st2" class="hidden" style="margin-top:10px">
+        <div class="row">
+          <button class="btn" data-add="2">+ ٢ غم</button>
+          <button class="btn" data-add="5">+ ٥ غم</button>
+          <button class="btn" data-add="20">+ ٢٠ غم</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn light" id="btnStir">🥄 تحريك مستمر: متوقف</button>
+        </div>
+        <p class="note">أضف كميات قليلة تدريجياً، وحرّك باستمرار حتى تبدأ البلورات بالترسب ولا تذوب مهما حرّكت.</p>
+        <button class="btn" id="btnToFilter" disabled>التالي: الترشيح ←</button>
+      </div>
+
+      <!-- الخطوة ٣ -->
+      <div id="st3" class="hidden" style="margin-top:10px">
+        <div class="stage">
+          <svg viewBox="0 0 240 200">
+            <rect x="0" y="186" width="240" height="14" fill="#b9bbc0"/>
+            <!-- الدورق -->
+            <path d="M100 100 L100 120 L60 180 Q56 186 64 186 L176 186 Q184 186 180 180 L140 120 L140 100" fill="#e8ebee" stroke="#6c7078" stroke-width="2.5"/>
+            <clipPath id="flaskClip"><path d="M100 100 L100 120 L60 180 Q56 186 64 186 L176 186 Q184 186 180 180 L140 120 L140 100Z"/></clipPath>
+            <rect id="filtrate" clip-path="url(#flaskClip)" x="50" y="186" width="140" height="0" fill="var(--water2)"/>
+            <!-- القمع -->
+            <path d="M70 20 L170 20 L126 80 L126 112 L114 112 L114 80 Z" fill="#f1f2f4" stroke="#6c7078" stroke-width="2.5"/>
+            <path d="M78 24 L162 24 L122 76 L118 76 Z" fill="#fbfbf6" stroke="#c9c6b8"/>
+            <g id="paperCrystals"></g>
+            <circle class="drip" cx="120" cy="116" r="3" fill="var(--water2)" id="drip"/>
+          </svg>
+        </div>
+        <p class="note" id="filterNote"></p>
+        <button class="btn" id="btnFilter">🔻 رشّح المحلول</button>
+        <button class="btn hidden" id="btnToWeigh">التالي: الوزن ←</button>
+      </div>
+
+      <!-- الخطوة ٤ -->
+      <div id="st4" class="hidden" style="margin-top:10px">
+        <div class="bal">
+          <div style="font-size:.85rem;opacity:.8">ميزان حساس (مُصفَّر على الدورق الفارغ)</div>
+          <div class="lcd" id="lcd">0.0 g</div>
+          <div><button class="btn light" id="btnWeigh">⚖️ ضع الدورق على الميزان</button></div>
+        </div>
+        <div class="calc" id="calcBox" style="display:none">
+          <div>كتلة الملح الذائبة = كتلة المحلول − كتلة الماء</div>
+          <div class="row" style="margin-top:6px">
+            <span id="calcLbl">كتلة الملح الذائبة =</span>
+            <input type="number" id="ansMass" step="0.1" inputmode="decimal"> غم
+            <button class="btn" id="btnCheckMass">تحقّق</button>
+            <span class="fb" id="fbMass"></span>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn hidden" id="btnNext">🔁 كرّر باستخدام السكر</button>
+          <button class="btn light" id="btnReset">↺ أعد التجربة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">* التجربة عند ٢٥°س. القيم العددية في المحاكاة تقريبية للتوضيح.</p>
+</section>
+
+<!-- ============ النتائج ============ -->
+<section id="results">
+  <h2><span class="n">٣</span> جدول النتائج</h2>
+  <table>
+    <tr><th>المادة المذابة</th><th>كتلة الماء</th><th>كتلة المحلول</th><th>الكتلة الذائبة (الذائبية)</th></tr>
+    <tr><td>🧂 ملح الطعام</td><td>١٠٠ غم</td><td id="rSaltSol">—</td><td id="rSalt">—</td></tr>
+    <tr><td>🍬 سكر المائدة</td><td>١٠٠ غم</td><td id="rSugarSol">—</td><td id="rSugar">—</td></tr>
+  </table>
+  <div class="msg hidden" id="compare" style="margin-top:10px"></div>
+</section>
+
+<!-- ============ أسئلة النشاط ============ -->
+<section id="questions">
+  <h2><span class="n">٤</span> أجب عن الأسئلة الآتية</h2>
+  <details><summary>أيّ المادتين المذابتين كانت كميتها أكثر؟ ولماذا؟</summary>
+    <p><b>سكر المائدة.</b> لأن المواد تتفاوت في درجة ذوبانها في نفس الكمية من الماء وعلى نفس درجة الحرارة؛ فكمية سكر المائدة الذائبة في كمية من الماء وعلى درجة حرارة معينة أكبر من كمية ملح الطعام المذابة عند نفس الظروف، فلكل مذيب قدرة محددة على إذابة كمية من المذاب على درجة حرارة معينة.</p>
+  </details>
+  <details><summary>ما أهمية إضافة المذاب تدريجياً؟</summary>
+    <p>لكي نلاحظ بدقة اللحظة التي يصبح فيها المحلول غير قادر على إذابة المزيد من المذاب (بدء ترسب البلورات)، فنعرف أكبر كتلة يمكن أن تذوب، دون أن نضيف كمية كبيرة زائدة دفعة واحدة.</p>
+  </details>
+  <details><summary>يجب مراعاة استمرارية التحريك خلال تنفيذ النشاط. فسّر إجابتك.</summary>
+    <p>لأن التحريك يُكسب جزيئات المذاب طاقة تسمح بزيادة المسافة بين جزيئات المذيب (الماء)، فتزداد سرعة الذوبان؛ وبذلك يذوب كل ما يمكن أن يذوب، ونتأكد أن البلورات المترسبة سببها وصول المحلول إلى حد الإشباع وليس بطء الذوبان.</p>
+  </details>
+  <details><summary>ماذا يُطلق على المحلول لحظة بدء ترسب بلورات المذاب فيه؟</summary>
+    <p><b>المحلول المشبع.</b></p>
+  </details>
+</section>
+
+<!-- ============ المفاهيم ============ -->
+<section id="concepts">
+  <h2><span class="n">٥</span> ماذا نستنتج؟</h2>
+  <p>تتفاوت المواد في درجة ذوبانها في نفس الكمية من الماء وعلى نفس درجة الحرارة، فلكل مذيب قدرة محددة على إذابة كمية من المذاب على درجة حرارة معينة.</p>
+  <div class="def"><b>الذائبية:</b> أكبر كتلة من المذاب التي تذوب في ١٠٠ غم ماء عند درجة حرارة معينة.</div>
+  <div class="def"><b>المحلول المشبع:</b> المحلول الذي أُذيبت فيه أكبر كتلة من المذاب عند درجة حرارة معينة.</div>
+  <div class="def"><b>المحلول فوق المشبع:</b> المحلول الذي زادت فيه كمية المادة المذابة عن حد الإشباع برفع درجة حرارة المحلول، ثم تبريده تدريجياً دون تحريك.</div>
+  <div class="def" style="border-style:solid">
+    <b>سؤال:</b> ماذا يُطلق على المحلول الذي يسمح بإذابة كميات إضافية من المُذاب دون أن تترسب؟
+    <details style="background:#f4f4f6"><summary>الإجابة</summary><p><b>المحلول غير المشبع.</b></p></details>
+  </div>
+</section>
+
+<!-- ============ فوق المشبع ============ -->
+<section id="super">
+  <h2><span class="n">٦</span> كيف يتكوّن المحلول فوق المشبع؟</h2>
+  <p class="note">بحسب الرزمة: زيادة كمية المادة المذابة عن حد الإشباع برفع درجة حرارة المحلول، ثم تبريده تدريجياً دون تحريك.</p>
+  <div class="lab">
+    <div class="stage">
+      <svg viewBox="0 0 240 220">
+        <rect x="0" y="204" width="240" height="16" fill="#b9bbc0"/>
+        <g id="flame" class="hidden">
+          <path d="M120 204 Q108 188 120 170 Q132 188 120 204Z" fill="#8f8f8f"/>
+          <path d="M120 204 Q114 194 120 184 Q126 194 120 204Z" fill="#d0d0d0"/>
+        </g>
+        <clipPath id="b2"><path d="M70 40 L70 160 Q70 168 78 168 L162 168 Q170 168 170 160 L170 40Z"/></clipPath>
+        <g clip-path="url(#b2)">
+          <rect x="65" y="80" width="110" height="90" id="sLiq" fill="var(--water)"/>
+          <g id="sCrys"></g>
+        </g>
+        <path d="M66 36 L70 40 L70 160 Q70 168 78 168 L162 168 Q170 168 170 160 L170 40 L174 36" fill="none" stroke="#6c7078" stroke-width="3"/>
+        <rect x="92" y="168" width="56" height="6" fill="#6c7078"/>
+        <text x="120" y="28" text-anchor="middle" font-size="13" fill="#33363c" id="sTemp" direction="rtl">٢٥°س</text>
+      </svg>
+    </div>
+    <div>
+      <div class="msg" id="sMsg">لدينا محلول مشبع عند ٢٥°س وفي قاعه بعض البلورات غير الذائبة.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="sHeat">🔥 ارفع درجة الحرارة</button>
+        <button class="btn" id="sAdd" disabled>➕ أضف مذاباً زائداً</button>
+        <button class="btn" id="sCool" disabled>❄️ برّد تدريجياً دون تحريك</button>
+        <button class="btn light" id="sReset">↺</button>
+      </div>
+      <div style="margin-top:8px">الحالة: <span class="chip sat" id="sChip">مشبع</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ مثال وسؤال ============ -->
+<section id="calc">
+  <h2><span class="n">٧</span> حساب الذائبية</h2>
+  <div class="def" style="text-align:center">
+    الذائبية = <span class="frac"><span>كتلة المذاب (غم)</span><span>١٠٠ غم مذيب</span></span>
+  </div>
+
+  <h3>مثال</h3>
+  <p>حُضّر محلول مشبع من ملح نترات الفضة بإذابة ٥٫٥ غم من هذا الملح في ٢٥ غم ماء عند درجة حرارة ٢٥°س. احسب ذائبية هذا الملح في الماء.</p>
+  <details><summary>الحل خطوة بخطوة</summary>
+    <p>٥٫٥ غم نترات الفضة ← تذوب في ← ٢٥ غم ماء</p>
+    <p>س غم نترات الفضة ← تذوب في ← ١٠٠ غم ماء</p>
+    <p>س = <span class="frac"><span>١٠٠ × ٥٫٥</span><span>٢٥</span></span> = ٢٢</p>
+    <p><b>إذن الذائبية = ٢٢ غم / ١٠٠ غم ماء</b></p>
+  </details>
+
+  <h3>سؤال</h3>
+  <p>إذا علمت أن ذائبية كلوريد البوتاسيوم ٣٥ غم/١٠٠ غم عند درجة حرارة ٣٠°س، احسب كتلة الملح اللازمة لتحضير محلول مشبع مذابة في ٥٠٠ غم ماء.</p>
+  <div class="row">
+    <input type="number" id="ansKcl" step="0.1" inputmode="decimal"> غم
+    <button class="btn" id="btnKcl">تحقّق</button>
+    <span class="fb" id="fbKcl"></span>
+  </div>
+  <details><summary>الحل</summary>
+    <p>٣٥ غم ← تذوب في ← ١٠٠ غم ماء</p>
+    <p>س غم ← تذوب في ← ٥٠٠ غم ماء</p>
+    <p>س = <span class="frac"><span>٣٥ × ٥٠٠</span><span>١٠٠</span></span> = <b>١٧٥ غم</b></p>
+  </details>
+
+  <h3>حاسبة الذائبية</h3>
+  <div class="calc">
+    <div class="row">كتلة المذاب <input type="number" id="cM" value="5.5" step="0.1" inputmode="decimal"> غم</div>
+    <div class="row" style="margin-top:6px">كتلة الماء <input type="number" id="cW" value="25" step="0.1" inputmode="decimal"> غم</div>
+    <div style="margin-top:8px;font-weight:600" id="cOut"></div>
+  </div>
+</section>
+
+<!-- ============ أختبر نفسي ============ -->
+<section id="test">
+  <h2><span class="n">٨</span> أختبر نفسي</h2>
+  <p class="src">من أسئلة «أختبر نفسي» الخاصة بالذائبية</p>
+  <div class="quiz" data-ans="1">
+    <p><b>١-</b> ما المصطلح العلمي الذي يُطلق على أكبر كتلة من المُذاب يمكن أن تذوب في ١٠٠ غم ماء عند درجة معينة؟</p>
+    <div class="opts"><button>أ. التركيز</button><button>ب. الذائبية</button><button>ج. المحلول</button><button>د. المُذيب</button></div>
+  </div>
+  <div class="quiz" data-ans="0">
+    <p><b>٢-</b> احسب كتلة ملح الطعام اللازم إذابتها في ٥٠ غم ماء لتحضير محلول مشبع ذائبيته تساوي ١٠ غم/١٠٠ غم ماء.</p>
+    <div class="opts"><button>أ. ٥ غم</button><button>ب. ١٠ غم</button><button>ج. ٢٠ غم</button><button>د. ١٥ غم</button></div>
+    <p class="note hidden expl">الحل: ١٠ غم ← ١٠٠ غم ماء، إذن س = (١٠ × ٥٠) ÷ ١٠٠ = ٥ غم</p>
+  </div>
+</section>
+
+<footer>الرزمة التعليمية – العلوم والحياة ٧ · الدرس السابع: الذائبية</footer>
+</main>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const SOL = {salt:36, sugar:211};           // غم / 100 غم ماء عند 25°س (تقريبية)
+  const NAME = {salt:'الملح', sugar:'السكر'};
+  const NAME_FULL = {salt:'ملح الطعام', sugar:'سكر المائدة'};
+  const ar = n => String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace('.', '٫');
+  const fmt = n => ar((Math.round(n*10)/10).toString());
+
+  let S, results = {salt:null, sugar:null};
+  function fresh(solute){
+    S = {solute, step:1, water:false, added:0, diss:0, stir:false, filtered:false, weighed:false, checked:false, crystalSeeds:[]};
+  }
+  fresh('salt');
+
+  // ---------- واجهة ----------
+  const msg = t => $('msg').innerHTML = t;
+  function showStep(n){
+    S.step = n;
+    ['st1','st2','st3','st4'].forEach((id,i)=>$(id).classList.toggle('hidden', i+1!==n));
+    [...$('prog').children].forEach((s,i)=>{s.className = i+1<n?'done':(i+1===n?'cur':'');});
+  }
+
+  document.querySelectorAll('#soluteSeg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#soluteSeg button').forEach(x=>x.classList.remove('act'));
+    b.classList.add('act'); reset(b.dataset.s);
+  });
+
+  function reset(sol){
+    fresh(sol || S.solute);
+    $('rod').classList.add('hidden'); $('rod').classList.remove('stir');
+    $('btnStir').classList.remove('on'); $('btnStir').textContent = '🥄 تحريك مستمر: متوقف';
+    $('btnToFilter').disabled = true;
+    $('btnFilter').classList.remove('hidden'); $('btnToWeigh').classList.add('hidden');
+    $('btnNext').classList.add('hidden');
+    $('calcBox').style.display='none'; $('lcd').textContent='0.0 g'; $('btnWeigh').disabled=false;
+    $('ansMass').value=''; $('fbMass').textContent='';
+    $('paperCrystals').innerHTML=''; $('filtrate').setAttribute('height',0); $('filtrate').setAttribute('y',186);
+    $('filterNote').textContent='';
+    $('calcLbl').textContent = 'كتلة '+NAME[S.solute]+' الذائبة =';
+    $('btnToFilter').textContent = 'التالي: الترشيح ←';
+    msg('الخطوة ١: ضع ١٠٠ غم ماء مقطر في الكأس. (المادة الآن: '+NAME_FULL[S.solute]+')');
+    showStep(1); draw();
+  }
+
+  $('btnWater').onclick = ()=>{
+    S.water = true; showStep(2); draw();
+    msg('الخطوة ٢: أضف '+NAME[S.solute]+' تدريجياً بكميات قليلة، وشغّل <b>التحريك المستمر</b>.');
+  };
+
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+    const g = +b.dataset.add;
+    S.added += g;
+    for(let i=0;i<Math.min(g*2,24);i++) S.crystalSeeds.push(Math.random());
+    fall();
+    if(g>=20 && S.diss < SOL[S.solute]*0.5) msg('أضفت كمية كبيرة دفعة واحدة! الأفضل الإضافة <b>تدريجياً</b> بكميات قليلة لتحديد لحظة الإشباع بدقة.');
+    else if(!S.stir) msg('لاحظ أن البلورات تذوب ببطء شديد… شغّل <b>التحريك المستمر</b>.');
+  });
+
+  $('btnStir').onclick = ()=>{
+    S.stir = !S.stir;
+    $('btnStir').classList.toggle('on', S.stir);
+    $('btnStir').textContent = '🥄 تحريك مستمر: ' + (S.stir?'يعمل':'متوقف');
+    $('rod').classList.toggle('hidden', !S.stir);
+    $('rod').classList.toggle('stir', S.stir);
+  };
+
+  function fall(){
+    const g = $('falling'); const col = '#ffffff';
+    for(let i=0;i<8;i++){
+      const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      const x = 100+Math.random()*40;
+      r.setAttribute('x',x); r.setAttribute('y',60+Math.random()*10);
+      r.setAttribute('width',3); r.setAttribute('height',3);
+      r.setAttribute('fill',col); r.setAttribute('stroke','#888'); r.setAttribute('stroke-width','.5');
+      r.style.animationDelay = (i*0.05)+'s'; r.classList.add('drop');
+      g.appendChild(r); setTimeout(()=>r.remove(), 1300);
+    }
+  }
+
+  // ---------- محاكاة الذوبان ----------
+  const sat = () => S.diss >= SOL[S.solute]-1e-6;
+  const und = () => Math.max(0, S.added - S.diss);
+  let satAnnounced = false;
+  setInterval(()=>{
+    if(S.step!==2 || !S.water) return;
+    const cap = SOL[S.solute];
+    if(und()>0 && S.diss<cap){
+      const rate = S.stir ? 1.2 : 0.04;           // غم لكل نبضة
+      S.diss = Math.min(cap, S.added, S.diss + rate);
+    }
+    if(sat() && und()>0.05){
+      $('btnToFilter').disabled = false;
+      if(!satAnnounced){ satAnnounced=true;
+        msg('بدأ ترسب بلورات '+NAME[S.solute]+' ولم تعد تذوب رغم التحريك ⇐ وصل المحلول إلى حد الإشباع. انتقل إلى <b>الترشيح</b>.'); }
+    } else { satAnnounced=false; $('btnToFilter').disabled = true; }
+    draw();
+  },100);
+
+  function draw(){
+    const liq = $('liquid');
+    if(S.water){ liq.setAttribute('y',110); liq.setAttribute('height',120); }
+    else { liq.setAttribute('y',230); liq.setAttribute('height',0); }
+    // كثافة لون المحلول حسب الذائب
+    const frac = Math.min(1, S.diss/250);
+    liq.setAttribute('fill', `rgb(${207-frac*40},${217-frac*40},${226-frac*35})`);
+    // جزيئات ذائبة
+    const dots = $('dots'); const nd = Math.round(S.diss/ (S.solute==='salt'?0.8:4));
+    if(dots.childElementCount !== nd){
+      dots.innerHTML='';
+      for(let i=0;i<nd;i++){
+        const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx',64+((i*53)%112)); c.setAttribute('cy',116+((i*37)%110));
+        c.setAttribute('r',1.1); c.setAttribute('fill','#6f7a85'); c.setAttribute('opacity','.45');
+        dots.appendChild(c);
+      }
+    }
+    // بلورات غير ذائبة في القاع
+    const cg = $('crystals'); const nc = Math.min(70, Math.ceil(und()*(S.solute==='salt'?2:0.8)));
+    if(cg.childElementCount !== nc){
+      cg.innerHTML='';
+      for(let i=0;i<nc;i++){
+        const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+        const row = Math.floor(i/22);
+        r.setAttribute('x',66+((i*29)%106)+ (row%2)*3); r.setAttribute('y',224-row*5-((i*7)%3));
+        r.setAttribute('width',4.5); r.setAttribute('height',4.5);
+        r.setAttribute('fill','#fff'); r.setAttribute('stroke','#7d828a'); r.setAttribute('stroke-width','.6');
+        r.setAttribute('transform',`rotate(${(i*23)%40-20} ${68+((i*29)%106)} ${226-row*5})`);
+        cg.appendChild(r);
+      }
+    }
+    $('roAdded').textContent = fmt(S.added)+' غم';
+    $('roDiss').textContent = S.step>=4 && S.checked ? fmt(S.diss)+' غم' : '؟';
+    const chip=$('chip');
+    if(!S.water){ chip.textContent='—'; chip.className='chip'; }
+    else if(sat() && und()>0.05){ chip.textContent='مشبع'; chip.className='chip sat'; }
+    else if(und()>0.05){ chip.textContent='يذوب…'; chip.className='chip warn'; }
+    else { chip.textContent='غير مشبع'; chip.className='chip unsat'; }
+  }
+
+  // ---------- الترشيح ----------
+  $('btnToFilter').onclick = ()=>{
+    showStep(3); S.stir=false; $('rod').classList.add('hidden');
+    msg('الخطوة ٣: رشّح المحلول لفصل البلورات غير الذائبة.');
+  };
+  $('btnFilter').onclick = ()=>{
+    S.filtered = true;
+    const pg=$('paperCrystals'); pg.innerHTML='';
+    const n=Math.min(30, Math.ceil(und()*2)+4);
+    for(let i=0;i<n;i++){
+      const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      r.setAttribute('x',108+((i*7)%22)); r.setAttribute('y',62+((i*5)%10));
+      r.setAttribute('width',3.5); r.setAttribute('height',3.5);
+      r.setAttribute('fill','#fff'); r.setAttribute('stroke','#7d828a'); r.setAttribute('stroke-width','.5');
+      pg.appendChild(r);
+    }
+    let h=0; const f=$('filtrate');
+    const t=setInterval(()=>{ h+=2; f.setAttribute('height',h); f.setAttribute('y',186-h); if(h>=56) clearInterval(t); },40);
+    $('filterNote').textContent = 'بقيت البلورات غير الذائبة على ورقة الترشيح، ونزل المحلول المشبع إلى الدورق.';
+    S.added = S.diss; draw();
+    $('btnFilter').classList.add('hidden'); $('btnToWeigh').classList.remove('hidden');
+  };
+  $('btnToWeigh').onclick = ()=>{
+    showStep(4);
+    msg('الخطوة ٤: زِن المحلول الناتج، ثم احسب كتلة '+NAME[S.solute]+' الذائبة (تذكّر: كتلة الماء ١٠٠ غم).');
+  };
+
+  // ---------- الوزن ----------
+  $('btnWeigh').onclick = ()=>{
+    const target = 100 + S.diss; let v=0;
+    $('btnWeigh').disabled = true;
+    const t=setInterval(()=>{ v += target/20; if(v>=target){v=target;clearInterval(t); $('calcBox').style.display='block';}
+      $('lcd').textContent = v.toFixed(1)+' g'; },40);
+  };
+  $('btnCheckMass').onclick = ()=>{
+    const a = parseFloat($('ansMass').value); const right = Math.round(S.diss*10)/10;
+    const fb=$('fbMass');
+    if(isNaN(a)){ fb.textContent='اكتب الإجابة'; fb.className='fb no'; return; }
+    if(Math.abs(a-right)<0.15){
+      fb.textContent='✔ صحيح'; fb.className='fb ok'; S.checked=true;
+      results[S.solute]=right; fillResults(); draw();
+      if(S.solute==='salt'){ $('btnNext').classList.remove('hidden');
+        msg('أحسنت! ذاب '+fmt(right)+' غم ملح في ١٠٠ غم ماء. الخطوة ٥: كرّر نفس الخطوات باستخدام <b>السكر</b>.'); }
+      else msg('أحسنت! ذاب '+fmt(right)+' غم سكر في ١٠٠ غم ماء. قارن النتائج في الجدول.');
+    } else { fb.textContent='✘ حاول مرة أخرى (كتلة المحلول − ١٠٠)'; fb.className='fb no'; }
+  };
+  $('btnNext').onclick = ()=>{ document.querySelector('#soluteSeg [data-s="sugar"]').click(); };
+  $('btnReset').onclick = ()=>reset();
+
+  function fillResults(){
+    if(results.salt!=null){ $('rSalt').textContent=fmt(results.salt)+' غم'; $('rSaltSol').textContent=fmt(100+results.salt)+' غم'; }
+    if(results.sugar!=null){ $('rSugar').textContent=fmt(results.sugar)+' غم'; $('rSugarSol').textContent=fmt(100+results.sugar)+' غم'; }
+    if(results.salt!=null && results.sugar!=null){
+      const c=$('compare'); c.classList.remove('hidden');
+      c.innerHTML='كمية <b>السكر</b> الذائبة أكبر من كمية <b>الملح</b> في نفس كمية الماء وعلى نفس درجة الحرارة ⇐ المواد تتفاوت في درجة ذوبانها، ولكل مذيب قدرة محددة على إذابة كمية من المذاب على درجة حرارة معينة.';
+    }
+  }
+
+  reset('salt');
+
+  // ---------- فوق المشبع ----------
+  const sc = {phase:0};
+  function sCrystals(n){
+    const g=$('sCrys'); g.innerHTML='';
+    for(let i=0;i<n;i++){
+      const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      r.setAttribute('x',76+((i*31)%86)); r.setAttribute('y',160-((i*7)%4));
+      r.setAttribute('width',5); r.setAttribute('height',5);
+      r.setAttribute('fill','#fff'); r.setAttribute('stroke','#7d828a'); r.setAttribute('stroke-width','.6');
+      g.appendChild(r);
+    }
+  }
+  function sSet(phase){
+    sc.phase=phase;
+    const chip=$('sChip'), m=$('sMsg');
+    $('flame').classList.toggle('hidden', !(phase===1||phase===2));
+    $('sHeat').disabled = phase!==0; $('sAdd').disabled = phase!==1; $('sCool').disabled = phase!==2;
+    if(phase===0){ sCrystals(8); $('sTemp').textContent='٢٥°س'; $('sLiq').setAttribute('fill','var(--water)');
+      chip.textContent='مشبع'; chip.className='chip sat'; m.textContent='لدينا محلول مشبع عند ٢٥°س، وفي قاعه بلورات لم تذب.'; }
+    if(phase===1){ sCrystals(0); $('sTemp').textContent='٦٠°س'; $('sLiq').setAttribute('fill','#c3ced8');
+      chip.textContent='غير مشبع'; chip.className='chip unsat'; m.textContent='عند رفع درجة الحرارة ذابت البلورات، وأصبح المحلول قادراً على إذابة كمية إضافية.'; }
+    if(phase===2){ sCrystals(0); $('sLiq').setAttribute('fill','#b5c2ce');
+      chip.textContent='مشبع (عند ٦٠°س)'; chip.className='chip sat'; m.textContent='أضفنا مذاباً زائداً فذاب، وأصبحت كمية المادة المذابة أكبر من حد الإشباع عند ٢٥°س.'; }
+    if(phase===3){
+      let t=60; const iv=setInterval(()=>{ t-=1; $('sTemp').textContent=ar(t)+'°س'; if(t<=25){clearInterval(iv);
+        chip.textContent='فوق المشبع'; chip.className='chip warn';
+        m.innerHTML='بُرِّد المحلول تدريجياً <b>دون تحريك</b> حتى ٢٥°س، فبقيت الكمية الزائدة ذائبة ⇐ <b>محلول فوق المشبع</b>.';} },60);
+      $('flame').classList.add('hidden'); $('sCool').disabled=true;
+      m.textContent='جارٍ التبريد التدريجي دون تحريك…';
+    }
+  }
+  $('sHeat').onclick=()=>sSet(1); $('sAdd').onclick=()=>sSet(2); $('sCool').onclick=()=>sSet(3); $('sReset').onclick=()=>sSet(0);
+  sSet(0);
+
+  // ---------- السؤال والحاسبة ----------
+  $('btnKcl').onclick=()=>{
+    const a=parseFloat($('ansKcl').value), fb=$('fbKcl');
+    if(Math.abs(a-175)<0.01){fb.textContent='✔ صحيح: ١٧٥ غم'; fb.className='fb ok';}
+    else {fb.textContent='✘ حاول مجدداً'; fb.className='fb no';}
+  };
+  function calc(){
+    const m=parseFloat($('cM').value), w=parseFloat($('cW').value);
+    $('cOut').textContent = (m>=0 && w>0) ? `الذائبية = (${ar(m)} × ١٠٠) ÷ ${ar(w)} = ${fmt(m*100/w)} غم / ١٠٠ غم ماء` : 'أدخل قيماً صحيحة';
+  }
+  $('cM').oninput=calc; $('cW').oninput=calc; calc();
+
+  // ---------- أختبر نفسي ----------
+  document.querySelectorAll('.quiz').forEach(q=>{
+    const ans=+q.dataset.ans; const bs=[...q.querySelectorAll('.opts button')];
+    bs.forEach((b,i)=>b.onclick=()=>{
+      bs.forEach(x=>x.classList.remove('r','w'));
+      b.classList.add(i===ans?'r':'w'); if(i!==ans) bs[ans].classList.add('r');
+      const e=q.querySelector('.expl'); if(e) e.classList.remove('hidden');
+    });
+  });
+})();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="solutions" data-lesson="الدرس السابع: الذائبية" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

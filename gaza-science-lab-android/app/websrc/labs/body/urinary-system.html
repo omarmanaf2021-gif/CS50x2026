@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تجربة الجهاز البولي – الصف السادس</title>
+<style>
+  :root{
+    --bg:#fbf4f4; --card:#fff; --ink:#1d2b3a; --muted:#64748b; --pri:#b3122e; --pri2:#e5383b;
+    --red:#d62828; --blue:#2f6fd6; --yel:#e9b824; --ok:#16a34a; --bad:#dc2626;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  header{background:linear-gradient(135deg,#b3122e,#7a0c1e);color:#fff;padding:16px 16px 20px;text-align:center}
+  header h1{margin:0;font-size:1.35rem}
+  header p{margin:4px 0 0;font-size:.85rem;opacity:.9}
+  main{max-width:720px;margin:auto;padding:12px}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:14px;margin-bottom:14px}
+  .card h2{margin:0 0 8px;font-size:1.1rem;color:var(--pri)}
+  .steps{display:flex;gap:6px;margin-bottom:12px}
+  .steps a{flex:1;text-align:center;background:#fff;border-radius:12px;padding:8px 4px;font-size:.85rem;color:var(--ink);text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .steps b{display:block;color:var(--pri);font-size:1.1rem}
+  .hint-line{font-size:.9rem;color:var(--muted);margin:0 0 8px}
+  .board{position:relative;background:#eaf4f4;border-radius:14px;overflow:hidden}
+  svg#body{width:100%;height:auto;max-height:72vh;display:block;margin:auto;touch-action:manipulation}
+  .progress{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-size:.9rem}
+  .bar{flex:1;height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri2),var(--pri));transition:width .4s}
+  .tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .chip{border:2px solid #e2e8f0;background:#fff;border-radius:12px;padding:6px 4px;text-align:center;font-size:.8rem;cursor:pointer;position:relative;user-select:none;transition:.15s}
+  .chip svg{width:44px;height:34px;display:block;margin:0 auto 2px}
+  .chip .cnt{position:absolute;top:4px;left:6px;background:var(--pri);color:#fff;border-radius:99px;font-size:.7rem;min-width:18px;padding:0 4px}
+  .chip.sel{border-color:var(--pri2);background:#fff1f2;transform:scale(1.04);box-shadow:0 0 0 3px rgba(229,56,59,.25)}
+  .chip.done{opacity:.35;pointer-events:none}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  button{font-family:inherit;border:0;border-radius:12px;padding:10px 14px;font-size:.95rem;cursor:pointer;font-weight:600}
+  .b-pri{background:var(--pri);color:#fff;flex:1}
+  .b-pri:disabled{background:#94a3b8}
+  .b-sec{background:#e2e8f0;color:var(--ink)}
+  .b-yel{background:var(--yel);color:#3b2a00;flex:1}
+  .b-yel:disabled{background:#f1e4b3;color:#9a8a55}
+  .pulse{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(233,184,36,.7)}50%{box-shadow:0 0 0 8px rgba(233,184,36,0)}}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:#1e293b;color:#fff;padding:10px 16px;border-radius:12px;font-size:.92rem;transition:.3s;z-index:20;max-width:90%;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .info{display:none;margin-top:10px;background:#fff5f5;border-right:5px solid var(--pri2);padding:10px;border-radius:10px;font-size:.92rem}
+  .info.show{display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.82rem;margin-top:8px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .status{margin-top:8px;font-size:.92rem;background:#fff7ed;border-radius:10px;padding:8px 10px;min-height:2.4em}
+  /* svg slot styles */
+  .ghost{fill:rgba(255,255,255,.55);stroke:#94a3b8;stroke-width:1.6;stroke-dasharray:4 3}
+  .ghost.line{fill:none;stroke-width:3}
+  .slot.target .ghost{stroke:#c1121f;stroke-width:2.4;animation:blink .8s infinite}
+  .slot.target .ghost.line{stroke-width:4}
+  @keyframes blink{50%{stroke-opacity:.25}}
+  .real{display:none}
+  .slot.filled .real{display:inline}
+  .slot.filled .ghost{display:none}
+  .slot.shake{animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .hit{fill:transparent;stroke:transparent;stroke-width:22;cursor:pointer}
+  .lbl{font-size:8px;fill:#1e293b;font-weight:700;text-anchor:middle;pointer-events:none;display:none;paint-order:stroke;stroke:#fff;stroke-width:2.5px}
+  .slot.filled .lbl{display:inline}
+  .glow{filter:drop-shadow(0 0 5px #fde047)}
+  /* quiz */
+  .q{border-bottom:1px dashed #e2e8f0;padding:10px 0}
+  .q:last-child{border:0}
+  .q p{margin:0 0 6px;font-weight:600}
+  .opts{display:grid;gap:6px}
+  .opt{text-align:right;background:#f8fafc;border:2px solid #e2e8f0;font-weight:500;padding:8px 10px}
+  .opt.right{background:#dcfce7;border-color:var(--ok)}
+  .opt.wrong{background:#fee2e2;border-color:var(--bad)}
+  .fb{font-size:.85rem;margin-top:5px;display:none}
+  .fb.show{display:block}
+  .score{font-weight:700;text-align:center;font-size:1.05rem;padding:8px;background:#fff1f2;border-radius:10px}
+  .tip{background:#eff6ff;border-radius:10px;padding:10px;font-size:.92rem}
+  footer{text-align:center;font-size:.75rem;color:var(--muted);padding:10px 0 24px}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+<header>
+  <h1>🔬 تجربة: تركيب الجهاز البولي وتشغيله</h1>
+  <p>العلوم والحياة ٦ · الفصل الثاني · الوحدة المتمازجة الثالثة · الدرس الثالث: الجهاز البولي</p>
+</header>
+
+<main>
+  <div class="steps">
+    <a href="#build"><b>١</b>ركّب الأجزاء</a>
+    <a href="#build"><b>٢</b>شغّل الجهاز</a>
+    <a href="#quiz"><b>٣</b>أجب عن الأسئلة</a>
+  </div>
+
+  <section class="card" id="build">
+    <h2>نشاط: ركّب الجهاز البولي</h2>
+    <p class="hint-line">اضغط على قطعة من الصندوق بالأسفل، ثم اضغط على مكانها الصحيح في الجسم (المكان يلمع). اضغط على أي جزء بعد تركيبه لتعرف وظيفته.</p>
+
+    <div class="board">
+      <svg id="body" viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="bladderClip"><path id="bladderClipPath"/></clipPath>
+        </defs>
+        <!-- الجسم -->
+        <path d="M95,40 C60,45 45,70 45,110 L48,300 C50,350 80,380 110,397 L190,397 C220,380 250,350 252,300 L255,110 C255,70 240,45 205,40 Z" fill="#fdf1e7" stroke="#e8cdb5" stroke-width="2"/>
+        <!-- القلب -->
+        <path d="M150,72 C138,62 128,54 136,46 C142,40 148,44 150,49 C152,44 158,40 164,46 C172,54 162,62 150,72 Z" fill="#e05a5a"/>
+        <text x="150" y="36" class="lbl" style="display:inline">القلب</text>
+        <!-- الأوعية الرئيسة -->
+        <path d="M143,72 L143,300" stroke="#e98b8b" stroke-width="7" stroke-linecap="round"/>
+        <path d="M157,72 L157,300" stroke="#8fb0e8" stroke-width="7" stroke-linecap="round"/>
+        <text x="128" y="250" style="font-size:6.5px;fill:#b33" text-anchor="middle">دم من</text>
+        <text x="128" y="258" style="font-size:6.5px;fill:#b33" text-anchor="middle">القلب ↓</text>
+        <text x="173" y="250" style="font-size:6.5px;fill:#36c" text-anchor="middle">دم إلى</text>
+        <text x="173" y="258" style="font-size:6.5px;fill:#36c" text-anchor="middle">القلب ↑</text>
+        <g id="slots"></g>
+        <rect id="urine" x="110" y="362" width="80" height="0" fill="#f4d03f" opacity=".9" clip-path="url(#bladderClip)" style="pointer-events:none"/>
+        <g id="labels"></g>
+        <g id="particles"></g>
+        <!-- مسارات الحركة (مخفية) -->
+        <g id="flow" fill="none" stroke="none"></g>
+      </svg>
+    </div>
+
+    <div class="progress"><span id="ptext">0 / 10</span><div class="bar"><i id="pbar"></i></div></div>
+
+    <div class="tray" id="tray"></div>
+
+    <div class="info" id="info"></div>
+
+    <div class="btns">
+      <button class="b-pri" id="runBtn" disabled>▶️ شغّل الجهاز</button>
+      <button class="b-yel" id="peeBtn" disabled>🚽 إفراغ المثانة</button>
+    </div>
+    <div class="btns">
+      <button class="b-sec" id="hintBtn">💡 تلميح</button>
+      <button class="b-sec" id="resetBtn">↺ إعادة التجربة</button>
+    </div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#d62828;box-shadow:inset 0 0 0 3px #6b4f1d"></i>دم يحمل فضلات</span>
+      <span><i class="dot" style="background:#2f6fd6"></i>دم نقي</span>
+      <span><i class="dot" style="background:#f4c430"></i>بول</span>
+    </div>
+    <div class="status" id="status">ابدأ بتركيب الأجزاء العشرة.</div>
+  </section>
+
+  <section class="card">
+    <h2>ماذا تعلّمنا؟</h2>
+    <p style="margin:0">يتكوّن الجهاز البولي من: <b>كليتين</b> تصفّيان الدم من الفضلات، و<b>حالبين</b> ينقلان الفضلات (البول) إلى <b>المثانة</b> التي تجمع البول ثم تتخلص منه عبر <b>مجرى البول</b> الذي يتحكم فيه الإنسان بعضلات إرادية.</p>
+    <p style="margin:8px 0 0">يصل الدم المحمّل بالفضلات إلى الكلية عن طريق <b style="color:var(--red)">الشريان الكلوي</b>، وبعد التصفية يعود الدم النقي إلى الدورة الدموية عن طريق <b style="color:var(--blue)">الوريد الكلوي</b>.</p>
+    <p style="margin:8px 0 0">يُعدّ الجهاز البولي من أجهزة <b>الإخراج</b> لأنه يخلّص الجسم من الفضلات على شكل بول.</p>
+    <div class="tip" style="margin-top:10px">💧 <b>نصيحة صحية:</b> من المهم الإكثار من شرب الماء والسوائل باستمرار، خاصة في الصيف، للمحافظة على سلامة الجهاز البولي.</div>
+  </section>
+
+  <section class="card" id="quiz">
+    <h2>أسئلة النشاط</h2>
+    <div id="qs"></div>
+    <div class="score" id="score">أجب عن الأسئلة لتظهر نتيجتك</div>
+  </section>
+</main>
+
+<footer>تجربة تفاعلية تعليمية · المختبر التفاعلي غزة</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const KIDNEY="M80,133 C55,133 52,160 56,170 C52,180 55,203 80,203 C98,203 104,190 100,180 C96,175 96,161 100,156 C104,146 98,133 80,133 Z";
+const BLADDER="M118,318 C118,300 182,300 182,318 C186,345 170,362 150,362 C130,362 114,345 118,318 Z";
+const MIRROR="translate(300,0) scale(-1,1)";
+
+const TYPES={
+  kidney:{name:"كلية",count:2,fn:"الكليتان: تصفيان الدم من الفضلات، وتكوّنان البول. شكل كل منهما يشبه حبة الفاصولياء."},
+  ureter:{name:"حالب",count:2,fn:"الحالبان: أنبوبان يربطان الكليتين بالمثانة، وينقلان الفضلات (البول) من الكلية إلى المثانة."},
+  bladder:{name:"مثانة",count:1,fn:"المثانة: كيس عضلي يجمع البول ويخزّنه، ثم يتم التخلص منه."},
+  urethra:{name:"مجرى البول",count:1,fn:"مجرى البول: تنتهي به المثانة، ويخرج البول عبره إلى خارج الجسم، ويتحكم فيه الإنسان بعضلات إرادية."},
+  artery:{name:"شريان كلوي",count:2,fn:"الشريان الكلوي: ينقل الدم الذي يحمل الفضلات إلى الكلية لتصفيته."},
+  vein:{name:"وريد كلوي",count:2,fn:"الوريد الكلوي: ينقل الدم النقي بعد تصفيته من الكلية إلى الدورة الدموية."}
+};
+const ORDER=["kidney","ureter","bladder","urethra","artery","vein"];
+
+const SLOTS=[
+  {id:"kL",type:"kidney",d:KIDNEY,tr:"",lbl:[80,128]},
+  {id:"kR",type:"kidney",d:KIDNEY,tr:MIRROR,lbl:[220,128]},
+  {id:"uL",type:"ureter",d:"M97,194 C104,240 120,285 132,318",line:true,lbl:[100,262]},
+  {id:"uR",type:"ureter",d:"M203,194 C196,240 180,285 168,318",line:true,lbl:[200,262]},
+  {id:"bl",type:"bladder",d:BLADDER,lbl:[212,345]},
+  {id:"ur",type:"urethra",d:"M150,362 L150,404",line:true,lbl:[185,398]},
+  {id:"aL",type:"artery",d:"M143,158 L101,158",line:true,lbl:[121,152]},
+  {id:"aR",type:"artery",d:"M143,158 L199,158",line:true,lbl:[179,152]},
+  {id:"vL",type:"vein",d:"M157,176 L101,176",line:true,lbl:[124,188]},
+  {id:"vR",type:"vein",d:"M157,176 L199,176",line:true,lbl:[181,188]}
+];
+const SHORT={artery:"شريان",vein:"وريد",kidney:"كلية",ureter:"حالب",bladder:"مثانة",urethra:"مجرى البول"};
+const STYLE={
+  kidney:{fill:"#a83a30",stroke:"#6e221b","stroke-width":2},
+  ureter:{fill:"none",stroke:"#e3b832","stroke-width":6,"stroke-linecap":"round"},
+  bladder:{fill:"#f2c6b8",stroke:"#b5654f","stroke-width":2},
+  urethra:{fill:"none",stroke:"#e3b832","stroke-width":6,"stroke-linecap":"round"},
+  artery:{fill:"none",stroke:"#d62828","stroke-width":7,"stroke-linecap":"round"},
+  vein:{fill:"none",stroke:"#2f6fd6","stroke-width":7,"stroke-linecap":"round"}
+};
+
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+
+let selected=null, filled={}, running=false, level=0, emptying=false, full=false;
+$("#bladderClipPath").setAttribute("d",BLADDER);
+
+/* ---------- build slots ---------- */
+const slotG=$("#slots"), labG=$("#labels");
+const slotEls={};
+// draw vessels (lines) before organs so organs sit on top
+const drawOrder=["aL","aR","vL","vR","uL","uR","ur","kL","kR","bl"];
+drawOrder.forEach(id=>{
+  const s=SLOTS.find(x=>x.id===id);
+  const g=el("g",{class:"slot","data-id":s.id},slotG);
+  const inner=el("g",s.tr?{transform:s.tr}:{},g);
+  el("path",{d:s.d,class:"ghost"+(s.line?" line":"")},inner);
+  const real=el("path",Object.assign({d:s.d,class:"real"},STYLE[s.type]),inner);
+  if(s.type==="kidney"){ // تفصيل داخلي
+    const det=el("path",{d:"M72,148 C64,160 64,186 72,196",fill:"none",stroke:"#d77b70","stroke-width":2,class:"real"},inner);
+  }
+  el("path",{d:s.d,class:"hit"},inner);
+  g.addEventListener("click",()=>onSlot(s));
+  slotEls[s.id]=g;
+  const t=el("text",{x:s.lbl[0],y:s.lbl[1],class:"lbl"},g); t.textContent=SHORT[s.type];
+});
+
+/* ---------- tray ---------- */
+function icon(type){
+  const box={kidney:'<path d="'+KIDNEY+'" transform="translate(-13,-59) scale(.45)" fill="#a83a30"/>',
+    ureter:'<path d="M8,4 C14,14 24,22 36,30" stroke="#e3b832" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    bladder:'<path d="'+BLADDER+'" transform="translate(-45,-132) scale(.45)" fill="#f2c6b8" stroke="#b5654f"/>',
+    urethra:'<path d="M22,3 L22,31" stroke="#e3b832" stroke-width="5" stroke-linecap="round"/>',
+    artery:'<path d="M5,17 L39,17" stroke="#d62828" stroke-width="7" stroke-linecap="round"/>',
+    vein:'<path d="M5,17 L39,17" stroke="#2f6fd6" stroke-width="7" stroke-linecap="round"/>'};
+  return '<svg viewBox="0 0 44 34">'+box[type]+'</svg>';
+}
+function buildTray(){
+  const tray=$("#tray"); tray.innerHTML="";
+  ORDER.forEach(t=>{
+    const c=document.createElement("div");
+    c.className="chip"; c.dataset.type=t;
+    c.innerHTML=icon(t)+TYPES[t].name+'<span class="cnt"></span>';
+    c.onclick=()=>selectType(t);
+    tray.appendChild(c);
+  });
+  updateTray();
+}
+function remaining(t){return SLOTS.filter(s=>s.type===t&&!filled[s.id]).length;}
+function updateTray(){
+  document.querySelectorAll(".chip").forEach(c=>{
+    const r=remaining(c.dataset.type);
+    c.querySelector(".cnt").textContent=r;
+    c.classList.toggle("done",r===0);
+    c.classList.toggle("sel",selected===c.dataset.type);
+  });
+  SLOTS.forEach(s=>slotEls[s.id].classList.toggle("target",selected===s.type&&!filled[s.id]));
+  const n=Object.keys(filled).length;
+  $("#ptext").textContent=n+" / 10";
+  $("#pbar").style.width=(n*10)+"%";
+  $("#runBtn").disabled=n<10||running;
+}
+function selectType(t){
+  selected=(selected===t)?null:t;
+  if(selected) setStatus("اختر الآن مكان «"+TYPES[t].name+"» في الجسم — الأماكن المناسبة تلمع.");
+  updateTray();
+}
+
+function onSlot(s){
+  if(filled[s.id]){ showInfo(s.type); return; }
+  if(!selected){ toast("اختر قطعة من الصندوق أولاً 👇"); return; }
+  if(selected!==s.type){
+    const g=slotEls[s.id]; g.classList.remove("shake"); void g.getBBox(); g.classList.add("shake");
+    toast("❌ هذا المكان ليس لـ«"+TYPES[selected].name+"». حاول مرة أخرى");
+    return;
+  }
+  filled[s.id]=true;
+  slotEls[s.id].classList.add("filled");
+  if(s.type==="bladder") $("#urine").style.display="";
+  showInfo(s.type);
+  if(remaining(selected)===0) selected=null;
+  updateTray();
+  const n=Object.keys(filled).length;
+  if(n===10){
+    toast("🎉 أحسنت! اكتمل تركيب الجهاز البولي");
+    setStatus("اكتمل التركيب! اضغط «شغّل الجهاز» لترى كيف يعمل الجهاز البولي.");
+  } else setStatus("✔️ صحيح! تم تركيب «"+TYPES[s.type].name+"». بقي "+(10-n)+" أجزاء.");
+}
+function showInfo(t){const i=$("#info");i.innerHTML="<b>ℹ️ "+TYPES[t].name+"</b><br>"+TYPES[t].fn;i.classList.add("show");}
+function setStatus(t){$("#status").innerHTML=t;}
+let tt; function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ---------- hint ---------- */
+$("#hintBtn").onclick=()=>{
+  const s=SLOTS.find(x=>!filled[x.id]);
+  if(!s){toast("كل الأجزاء مركّبة ✔️");return;}
+  selected=s.type; updateTray();
+  const hints={kidney:"الكليتان على جانبي العمود الفقري في أعلى البطن، وشكلهما يشبه حبة الفاصولياء.",
+    ureter:"الحالب أنبوب ينزل من كل كلية إلى المثانة.",bladder:"المثانة كيس في أسفل البطن يتجمع فيه البول.",
+    urethra:"مجرى البول تنتهي به المثانة من الأسفل.",artery:"الشريان الكلوي (الأحمر) يخرج من الوعاء الأحمر ويدخل أعلى الكلية.",
+    vein:"الوريد الكلوي (الأزرق) يخرج من الكلية إلى الوعاء الأزرق الذي يعود إلى القلب."};
+  setStatus("💡 "+hints[s.type]);
+};
+
+/* ---------- flow simulation ---------- */
+const flowG=$("#flow"), partG=$("#particles");
+const paths={};
+function addPath(id,d){paths[id]=el("path",{d},flowG);paths[id].len=paths[id].getTotalLength();}
+addPath("artL","M143,72 L143,158 L101,158");
+addPath("artR","M143,72 L143,158 L199,158");
+addPath("veinL","M101,176 L157,176 L157,72");
+addPath("veinR","M199,176 L157,176 L157,72");
+addPath("uL","M97,194 C104,240 120,285 132,318");
+addPath("uR","M203,194 C196,240 180,285 168,318");
+addPath("ur","M150,362 L150,410");
+
+let parts=[], last=0, spawnT=0, side=0, dropCount=0, peeT=0, raf=null;
+function spawn(path,kind,speed){
+  const g=el("g",{},partG);
+  if(kind==="dirty"){el("circle",{r:3.6,fill:"#d62828"},g);el("circle",{r:1.4,fill:"#6b4f1d"},g);}
+  else if(kind==="clean"){el("circle",{r:3.4,fill:"#2f6fd6",stroke:"#fff","stroke-width":.6},g);}
+  else {el("path",{d:"M0,-4 C2,-1 3,1 0,3 C-3,1 -2,-1 0,-4Z",fill:"#f4c430",stroke:"#b8860b","stroke-width":.5},g);}
+  parts.push({g,path,kind,t:0,speed});
+}
+function kidneyGlow(sd){
+  const g=slotEls[sd==="L"?"kL":"kR"]; g.classList.add("glow");
+  clearTimeout(g._t); g._t=setTimeout(()=>g.classList.remove("glow"),250);
+}
+function setLevel(){
+  const h=60*level; const u=$("#urine");
+  u.setAttribute("y",362-h); u.setAttribute("height",h);
+}
+const stages=[
+  "1️⃣ يصل الدم المحمّل بالفضلات من القلب إلى الكلية عبر <b style='color:#d62828'>الشريان الكلوي</b>.",
+  "2️⃣ <b>الكلية</b> تصفّي الدم من الفضلات.",
+  "3️⃣ يعود الدم النقي إلى الدورة الدموية عبر <b style='color:#2f6fd6'>الوريد الكلوي</b>.",
+  "4️⃣ تتكوّن الفضلات السائلة (<b>البول</b>) وتنتقل عبر <b>الحالب</b> إلى <b>المثانة</b>."
+];
+let stageIdx=0, stageT=0;
+function loop(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0); last=ts;
+  spawnT+=dt;
+  if(spawnT>.32){spawnT=0; side^=1; spawn(side?"artL":"artR","dirty",70);}
+  if(!full){stageT+=dt; if(stageT>2.6){stageT=0;stageIdx=(stageIdx+1)%4;setStatus(stages[stageIdx]);}}
+  if(emptying){
+    peeT+=dt; if(peeT>.1){peeT=0;spawn("ur","urine",90);}
+    level=Math.max(0,level-dt*.35); setLevel();
+    if(level<=0){emptying=false;full=false;$("#peeBtn").disabled=true;$("#peeBtn").classList.remove("pulse");
+      setStatus("✅ تم التخلص من البول خارج الجسم عبر مجرى البول. لاحظ أن المثانة تمتلئ من جديد...");stageT=-2;}
+  }
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i]; p.t+=p.speed*dt;
+    const P=paths[p.path];
+    if(p.t>=P.len){
+      p.g.remove(); parts.splice(i,1);
+      if(p.path==="artL"||p.path==="artR"){
+        const sd=p.path==="artL"?"L":"R"; kidneyGlow(sd);
+        spawn("vein"+sd,"clean",70);
+        if((dropCount++)%2===0) spawn("u"+sd,"urine",55);
+      } else if(p.path==="uL"||p.path==="uR"){
+        if(!emptying && !full){
+          level=Math.min(1,level+.045); setLevel();
+          if(level>=1){full=true;$("#peeBtn").disabled=false;$("#peeBtn").classList.add("pulse");
+            setStatus("⚠️ امتلأت المثانة بالبول! اضغط «إفراغ المثانة» — الإنسان يتحكم في التخلص من البول بعضلات إرادية.");}
+        }
+      }
+      continue;
+    }
+    const pt=P.getPointAtLength(p.t);
+    p.g.setAttribute("transform","translate("+pt.x+","+pt.y+")");
+  }
+  raf=requestAnimationFrame(loop);
+}
+$("#runBtn").onclick=()=>{
+  if(running)return; running=true; updateTray();
+  $("#runBtn").textContent="⏳ الجهاز يعمل...";
+  setStatus(stages[0]); last=performance.now(); raf=requestAnimationFrame(loop);
+};
+$("#peeBtn").onclick=()=>{ if(full){emptying=true;$("#peeBtn").disabled=true;$("#peeBtn").classList.remove("pulse");setStatus("🚽 تنقبض المثانة ويخرج البول عبر مجرى البول إلى خارج الجسم.");} };
+$("#resetBtn").onclick=()=>{
+  cancelAnimationFrame(raf); running=false; emptying=false; full=false; level=0; setLevel();
+  parts.forEach(p=>p.g.remove()); parts=[]; filled={}; selected=null;
+  Object.values(slotEls).forEach(g=>g.classList.remove("filled","glow"));
+  $("#urine").style.display="none";
+  $("#runBtn").textContent="▶️ شغّل الجهاز"; $("#peeBtn").disabled=true; $("#peeBtn").classList.remove("pulse");
+  $("#info").classList.remove("show"); setStatus("ابدأ بتركيب الأجزاء العشرة."); updateTray();
+};
+$("#urine").style.display="none";
+buildTray();
+
+/* ---------- quiz ---------- */
+const Q=[
+  {q:"ما أجزاء الجهاز البولي؟",o:["الكليتان، الحالبان، المثانة، مجرى البول","القلب، الشرايين، الأوردة","المعدة، الأمعاء، الكبد","الرئتان، القصبة الهوائية"],a:0,e:"يتكون الجهاز البولي من الكليتين والحالبين والمثانة ومجرى البول."},
+  {q:"يشبه شكل الكلية:",o:["حبة الفاصولياء","الكيس","الأنبوب الطويل","الكرة"],a:0},
+  {q:"ما أهمية المثانة؟",o:["تجميع البول ثم التخلص منه","تصفية الدم","نقل الدم إلى القلب","هضم الطعام"],a:0},
+  {q:"بماذا تنتهي المثانة؟",o:["مجرى البول","الحالب","الكلية","الشريان الكلوي"],a:0,e:"تنتهي المثانة بمجرى البول الذي يخرج عبره البول خارج الجسم، ويتحكم به الإنسان بعضلات إرادية."},
+  {q:"لماذا يُعدّ الجهاز البولي أحد أجهزة الإخراج في الجسم؟",o:["لأنه يخلّص الجسم من الفضلات على شكل بول","لأنه يضخ الدم","لأنه يهضم الطعام","لأنه يُدخل الأكسجين"],a:0},
+  {q:"ما الوعاء الدموي الذي ينقل الدم إلى الكلية لتصفيته؟",o:["الشريان الكلوي","الوريد الكلوي","الحالب","مجرى البول"],a:0},
+  {q:"ما المواد التي يحملها الدم الداخل إلى الكلية؟",o:["دم يحمل الفضلات","دم نقي فقط","بول فقط","هواء"],a:0},
+  {q:"ما الوعاء الذي ينقل الدم بعد تصفيته إلى الدورة الدموية؟",o:["الوريد الكلوي","الشريان الكلوي","الحالب","المثانة"],a:0,e:"يحمل الوريد الكلوي الدم النقي."},
+  {q:"ما اسم السائل الناتج عن تصفية الدم في الكلية؟",o:["البول","الدم","العصارة الهاضمة","اللعاب"],a:0},
+  {q:"رتّب مسار البول بشكل صحيح:",o:["الكلية ← الحالب ← المثانة ← مجرى البول","المثانة ← الكلية ← الحالب ← مجرى البول","الحالب ← الكلية ← مجرى البول ← المثانة","الكلية ← المثانة ← الحالب ← مجرى البول"],a:0},
+  {q:"من الطرق المهمة للمحافظة على سلامة الجهاز البولي:",o:["الإكثار من شرب الماء والسوائل","التقليل من شرب الماء","تأجيل التبول لساعات طويلة","الإكثار من الأملاح"],a:0}
+];
+// خلط الخيارات
+Q.forEach(x=>{const right=x.o[x.a];for(let i=x.o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x.o[i],x.o[j]]=[x.o[j],x.o[i]];}x.a=x.o.indexOf(right);});
+let answered=0, correct=0;
+const qs=$("#qs");
+Q.forEach((x,qi)=>{
+  const d=document.createElement("div"); d.className="q";
+  d.innerHTML="<p>"+(qi+1)+") "+x.q+"</p>";
+  const opts=document.createElement("div"); opts.className="opts";
+  const fb=document.createElement("div"); fb.className="fb";
+  x.o.forEach((o,oi)=>{
+    const b=document.createElement("button"); b.className="opt"; b.textContent=o;
+    b.onclick=()=>{
+      if(d.dataset.done)return; d.dataset.done=1; answered++;
+      const btns=opts.querySelectorAll("button");
+      btns[x.a].classList.add("right");
+      if(oi===x.a){correct++;fb.innerHTML="✅ إجابة صحيحة! "+(x.e||"");fb.style.color="var(--ok)";}
+      else{b.classList.add("wrong");fb.innerHTML="❌ الإجابة الصحيحة: <b>"+x.o[x.a]+"</b>. "+(x.e||"");fb.style.color="var(--bad)";}
+      fb.classList.add("show");
+      $("#score").textContent=answered<Q.length?("نتيجتك حتى الآن: "+correct+" من "+answered):(correct===Q.length?"🏆 ممتاز! ":correct>=8?"👏 أحسنت! ":"💪 حاول مرة أخرى! ")+"نتيجتك النهائية: "+correct+" من "+Q.length;
+    };
+    opts.appendChild(b);
+  });
+  d.appendChild(opts); d.appendChild(fb); qs.appendChild(d);
+});
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="body" data-lesson="الدرس الثالث: الجهاز البولي"></script>
+</body>
+</html>

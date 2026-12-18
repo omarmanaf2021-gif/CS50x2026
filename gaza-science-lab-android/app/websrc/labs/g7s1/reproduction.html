@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFC107">
+<title>تجارب درس التكاثر - العلوم والحياة</title>
+<style>
+:root{
+  --y1:#FFF9E0; --y2:#FFF0A8; --y3:#FFD84D; --y4:#FFC107; --y5:#F5A300; --y6:#B87900;
+  --ink:#3B2A00; --ink2:#6B5200; --ok:#2E9E4F; --bad:#D9442E; --card:#FFFDF3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Tahoma","Segoe UI","Noto Sans Arabic",Arial,sans-serif;background:var(--y1);color:var(--ink);line-height:1.7;min-height:100vh}
+header{background:linear-gradient(135deg,var(--y4),var(--y3));padding:14px 16px 18px;position:sticky;top:0;z-index:20;box-shadow:0 3px 10px rgba(184,121,0,.25);border-radius:0 0 22px 22px}
+header .row{display:flex;align-items:center;gap:10px}
+header h1{font-size:1.25rem;margin:0;flex:1}
+header small{display:block;font-size:.78rem;color:var(--ink2);font-weight:normal}
+#backBtn{display:none;background:#fff;border:none;border-radius:12px;padding:6px 12px;font-size:1rem;font-family:inherit;color:var(--ink);box-shadow:0 2px 0 var(--y6);cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:16px}
+section.page{display:none;animation:fade .35s}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:#fff;border:3px solid var(--y3);border-radius:18px;padding:14px 10px;text-align:center;cursor:pointer;box-shadow:0 4px 0 var(--y5);transition:transform .1s;font-family:inherit;color:var(--ink);font-size:.95rem}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--y5)}
+.tile .ic{font-size:2.2rem;display:block}
+.tile b{display:block;margin-top:4px}
+.tile span.n{display:inline-block;background:var(--y4);border-radius:10px;padding:0 8px;font-size:.75rem;margin-top:4px}
+.card{background:var(--card);border:2px solid var(--y3);border-radius:18px;padding:14px 16px;margin:12px 0;box-shadow:0 3px 0 var(--y3)}
+.card h2,.card h3{margin:.2em 0 .4em}
+h2.title{background:var(--y4);display:inline-block;padding:4px 16px;border-radius:14px 14px 14px 0;font-size:1.15rem;margin:4px 0 6px}
+.src{font-size:.78rem;color:var(--ink2);background:var(--y2);border-radius:8px;padding:2px 8px;display:inline-block}
+.quote{background:#fff;border-right:5px solid var(--y4);padding:10px 12px;border-radius:10px;margin:8px 0}
+.btn{font-family:inherit;font-size:1rem;background:var(--y4);color:var(--ink);border:none;border-radius:14px;padding:10px 16px;margin:4px;cursor:pointer;box-shadow:0 3px 0 var(--y6);font-weight:bold}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--y6)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.light{background:#fff;border:2px solid var(--y4)}
+.btn.done{background:#CFEFD7;box-shadow:0 3px 0 #7cc08f}
+.btns{display:flex;flex-wrap:wrap;justify-content:center}
+.stage{background:#fff;border-radius:16px;border:2px dashed var(--y4);padding:8px;text-align:center;position:relative;overflow:hidden}
+.stage svg,.stage canvas{width:100%;height:auto;display:block;margin:0 auto}
+.msg{min-height:2.2em;text-align:center;font-weight:bold;padding:6px;border-radius:10px;background:var(--y2);margin:8px 0}
+.steps{counter-reset:s;padding:0;list-style:none;margin:6px 0}
+.steps li{counter-increment:s;padding:6px 40px 6px 8px;position:relative;margin:4px 0;border-radius:10px;background:#fff;transition:background .3s}
+.steps li::before{content:counter(s);position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--y3);text-align:center;line-height:26px;font-weight:bold}
+.steps li.on{background:#E4F6E9}
+.steps li.on::before{content:"✓";background:var(--ok);color:#fff}
+details{background:#fff;border:2px solid var(--y3);border-radius:12px;padding:8px 12px;margin:8px 0}
+details summary{cursor:pointer;font-weight:bold;list-style:none}
+details summary::before{content:"💡 "}
+details[open] summary{color:var(--y6)}
+.ans{background:var(--y1);border-radius:10px;padding:8px;margin-top:6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.tabs button{font-family:inherit;border:2px solid var(--y4);background:#fff;border-radius:20px;padding:6px 14px;font-size:.95rem;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--y4);font-weight:bold}
+.counter{display:inline-block;background:var(--ink);color:var(--y3);border-radius:10px;padding:2px 10px;font-weight:bold}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{background:#fff;border:2px solid var(--y4);border-radius:14px;padding:6px 12px;cursor:pointer;font-size:.95rem;user-select:none}
+.chip.sel{background:var(--ink);color:var(--y3);border-color:var(--ink);transform:scale(1.05)}
+.chip.ok{background:#CFEFD7;border-color:var(--ok);cursor:default}
+.chip.no{animation:shake .4s;background:#F9D3CC;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{border:3px dashed var(--y5);border-radius:16px;min-height:140px;padding:8px;background:#fff;cursor:pointer}
+.bin h4{margin:0 0 6px;text-align:center;background:var(--y3);border-radius:10px}
+.bin .chips{justify-content:flex-start}
+.bin.hint{background:var(--y2)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:.9rem}
+th{background:var(--y4);padding:6px 4px}
+td{border-top:1px solid var(--y3);padding:6px 4px;text-align:center}
+td:first-child{font-weight:bold}
+select{font-family:inherit;font-size:.85rem;border:2px solid var(--y3);border-radius:8px;padding:3px;background:var(--y1);max-width:100%}
+select.ok{border-color:var(--ok);background:#E4F6E9}
+select.no{border-color:var(--bad);background:#FBE3DE}
+.q{background:#fff;border:2px solid var(--y3);border-radius:14px;padding:10px 12px;margin:10px 0}
+.q p{margin:0 0 6px;font-weight:bold}
+.opt{display:block;width:100%;text-align:right;font-family:inherit;font-size:.95rem;background:var(--y1);border:2px solid var(--y2);border-radius:10px;padding:7px 10px;margin:5px 0;cursor:pointer;color:var(--ink)}
+.opt.ok{background:#CFEFD7;border-color:var(--ok)}
+.opt.no{background:#F9D3CC;border-color:var(--bad)}
+.ta{width:100%;font-family:inherit;font-size:.95rem;border:2px solid var(--y3);border-radius:10px;padding:8px;background:#fff;min-height:70px;resize:vertical}
+.score{font-size:1.2rem;text-align:center;font-weight:bold}
+.legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:.8rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:4px;vertical-align:middle}
+footer{text-align:center;font-size:.75rem;color:var(--ink2);padding:20px 10px 40px}
+.grow{transform-box:fill-box;transform-origin:center;transition:transform 1.2s ease}
+.fadeT{transition:opacity .8s}
+.mv{transition:transform 1s ease}
+.conc{background:linear-gradient(135deg,#FFF3B8,#FFE680);border-radius:14px;padding:10px 14px;margin-top:10px;display:none}
+.conc.show{display:block;animation:fade .5s}
+.conc b:first-child{display:block}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div class="row">
+    <button id="backBtn" onclick="go('home')">→ رجوع</button>
+    <h1 id="hTitle">🧪 تجارب درس التكاثر<small>العلوم والحياة – الرزمة التعليمية – الدرس السابع</small></h1>
+  </div>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="page active" id="home">
+  <div class="card">
+    <h2 class="title">الدّرس السّابع: التكاثر</h2>
+    <p>تتنوع طرق تكاثر الكائنات الحية؛ فهناك تكاثر <b>لا جنسي</b> لا يحتاج إلى وجود أزواج (ذكر وأنثى)، وتكاثر <b>جنسي</b> يحتاج إلى وجود أزواج (ذكر وأنثى).</p>
+    <p style="margin:0">اختر تجربة وابدأ 👇</p>
+  </div>
+  <div class="grid">
+    <button class="tile" onclick="go('yeast')"><span class="ic">🍞</span><b>التبرعم في الخميرة</b><span class="n">نشاط (١)</span></button>
+    <button class="tile" onclick="go('amoeba')"><span class="ic">🦠</span><b>الانشطار في الأميبا</b><span class="n">نشاط (١)</span></button>
+    <button class="tile" onclick="go('star')"><span class="ic">⭐</span><b>التجزئة في نجم البحر</b><span class="n">نشاط (١)</span></button>
+    <button class="tile" onclick="go('veg')"><span class="ic">🌱</span><b>التكاثر الخضري</b><span class="n">نشاط (١)</span></button>
+    <button class="tile" onclick="go('life')"><span class="ic">🕊️</span><b>تكاثر وحياة</b><span class="n">نشاط (٢)</span></button>
+    <button class="tile" onclick="go('sort')"><span class="ic">🗂️</span><b>صنّف: جنسي أم لاجنسي؟</b><span class="n">تحدٍّ</span></button>
+    <button class="tile" onclick="go('quiz')"><span class="ic">❓</span><b>أسئلة الدرس</b><span class="n">مراجعة</span></button>
+  </div>
+  <div class="card" style="margin-top:16px;text-align:center;background:linear-gradient(135deg,#FFE680,#FFD84D)">
+    <h2 style="margin:0">📝 أختبر نفسي</h2>
+    <p style="margin:4px 0 8px">اختبار الوحدة الأولى كاملاً كما في الرزمة (الصفحات ١٤–١٥)</p>
+    <button class="btn" style="background:#fff" onclick="go('unit')">ابدأ اختبار الوحدة ←</button>
+  </div>
+</section>
+
+<!-- ================= YEAST ================= -->
+<section class="page" id="yeast">
+  <div class="card">
+    <h2 class="title">🍞 تجربة: التبرعم في الخميرة</h2>
+    <span class="src">نشاط (١) – التبرعم في الخميرة</span>
+    <div class="quote">الخميرة من الكائنات الحية التي تتكاثر تكاثراً <b>لا جنسياً</b> بطريقة <b>التبرعم</b>.</div>
+    <p style="margin:4px 0"><b>هدف التجربة:</b> مشاهدة تكاثر الخميرة بالتبرعم.</p>
+    <p style="margin:4px 0"><b>نفّذ الخطوات بالترتيب:</b></p>
+    <ol class="steps" id="ySteps">
+      <li>ضع ماءً دافئاً في الكأس.</li>
+      <li>أضف ملعقة من السكر.</li>
+      <li>أضف قليلاً من الخميرة.</li>
+      <li>حرّك المزيج جيداً.</li>
+      <li>اترك الكأس فترة من الزمن في مكان دافئ.</li>
+      <li>خذ قطرة من المزيج وافحصها بالمجهر.</li>
+    </ol>
+  </div>
+  <div class="stage">
+    <svg id="beakerSvg" viewBox="0 0 320 230">
+      <defs>
+        <clipPath id="bclip"><path d="M95 40 L95 200 Q95 214 109 214 L211 214 Q225 214 225 200 L225 40 Z"/></clipPath>
+      </defs>
+      <rect x="0" y="214" width="320" height="16" fill="#E8C66A"/>
+      <g clip-path="url(#bclip)">
+        <rect id="yWater" x="90" y="214" width="140" height="0" fill="#BFE6FF" style="transition:all 1s"/>
+        <rect id="yMix" x="90" y="214" width="140" height="0" fill="#E9D49A" opacity="0" style="transition:all 1.5s"/>
+        <rect id="yFoam" x="90" y="214" width="140" height="0" fill="#FFF6D8" style="transition:all 3s"/>
+        <g id="yBubbles"></g>
+        <g id="ySugar" opacity="0"></g>
+        <g id="yYeast" opacity="0"></g>
+      </g>
+      <path d="M90 36 L95 40 L95 200 Q95 214 109 214 L211 214 Q225 214 225 200 L225 40 L230 36" fill="none" stroke="#7a8a99" stroke-width="4" stroke-linejoin="round"/>
+      <g id="ySpoon" opacity="0" style="transition:opacity .4s">
+        <rect x="155" y="10" width="8" height="150" rx="4" fill="#9aa5b1"/>
+      </g>
+      <text id="yTemp" x="275" y="120" font-size="14" text-anchor="middle" fill="#B87900" opacity="0">🌡️ دافئ</text>
+      <g id="yClock" opacity="0"><text x="45" y="120" font-size="26" text-anchor="middle">⏳</text></g>
+    </svg>
+    <div class="msg" id="yMsg">اضغط على الخطوة الأولى لتبدأ التجربة</div>
+    <div class="btns">
+      <button class="btn" id="yb0" onclick="yStep(0)">💧 ماء دافئ</button>
+      <button class="btn" id="yb1" onclick="yStep(1)" disabled>🍬 سكر</button>
+      <button class="btn" id="yb2" onclick="yStep(2)" disabled>🟤 خميرة</button>
+      <button class="btn" id="yb3" onclick="yStep(3)" disabled>🥄 حرّك</button>
+      <button class="btn" id="yb4" onclick="yStep(4)" disabled>⏳ انتظر</button>
+      <button class="btn" id="yb5" onclick="yStep(5)" disabled>🔬 المجهر</button>
+    </div>
+  </div>
+
+  <div class="card" id="microCard" style="display:none">
+    <h3>🔬 ما تشاهده تحت المجهر</h3>
+    <div class="stage" style="background:#111;border-color:#444;border-radius:50%;aspect-ratio:1;max-width:340px;padding:0">
+      <canvas id="yCanvas" width="600" height="600" style="border-radius:50%"></canvas>
+    </div>
+    <p style="text-align:center">عدد خلايا الخميرة: <span class="counter" id="yCount">3</span></p>
+    <div class="legend"><span><i style="background:#E8C878"></i>خلية خميرة (أم)</span><span><i style="background:#F7E2A6"></i>برعم</span></div>
+    <div class="btns"><button class="btn light" onclick="yeastReset()">↺ أعد المشاهدة</button>
+      <button class="btn light" id="ySlow" onclick="ySlowToggle()">🐢 إبطاء</button></div>
+    <details><summary>ماذا لاحظت على خلية الخميرة؟</summary><div class="ans">ينمو من خلية الخميرة الأم <b>برعم</b> صغير، يكبر تدريجياً ثم ينفصل مكوّناً خلية خميرة جديدة، فيزداد عدد الخلايا.</div></details>
+    <details><summary>هل احتاجت الخميرة إلى زوج (ذكر وأنثى) لتتكاثر؟</summary><div class="ans">لا، تكاثرت خلية واحدة وحدها؛ لذلك فهو تكاثر <b>لا جنسي</b>.</div></details>
+    <div class="conc show"><b>📌 الاستنتاج:</b> تتكاثر الخميرة تكاثراً <b>لا جنسياً</b> بطريقة <b>التبرعم</b>، ولا تحتاج إلى وجود أزواج (ذكر وأنثى).</div>
+  </div>
+</section>
+
+<!-- ================= AMOEBA ================= -->
+<section class="page" id="amoeba">
+  <div class="card">
+    <h2 class="title">🦠 تجربة: الانشطار في الأميبا</h2>
+    <span class="src">نشاط (١) – من طرق التكاثر اللاجنسي</span>
+    <div class="quote">من طرق التكاثر اللاجنسي: <b>الانشطار</b> في الأميبا.</div>
+    <p style="margin:4px 0">اضغط زر <b>"انشطار"</b> وراقب ما يحدث للأميبا، وتابع تغيّر العدد بعد كل انشطار.</p>
+  </div>
+  <div class="stage" style="background:#EAF7FF">
+    <canvas id="aCanvas" width="640" height="420"></canvas>
+  </div>
+  <div class="msg" id="aMsg">أميبا واحدة 🦠 – اضغط "انشطار"</div>
+  <p style="text-align:center;margin:4px">مرات الانشطار: <span class="counter" id="aGen">0</span> &nbsp; عدد الأميبا: <span class="counter" id="aNum">1</span></p>
+  <div class="btns">
+    <button class="btn" id="aBtn" onclick="amoebaSplit()">✂️ انشطار</button>
+    <button class="btn light" onclick="amoebaReset()">↺ من جديد</button>
+  </div>
+  <div class="card">
+    <h3>📊 سجّل نتائجك</h3>
+    <table><tr><th>مرات الانشطار</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+      <tr><td>عدد الأميبا</td><td>1</td><td id="ag1">؟</td><td id="ag2">؟</td><td id="ag3">؟</td><td id="ag4">؟</td></tr></table>
+    <details><summary>ماذا يحدث للأميبا عند الانشطار؟</summary><div class="ans">تنقسم النواة إلى نواتين، ثم ينقسم جسم الأميبا إلى قسمين، فتتكوّن أميبتان جديدتان.</div></details>
+    <details><summary>هل يحتاج الانشطار إلى وجود أزواج (ذكر وأنثى)؟</summary><div class="ans">لا، فالانشطار من طرق التكاثر <b>اللاجنسي</b>.</div></details>
+    <div class="conc" id="aConc"><b>📌 الاستنتاج:</b> تتكاثر الأميبا تكاثراً <b>لا جنسياً</b> بطريقة <b>الانشطار</b>، وفي كل مرة يتضاعف عددها.</div>
+  </div>
+</section>
+
+<!-- ================= STARFISH ================= -->
+<section class="page" id="star">
+  <div class="card">
+    <h2 class="title">⭐ تجربة: التكاثر بالتجزئة في نجم البحر</h2>
+    <span class="src">نشاط (١)</span>
+    <div class="quote">التكاثر بالتجزئة: تقطيع الحيوان كما في نجم البحر إلى أجزاء، على أن يحتوي كل جزء على <b>القرص المركزي</b>، فإنه بالإمكان أن يصبح قادراً على تكوين حيوان جديد.</div>
+    <p style="margin:4px 0"><b>جرّب طريقتين للقطع وقارن النتيجة:</b></p>
+  </div>
+  <div class="stage" style="background:linear-gradient(#BEE7FF,#7FC8EE 70%,#F2D9A0 70%)">
+    <svg id="starSvg" viewBox="0 0 400 260"></svg>
+  </div>
+  <div class="msg" id="sMsg">اختر طريقة القطع</div>
+  <div class="btns">
+    <button class="btn" onclick="starCut('a')">✂️ (أ) قطع ذراع بدون القرص المركزي</button>
+    <button class="btn" onclick="starCut('b')">✂️ (ب) قطع إلى جزأين مع القرص المركزي</button>
+    <button class="btn light" onclick="starDraw()">↺ من جديد</button>
+  </div>
+  <div class="card">
+    <table><tr><th>طريقة القطع</th><th>هل تكوّن حيواناً جديداً؟</th></tr>
+      <tr><td>(أ) جزء لا يحتوي على القرص المركزي</td><td id="sRa">؟</td></tr>
+      <tr><td>(ب) كل جزء يحتوي على القرص المركزي</td><td id="sRb">؟</td></tr></table>
+    <details><summary>ما شرط أن يكوّن الجزء المقطوع حيواناً جديداً؟</summary><div class="ans">أن يحتوي الجزء على <b>القرص المركزي</b>.</div></details>
+    <div class="conc" id="sConc"><b>📌 الاستنتاج:</b> يتكاثر نجم البحر تكاثراً <b>لا جنسياً</b> بالتجزئة، بشرط أن يحتوي كل جزء على القرص المركزي.</div>
+  </div>
+</section>
+
+<!-- ================= VEGETATIVE ================= -->
+<section class="page" id="veg">
+  <div class="card">
+    <h2 class="title">🌱 التكاثر الخضري في النباتات</h2>
+    <span class="src">نشاط (١)</span>
+    <div class="quote">من طرق التكاثر اللاجنسي: التكاثر الخضري في النباتات <b>كالتطعيم، أو الترقيد، أو الفسائل</b>.</div>
+  </div>
+  <div class="tabs" id="vTabs">
+    <button class="on" onclick="vSet('graft',this)">التطعيم</button>
+    <button onclick="vSet('layer',this)">الترقيد</button>
+    <button onclick="vSet('sucker',this)">الفسائل</button>
+  </div>
+  <div class="stage" style="background:linear-gradient(#E9F7FF 68%,#C89B5E 68%)">
+    <svg id="vSvg" viewBox="0 0 400 260"></svg>
+  </div>
+  <div class="msg" id="vMsg"></div>
+  <div class="btns">
+    <button class="btn light" onclick="vMove(-1)">→ السابق</button>
+    <span class="counter" id="vStepN" style="align-self:center">1/4</span>
+    <button class="btn" onclick="vMove(1)">التالي ←</button>
+  </div>
+  <div class="card">
+    <details><summary>هل يحتاج التكاثر الخضري إلى أزهار (ذكر وأنثى)؟</summary><div class="ans">لا، يتكوّن النبات الجديد من جزء من النبات الأم؛ لذلك فهو تكاثر <b>لا جنسي</b>.</div></details>
+    <div class="conc show"><b>📌 الاستنتاج:</b> التطعيم والترقيد والفسائل طرق للتكاثر الخضري، وهو تكاثر <b>لا جنسي</b> في النباتات.</div>
+  </div>
+</section>
+
+<!-- ================= LIFE (activity 2) ================= -->
+<section class="page" id="life">
+  <div class="card">
+    <h2 class="title">🕊️ نشاط (٢): تكاثر وحياة</h2>
+    <div class="quote">عادت نادية من جولتها في مزارع بلدتها، وقرّرت مطابقة مشاهداتها على نباتات وحيوانات جدّتها، فكّر مع نادية، وقُم بالإجابة عن أسئلتها.</div>
+  </div>
+  <div class="stage" style="background:linear-gradient(#DFF3FF,#F6FBFF)">
+    <svg id="lSvg" viewBox="0 0 400 270"></svg>
+  </div>
+  <div class="msg" id="lMsg">جرّب: ضع في العش حمامة واحدة، أو زوجاً من الحمام</div>
+  <div class="btns">
+    <button class="btn" onclick="pigeon(1)">🕊️ حمامة واحدة</button>
+    <button class="btn" onclick="pigeon(2)">🕊️🕊️ زوج (ذكر وأنثى)</button>
+  </div>
+  <div class="btns">
+    <button class="btn light" onclick="flowerGo()">🌸 تابع الزهرة</button>
+    <button class="btn light" onclick="lifeDraw()">↺ من جديد</button>
+  </div>
+  <div class="card">
+    <h3>أسئلة نادية</h3>
+    <details><summary>• لماذا يعيش الحمام على شكل أزواج؟</summary><div class="ans">لأن الحمام يتكاثر تكاثراً <b>جنسياً</b>، والتكاثر الجنسي يحتاج إلى وجود أزواج (ذكر وأنثى).</div></details>
+    <details><summary>• ما أهمية الأزهار في النبات؟</summary><div class="ans">الأزهار هي أعضاء التكاثر في النباتات الزهرية.</div></details>
+    <details><summary>• ما نوع التكاثر فيها؟</summary><div class="ans">تكاثر <b>جنسي</b>.</div></details>
+    <div class="conc show"><b>📌 الاستنتاج:</b> يعد التكاثر الجنسي من أنواع التكاثر التي تحتاج إلى وجود أزواج (ذكر وأنثى) كما في الحيوانات والنباتات الزهرية.</div>
+  </div>
+</section>
+
+<!-- ================= SORT ================= -->
+<section class="page" id="sort">
+  <div class="card">
+    <h2 class="title">🗂️ صنّف: جنسي أم لاجنسي؟</h2>
+    <p style="margin:0">اضغط على البطاقة، ثم اضغط على الصندوق المناسب.</p>
+  </div>
+  <div class="chips" id="pool"></div>
+  <div class="bins">
+    <div class="bin" id="binS" onclick="drop('s')"><h4>تكاثر جنسي<br><small>يحتاج إلى أزواج</small></h4><div class="chips"></div></div>
+    <div class="bin" id="binA" onclick="drop('a')"><h4>تكاثر لاجنسي<br><small>لا يحتاج إلى أزواج</small></h4><div class="chips"></div></div>
+  </div>
+  <div class="msg" id="sortMsg">صحيح: 0</div>
+  <div class="btns"><button class="btn light" onclick="sortInit()">↺ من جديد</button></div>
+</section>
+
+<!-- ================= UNIT TEST ================= -->
+<section class="page" id="unit">
+  <div class="card" style="text-align:center">
+    <h2 class="title">📝 أختبر نفسي – اختبار الوحدة الأولى</h2>
+    <p style="margin:0"><span class="src">الرزمة التعليمية – صفحة ١٤ و ١٥</span></p>
+  </div>
+
+  <div class="card">
+    <h3>السؤال الأول: ضع دائرة حول رمز الإجابة الصحيحة لكل مما يلي:</h3>
+    <div id="uBox"></div>
+    <div class="score" id="uScore"></div>
+    <div class="btns"><button class="btn light" onclick="buildQuiz('uBox','uScore',UQ)">↺ أعد السؤال الأول</button></div>
+  </div>
+
+  <div class="card">
+    <h3>السؤال الثاني:</h3>
+    <p>اتفق زوجان على أن تتم تغذية طفلهما بالرضاعة الطبيعية خلال الأشهر الأولى من عمره، وعدم الاستعانة بالحليب الصناعي، ما رأيك في ذلك؟ فسّر إجابتك.</p>
+    <textarea class="ta" placeholder="اكتب إجابتك هنا..."></textarea>
+    <details><summary>الإجابة النموذجية</summary><div class="ans">أؤيد قرارهما؛ لأن حليب الأم غذاء طبيعي متكامل يناسب الطفل في أشهره الأولى، ويقوّي مناعته ويحميه من الأمراض، كما أنه نظيف وجاهز بدرجة حرارة مناسبة ويقوّي العلاقة بين الأم وطفلها.</div></details>
+  </div>
+
+  <div class="card">
+    <h3>السؤال الثالث:</h3>
+    <p>يربي أحمد أنواعاً من أسماك الزينة في حوض زجاجي، اقترح عليه والده بأن يضع طحالب في الحوض. ما الهدف من ذلك؟</p>
+    <textarea class="ta" placeholder="اكتب إجابتك هنا..."></textarea>
+    <details><summary>الإجابة النموذجية</summary><div class="ans">الطحالب كائنات ذاتية التغذية تقوم بعملية البناء الضوئي، فتستهلك ثاني أكسيد الكربون الناتج من تنفس الأسماك، وتنتج الأكسجين اللازم لتنفسها، كما يمكن أن تكون غذاءً لها.</div></details>
+  </div>
+
+  <div class="card">
+    <h3>السؤال الرابع: علّل ما يلي:</h3>
+    <p>١. تلجأ الكائنات الحية إلى التخلص من فضلاتها النيتروجينية وبسرعة.</p>
+    <details><summary>الإجابة</summary><div class="ans">لأن تراكم الفضلات في الجسم يسبب أضراراً وتسمماً للكائن الحي.</div></details>
+    <p>٢. تحدث العديد من التغيرات النفسية على المراهق.</p>
+    <details><summary>الإجابة</summary><div class="ans">لأن مرحلة المراهقة مرحلة نمو سريع تحدث فيها تغيرات جسمية سريعة وظهور الصفات الجنسية الثانوية نتيجة النشاط الهرموني الزائد في الجسم، فتنعكس على نفسية المراهق.</div></details>
+    <p>٣. لا تحتاج النباتات إلى جهاز إخراجي متخصص.</p>
+    <details><summary>الإجابة</summary><div class="ans">لأن كمية فضلاتها قليلة وتجمعها بطيء، وتستخدم نواتج بعض العمليات الحيوية في عمليات حيوية أخرى.</div></details>
+  </div>
+
+  <div class="card">
+    <h3>السؤال الخامس: أكمل الجدول الآتي:</h3>
+    <p style="margin:0 0 6px;font-size:.9rem">اختر نوع التكاثر والطريقة لكل كائن حي، ثم اضغط "تحقّق".</p>
+    <div style="overflow-x:auto">
+    <table id="tbl"><tr><th>الكائن الحي</th><th>نوع التكاثر</th><th>الطريقة</th></tr></table>
+    </div>
+    <div class="msg" id="tMsg">—</div>
+    <div class="btns"><button class="btn" onclick="tblCheck()">✔ تحقّق</button><button class="btn light" onclick="tblShow()">👁️ اعرض الإجابة</button></div>
+  </div>
+
+  <div class="card">
+    <h3>السؤال السادس:</h3>
+    <p>أعبّر بلغتي الخاصة عن المفاهيم التي اكتسبتها في هذه الوحدة بما لا يزيد عن ثلاثة أسطر.</p>
+    <textarea class="ta" id="u6" rows="3" placeholder="اكتب هنا..." oninput="u6c()"></textarea>
+    <p style="margin:0;font-size:.8rem;text-align:left" id="u6n"></p>
+    <details><summary>مثال على إجابة</summary><div class="ans">تعلّمت أن الكائنات الحية تقوم بعمليات حيوية: التغذية (ذاتية وغير ذاتية)، والأيض (بناء وهدم) ومنه التنفس الهوائي والتخمر، والنمو، والحركة (موضعية وانتقالية)، والإخراج، والاستجابة للمؤثرات، والتكاثر بنوعيه الجنسي واللاجنسي.</div></details>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="page" id="quiz">
+  <div class="card">
+    <h2 class="title">❓ أسئلة الدرس</h2>
+    <p style="margin:0">أسئلة مراجعة على درس التكاثر – اختر الإجابة الصحيحة:</p>
+  </div>
+  <div id="qBox"></div>
+  <div class="score" id="qScore"></div>
+  <div class="btns"><button class="btn light" onclick="quizInit()">↺ أعد الاختبار</button></div>
+</section>
+</main>
+<footer>تجارب تفاعلية مبنية على الرزمة التعليمية – العلوم والحياة – درس التكاثر ✨</footer>
+
+<script>
+/* ============ NAV ============ */
+const titles={home:'🧪 تجارب درس التكاثر',yeast:'🍞 التبرعم في الخميرة',amoeba:'🦠 الانشطار في الأميبا',star:'⭐ التجزئة في نجم البحر',veg:'🌱 التكاثر الخضري',life:'🕊️ تكاثر وحياة',sort:'🗂️ صنّف',quiz:'❓ أسئلة الدرس',unit:'📝 أختبر نفسي – اختبار الوحدة'};
+function go(id){
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('active',s.id===id));
+  document.getElementById('backBtn').style.display=id==='home'?'none':'inline-block';
+  document.getElementById('hTitle').innerHTML=titles[id]+'<small>العلوم والحياة – الرزمة التعليمية – الدرس السابع</small>';
+  if(location.hash!=='#'+id) history.pushState(null,'','#'+id);
+  window.scrollTo(0,0);
+  if(id==='amoeba') amoebaStart();
+}
+window.addEventListener('popstate',()=>go((location.hash||'#home').slice(1)));
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+
+/* ============ YEAST ============ */
+let yDone=-1;
+(function(){
+  const s=$('ySugar');for(let i=0;i<22;i++)el('rect',{x:105+Math.random()*110,y:150+Math.random()*60,width:4,height:4,fill:'#fff',stroke:'#ddd'},s);
+  const y=$('yYeast');for(let i=0;i<30;i++)el('circle',{cx:105+Math.random()*110,cy:120+Math.random()*90,r:2.5,fill:'#8B5A2B'},y);
+})();
+const yMsgs=['💧 وضعنا ماءً دافئاً في الكأس.','🍬 أضفنا السكر.','🟤 أضفنا الخميرة.','🥄 حرّكنا المزيج جيداً فاختلطت المكوّنات.','⏳ بعد فترة: ظهرت فقاعات ورغوة على سطح المزيج، فالخميرة نشطة وتتكاثر!','🔬 لننظر إلى قطرة من المزيج تحت المجهر 👇'];
+function yStep(i){
+  if(i!==yDone+1)return;
+  yDone=i;
+  $('ySteps').children[i].classList.add('on');
+  $('yb'+i).classList.add('done');$('yb'+i).disabled=true;
+  if($('yb'+(i+1)))$('yb'+(i+1)).disabled=false;
+  $('yMsg').textContent=yMsgs[i];
+  if(i===0){$('yWater').setAttribute('y',80);$('yWater').setAttribute('height',134);$('yTemp').setAttribute('opacity',1)}
+  if(i===1){$('ySugar').setAttribute('opacity',1)}
+  if(i===2){$('yYeast').setAttribute('opacity',1)}
+  if(i===3){
+    const sp=$('ySpoon');sp.setAttribute('opacity',1);let k=0;
+    const t=setInterval(()=>{sp.setAttribute('transform','rotate('+(k%2?8:-8)+' 160 30)');k++;if(k>8){clearInterval(t);sp.setAttribute('opacity',0)}},180);
+    setTimeout(()=>{$('ySugar').setAttribute('opacity',0);$('yYeast').setAttribute('opacity',0);const m=$('yMix');m.setAttribute('y',80);m.setAttribute('height',134);m.setAttribute('opacity',.85)},900);
+  }
+  if(i===4){
+    $('yClock').setAttribute('opacity',1);
+    const f=$('yFoam');f.setAttribute('y',52);f.setAttribute('height',30);
+    $('yMix').setAttribute('y',75);
+    const b=$('yBubbles');
+    let n=0;const t=setInterval(()=>{
+      const c=el('circle',{cx:105+Math.random()*110,cy:210,r:2+Math.random()*4,fill:'none',stroke:'#fff','stroke-width':1.5},b);
+      c.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-150px)',opacity:.2}],{duration:2200+Math.random()*1200,iterations:Infinity});
+      if(++n>25)clearInterval(t);
+    },120);
+  }
+  if(i===5){$('microCard').style.display='block';yeastReset();setTimeout(()=>$('microCard').scrollIntoView({behavior:'smooth'}),100)}
+}
+let yCells=[],yAnim=null,ySpeed=1;
+function ySlowToggle(){ySpeed=ySpeed===1?0.4:1;$('ySlow').textContent=ySpeed===1?'🐢 إبطاء':'🐇 تسريع'}
+function yeastReset(){
+  yCells=[];
+  const seeds=[[300,300],[220,260],[380,350]];
+  seeds.forEach(([x,y])=>yCells.push(newCell(x,y,28,Math.random()*0.5)));
+  if(!yAnim)yLoop();
+}
+function newCell(x,y,r,age){return{x,y,r,vx:0,vy:0,age:age??0,bud:0,ang:Math.random()*Math.PI*2,rot:Math.random()*Math.PI}}
+function yLoop(){
+  const c=$('yCanvas'),g=c.getContext('2d');
+  const step=()=>{
+    if(!$('yeast').classList.contains('active')||$('microCard').style.display==='none'){yAnim=requestAnimationFrame(step);return}
+    const dt=0.006*ySpeed;
+    const born=[];
+    yCells.forEach(cl=>{
+      cl.age+=dt;
+      if(cl.r<28)cl.r+=dt*12;
+      if(cl.age>0.6 && yCells.length+born.length<45){ cl.bud=Math.min(1,cl.bud+dt*1.1);
+        if(cl.bud>=1){const d=cl.r+20;born.push(newCell(cl.x+Math.cos(cl.ang)*d,cl.y+Math.sin(cl.ang)*d,20,0));cl.bud=0;cl.age=0.2;cl.ang+=Math.PI*(0.6+Math.random()*0.8)}}
+    });
+    yCells.push(...born);
+    // separation
+    for(let i=0;i<yCells.length;i++)for(let j=i+1;j<yCells.length;j++){
+      const a=yCells[i],b=yCells[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,min=a.r+b.r+4;
+      if(d<min){const p=(min-d)*0.08;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p}
+    }
+    yCells.forEach(cl=>{const dx=cl.x-300,dy=cl.y-300,d=Math.hypot(dx,dy);if(d>255){cl.x-=dx/d*(d-255)*0.2;cl.y-=dy/d*(d-255)*0.2}
+      cl.x+=Math.sin(performance.now()/900+cl.rot)*0.08;});
+    g.clearRect(0,0,600,600);
+    const grd=g.createRadialGradient(300,300,50,300,300,300);grd.addColorStop(0,'#FFFBEA');grd.addColorStop(1,'#E8DDB0');
+    g.fillStyle=grd;g.fillRect(0,0,600,600);
+    yCells.forEach(cl=>{
+      if(cl.bud>0){const br=Math.max(3,cl.bud*20),d=cl.r+br*0.7;
+        drawCell(g,cl.x+Math.cos(cl.ang)*d,cl.y+Math.sin(cl.ang)*d,br,'#F7E2A6',cl.ang);}
+      drawCell(g,cl.x,cl.y,cl.r,'#E8C878',cl.rot);
+    });
+    $('yCount').textContent=yCells.length;
+    yAnim=requestAnimationFrame(step);
+  };
+  step();
+}
+function drawCell(g,x,y,r,col,rot){
+  g.save();g.translate(x,y);g.rotate(rot);
+  g.beginPath();g.ellipse(0,0,r*1.08,r*0.92,0,0,Math.PI*2);
+  g.fillStyle=col;g.fill();g.lineWidth=3;g.strokeStyle='#A07A2C';g.stroke();
+  if(r>12){g.beginPath();g.arc(r*0.2,-r*0.15,r*0.28,0,Math.PI*2);g.fillStyle='rgba(160,122,44,.35)';g.fill();}
+  g.restore();
+}
+
+/* ============ AMOEBA ============ */
+let aCells=[],aGen=0,aBusy=false,aRunning=false;
+function amoebaReset(){aGen=0;aBusy=false;aCells=[{x:320,y:210,r:70,tx:320,ty:210,ph:Math.random()*6,split:-1,ax:0}];
+  $('aGen').textContent=0;$('aNum').textContent=1;$('aBtn').disabled=false;$('aMsg').textContent='أميبا واحدة 🦠 – اضغط "انشطار"';
+  for(let i=1;i<=4;i++)$('ag'+i).textContent='؟';$('aConc').classList.remove('show');}
+function amoebaStart(){if(!aCells.length)amoebaReset();if(!aRunning){aRunning=true;aLoop()}}
+function layout(n){const cols=Math.ceil(Math.sqrt(n*1.5)),rows=Math.ceil(n/cols);const pts=[];
+  const r=Math.min(70,Math.min(560/cols,360/rows)*0.36);
+  for(let i=0;i<n;i++){const cx=i%cols,cy=Math.floor(i/cols);const inRow=Math.min(cols,n-cy*cols);
+    pts.push({x:320+(cx-(inRow-1)/2)*(600/cols),y:210+(cy-(rows-1)/2)*(380/rows),r})}return pts}
+function amoebaSplit(){
+  if(aBusy||aGen>=4)return;aBusy=true;$('aMsg').textContent='🔵 النواة تنقسم إلى نواتين...';
+  aCells.forEach(c=>{c.split=0;c.ax=Math.random()*Math.PI});
+  setTimeout(()=>$('aMsg').textContent='✂️ جسم الأميبا ينقسم إلى قسمين...',900);
+}
+function aLoop(){
+  const c=$('aCanvas'),g=c.getContext('2d');
+  const t=performance.now()/1000;
+  // update
+  let finished=false;
+  aCells.forEach(cl=>{cl.x+=(cl.tx-cl.x)*0.08;cl.y+=(cl.ty-cl.y)*0.08;if(cl.split>=0){cl.split+=0.009;if(cl.split>=1)finished=true}});
+  if(finished){
+    const nc=[];aCells.forEach(cl=>{const d=cl.r*0.95;
+      [1,-1].forEach(s=>nc.push({x:cl.x+Math.cos(cl.ax)*d*s,y:cl.y+Math.sin(cl.ax)*d*s,r:cl.r*0.8,tx:0,ty:0,ph:Math.random()*6,split:-1,ax:0}))});
+    const L=layout(nc.length);nc.forEach((n,i)=>{n.tx=L[i].x;n.ty=L[i].y;n.tr=L[i].r});
+    aCells=nc;aGen++;aBusy=false;
+    $('aGen').textContent=aGen;$('aNum').textContent=aCells.length;$('ag'+aGen).textContent=aCells.length;
+    $('aMsg').textContent='✅ تكوّنت '+aCells.length+' أميبا من '+(aCells.length/2)+(aGen>=4?' – انتهت المشاهدة 🎉':'');
+    if(aGen>=4){$('aBtn').disabled=true;$('aConc').classList.add('show')}
+  }
+  aCells.forEach(cl=>{if(cl.tr)cl.r+=(cl.tr-cl.r)*0.08});
+  g.clearRect(0,0,640,420);
+  // pass 1 outlines, pass 2 fill (gives union look)
+  [['#5C9E8C',5],['#BFE8D9',0]].forEach(([col,grow])=>{
+    g.fillStyle=col;
+    aCells.forEach(cl=>{
+      if(cl.split<0){blob(g,cl.x,cl.y,cl.r+grow,t,cl.ph,1)}
+      else{const s=cl.split;const k=Math.max(0,(s-0.35)/0.65); // body split phase
+        const d=cl.r*0.95*k, rr=cl.r*(1-0.2*k);
+        const sx=Math.cos(cl.ax),sy=Math.sin(cl.ax);
+        blob(g,cl.x+sx*d,cl.y+sy*d,rr+grow,t,cl.ph,1+0.15*(1-k));
+        blob(g,cl.x-sx*d,cl.y-sy*d,rr+grow,t,cl.ph+2,1+0.15*(1-k));
+        // bridge narrows
+        const w=(rr*1.2)*(1-k)+grow;if(w>grow+1){g.save();g.translate(cl.x,cl.y);g.rotate(cl.ax);g.beginPath();g.ellipse(0,0,d+2,w,0,0,Math.PI*2);g.fill();g.restore()}
+      }
+    });
+  });
+  // nuclei & granules
+  aCells.forEach(cl=>{
+    const nr=cl.r*0.22;
+    const pos=[];
+    if(cl.split<0)pos.push([cl.x+cl.r*0.15,cl.y-cl.r*0.1]);
+    else{const s=cl.split,sx=Math.cos(cl.ax),sy=Math.sin(cl.ax);const k=Math.max(0,(s-0.35)/0.65);
+      const nd=Math.min(1,s/0.35)*nr*1.2 + cl.r*0.95*k;
+      pos.push([cl.x+sx*nd,cl.y+sy*nd]);pos.push([cl.x-sx*nd,cl.y-sy*nd]);}
+    pos.forEach(([x,y])=>{g.beginPath();g.arc(x,y,nr,0,Math.PI*2);g.fillStyle='#3D6FB6';g.fill();g.beginPath();g.arc(x-nr*.3,y-nr*.3,nr*.3,0,Math.PI*2);g.fillStyle='#8FB4E8';g.fill()});
+    if(cl.split<0){g.fillStyle='#86C3AE';for(let i=0;i<5;i++){const a=cl.ph+i*1.3,rr=cl.r*0.55;g.beginPath();g.arc(cl.x+Math.cos(a)*rr,cl.y+Math.sin(a)*rr*0.8,cl.r*0.06,0,7);g.fill()}}
+  });
+  requestAnimationFrame(aLoop);
+}
+function blob(g,x,y,r,t,ph,stretch){
+  g.beginPath();
+  for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;
+    const rr=r*(1+0.09*Math.sin(5*a+t*1.3+ph)+0.06*Math.sin(3*a-t*0.9+ph*2));
+    const px=x+Math.cos(a)*rr*stretch,py=y+Math.sin(a)*rr;i?g.lineTo(px,py):g.moveTo(px,py)}
+  g.closePath();g.fill();
+}
+
+/* ============ STARFISH ============ */
+const ARM='M0 0 C -14 -20 -10 -60 0 -78 C 10 -60 14 -20 0 0 Z';
+function starfish(parent,cx,cy,scale,armsVisible,opt){
+  const grp=el('g',{transform:`translate(${cx} ${cy}) scale(${scale})`},parent);
+  const inner=el('g',{},grp);
+  for(let i=0;i<5;i++){
+    const ro=el('g',{transform:`rotate(${i*72})`},inner);
+    const a=el('g',{},ro);
+    const p=el('path',{d:ARM,fill:opt&&opt.color||'#F08A3C',stroke:'#B4561A','stroke-width':2.5},a);
+    for(let k=1;k<5;k++)el('circle',{cx:0,cy:-k*14,r:2.2,fill:'#FFD7A8'},a);
+    if(!armsVisible[i]){a.setAttribute('transform','scale(0)');a.dataset.regrow=1}
+  }
+  el('circle',{cx:0,cy:0,r:20,fill:opt&&opt.disc||'#E86A2C',stroke:'#B4561A','stroke-width':2.5},inner);
+  el('circle',{cx:0,cy:0,r:6,fill:'#FFD7A8'},inner);
+  return grp;
+}
+function starDraw(){
+  const s=$('starSvg');s.innerHTML='';starfish(s,200,140,1,[1,1,1,1,1]);
+  $('sMsg').textContent='اختر طريقة القطع';
+}
+function starCut(type){
+  const s=$('starSvg');s.innerHTML='';
+  if(type==='a'){
+    // parent missing arm 0 (top), separate arm drifts
+    const parent=starfish(s,170,150,1,[0,1,1,1,1]);
+    const armG=el('g',{transform:'translate(170 150)'},s);
+    const ag=el('g',{class:'mv'},armG);
+    el('path',{d:ARM,fill:'#F08A3C',stroke:'#B4561A','stroke-width':2.5},ag);
+    for(let k=1;k<5;k++)el('circle',{cx:0,cy:-k*14,r:2.2,fill:'#FFD7A8'},ag);
+    // cut line
+    const line=el('line',{x1:150,y1:128,x2:190,y2:128,stroke:'#D9442E','stroke-width':3,'stroke-dasharray':'5 4'},s);
+    $('sMsg').textContent='✂️ قطعنا ذراعاً لا تحتوي على القرص المركزي...';
+    setTimeout(()=>{ag.style.transform='translate(150px,-10px) rotate(40deg)';line.remove()},500);
+    setTimeout(()=>{$('sMsg').textContent='⏳ مرّ وقت...';regrow(parent,1);
+      ag.querySelector('path').setAttribute('fill','#B9A79A');ag.style.opacity=.6;ag.style.transition='all 1.5s'},1800);
+    setTimeout(()=>{$('sMsg').innerHTML='❌ الذراع وحدها <b>لم تكوّن</b> حيواناً جديداً، أمّا الجزء الذي فيه القرص المركزي فعوّض ذراعه.';
+      $('sRa').innerHTML='❌ لا';chkStar()},3400);
+  }else{
+    const g1=el('g',{class:'mv'},s), g2=el('g',{class:'mv'},s);
+    // piece 1: arms 0,1 ; piece2: arms 2,3,4 – each with half disc
+    starfish(g1,200,140,1,[1,1,0,0,0]);
+    starfish(g2,200,140,1,[0,0,1,1,1]);
+    // clip discs visually: cover not needed; show cut line
+    const line=el('line',{x1:200-95*Math.cos(Math.PI*0.6),y1:140+95*Math.sin(Math.PI*0.6)*-1,x2:200+95*Math.cos(Math.PI*0.6),y2:140+95*Math.sin(Math.PI*0.6),stroke:'#D9442E','stroke-width':3,'stroke-dasharray':'6 4'},s);
+    line.setAttribute('x1',200+90*Math.sin(108*Math.PI/180));line.setAttribute('y1',140-90*Math.cos(108*Math.PI/180));
+    line.setAttribute('x2',200-90*Math.sin(108*Math.PI/180));line.setAttribute('y2',140+90*Math.cos(108*Math.PI/180));
+    $('sMsg').textContent='✂️ قطعنا نجم البحر إلى جزأين، كل جزء فيه جزء من القرص المركزي...';
+    setTimeout(()=>{line.remove();g1.style.transform='translate(80px,-5px)';g2.style.transform='translate(-80px,5px)'},600);
+    setTimeout(()=>{$('sMsg').textContent='⏳ مرّ وقت... كل جزء يعوّض الأذرع الناقصة';
+      regrow(s,.9)},1900);
+    setTimeout(()=>{$('sMsg').innerHTML='✅ كل جزء احتوى على القرص المركزي <b>كوّن نجم بحر جديداً</b>! صار عندنا حيوانان.';
+      $('sRb').innerHTML='✅ نعم';chkStar()},3500);
+  }
+}
+function regrow(root,to){const arms=root.querySelectorAll('[data-regrow]');const t0=performance.now();
+  const f=now=>{const k=Math.min(1,(now-t0)/1400);arms.forEach(a=>a.setAttribute('transform','scale('+(k*to)+')'));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function chkStar(){if($('sRa').textContent!=='؟'&&$('sRb').textContent!=='؟')$('sConc').classList.add('show')}
+starDraw();
+
+/* ============ VEGETATIVE ============ */
+let vMode='graft',vStep=0;
+const vData={
+  graft:['نبتة (أصل) وفرع مأخوذ من نبتة أخرى (طُعم).','نُحدث شقاً في الأصل ونُدخل فيه الطُعم.','نربط مكان التطعيم جيداً.','يلتحم الطُعم مع الأصل وينمو ويحمل ثماراً. 🍋'],
+  layer:['نبتة أم لها فرع طويل.','نثني الفرع إلى الأرض ونغطي جزءاً منه بالتراب.','بعد فترة تنمو جذور من الجزء المغطى بالتراب.','نفصل الفرع عن النبتة الأم فيصبح نبتة جديدة. 🌿'],
+  sucker:['نخلة أم تنمو عند قاعدتها فسيلة صغيرة.','تكبر الفسيلة وتكوّن جذوراً.','نفصل الفسيلة عن النخلة الأم.','نزرع الفسيلة في مكان جديد فتصبح نخلة جديدة. 🌴']
+};
+function vSet(m,b){vMode=m;vStep=0;document.querySelectorAll('#vTabs button').forEach(x=>x.classList.toggle('on',x===b));vDraw()}
+function vMove(d){vStep=Math.max(0,Math.min(3,vStep+d));vDraw()}
+function vDraw(){
+  const s=$('vSvg');s.innerHTML='';const st=vStep;
+  $('vStepN').textContent=(st+1)+'/4';$('vMsg').textContent=vData[vMode][st];
+  const G=176;
+  if(vMode==='graft'){
+    // rootstock
+    el('rect',{x:146,y:110,width:14,height:G-110,fill:'#8B5A2B',rx:3},s);
+    el('path',{d:`M153 ${G} q-20 30 -40 40 M153 ${G} q15 30 35 45 M153 ${G} q0 30 -3 50`,stroke:'#7A4A1E','stroke-width':3,fill:'none'},s);
+    el('ellipse',{cx:153,cy:104,rx:9,ry:5,fill:'#A87440'},s);
+    const scion=el('g',{class:'mv'},s);
+    const sx=st===0?120:0, sy=st===0?-20:0;
+    scion.setAttribute('transform',`translate(${sx} ${sy})`);
+    el('rect',{x:148,y:40,width:10,height:68,fill:'#6E8B3D',rx:3},scion);
+    el('path',{d:'M148 108 L153 120 L158 108 Z',fill:'#6E8B3D'},scion);
+    [[140,55,-30],[168,70,30],[138,82,-30]].forEach(([x,y,r])=>el('ellipse',{cx:x,cy:y,rx:12,ry:5,fill:'#6CBF4A',transform:`rotate(${r} ${x} ${y})`},scion));
+    if(st===0){el('text',{x:310,y:112,'font-size':13,'text-anchor':'middle',fill:'#3B2A00'},s).textContent='الطُعم';el('text',{x:110,y:150,'font-size':13,'text-anchor':'middle',fill:'#3B2A00'},s).textContent='الأصل'}
+    if(st===1){el('path',{d:'M153 104 L153 118',stroke:'#3B2A00','stroke-width':2},s)}
+    if(st>=2){el('rect',{x:143,y:100,width:20,height:16,rx:4,fill:'#E6D3A3',stroke:'#B87900'},s);el('path',{d:'M143 104 h20 M143 110 h20',stroke:'#B87900'},s)}
+    if(st===3){[[120,30],[190,40],[110,70],[195,80],[150,20]].forEach(([x,y],i)=>{el('ellipse',{cx:x+12,cy:y+20,rx:16,ry:7,fill:'#4FA83A',transform:`rotate(${i*40} ${x+12} ${y+20})`},s)});
+      [[132,60],[176,52],[166,88]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:9,fill:'#FFD84D',stroke:'#B87900'},s));}
+  }
+  if(vMode==='layer'){
+    el('rect',{x:110,y:70,width:14,height:G-70,fill:'#8B5A2B',rx:3},s);
+    el('circle',{cx:117,cy:60,r:40,fill:'#5DBB46'},s);
+    el('path',{d:`M117 ${G} q-20 30 -40 40 M117 ${G} q15 30 30 40`,stroke:'#7A4A1E','stroke-width':3,fill:'none'},s);
+    let d;
+    if(st===0)d='M124 120 Q200 60 260 70';
+    else d=`M124 120 Q200 100 240 ${G+12} Q260 ${G+18} 285 150`;
+    el('path',{d,stroke:'#6E8B3D','stroke-width':6,fill:'none','stroke-linecap':'round',opacity:st===3?1:1},s);
+    const tipx=st===0?260:285,tipy=st===0?70:150;
+    [[0,-6],[10,4],[-8,6]].forEach(([dx,dy],i)=>el('ellipse',{cx:tipx+dx,cy:tipy+dy,rx:11,ry:5,fill:'#6CBF4A',transform:`rotate(${i*50-30} ${tipx+dx} ${tipy+dy})`},s));
+    if(st>=1){el('ellipse',{cx:245,cy:G+4,rx:30,ry:10,fill:'#9C6B35'},s);el('text',{x:245,y:G+40,'font-size':12,'text-anchor':'middle'},s).textContent='تراب'}
+    if(st>=2){el('path',{d:`M240 ${G+14} q-8 20 -18 30 M245 ${G+14} q2 22 0 36 M250 ${G+14} q10 18 20 28`,stroke:'#F2E6C8','stroke-width':2.5,fill:'none'},s);
+      el('text',{x:320,y:G+56,'font-size':12,'text-anchor':'middle',fill:'#3B2A00'},s).textContent='جذور جديدة'}
+    if(st===3){el('line',{x1:180,y1:120,x2:196,y2:138,stroke:'#D9442E','stroke-width':3},s);el('line',{x1:196,y1:120,x2:180,y2:138,stroke:'#D9442E','stroke-width':3},s);
+      el('text',{x:188,y:112,'font-size':12,'text-anchor':'middle',fill:'#D9442E'},s).textContent='قطع';
+      el('circle',{cx:282,cy:118,r:28,fill:'#7ACB5A',opacity:.9},s)}
+  }
+  if(vMode==='sucker'){
+    const palm=(x,h,sc)=>{const g=el('g',{transform:`translate(${x} ${G}) scale(${sc})`},s);
+      for(let i=0;i<h;i+=12)el('rect',{x:-8,y:-i-12,width:16,height:12,fill:i%24?'#9A6A3A':'#86592F',rx:3},g);
+      for(let k=0;k<7;k++)el('path',{d:`M0 ${-h} q${-60+k*20} -40 ${-80+k*27} ${10+Math.abs(k-3)*8}`,stroke:'#3E9B3A','stroke-width':6,fill:'none','stroke-linecap':'round'},g);
+      return g};
+    palm(130,130,1);
+    const sx=st>=3?300:(st===2?215:172), sc=st===0?0.25:0.35;
+    if(st<3){palm(sx,90,sc)}
+    if(st>=1&&st<3)el('path',{d:`M${sx} ${G} q-10 20 -20 28 M${sx} ${G} q10 20 18 26`,stroke:'#7A4A1E','stroke-width':2,fill:'none'},s);
+    if(st===2){el('line',{x1:186,y1:G-30,x2:200,y2:G+10,stroke:'#D9442E','stroke-width':3,'stroke-dasharray':'4 3'},s)}
+    if(st===3){palm(300,90,0.5);el('path',{d:`M300 ${G} q-10 20 -20 28 M300 ${G} q10 20 18 26`,stroke:'#7A4A1E','stroke-width':2,fill:'none'},s)}
+    el('text',{x:st>=3?300:Math.max(sx,215),y:G+70,'font-size':12,'text-anchor':'middle',fill:'#3B2A00'},s).textContent='الفسيلة';
+    el('text',{x:130,y:G+48,'font-size':12,'text-anchor':'middle',fill:'#3B2A00'},s).textContent='النخلة الأم';
+  }
+}
+vDraw();
+
+/* ============ LIFE ============ */
+function bird(parent,x,y,col,flip){const g=el('g',{transform:`translate(${x} ${y}) scale(${flip?-1:1} 1)`},parent);
+  el('ellipse',{cx:0,cy:0,rx:22,ry:14,fill:col,stroke:'#7d7d8a','stroke-width':1.5},g);
+  el('circle',{cx:16,cy:-12,r:9,fill:col,stroke:'#7d7d8a','stroke-width':1.5},g);
+  el('circle',{cx:19,cy:-14,r:1.8,fill:'#222'},g);
+  el('path',{d:'M24 -12 l7 2 l-7 2 z',fill:'#E7A33E'},g);
+  el('path',{d:'M-6 -4 q-14 -6 -22 6 q12 2 22 -2',fill:'#9aa0ad'},g);
+  el('path',{d:'M-20 2 l-12 6 l12 2 z',fill:'#7d7d8a'},g);return g}
+let lState=0;
+function lifeDraw(){const s=$('lSvg');s.innerHTML='';lState=0;
+  // tree
+  el('path',{d:'M60 270 Q70 170 50 60 L95 60 Q85 170 110 270 Z',fill:'#7A4E2A'},s);
+  el('path',{d:'M85 120 Q150 100 220 112',stroke:'#7A4E2A','stroke-width':12,fill:'none','stroke-linecap':'round'},s);
+  el('ellipse',{cx:70,cy:50,rx:90,ry:50,fill:'#7CC46A'},s);
+  el('ellipse',{cx:200,cy:90,rx:70,ry:35,fill:'#8FD27A'},s);
+  for(let i=0;i<14;i++){const x=10+Math.random()*250,y=20+Math.random()*90;flower(s,x,y,5)}
+  // nest
+  el('ellipse',{cx:175,cy:112,rx:42,ry:12,fill:'#B88A4A',stroke:'#7A5A2A','stroke-width':2},s);
+  el('g',{id:'nestBirds'},s);el('g',{id:'eggs'},s);
+  // big flower on ground
+  el('path',{d:'M320 270 L320 200',stroke:'#3E9B3A','stroke-width':5},s);
+  el('ellipse',{cx:308,cy:235,rx:12,ry:5,fill:'#5DBB46',transform:'rotate(-30 308 235)'},s);
+  el('g',{id:'bigF'},s);flower($('bigF'),320,190,16);
+  $('lMsg').textContent='جرّب: ضع في العش حمامة واحدة، أو زوجاً من الحمام';
+}
+function flower(p,x,y,r){const g=el('g',{},p);for(let k=0;k<5;k++){const a=k*72*Math.PI/180;el('circle',{cx:x+Math.cos(a)*r*.8,cy:y+Math.sin(a)*r*.8,r:r*.6,fill:'#FFDDE8',stroke:'#F2A7C0','stroke-width':.8},g)}el('circle',{cx:x,cy:y,r:r*.4,fill:'#FFC107'},g);return g}
+function pigeon(n){const nb=$('nestBirds');nb.innerHTML='';$('eggs').innerHTML='';
+  if(n===1){bird(nb,175,96,'#C9CCD6');$('lMsg').innerHTML='🕊️ حمامة واحدة... ⏳';
+    setTimeout(()=>$('lMsg').innerHTML='❌ مرّ الوقت ولم يظهر بيض! الحمامة وحدها <b>لا تستطيع</b> التكاثر.',1600)}
+  else{bird(nb,155,96,'#C9CCD6');bird(nb,198,96,'#B4B9C8',true);el('text',{x:130,y:70,'font-size':11,'text-anchor':'middle'},nb).textContent='♂ ذكر';el('text',{x:205,y:70,'font-size':11,'text-anchor':'middle'},nb).textContent='♀ أنثى';
+    $('lMsg').innerHTML='🕊️🕊️ زوج من الحمام (ذكر وأنثى)... ⏳';
+    setTimeout(()=>{nb.style.transition='opacity .6s';[[165,108],[182,109]].forEach(([x,y])=>el('ellipse',{cx:x,cy:y,rx:7,ry:9,fill:'#FFFDF5',stroke:'#ccc'},$('eggs')));
+      $('lMsg').innerHTML='🥚 ظهر البيض! الحمام يتكاثر <b>جنسياً</b> ويحتاج إلى زوج (ذكر وأنثى).'},1600);
+    setTimeout(()=>{$('eggs').innerHTML='';const e=$('eggs');bird(e,165,104,'#EBDCB8').setAttribute('transform','translate(160 104) scale(.45)');bird(e,182,104,'#EBDCB8').setAttribute('transform','translate(188 104) scale(-.45 .45)');
+      $('lMsg').innerHTML='🐣 فقس البيض وخرجت صغار الحمام!'},3600)}
+}
+function flowerGo(){const f=$('bigF');
+  const steps=[()=>{f.innerHTML='';flower(f,320,190,16);$('lMsg').innerHTML='🌸 الزهرة: عضو التكاثر في النبات الزهري.'},
+    ()=>{f.innerHTML='';el('ellipse',{cx:320,cy:190,rx:14,ry:18,fill:'#E04848',stroke:'#A02828'},f);el('path',{d:'M320 172 l-6 -8 M320 172 l6 -8',stroke:'#3E9B3A','stroke-width':3},f);$('lMsg').innerHTML='🍅 تحوّلت الزهرة إلى ثمرة فيها بذور.'},
+    ()=>{f.innerHTML='';[300,320,340].forEach(x=>el('ellipse',{cx:x,cy:262,rx:4,ry:3,fill:'#C8A060'},f));$('lMsg').innerHTML='🌰 البذور سقطت في التربة.'},
+    ()=>{f.innerHTML='';[300,340].forEach(x=>{el('path',{d:`M${x} 268 L${x} 236`,stroke:'#3E9B3A','stroke-width':3},f);el('ellipse',{cx:x-7,cy:236,rx:8,ry:4,fill:'#5DBB46'},f);el('ellipse',{cx:x+7,cy:236,rx:8,ry:4,fill:'#5DBB46'},f)});
+      $('lMsg').innerHTML='🌱 نباتات جديدة! التكاثر في الأزهار تكاثر <b>جنسي</b>.'}];
+  lState=(lState%4);steps[lState]();lState++;
+}
+lifeDraw();
+
+/* ============ SORT ============ */
+const sortItems=[['الانشطار في الأميبا','a'],['التبرعم في الخميرة','a'],['التجزئة في نجم البحر','a'],['التطعيم','a'],['الترقيد','a'],['الفسائل','a'],['الحمام','s'],['النباتات الزهرية','s'],['الدجاج','s'],['الحيوانات (ذكر وأنثى)','s'],['الأزهار','s'],['الانشطار في البكتيريا','a']];
+let sel=null,good=0;
+function sortInit(){good=0;sel=null;$('sortMsg').textContent='صحيح: 0 / '+sortItems.length;
+  const pool=$('pool');pool.innerHTML='';document.querySelectorAll('.bin .chips').forEach(b=>b.innerHTML='');
+  [...sortItems].sort(()=>Math.random()-.5).forEach(([t,k])=>{const c=document.createElement('span');c.className='chip';c.textContent=t;c.dataset.k=k;
+    c.onclick=e=>{e.stopPropagation();if(c.classList.contains('ok'))return;document.querySelectorAll('.chip.sel').forEach(x=>x.classList.remove('sel'));sel=c;c.classList.add('sel');document.querySelectorAll('.bin').forEach(b=>b.classList.add('hint'))};pool.appendChild(c)})}
+function drop(k){if(!sel)return;document.querySelectorAll('.bin').forEach(b=>b.classList.remove('hint'));
+  if(sel.dataset.k===k){sel.classList.remove('sel');sel.classList.add('ok');$(k==='s'?'binS':'binA').querySelector('.chips').appendChild(sel);good++;
+    $('sortMsg').textContent=good===sortItems.length?'🎉 أحسنت! صنّفت جميع البطاقات بشكل صحيح':'✅ صحيح: '+good+' / '+sortItems.length}
+  else{const c=sel;c.classList.remove('sel');c.classList.add('no');setTimeout(()=>c.classList.remove('no'),450);$('sortMsg').textContent='❌ حاول مرة أخرى – فكّر: هل يحتاج إلى أزواج (ذكر وأنثى)؟'}
+  sel=null}
+sortInit();
+
+/* ============ TABLE ============ */
+const methods=['—','بالأزهار (البذور)','بالبيض (ذكر وأنثى)','الانشطار','التبرعم','التطعيم','الترقيد','الفسائل','التجزئة'];
+const tblData=[ // name, type, accepted methods
+  ['الزيتون',['جنسي','لاجنسي','جنسي ولاجنسي'],'جنسي ولاجنسي',['بالأزهار (البذور)','التطعيم','الترقيد']],
+  ['البندورة',null,'جنسي',['بالأزهار (البذور)']],
+  ['الدجاج',null,'جنسي',['بالبيض (ذكر وأنثى)']],
+  ['البكتيريا',null,'لاجنسي',['الانشطار']],
+  ['الخميرة',null,'لاجنسي',['التبرعم']]];
+function tblInit(){const t=$('tbl');
+  tblData.forEach((r,i)=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r[0]}</td><td><select id="tt${i}"><option>اختر</option><option>جنسي</option><option>لاجنسي</option><option>جنسي ولاجنسي</option></select></td><td><select id="tm${i}">${methods.map(m=>'<option>'+m+'</option>').join('')}</select></td>`;t.appendChild(tr)})}
+function tblCheck(){let ok=0;tblData.forEach((r,i)=>{const a=$('tt'+i),b=$('tm'+i);
+  const okA=a.value===r[2],okB=r[3].includes(b.value);a.className=okA?'ok':'no';b.className=okB?'ok':'no';if(okA&&okB)ok++});
+  $('tMsg').textContent=ok===tblData.length?'🎉 ممتاز! جميع الإجابات صحيحة':'✅ صحيح '+ok+' من '+tblData.length+' – صحّح الخانات الحمراء'}
+function tblShow(){tblData.forEach((r,i)=>{$('tt'+i).value=r[2];$('tm'+i).value=r[3][0];});tblCheck();
+  $('tMsg').innerHTML='الزيتون: جنسي (بالأزهار/البذور) ولاجنسي (التطعيم أو الترقيد)<br>البندورة: جنسي بالأزهار (البذور) • الدجاج: جنسي بالبيض<br>البكتيريا: لاجنسي بالانشطار • الخميرة: لاجنسي بالتبرعم'}
+tblInit();
+
+/* ============ QUIZ ============ */
+const Q=[
+ ['ما الكائن الحي الذي يتكاثر بعملية الانشطار؟ (من أسئلة الرزمة)',['اليوغلينا','العنب','المشروم','الخميرة'],0],
+ ['التكاثر الذي لا يحتاج إلى وجود أزواج (ذكر وأنثى) هو:',['التكاثر الجنسي','التكاثر اللاجنسي','التكاثر بالأزهار','التكاثر بالبيض'],1],
+ ['تتكاثر الخميرة بطريقة:',['الانشطار','التجزئة','التبرعم','الترقيد'],2],
+ ['تتكاثر الأميبا بطريقة:',['الانشطار','التبرعم','التطعيم','الفسائل'],0],
+ ['يستطيع الجزء المقطوع من نجم البحر تكوين حيوان جديد إذا احتوى على:',['ذراع واحدة','القرص المركزي','ذراعين على الأقل','لا يكوّن أبداً'],1],
+ ['أيّ مما يلي ليس من طرق التكاثر الخضري في النباتات؟',['التطعيم','الترقيد','الفسائل','التبرعم'],3],
+ ['يعيش الحمام على شكل أزواج لأنّ تكاثره:',['لاجنسي بالانشطار','جنسي يحتاج إلى ذكر وأنثى','خضري','بالتجزئة'],1],
+ ['ما نوع التكاثر في الأزهار؟',['جنسي','لاجنسي','بالتبرعم','بالانشطار'],0],
+ ['التكاثر بالتجزئة يحدث في:',['الحمام','نجم البحر','الدجاج','الخميرة'],1]
+];
+function buildQuiz(boxId,scoreId,QS){let sc=0,an=0;const box=$(boxId);box.innerHTML='';$(scoreId).textContent='';
+  QS.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<p>'+(i+1)+') '+q[0]+'</p>';
+    q[1].forEach((o,j)=>{const b=document.createElement('button');b.className='opt';b.textContent='أ ب ج د'.split(' ')[j]+'- '+o;
+      b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;an++;
+        if(j===q[2]){b.classList.add('ok');sc++}else{b.classList.add('no');d.querySelectorAll('.opt')[q[2]].classList.add('ok')}
+        $(scoreId).textContent='النتيجة: '+sc+' / '+QS.length+(an===QS.length?(sc===QS.length?' 🏆 ممتاز!':sc>=QS.length*0.7?' 👏 أحسنت':' 💪 راجع الوحدة وحاول مجدداً'):'')};d.appendChild(b)});box.appendChild(d)})}
+function quizInit(){buildQuiz('qBox','qScore',Q)}
+quizInit();
+const UQ=[
+ ['أيّ الكائنات الحية الآتية يصنف من الكائنات الحية غير ذاتية التغذية غير الأساسية؟',['النمر','الفأر','الخميرة','الإنسان'],2],
+ ['ما صنف التغذية في دودة الأسكارس؟',['تطفل خارجي','تطفل داخلي','ترمم','التغذية الذاتية'],1],
+ ['أيّ الكائنات الحية الآتية يتغذى على (النباتات) فقط؟',['القط','الأسد','الجراد','الدجاج'],2],
+ ['أيّ المواد الآتية تلزم لحدوث عملية البناء الضوئي؟',['الغلوكوز','ثاني أكسيد الكربون','الأكسجين','أول أكسيد الكربون'],1],
+ ['أيّ الآتية يحقق الهدف من عملية التنفس؟',['استهلاك ثاني أكسيد الكربون','إنتاج الغلوكوز','استهلاك الطاقة','إنتاج الطاقة'],3],
+ ['أيّ الآتية يعد من نواتج عملية التنفس الهوائي؟',['ثاني أكسيد الكربون','الأكسجين','الغلوكوز','الكحول'],0],
+ ['ما نوع الحركة المتمثلة في عملية فتح وإغلاق الثغور في النباتات؟',['سيتوبلازمية','موضعية','انتقالية','أميبية'],1],
+ ['ما اسم المرحلة العمرية للإنسان الواقعة بين ١٢ - ٢٠ سنة؟',['الرشد','الطفولة','النضج','المراهقة'],3],
+ ['ما الكائن الحي الذي يتكاثر بعملية الانشطار؟',['اليوغلينا','العنب','المشروم','الخميرة'],0],
+ ['ما العضو المسؤول عن إخراج ثاني أكسيد الكربون من جسم الإنسان؟',['الرئتين','القلب','الجلد','الكلية'],0]
+];
+buildQuiz('uBox','uScore',UQ);
+function u6c(){const t=$('u6').value.trim();$('u6n').textContent=t?t.split(/\s+/).length+' كلمة':''}
+
+/* start route */
+const start=(location.hash||'#home').slice(1);if(titles[start]&&start!=='home')go(start);
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="living" data-lesson="الدرس السابع: التكاثر" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

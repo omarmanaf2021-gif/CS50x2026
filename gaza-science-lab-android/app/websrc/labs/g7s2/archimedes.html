@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f9d94">
+<title>قاعدة أرخميدس – تجارب تفاعلية</title>
+<style>
+:root{
+  --t1:#e6fbf9; --t2:#b9f1ec; --t3:#5fd6cc; --t4:#14b8a6; --t5:#0f9d94; --t6:#0b6f69; --t7:#073f3c;
+  --ink:#0d2b2a; --muted:#4b6e6b; --card:#ffffff; --ok:#16a34a; --bad:#dc2626; --gold:#f5b301;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+  background:linear-gradient(180deg,var(--t1),#f7fffe 40%,var(--t1));color:var(--ink);line-height:1.8;font-size:16px}
+header{background:linear-gradient(135deg,var(--t6),var(--t4) 60%,var(--t3));color:#fff;padding:22px 16px 56px;text-align:center;position:relative;overflow:hidden}
+header .tag{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);padding:2px 14px;border-radius:99px;font-size:.85rem}
+header h1{margin:8px 0 4px;font-size:1.9rem}
+header p{margin:0;opacity:.95;font-size:.95rem}
+header .bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.18);animation:rise 7s linear infinite}
+@keyframes rise{from{transform:translateY(80px);opacity:0}20%{opacity:1}to{transform:translateY(-220px);opacity:0}}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--t2);
+  display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--t6);background:var(--t1);border:1px solid var(--t2);padding:5px 12px;border-radius:99px;font-size:.85rem;font-weight:600}
+nav a:active{background:var(--t2)}
+main{max-width:760px;margin:-36px auto 0;padding:0 12px 40px;position:relative;z-index:2}
+section.card{background:var(--card);border-radius:var(--r);box-shadow:0 6px 24px rgba(11,111,105,.12);padding:18px 16px;margin-bottom:18px;border-top:5px solid var(--t4)}
+h2{margin:0 0 8px;color:var(--t6);font-size:1.3rem;display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--t4);color:#fff;border-radius:10px;padding:0 10px;font-size:.9rem}
+h3{color:var(--t6);margin:14px 0 6px;font-size:1.05rem}
+.note{background:var(--t1);border-right:4px solid var(--t4);padding:10px 12px;border-radius:10px;margin:10px 0}
+.rule{background:linear-gradient(135deg,var(--t6),var(--t4));color:#fff;border-radius:14px;padding:14px;font-weight:700;text-align:center;font-size:1.05rem}
+.btn{font-family:inherit;border:0;border-radius:12px;padding:10px 14px;font-size:.95rem;font-weight:700;cursor:pointer;background:var(--t4);color:#fff;box-shadow:0 3px 0 var(--t6);transition:.15s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--t6)}
+.btn:disabled{background:#b9cfcd;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--t6);border:2px solid var(--t4);box-shadow:none}
+.btn.gold{background:var(--gold);box-shadow:0 3px 0 #b98700;color:#3b2b00}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.row .btn{flex:1 1 140px}
+ol,ul{padding-right:20px;margin:6px 0}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tools span{background:var(--t1);border:1px solid var(--t2);border-radius:99px;padding:2px 10px;font-size:.85rem}
+svg{width:100%;height:auto;display:block}
+.stage{background:linear-gradient(180deg,#f2fffd,#dff7f4);border-radius:14px;border:1px solid var(--t2);overflow:hidden}
+input[type=range]{width:100%;accent-color:var(--t5);height:32px}
+.objs{display:flex;gap:6px;flex-wrap:wrap}
+.objs button{flex:1 1 90px;font-family:inherit;border:2px solid var(--t2);background:#fff;border-radius:12px;padding:6px;font-weight:700;color:var(--t6);cursor:pointer}
+.objs button.on{border-color:var(--t5);background:var(--t1)}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+td,th{border:1px solid var(--t2);padding:8px}
+td:first-child{background:#e0f7f4;font-weight:700;width:62%}
+td.v{text-align:center;font-weight:800;color:var(--t6)}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.readout div{background:var(--t1);border-radius:10px;padding:6px;text-align:center;font-size:.8rem;color:var(--muted)}
+.readout b{display:block;font-size:1.15rem;color:var(--t7)}
+.msg{min-height:1.6em;font-weight:700;text-align:center;margin:6px 0}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+details{background:var(--t1);border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid var(--t2)}
+details summary{cursor:pointer;font-weight:700;color:var(--t6)}
+details[open] summary{margin-bottom:6px}
+.q{border:1px solid var(--t2);border-radius:14px;padding:12px;margin:12px 0;background:#fcfffe}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{font-family:inherit;font-size:.95rem;padding:9px;border-radius:10px;border:2px solid var(--t2);background:#fff;cursor:pointer;font-weight:700;color:var(--ink)}
+.opts button.right{background:#dcfce7;border-color:var(--ok)}
+.opts button.wrong{background:#fee2e2;border-color:var(--bad)}
+.inp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.inp label{flex:1 1 150px;font-weight:700}
+.inp input{width:110px;font-family:inherit;font-size:1rem;padding:7px;border:2px solid var(--t2);border-radius:10px;text-align:center}
+.inp input.right{border-color:var(--ok);background:#f0fdf4}
+.inp input.wrong{border-color:var(--bad);background:#fef2f2}
+.eq{direction:rtl;background:#fff;border:1px dashed var(--t3);border-radius:10px;padding:8px 10px;margin:6px 0;font-weight:700}
+.score{text-align:center;font-size:1.1rem;font-weight:800;color:var(--t6)}
+.story-img{float:left;width:46%;margin:0 10px 6px 0}
+@media(max-width:480px){.story-img{float:none;width:100%;margin:0 0 8px}}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 30px}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.08)}}
+.eureka{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50;font-size:3rem;font-weight:900;color:var(--t5);text-shadow:0 4px 0 #fff,0 0 30px #fff;opacity:0;transition:.4s}
+.eureka.show{opacity:1;transform:scale(1.1)}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <span class="bub" style="width:16px;height:16px;left:12%;bottom:0;animation-delay:0s"></span>
+  <span class="bub" style="width:10px;height:10px;left:30%;bottom:0;animation-delay:2s"></span>
+  <span class="bub" style="width:22px;height:22px;left:72%;bottom:0;animation-delay:1s"></span>
+  <span class="bub" style="width:12px;height:12px;left:88%;bottom:0;animation-delay:3.5s"></span>
+  <span class="tag">الدرس الرابع</span>
+  <h1>قاعدة أرخميدس</h1>
+  <p>تجارب ومحاكاة تفاعلية من الرزمة التعليمية</p>
+</header>
+
+<nav>
+  <a href="#story">وجدتها</a>
+  <a href="#lab">المختبر</a>
+  <a href="#rule">القاعدة</a>
+  <a href="#crown">سرّ التاج</a>
+  <a href="#example">مثال</a>
+  <a href="#question">سؤال</a>
+  <a href="#quiz">أختبر نفسي</a>
+</nav>
+
+<main>
+
+<!-- ============ القصة ============ -->
+<section class="card" id="story">
+  <h2><span class="n">نشاط (١)</span> وجدتها</h2>
+  <div class="story-img">
+    <svg viewBox="0 0 200 150" aria-label="حوض الاستحمام">
+      <defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd6cc"/><stop offset="1" stop-color="#0f9d94"/></linearGradient></defs>
+      <rect x="0" y="0" width="200" height="150" fill="#e6fbf9"/>
+      <rect x="0" y="128" width="200" height="22" fill="#cfeee9"/>
+      <!-- tub -->
+      <path d="M25 70 H175 V110 Q175 128 155 128 H45 Q25 128 25 110Z" fill="#fff" stroke="#0b6f69" stroke-width="3"/>
+      <clipPath id="tubc"><path d="M27 70 H173 V110 Q173 126 155 126 H45 Q27 126 27 110Z"/></clipPath>
+      <rect id="tubWater" x="20" y="88" width="160" height="50" fill="url(#wv)" clip-path="url(#tubc)"/>
+      <!-- person head -->
+      <g id="archi" transform="translate(0,20)">
+        <circle cx="100" cy="66" r="13" fill="#f2c9a0" stroke="#7a4b2a" stroke-width="1.5"/>
+        <path d="M88 60 Q100 46 112 60" fill="#6b4226"/>
+        <circle cx="95" cy="66" r="1.6"/><circle cx="105" cy="66" r="1.6"/>
+        <path d="M95 72 Q100 76 105 72" stroke="#7a4b2a" fill="none" stroke-width="1.5"/>
+      </g>
+      <!-- overflow drops -->
+      <g id="spill" opacity="0">
+        <path d="M25 72 Q14 90 18 128" stroke="#14b8a6" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M175 72 Q186 90 182 128" stroke="#14b8a6" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="18" cy="134" rx="16" ry="4" fill="#5fd6cc"/>
+        <ellipse cx="182" cy="134" rx="16" ry="4" fill="#5fd6cc"/>
+      </g>
+      <text id="yur" x="100" y="22" text-anchor="middle" font-size="16" font-weight="900" fill="#0b6f69" opacity="0">يوريكا! وجدتها!</text>
+    </svg>
+    <button class="btn" style="width:100%" id="bathBtn">🛁 أنزِل أرخميدس في الحوض</button>
+  </div>
+  <p>يُحكى أن صائغاً صنع لِملك سرقسطة (هيرو) تاجاً جديداً، لكن الملك شك في أن هذا التاج ليس ذهباً خالصاً، وقد يكون مغشوشاً بالفضة، فكلف العالم (أرخميدس) بأن يكشف له حقيقة هذا الأمر.</p>
+  <p>ذات يوم كان (أرخميدس) يستحم في حوض الاستحمام فلاحظ أن مياه الحوض فاضت من فوق حافته حينما تمدد بداخله وتدفق الماء على الجوانب، فاستدل على أن الماء المتدفق لو أنه حبس في إناء، وقيس حجمه فإنه سيكون مساوياً لحجم جسمه، فخطرت بباله فكرة، وفرح فرحاً كبيراً لدرجة أنه خرج من الحوض دون أن يرتدي ملابسه، وكان يردد يوريكا يوريكا بمعنى وجدتها؛ فقام بوضع التاج في الماء، فتبين له أن التاج قد أزاح كمية من الماء أكبر من الكمية التي أزاحها نفس الوزن من الذهب الخالص، واتضح له أن الصائغ غش في التاج؛ إذ كان مخلوطاً بالفضة.</p>
+  <div style="clear:both"></div>
+  <div class="note">اعتماداً على هذه القصة نفّذ النشاط الآتي في المختبر الافتراضي 👇</div>
+</section>
+
+<!-- ============ المختبر ============ -->
+<section class="card" id="lab">
+  <h2>🧪 المختبر الافتراضي</h2>
+  <h3>المواد والأدوات:</h3>
+  <div class="tools"><span>دورق إزاحة</span><span>ماء</span><span>كأس مدرجة</span><span>ميزان نابضي</span><span>ميزان رقمي</span><span>جسم صلب</span></div>
+  <h3>خطوات العمل:</h3>
+  <ol>
+    <li>املأ دورق الإزاحة بالماء وضع الكأس المدرجة بحيث تكون فوهتها أسفل دورق الإزاحة.</li>
+    <li>علّق جسماً في خطاف الميزان النابضي، وسجّل قراءة الميزان (وزن الجسم في الهواء).</li>
+    <li>أنزل الجسم بلطف وهو معلق بالميزان في الماء حتى ينغمر تماماً، وسجّل قراءة الميزان (وزن الجسم في الماء)، واجمع الماء المزاح في الكأس المدرّجة.</li>
+    <li>قُم بقياس حجم الماء المزاح باستخدام مخبار مدرّج.</li>
+  </ol>
+
+  <h3>اختر الجسم الصلب:</h3>
+  <div class="objs" id="objs"></div>
+
+  <div class="stage" style="margin-top:10px">
+  <svg id="labSvg" viewBox="0 0 360 400">
+    <defs>
+      <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3da" stop-opacity=".85"/><stop offset="1" stop-color="#0f9d94" stop-opacity=".9"/></linearGradient>
+      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8dc"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#b0bec5"/></linearGradient>
+    </defs>
+    <!-- stand -->
+    <rect x="20" y="380" width="320" height="8" rx="3" fill="#8aa"/>
+    <rect x="26" y="20" width="8" height="362" fill="#8aa"/>
+    <rect x="26" y="18" width="140" height="8" rx="3" fill="#8aa"/>
+    <!-- spring balance -->
+    <g id="balance">
+      <circle cx="140" cy="32" r="7" fill="none" stroke="#555" stroke-width="3"/>
+      <rect x="124" y="38" width="32" height="96" rx="6" fill="url(#metal)" stroke="#607d8b" stroke-width="2"/>
+      <g id="scaleMarks"></g>
+      <path id="spring" fill="none" stroke="#455a64" stroke-width="2"/>
+      <rect id="pointer" x="128" y="50" width="24" height="3" fill="#dc2626"/>
+      <line id="rod" x1="140" y1="60" x2="140" y2="140" stroke="#455a64" stroke-width="2.5"/>
+      <rect x="124" y="136" width="32" height="0" />
+    </g>
+    <line id="string" x1="140" y1="140" x2="140" y2="180" stroke="#333" stroke-width="1.5"/>
+    <path id="hook" fill="none" stroke="#333" stroke-width="2"/>
+    <!-- displacement flask -->
+    <clipPath id="flaskClip"><rect x="62" y="232" width="156" height="144"/></clipPath>
+    <rect x="62" y="252" width="156" height="124" fill="url(#wat)" clip-path="url(#flaskClip)"/>
+    <!-- object -->
+    <g id="obj"><rect id="objRect" rx="4"/><text id="objLbl" text-anchor="middle" font-size="11" font-weight="800" fill="#fff"></text></g>
+    <!-- water surface over object (re-draw to show submersion) -->
+    <rect id="waterFront" x="62" y="252" width="156" height="124" fill="#14b8a6" opacity=".28"/>
+    <path d="M60 228 V378 H220 V228" fill="none" stroke="#0b6f69" stroke-width="3"/>
+    <!-- spout -->
+    <path d="M218 250 L262 268 L262 274 L218 258Z" fill="#d7f5f1" stroke="#0b6f69" stroke-width="2"/>
+    <g id="drops"></g>
+    <!-- graduated beaker on digital scale -->
+    <rect x="240" y="358" width="96" height="20" rx="4" fill="#cfd8dc" stroke="#607d8b" stroke-width="2"/>
+    <rect x="262" y="362" width="52" height="12" rx="2" fill="#0d2b2a"/>
+    <text id="scaleTxt" x="288" y="372" text-anchor="middle" font-size="10" font-family="monospace" fill="#5fffe8">0.0 g</text>
+    <rect id="cupWater" x="256" y="356" width="60" height="0" fill="url(#wat)"/>
+    <path d="M254 290 V356 H318 V290" fill="none" stroke="#0b6f69" stroke-width="2.5"/>
+    <g id="cupMarks"></g>
+    <text x="286" y="284" text-anchor="middle" font-size="10" fill="#0b6f69" font-weight="700">كأس مدرّجة</text>
+    <text x="140" y="396" text-anchor="middle" font-size="10" fill="#0b6f69" font-weight="700">دورق الإزاحة</text>
+    <!-- reading bubble -->
+    <g transform="translate(178,52)">
+      <rect width="120" height="44" rx="10" fill="#fff" stroke="#14b8a6" stroke-width="2"/>
+      <text x="60" y="16" text-anchor="middle" font-size="10" fill="#4b6e6b">قراءة الميزان النابضي</text>
+      <text id="readTxt" x="60" y="36" text-anchor="middle" font-size="17" font-weight="900" fill="#0b6f69">0 نيوتن</text>
+    </g>
+  </svg>
+  </div>
+
+  <label style="font-weight:700;display:block;margin-top:8px">⬇️ أنزِل الجسم في الماء:</label>
+  <input type="range" id="depth" min="0" max="100" value="0">
+  <div class="readout">
+    <div>الجزء المغمور<b id="rFrac">0%</b></div>
+    <div>قوة الطفو<b id="rB">0 نيوتن</b></div>
+    <div>الماء المزاح<b id="rV">0 سم³</b></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="recAir">① سجّل الوزن في الهواء</button>
+    <button class="btn" id="recWater">② سجّل الوزن في الماء</button>
+    <button class="btn" id="recDisp">③ زِن الماء المزاح</button>
+    <button class="btn ghost" id="resetLab">↺ إعادة التجربة</button>
+  </div>
+  <div class="msg" id="labMsg">ابدأ بتسجيل وزن الجسم في الهواء قبل إنزاله في الماء.</div>
+
+  <h3>١- أكمل الجدول:</h3>
+  <table>
+    <tr><td>وزن الجسم في الهواء</td><td class="v" id="tAir">—</td></tr>
+    <tr><td>وزن الجسم في الماء</td><td class="v" id="tWater">—</td></tr>
+    <tr><td>الفرق بين قراءتي الميزان (الخسارة الظاهرية في الوزن)</td><td class="v" id="tDiff">—</td></tr>
+    <tr><td>وزن الماء المزاح</td><td class="v" id="tDisp">—</td></tr>
+    <tr><td>حجم الماء المزاح (بالمخبار المدرّج)</td><td class="v" id="tVol">—</td></tr>
+  </table>
+  <p style="font-size:.85rem;color:var(--muted);margin:0">* يقرأ الميزان الرقمي كتلة الماء المزاح بالغرام، ونحوّلها لوزن: الوزن = الكتلة (كغم) × ١٠ م/ث².</p>
+
+  <h3>٢- أجب عن الأسئلة الآتية:</h3>
+  <details><summary>ما سبب إزاحة كمية من الماء؟</summary>لأن الجسم عند غمره في الماء يشغل حيزاً (حجماً) كان يشغله الماء، فيُزيح الماء من مكانه ويفيض من دورق الإزاحة.</details>
+  <details><summary>ما العلاقة بين حجم الجسم المغمور وحجم الماء المزاح؟</summary>حجم الجسم المغمور = حجم الماء المزاح.</details>
+  <details><summary>ما العلاقة بين الفرق في قراءتي الميزان ووزن الماء المزاح؟</summary>الفرق في قراءتي الميزان (الخسارة الظاهرية في الوزن) = وزن الماء المزاح.</details>
+</section>
+
+<!-- ============ القاعدة ============ -->
+<section class="card" id="rule">
+  <h2>📜 قاعدة أرخميدس</h2>
+  <p>من خلال قصة الملك هيرو والصائغ توصل العالم (أرخميدس) إلى أن قوة الطفو تنشأ من غمر جسم ما في مائع كلياً أو جزئياً؛ حيث يتساوى وزن المائع المزاح أثناء الغمر مع الخسارة الظاهرية في الوزن، ووضع قاعدة نصها:</p>
+  <div class="rule">"يتعرض الجسم المغمور كلياً أو جزئياً في مائع ما لقوة تدفعه رأسياً إلى أعلى تسمى قوة الطفو ومقدارها يساوي وزن المائع المزاح".</div>
+  <svg viewBox="0 0 320 210" style="max-width:420px;margin:12px auto">
+    <rect x="40" y="70" width="160" height="120" fill="#5fd6cc" opacity=".6"/>
+    <path d="M38 60 V192 H202 V60" fill="none" stroke="#0b6f69" stroke-width="3"/>
+    <line x1="120" y1="10" x2="120" y2="95" stroke="#333" stroke-width="2"/>
+    <rect x="95" y="95" width="50" height="50" fill="#a0703c" stroke="#5b3a1a" stroke-width="2"/>
+    <g stroke="#dc2626" stroke-width="4" fill="#dc2626">
+      <line x1="120" y1="118" x2="120" y2="72" class="arrUp"/><polygon points="112,76 128,76 120,62"/>
+      <line x1="120" y1="122" x2="120" y2="172"/><polygon points="112,168 128,168 120,182"/>
+    </g>
+    <text x="210" y="80" font-size="13" font-weight="800" fill="#0b6f69">قوة الطفو ↑</text>
+    <text x="210" y="100" font-size="11" fill="#4b6e6b">(= وزن السائل المزاح)</text>
+    <text x="210" y="168" font-size="13" font-weight="800" fill="#b91c1c">وزن الجسم ↓</text>
+    <text x="130" y="30" font-size="11" fill="#4b6e6b">وزن الجسم الظاهري</text>
+  </svg>
+  <p style="font-weight:700;margin-bottom:4px">وعند غمر جسم كلياً في سائل فإن:</p>
+  <div class="eq">حجم الجسم = حجم السائل المزاح</div>
+  <div class="eq">وزن السائل المزاح = الخسارة الظاهرية في وزن الجسم = وزنه في الهواء – وزنه في السائل</div>
+  <div class="eq">علماً بأن: قوة الطفو = وزن السائل المزاح</div>
+</section>
+
+<!-- ============ التاج ============ -->
+<section class="card" id="crown">
+  <h2>👑 كشف سرّ التاج</h2>
+  <p>كما في القصة: نضع <b>التاج</b> وقطعة من <b>الذهب الخالص لها نفس الوزن</b> كلٌّ في دورق إزاحة، ونقارن كمية الماء المزاح.</p>
+  <svg viewBox="0 0 340 200" id="crownSvg">
+    <defs><linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset="1" stop-color="#d49b00"/></linearGradient>
+    <linearGradient id="crownG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#d9c27a"/><stop offset="1" stop-color="#b8b8b8"/></linearGradient></defs>
+    <!-- left: gold -->
+    <g>
+      <rect x="20" y="100" width="100" height="80" fill="url(#wat)"/>
+      <path d="M18 80 V182 H122 V80" fill="none" stroke="#0b6f69" stroke-width="3"/>
+      <path d="M122 98 L142 106 L142 110 L122 104Z" fill="#d7f5f1" stroke="#0b6f69" stroke-width="1.5"/>
+      <g id="goldBar" transform="translate(0,0)"><rect x="52" y="30" width="36" height="22" rx="3" fill="url(#goldG)" stroke="#a07000"/></g>
+      <rect id="goldCup" x="138" y="180" width="30" height="0" fill="url(#wat)"/>
+      <path d="M136 140 V182 H170 V140" fill="none" stroke="#0b6f69" stroke-width="2"/>
+      <text x="70" y="198" text-anchor="middle" font-size="11" font-weight="800" fill="#0b6f69">ذهب خالص</text>
+    </g>
+    <!-- right: crown -->
+    <g>
+      <rect x="190" y="100" width="100" height="80" fill="url(#wat)"/>
+      <path d="M188 80 V182 H292 V80" fill="none" stroke="#0b6f69" stroke-width="3"/>
+      <path d="M292 98 L312 106 L312 110 L292 104Z" fill="#d7f5f1" stroke="#0b6f69" stroke-width="1.5"/>
+      <g id="crownObj"><path d="M214 52 L214 28 L226 40 L240 22 L254 40 L266 28 L266 52Z" fill="url(#crownG)" stroke="#8a7a40" stroke-width="1.5"/></g>
+      <rect id="crownCup" x="308" y="180" width="30" height="0" fill="url(#wat)"/>
+      <path d="M306 140 V182 H340 V140" fill="none" stroke="#0b6f69" stroke-width="2"/>
+      <text x="240" y="198" text-anchor="middle" font-size="11" font-weight="800" fill="#0b6f69">التاج</text>
+    </g>
+  </svg>
+  <div class="row"><button class="btn gold" id="crownBtn">👑 اغمر الجسمين في الماء</button><button class="btn ghost" id="crownReset">↺ إعادة</button></div>
+  <div class="msg" id="crownMsg"></div>
+</section>
+
+<!-- ============ مثال ============ -->
+<section class="card" id="example">
+  <h2>✏️ مثال محلول</h2>
+  <p>جسم وزنه في الهواء <b>٨ نيوتن</b> وحجمه <b>٢٠٠ سم³</b> وغُمر في الماء فأصبح وزنه <b>٦ نيوتن</b>، احسب ما يلي:</p>
+  <p>١- وزن الماء المزاح. &nbsp;&nbsp; ٢- حجم الماء المزاح.</p>
+  <div class="row"><button class="btn" id="exBtn">اعرض الحل خطوة بخطوة</button></div>
+  <div id="exSteps"></div>
+</section>
+
+<!-- ============ سؤال ============ -->
+<section class="card" id="question">
+  <h2>❓ سؤال</h2>
+  <p>غُمر جسم حجمه <b>٠,٠٠٠٥ م³</b> كلياً في الماء، فإذا علمت أن وزنه في الهواء <b>٦٠ نيوتن</b> احسب:</p>
+  <p style="font-size:.85rem;color:var(--muted)">(كثافة الماء = ١٠٠٠ كغم/م³، تسارع الجاذبية الأرضية = ١٠ م/ث²)</p>
+  <div class="inp"><label>حجم الماء المزاح (م³):</label><input id="a1" inputmode="decimal" placeholder="؟"></div>
+  <div class="inp"><label>وزن الماء المزاح (نيوتن):</label><input id="a2" inputmode="decimal" placeholder="؟"></div>
+  <div class="inp"><label>وزن الجسم في الماء (نيوتن):</label><input id="a3" inputmode="decimal" placeholder="؟"></div>
+  <div class="row"><button class="btn" id="qCheck">تحقّق من إجاباتي</button><button class="btn ghost" id="qShow">اعرض الحل</button></div>
+  <div class="msg" id="qMsg"></div>
+  <div id="qSol"></div>
+</section>
+
+<!-- ============ أختبر نفسي ============ -->
+<section class="card" id="quiz">
+  <h2>🎯 أختبر نفسي</h2>
+  <p style="margin:0">ضع دائرة حول رمز الإجابة الصحيحة (الأسئلة المتعلقة بقاعدة أرخميدس):</p>
+  <div id="quizBox"></div>
+  <div class="q">
+    <p>السؤال الثاني: إذا علمت أن كتلة جسم من القرميد تساوي ٣٦٠ كغم، وأن كثافة القرميد تساوي ١٨٠٠ كغم/م³، فإذا غُمر في الماء فما وزن الماء المزاح؟</p>
+    <div class="inp"><label>وزن الماء المزاح (نيوتن):</label><input id="b1" inputmode="decimal" placeholder="؟"></div>
+    <div class="row"><button class="btn" id="bCheck">تحقّق</button><button class="btn ghost" id="bShow">اعرض الحل</button></div>
+    <div class="msg" id="bMsg"></div><div id="bSol"></div>
+  </div>
+  <div class="score" id="score"></div>
+</section>
+
+<footer>قاعدة أرخميدس • الدرس الرابع • من الرزمة التعليمية</footer>
+</main>
+<div class="eureka" id="eureka">يوريكا! 🎉</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>{let s=(+x.toFixed(d)).toString();return s;};
+function flash(){const e=$('eureka');e.classList.add('show');setTimeout(()=>e.classList.remove('show'),900);}
+function msg(el,t,ok){el.textContent=t;el.className='msg '+(ok===undefined?'':ok?'ok':'bad');}
+
+/* ---------- القصة ---------- */
+let inTub=false;
+$('bathBtn').onclick=()=>{
+  inTub=!inTub;
+  const a=$('archi'),w=$('tubWater'),s=$('spill'),y=$('yur');
+  a.style.transition=w.style.transition=s.style.transition=y.style.transition='all 1s';
+  if(inTub){a.setAttribute('transform','translate(0,32)');w.setAttribute('y','68');setTimeout(()=>{s.style.opacity=1;y.style.opacity=1;},700);
+    $('bathBtn').textContent='🏃 أخرِج أرخميدس';}
+  else{a.setAttribute('transform','translate(0,20)');w.setAttribute('y','88');s.style.opacity=0;y.style.opacity=0;$('bathBtn').textContent='🛁 أنزِل أرخميدس في الحوض';}
+};
+
+/* ---------- المختبر ---------- */
+const G=10, RHO=1000;
+const OBJS=[
+  {name:'جسم (١)',W:8,V:200,col:'#78909c'},
+  {name:'جسم (٢)',W:5.4,V:200,col:'#a0703c'},
+  {name:'جسم (٣)',W:9,V:300,col:'#5c6bc0'},
+  {name:'جسم (٤)',W:3.9,V:150,col:'#8d6e63'}
+];
+let cur=0, depth=0, collected=0, rec={};
+const WATER_Y=252, BOT=372;
+const objsBox=$('objs');
+OBJS.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.name;b.onclick=()=>{cur=i;resetLab();};objsBox.appendChild(b);});
+
+function side(o){return 32+ (o.V-150)/150*18;} // pixel size
+function buoy(o,f){return o.V*1e-6*f*RHO*G;}
+
+// scale marks on balance
+(function(){let g='';for(let i=0;i<=10;i++){const y=48+i*8;g+=`<line x1="${i%5?132:128}" y1="${y}" x2="${i%5?148:152}" y2="${y}" stroke="#607d8b" stroke-width="1"/>`;}$('scaleMarks').innerHTML=g;
+let c='';for(let i=1;i<=6;i++){const y=356-i*10;c+=`<line x1="254" y1="${y}" x2="${i%2?262:266}" y2="${y}" stroke="#0b6f69" stroke-width="1"/>`;}$('cupMarks').innerHTML=c;})();
+
+function draw(){
+  const o=OBJS[cur], s=side(o);
+  // depth 0..100 maps object bottom from 200 to WATER_Y+s+10
+  const top0=170, maxBottom=Math.min(WATER_Y+s+14,BOT-6);
+  const bottom=top0+s+(maxBottom-(top0+s))*depth/100;
+  const f=Math.max(0,Math.min(1,(bottom-WATER_Y)/s));
+  const B=buoy(o,f), R=o.W-B;
+  // collected water only increases while lowering (water that left flask stays in cup)
+  const disp=o.V*f;
+  if(disp>collected){spawnDrops(); collected=disp;}
+  // spring: pointer & extension proportional to reading (max 10N)
+  const ext=R/10*80;
+  const top=bottom-s;
+  const py=50+ext;
+  $('pointer').setAttribute('y',py);
+  $('rod').setAttribute('y1',py+2);
+  let p=`M140 40`;const n=10;for(let i=1;i<=n;i++){const y=40+(py-40)*i/n;p+=` L${i%2?134:146} ${y}`;}p+=` L140 ${py}`;
+  $('spring').setAttribute('d',p);
+  const rodEnd=134+ext*0.5; // balance body fixed, hook bottom
+  $('rod').setAttribute('y2',140);
+  $('string').setAttribute('y1',140);$('string').setAttribute('y2',top);
+  $('hook').setAttribute('d',`M140 136 v6 q0 5 -4 5`);
+  const r=$('objRect');r.setAttribute('x',140-s/2);r.setAttribute('y',top);r.setAttribute('width',s);r.setAttribute('height',s);r.setAttribute('fill',o.col);r.setAttribute('stroke','#263238');
+  const l=$('objLbl');l.setAttribute('x',140);l.setAttribute('y',top+s/2+4);l.textContent=o.V+'سم³';
+  // cup
+  const h=collected/300*60;
+  $('cupWater').setAttribute('y',356-h);$('cupWater').setAttribute('height',h);
+  $('scaleTxt').textContent=fmt(collected,1)+' g';
+  $('readTxt').textContent=fmt(R)+' نيوتن';
+  $('rFrac').textContent=Math.round(f*100)+'%';
+  $('rB').textContent=fmt(B)+' نيوتن';
+  $('rV').textContent=fmt(disp,0)+' سم³';
+  draw.f=f;draw.R=R;
+  $('recAir').disabled=!!rec.air || f>0;
+  $('recWater').disabled=!rec.air || !!rec.water || f<1;
+  $('recDisp').disabled=!rec.water || !!rec.disp;
+}
+let dropT=0;
+function spawnDrops(){
+  const now=Date.now(); if(now-dropT<120) return; dropT=now;
+  const g=$('drops');const d=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  d.setAttribute('cx',262);d.setAttribute('cy',274);d.setAttribute('r',3);d.setAttribute('fill','#14b8a6');
+  g.appendChild(d);let y=274;const it=setInterval(()=>{y+=6;d.setAttribute('cy',y);if(y>340){clearInterval(it);d.remove();}},30);
+}
+$('depth').oninput=e=>{depth=+e.target.value;draw();
+  if(!rec.air && draw.f>0) msg($('labMsg'),'⚠️ سجّل وزن الجسم في الهواء أولاً! أعِد الجسم إلى الأعلى.',false);
+  else if(rec.air && !rec.water) msg($('labMsg'),draw.f<1?'استمر في إنزال الجسم حتى ينغمر تماماً…':'الجسم مغمور تماماً ✔ سجّل قراءة الميزان الآن.');
+};
+$('recAir').onclick=()=>{rec.air=OBJS[cur].W;$('tAir').textContent=fmt(rec.air)+' نيوتن';$('tAir').classList.add('pop');msg($('labMsg'),'✔ تم. الآن أنزِل الجسم بلطف في الماء حتى ينغمر تماماً.',true);draw();};
+$('recWater').onclick=()=>{rec.water=draw.R;$('tWater').textContent=fmt(rec.water)+' نيوتن';
+  $('tDiff').textContent=fmt(rec.air)+' − '+fmt(rec.water)+' = '+fmt(rec.air-rec.water)+' نيوتن';
+  msg($('labMsg'),'✔ لاحظ نقصان قراءة الميزان. الآن زِن الماء المزاح المتجمع في الكأس.',true);draw();};
+$('recDisp').onclick=()=>{rec.disp=collected/1000*G;
+  $('tDisp').textContent=fmt(collected,0)+' غم → '+fmt(rec.disp)+' نيوتن';
+  $('tVol').textContent=fmt(collected,0)+' سم³ = حجم الجسم';
+  msg($('labMsg'),'🎉 الخسارة الظاهرية في الوزن = وزن الماء المزاح = '+fmt(rec.disp)+' نيوتن',true);flash();draw();};
+function resetLab(){depth=0;collected=0;rec={};$('depth').value=0;['tAir','tWater','tDiff','tDisp','tVol'].forEach(i=>$(i).textContent='—');
+  [...objsBox.children].forEach((b,i)=>b.classList.toggle('on',i===cur));
+  msg($('labMsg'),'ابدأ بتسجيل وزن الجسم في الهواء قبل إنزاله في الماء.');draw();}
+$('resetLab').onclick=resetLab;
+resetLab();
+
+/* ---------- التاج ---------- */
+let crownDone=false;
+$('crownBtn').onclick=()=>{
+  if(crownDone) return; crownDone=true;
+  const gb=$('goldBar'),co=$('crownObj');
+  gb.style.transition=co.style.transition='transform 1.4s ease-in';
+  gb.style.transform='translateY(100px)';co.style.transform='translateY(110px)';
+  setTimeout(()=>{
+    const gc=$('goldCup'),cc=$('crownCup');gc.style.transition=cc.style.transition='all 1.2s';
+    gc.setAttribute('y',180-14);gc.setAttribute('height',14);cc.setAttribute('y',180-26);cc.setAttribute('height',26);
+    msg($('crownMsg'),'التاج أزاح كمية من الماء أكبر من التي أزاحها نفس الوزن من الذهب الخالص ⇐ التاج مغشوش ومخلوط بالفضة!',false);
+  },1400);
+};
+$('crownReset').onclick=()=>{crownDone=false;$('goldBar').style.transform='';$('crownObj').style.transform='';
+  ['goldCup','crownCup'].forEach(i=>{$(i).setAttribute('y',180);$(i).setAttribute('height',0);});msg($('crownMsg'),'');};
+
+/* ---------- مثال ---------- */
+const ex=['<div class="eq">١- وزن الماء المزاح = وزن الجسم في الهواء – وزن الجسم في الماء</div>',
+'<div class="eq">= ٨ – ٦ = ٢ نيوتن</div>',
+'<div class="eq">٢- حجم الماء المزاح = حجم الجسم = ٢٠٠ سم³</div>'];
+let exI=0;$('exBtn').onclick=()=>{if(exI<ex.length){$('exSteps').insertAdjacentHTML('beforeend',ex[exI++]);}if(exI>=ex.length){$('exBtn').disabled=true;$('exBtn').textContent='✔ اكتمل الحل';}else $('exBtn').textContent='الخطوة التالية ('+(exI+1)+'/'+ex.length+')';};
+
+/* ---------- سؤال ---------- */
+const toNum=v=>parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،]/g,'.'));
+function chk(inp,ans){const v=toNum(inp.value);const ok=Math.abs(v-ans)<1e-6+Math.abs(ans)*0.01;inp.className=ok?'right':'wrong';return ok;}
+$('qCheck').onclick=()=>{const r=[chk($('a1'),0.0005),chk($('a2'),5),chk($('a3'),55)];const n=r.filter(Boolean).length;
+  msg($('qMsg'),n===3?'ممتاز! جميع إجاباتك صحيحة 🎉':`${n} من ٣ صحيحة، حاول مرة أخرى`,n===3);if(n===3)flash();};
+$('qShow').onclick=()=>{$('qSol').innerHTML=`<div class="eq">حجم الماء المزاح = حجم الجسم = ٠,٠٠٠٥ م³</div>
+<div class="eq">كتلة الماء المزاح = الكثافة × الحجم = ١٠٠٠ × ٠,٠٠٠٥ = ٠,٥ كغم</div>
+<div class="eq">وزن الماء المزاح = الكتلة × تسارع الجاذبية = ٠,٥ × ١٠ = ٥ نيوتن</div>
+<div class="eq">وزن الجسم في الماء = وزنه في الهواء – وزن الماء المزاح = ٦٠ – ٥ = ٥٥ نيوتن</div>`;};
+
+/* ---------- أختبر نفسي ---------- */
+const QZ=[
+ {q:'جسم وزنه في الهواء ٨ نيوتن ووزنه في الماء "صفر" فما وزن السائل المزاح؟',o:['أ- صفر','ب- ٤ نيوتن','ج- ٨ نيوتن','د- ١٦ نيوتن'],a:2,e:'وزن السائل المزاح = ٨ – ٠ = ٨ نيوتن'},
+ {q:'كرة وزنها في الهواء ٩ نيوتن غُمرت في سائل فأصبح وزنها فيه ٦ نيوتن، فما وزن السائل المزاح بوحدة النيوتن؟',o:['أ- ٩','ب- ٦','ج- ٤','د- ٣'],a:3,e:'وزن السائل المزاح = ٩ – ٦ = ٣ نيوتن'}
+];
+let score=0,answered=0;
+QZ.forEach((z,qi)=>{const d=document.createElement('div');d.className='q';
+  d.innerHTML=`<p>${z.q}</p><div class="opts">${z.o.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}</div><div class="msg"></div>`;
+  const m=d.querySelector('.msg');
+  d.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;answered++;
+    const i=+b.dataset.i;d.querySelectorAll('.opts button')[z.a].classList.add('right');
+    if(i===z.a){score++;msg(m,'✔ صحيح! '+z.e,true);}else{b.classList.add('wrong');msg(m,'✘ '+z.e,false);}updScore();});
+  $('quizBox').appendChild(d);});
+let bDone=false;
+$('bCheck').onclick=()=>{const ok=chk($('b1'),2000);msg($('bMsg'),ok?'✔ صحيح! 🎉':'✘ حاول مرة أخرى',ok);if(ok&&!bDone){bDone=true;score++;answered++;updScore();flash();}};
+$('bShow').onclick=()=>{$('bSol').innerHTML=`<div class="eq">حجم القرميد = الكتلة ÷ الكثافة = ٣٦٠ ÷ ١٨٠٠ = ٠,٢ م³</div>
+<div class="eq">حجم الماء المزاح = حجم الجسم = ٠,٢ م³</div>
+<div class="eq">كتلة الماء المزاح = ١٠٠٠ × ٠,٢ = ٢٠٠ كغم</div>
+<div class="eq">وزن الماء المزاح = ٢٠٠ × ١٠ = ٢٠٠٠ نيوتن</div>`;};
+function updScore(){$('score').textContent=`نتيجتك: ${score} / ${QZ.length+1}`;}
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="density" data-lesson="الدرس الرابع: قاعدة أرخميدس" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

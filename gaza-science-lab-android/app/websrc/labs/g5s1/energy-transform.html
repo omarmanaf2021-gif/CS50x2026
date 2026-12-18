@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>مختبر تحوّلات الطاقة</title>
+<style>
+:root{
+  --g950:#06291b; --g900:#0b3d2a; --g800:#0f5236; --g700:#13704a; --g600:#178a5a; --g500:#22a565;
+  --g400:#4cc285; --g300:#8edcb0; --g200:#c3eed5; --g100:#e7f8ee; --bg:#f2faf5;
+  --ink:#16302a; --muted:#5b746b; --card:#ffffff; --r:18px;
+  --kin:#2f80ed; --elec:#e0ae00; --light:#ff8c1a; --sound:#9b51e0; --heat:#e63946; --chem:#14a39a; --pot:#8d6e63;
+  --shadow:0 6px 22px rgba(10,60,35,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:17px}
+button,select,textarea{font-family:inherit;font-size:inherit}
+/* ===== Header ===== */
+header{background:radial-gradient(circle at 15% 20%,#2fbf74 0,transparent 45%),linear-gradient(135deg,var(--g900),var(--g600));color:#fff;padding:18px 16px 26px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hwrap{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.logo{width:58px;height:58px;flex:none;border-radius:16px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:32px;animation:pulse 2.6s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+header h1{margin:0;font-size:clamp(22px,4.5vw,32px);line-height:1.3}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+.prog{max-width:1100px;margin:14px auto 0;position:relative;z-index:1}
+.pbar{height:10px;background:rgba(255,255,255,.2);border-radius:20px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b6f5cf,#fff);border-radius:20px;transition:width .6s}
+.ptxt{font-size:13px;margin-top:4px;opacity:.9}
+/* ===== Nav ===== */
+nav{position:sticky;top:0;z-index:50;background:rgba(242,250,245,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--g200)}
+.nwrap{max-width:1100px;margin:auto;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.nwrap::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1.5px solid var(--g200);background:#fff;color:var(--g800);padding:7px 14px;border-radius:30px;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;transition:.2s}
+.tab.active{background:var(--g700);color:#fff;border-color:var(--g700);box-shadow:0 4px 12px rgba(19,112,74,.3)}
+.tab .ok{display:none;margin-inline-start:4px}
+.tab.done .ok{display:inline}
+/* ===== Layout ===== */
+main{max-width:1100px;margin:auto;padding:18px 14px 60px}
+.page{display:none;animation:fade .4s}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ptitle{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.ptitle .num{background:var(--g700);color:#fff;border-radius:12px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.ptitle h2{margin:0;font-size:clamp(20px,3.6vw,27px);color:var(--g900)}
+.grid2{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.grid2{grid-template-columns:1.15fr 1fr;align-items:start}.grid2 .sticky{position:sticky;top:70px}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;border:1px solid #e3f1e8}
+.card h3{margin:0 0 8px;color:var(--g800);font-size:19px}
+.lead{color:var(--muted);margin:0 0 10px}
+.sim{background:linear-gradient(180deg,#fbfffc,#eef9f2);border-radius:14px;border:1px solid var(--g200);overflow:hidden;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.sim svg{display:block;width:100%;height:auto}
+.hint{position:absolute;top:8px;inset-inline-start:8px;background:rgba(11,61,42,.82);color:#fff;font-size:13px;padding:4px 10px;border-radius:20px;pointer-events:none;transition:opacity .5s}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{border:none;background:var(--g600);color:#fff;padding:9px 16px;border-radius:12px;cursor:pointer;font-weight:700;box-shadow:0 3px 0 var(--g800);transition:transform .1s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--g800)}
+.btn.alt{background:#fff;color:var(--g800);border:1.5px solid var(--g300);box-shadow:0 3px 0 var(--g200)}
+.btn.on{background:var(--g900)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.meter{flex:1;min-width:140px}
+.meter label{font-size:13px;color:var(--muted);display:block}
+.mbar{height:12px;border-radius:10px;background:#e6efe9;overflow:hidden}
+.mbar i{display:block;height:100%;width:0;border-radius:10px;transition:width .15s}
+/* steps */
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:10px 46px 10px 10px;border-radius:12px;margin-bottom:8px;background:var(--g100);counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--g600);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.steps li.done{background:#d5f5e3}
+.steps li.done::before{content:"✓";background:var(--g800)}
+.ans{display:none;margin-top:6px;background:#fff;border-inline-start:4px solid var(--g500);padding:6px 10px;border-radius:8px;font-size:15px}
+.ans.show{display:block;animation:fade .3s}
+.reveal{background:none;border:none;color:var(--g700);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;font-size:14px}
+.conc{margin-top:14px;background:linear-gradient(135deg,#fffbea,#fff);border:2px dashed #f0c94a;border-radius:14px;padding:12px 14px}
+.conc b.t{color:#9a6b00;display:block;margin-bottom:4px}
+select.blank{appearance:none;-webkit-appearance:none;border:2px solid var(--g300);background:#fff;border-radius:10px;padding:2px 12px;margin:2px 3px;color:var(--g900);font-weight:700;cursor:pointer;min-width:96px;text-align:center}
+select.blank.good{border-color:var(--g500);background:#dff7e9}
+select.blank.bad{border-color:var(--heat);background:#ffe9ea;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+textarea{width:100%;min-height:70px;border:1.5px solid var(--g200);border-radius:10px;padding:8px;resize:vertical}
+/* energy chips */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:30px;font-weight:700;font-size:15px;border:2px solid currentColor;background:#fff;transition:.25s;opacity:.35}
+.chip.lit{opacity:1;box-shadow:0 0 0 4px rgba(255,255,255,.6),0 0 16px currentColor;transform:scale(1.05)}
+.arrow{color:var(--g500);font-weight:900;font-size:20px}
+.c-kin{color:var(--kin)}.c-elec{color:var(--elec)}.c-light{color:var(--light)}.c-sound{color:var(--sound)}.c-heat{color:var(--heat)}.c-chem{color:var(--chem)}.c-pot{color:var(--pot)}
+/* home */
+.hero{display:grid;gap:16px}
+@media(min-width:800px){.hero{grid-template-columns:1.2fr 1fr}}
+.forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.form{border-radius:14px;padding:12px 8px;text-align:center;background:#fff;border:2px solid currentColor;font-weight:700;cursor:pointer;transition:.2s}
+.form:hover{transform:translateY(-3px)}
+.form .em{font-size:30px;display:block}
+.form small{display:block;color:var(--muted);font-weight:500;font-size:13px;line-height:1.5}
+.expgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.exp{background:#fff;border-radius:16px;padding:14px;border:1.5px solid var(--g200);cursor:pointer;transition:.2s;position:relative}
+.exp:hover{border-color:var(--g500);transform:translateY(-3px);box-shadow:var(--shadow)}
+.exp .em{font-size:32px}
+.exp h4{margin:4px 0;color:var(--g800)}
+.exp p{margin:0;font-size:14px;color:var(--muted)}
+.exp .badge{position:absolute;top:10px;left:10px;background:var(--g600);color:#fff;border-radius:20px;padding:0 9px;font-size:13px;display:none}
+.exp.done .badge{display:block}
+.law{background:linear-gradient(135deg,var(--g800),var(--g600));color:#fff;border-radius:var(--r);padding:16px;text-align:center;font-size:clamp(17px,2.8vw,21px);font-weight:700}
+.law small{display:block;font-weight:400;opacity:.85;font-size:14px}
+/* electrical hub */
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+@media(min-width:760px){.hub{grid-template-columns:repeat(4,1fr)}}
+.dev{background:#fff;border-radius:16px;border:2px solid var(--g200);padding:10px;text-align:center;transition:.25s;cursor:pointer}
+.dev.target{border-style:dashed;border-color:var(--g500);background:var(--g100)}
+.dev svg{width:100%;max-width:120px;height:110px}
+.dev h4{margin:0;color:var(--g800)}
+.dev .slot{margin-top:6px;min-height:34px;border-radius:10px;border:2px dashed #c7d9cf;display:grid;place-items:center;font-weight:700;font-size:15px;padding:2px}
+.dev .slot.good{border-style:solid;background:#e1f7ea}
+.dev .sw{margin-top:8px}
+.center-e{margin:14px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c2,#ffd43b 55%,#e0a800);display:grid;place-items:center;text-align:center;font-weight:800;color:#5c4300;box-shadow:0 0 0 8px #fff3bf,0 0 30px rgba(255,200,0,.6);cursor:pointer;transition:.3s}
+.center-e.off{filter:grayscale(.85);box-shadow:0 0 0 8px #eee}
+.palette{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.pchip{padding:6px 14px;border-radius:30px;border:2px solid currentColor;background:#fff;font-weight:700;cursor:pointer;transition:.2s}
+.pchip.sel{background:currentColor}
+.pchip.sel span{color:#fff}
+.pchip.used{opacity:.3;pointer-events:none}
+/* device anims */
+.blades{transform-box:fill-box;transform-origin:center}
+.dev.on .blades{animation:spin .35s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dev .glowbar{transition:.4s;fill:#7a3b2a}
+.dev.on .glowbar{fill:#ff5a1f;filter:drop-shadow(0 0 4px #ff9a00)}
+.dev .bulb{transition:.3s;fill:#f1f1f1}
+.dev.on .bulb{fill:#ffe066;filter:drop-shadow(0 0 10px #ffd000)}
+.bellg{transform-box:fill-box;transform-origin:50% 0}
+.dev.on .bellg{animation:ring .18s infinite alternate}
+@keyframes ring{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.dev .waves{opacity:0}
+.dev.on .waves{opacity:1;animation:blink .5s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+/* chain builder */
+.scen{display:flex;flex-wrap:wrap;gap:8px}
+.scbtn{border:1.5px solid var(--g200);background:#fff;border-radius:14px;padding:6px 10px;cursor:pointer;font-weight:600;font-size:15px}
+.scbtn.active{border-color:var(--g600);background:var(--g100)}
+.scbtn.solved::after{content:" ✓";color:var(--g600)}
+.stage{margin-top:12px;text-align:center}
+.stage .big{font-size:56px;line-height:1.2}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.rowlbl{font-weight:700;color:var(--g800);margin-top:8px}
+.fb{margin-top:10px;padding:10px;border-radius:12px;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.good{background:#ddf6e7;color:var(--g900)}
+.fb.bad{background:#ffecec;color:#8a1c22}
+/* tokens */
+.tokens{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.tok{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;transition:background .6s,transform .6s;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.tsum{text-align:center;font-weight:800;color:var(--g800)}
+/* quiz */
+.q{font-weight:700;font-size:18px;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+@media(min-width:640px){.opts{grid-template-columns:1fr 1fr}}
+.opt{text-align:start;border:2px solid var(--g200);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:600;transition:.2s}
+.opt:hover{border-color:var(--g400)}
+.opt.right{background:#d9f6e6;border-color:var(--g500)}
+.opt.wrong{background:#ffe5e7;border-color:var(--heat)}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--muted);font-size:14px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:#dde8e2}
+.dots i.r{background:var(--g500)}.dots i.w{background:var(--heat)}.dots i.c{outline:2px solid var(--g700)}
+.result{text-align:center}
+.result .stars{font-size:44px}
+/* toast */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--g900);color:#fff;padding:10px 20px;border-radius:30px;font-weight:700;z-index:99;transition:.4s;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.burst{position:fixed;pointer-events:none;z-index:98;font-size:24px;animation:fly 1.2s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+.info{background:#eef8ff;border-inline-start:4px solid var(--kin);padding:8px 12px;border-radius:10px;font-size:15px;margin-top:10px}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.stat div{background:var(--g100);border-radius:10px;padding:6px 10px;font-size:14px}
+.stat b{font-size:17px;color:var(--g900);display:block}
+input[type=range]{width:100%;accent-color:var(--g600)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+.tag{display:inline-block;background:var(--g100);color:var(--g800);border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="logo">⚡</div>
+    <div>
+      <h1>مختبر تحوّلات الطاقة</h1>
+      <p>الدرس الثالث • تجارب تفاعلية من الرزمة التعليمية — جرّب، لاحظ، واستنتج</p>
+    </div>
+  </div>
+  <div class="prog"><div class="pbar"><i id="pbar"></i></div><div class="ptxt" id="ptxt">أنجزت 0 من 6 محطات</div></div>
+</header>
+
+<nav><div class="nwrap" id="nav">
+  <button class="tab active" data-p="home">🏠 البداية</button>
+  <button class="tab" data-p="gen">⚙️ المولّد<span class="ok">✓</span></button>
+  <button class="tab" data-p="rub">🙌 فرك اليدين<span class="ok">✓</span></button>
+  <button class="tab" data-p="band">🎸 الوتر المطاطي<span class="ok">✓</span></button>
+  <button class="tab" data-p="elec">🔌 الطاقة الكهربائية<span class="ok">✓</span></button>
+  <button class="tab" data-p="solar">☀️ البيت الشمسي<span class="ok">✓</span></button>
+  <button class="tab" data-p="quiz">📝 اختبر نفسك<span class="ok">✓</span></button>
+</div></nav>
+
+<main>
+
+<!-- ================= HOME ================= -->
+<section class="page show" id="home">
+  <div class="hero">
+    <div class="card">
+      <h3>👋 أهلاً بك يا عالِم الطاقة الصغير!</h3>
+      <p class="lead">تعلّمنا أنّ للطاقة أشكالاً كثيرة. في هذا المختبر سنكتشف سؤالاً مهماً:
+      <b>هل يمكن للطاقة أن تتغيّر من شكل إلى شكل آخر؟</b> سننفّذ تجارب الرزمة بطريقة تفاعلية: تُدير الدولاب، تفرك يديك، تهزّ الوتر، وتشغّل بيتاً بالطاقة الشمسية!</p>
+      <div class="law">⚖️ قانون حفظ الطاقة<br>«الطاقة لا تفنى ولا تُستحدث، وإنّما يمكن تحويلها من شكل إلى آخر»<small>سنتحقق من هذا القانون بأنفسنا في نهاية الرحلة</small></div>
+    </div>
+    <div class="card">
+      <h3>🎨 تذكّر أشكال الطاقة</h3>
+      <p class="lead" style="font-size:15px">لكل شكل لون سيرافقك في جميع التجارب. انقر أي بطاقة للتذكّر.</p>
+      <div class="forms" id="forms"></div>
+    </div>
+  </div>
+  <h3 style="color:var(--g800);margin-top:22px">🧪 محطات المختبر</h3>
+  <div class="expgrid" id="expgrid"></div>
+</section>
+
+<!-- ================= GENERATOR ================= -->
+<section class="page" id="gen">
+  <div class="ptitle"><span class="num">نشاط ١</span><h2>المولّد الكهربائي</h2></div>
+  <div class="grid2">
+    <div class="card sticky">
+      <div class="sim" id="genSim">
+        <div class="hint" id="genHint">👆 اسحب الدولاب بشكل دائري لتديره</div>
+        <svg id="genSvg" viewBox="0 0 420 270">
+          <defs>
+            <radialGradient id="glowG"><stop offset="0" stop-color="#fff59d" stop-opacity="1"/><stop offset=".45" stop-color="#ffd54f" stop-opacity=".7"/><stop offset="1" stop-color="#ffd54f" stop-opacity="0"/></radialGradient>
+            <linearGradient id="boardG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset="1" stop-color="#b9c2c9"/></linearGradient>
+            <linearGradient id="copper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e59a5c"/><stop offset=".5" stop-color="#b8642a"/><stop offset="1" stop-color="#e59a5c"/></linearGradient>
+          </defs>
+          <polygon points="30,215 400,215 418,250 8,250" fill="url(#boardG)" stroke="#9aa5ad"/>
+          <!-- wheel stand -->
+          <rect x="312" y="120" width="16" height="96" fill="#8f9aa3" rx="3"/>
+          <!-- belt -->
+          <line x1="320" y1="44" x2="215" y2="151" stroke="#222" stroke-width="4"/>
+          <line x1="320" y1="196" x2="215" y2="179" stroke="#222" stroke-width="4"/>
+          <!-- wheel -->
+          <g id="wheel">
+            <circle cx="320" cy="120" r="76" fill="#2f3337"/>
+            <circle cx="320" cy="120" r="66" fill="#464c52"/>
+            <circle cx="320" cy="80" r="17" fill="#eef9f2"/><circle cx="320" cy="160" r="17" fill="#eef9f2"/>
+            <circle cx="280" cy="120" r="17" fill="#eef9f2"/><circle cx="360" cy="120" r="17" fill="#eef9f2"/>
+            <circle cx="320" cy="120" r="11" fill="#b0bac2" stroke="#222"/>
+            <circle cx="362" cy="70" r="6" fill="#ffd43b"/>
+          </g>
+          <!-- axle -->
+          <rect x="130" y="161" width="88" height="8" fill="#9ea7ae"/>
+          <rect x="200" y="165" width="12" height="51" fill="#8f9aa3"/>
+          <g id="pulley"><circle cx="215" cy="165" r="15" fill="#555" stroke="#222" stroke-width="2"/><line x1="215" y1="152" x2="215" y2="178" stroke="#ddd" stroke-width="3"/></g>
+          <!-- magnet U -->
+          <rect x="78" y="108" width="22" height="114" fill="#8a8f94" rx="4"/>
+          <rect x="78" y="108" width="84" height="28" fill="#e63946" rx="4"/>
+          <rect x="78" y="194" width="84" height="28" fill="#2f80ed" rx="4"/>
+          <text x="140" y="128" fill="#fff" font-weight="800" font-size="16" text-anchor="middle">N</text>
+          <text x="140" y="214" fill="#fff" font-weight="800" font-size="16" text-anchor="middle">S</text>
+          <!-- coil -->
+          <g id="coil">
+            <rect x="110" y="142" width="44" height="46" rx="6" fill="url(#copper)" stroke="#7a3e12"/>
+            <g stroke="#7a3e12" stroke-width="1.5"><line x1="116" y1="142" x2="116" y2="188"/><line x1="123" y1="142" x2="123" y2="188"/><line x1="130" y1="142" x2="130" y2="188"/><line x1="137" y1="142" x2="137" y2="188"/><line x1="144" y1="142" x2="144" y2="188"/><line x1="150" y1="142" x2="150" y2="188"/></g>
+          </g>
+          <!-- wires -->
+          <path id="wireA" d="M112,155 L60,155 L38,104" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linejoin="round"/>
+          <path id="wireB" d="M112,176 L52,176 L52,104" fill="none" stroke="#2c3e50" stroke-width="3.5" stroke-linejoin="round"/>
+          <g id="dots"></g>
+          <!-- lamp -->
+          <g id="lampG">
+            <circle id="lampGlow" cx="45" cy="64" r="58" fill="url(#glowG)" opacity="0"/>
+            <rect x="34" y="84" width="22" height="20" rx="3" fill="#7d8790"/>
+            <circle id="bulb" cx="45" cy="66" r="18" fill="#f4f4f4" stroke="#999"/>
+            <path d="M39,72 q6,-12 12,0" fill="none" stroke="#777" stroke-width="2"/>
+          </g>
+          <!-- bell -->
+          <g id="bellG" style="display:none">
+            <g id="bellWaves" opacity="0" stroke="#9b51e0" stroke-width="3" fill="none" stroke-linecap="round">
+              <path d="M78,48 q10,16 0,32"/><path d="M90,40 q16,24 0,48"/><path d="M12,48 q-10,16 0,32"/><path d="M0,40 q-16,24 0,48"/>
+            </g>
+            <rect x="34" y="88" width="22" height="16" rx="3" fill="#7d8790"/>
+            <g id="bellBody"><path d="M45,34 c-18,0 -22,22 -22,40 l-5,12 h54 l-5,-12 c0,-18 -4,-40 -22,-40z" fill="#b0b8bf" stroke="#555"/><circle cx="45" cy="90" r="5" fill="#555"/></g>
+          </g>
+          <!-- labels -->
+          <g id="labels" font-size="13" font-weight="700" style="display:none">
+            <g><rect x="282" y="2" width="76" height="22" rx="11" fill="#0f5236"/><text x="320" y="18" fill="#fff" text-anchor="middle">دولاب</text></g>
+            <g><rect x="160" y="88" width="84" height="22" rx="11" fill="#0f5236"/><text x="202" y="104" fill="#fff" text-anchor="middle">مغناطيس</text></g>
+            <g><rect x="100" y="228" width="60" height="22" rx="11" fill="#0f5236"/><text x="130" y="244" fill="#fff" text-anchor="middle">ملف</text></g>
+            <g><rect x="200" y="224" width="96" height="22" rx="11" fill="#0f5236"/><text x="248" y="240" fill="#fff" text-anchor="middle">محور دوران</text></g>
+            <g><rect x="64" y="8" width="66" height="22" rx="11" fill="#0f5236"/><text x="97" y="24" fill="#fff" text-anchor="middle" id="lampLbl">مصباح</text></g>
+            <g><rect x="2" y="120" width="58" height="22" rx="11" fill="#0f5236"/><text x="31" y="136" fill="#fff" text-anchor="middle">أسلاك</text></g>
+          </g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button class="btn" id="crank">🔄 اضغط مطولاً لتدوير الدولاب</button>
+        <button class="btn alt" id="swapLoad">🔔 استبدل المصباح بالجرس</button>
+        <button class="btn alt sm" id="showLbl">🏷️ أظهر المكونات</button>
+      </div>
+      <div class="controls">
+        <div class="meter"><label>سرعة الدوران</label><div class="mbar"><i id="spdBar" style="background:var(--kin)"></i></div></div>
+        <div class="meter"><label>الكهرباء الناتجة</label><div class="mbar"><i id="elBar" style="background:var(--elec)"></i></div></div>
+      </div>
+      <div class="chain" id="genChain">
+        <span class="chip c-kin" data-k="kin">🏃 حركية</span><span class="arrow">←</span>
+        <span class="chip c-elec" data-k="elec">⚡ كهربائية</span><span class="arrow">←</span>
+        <span class="chip c-light" data-k="out" id="genOut">💡 ضوئية</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔬 خطوات النشاط</h3>
+      <ol class="steps" id="genSteps">
+        <li data-s="parts">أتفحّص المولّد الكهربائي وأكتشف مكوّناته. <button class="reveal" data-r="a1">(اضغط «أظهر المكونات»)</button>
+          <div class="ans" id="a1">المكوّنات: <b>دولاب، محور دوران، ملف (سلك نحاسي ملفوف)، مغناطيس، أسلاك، ومصباح</b>.</div></li>
+        <li data-s="off">ألاحظ المصباح قبل التدوير: هل هو مضيء؟ لماذا؟ <button class="reveal" data-r="a2">إجابة</button>
+          <div class="ans" id="a2">غير مضيء ❌ لأنّ الملف لا يتحرك داخل المغناطيس، فلا تتولّد كهرباء.</div></li>
+        <li data-s="spin">أبدأ بتدوير الدولاب… ماذا ألاحظ؟ جرّب الدوران ببطء ثم بسرعة!
+          <div class="ans" id="a3">💡 يضيء المصباح! وكلما زادت سرعة الدوران <b>زادت شدة الإضاءة</b>، وعند التوقف ينطفئ.</div></li>
+        <li data-s="bell">أستخدم الجرس الكهربائي بدلاً من المصباح وأكرّر الخطوات.
+          <div class="ans" id="a4">🔔 يرنّ الجرس! الكهرباء تحوّلت هذه المرة إلى <b>طاقة صوتية</b>.</div></li>
+      </ol>
+      <div class="conc">
+        <b class="t">💡 أستنتجُ أنّ:</b>
+        تتحوّل الطاقة في المولّد الكهربائي من طاقة
+        <select class="blank" data-a="حركية" data-g="gen"></select>
+        إلى طاقة كهربائيّة، ثمّ إلى طاقة
+        <select class="blank" data-a="ضوئية" data-g="gen"></select>
+        (في المصباح).
+      </div>
+      <div class="info">🧠 <b>فكّر:</b> لماذا وُضع الملف بين قطبي المغناطيس؟ لأنّ <b>حركة الملف بين قطبي المغناطيس</b> هي التي تولّد الكهرباء.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RUB ================= -->
+<section class="page" id="rub">
+  <div class="ptitle"><span class="num">نشاط ٢-أ</span><h2>أفرك يديَّ ببعضهما</h2></div>
+  <div class="grid2">
+    <div class="card sticky">
+      <div class="sim">
+        <div class="hint" id="rubHint">👆 اسحب اليد العليا يميناً ويساراً بسرعة</div>
+        <svg id="rubSvg" viewBox="0 0 400 250">
+          <defs>
+            <radialGradient id="heatG"><stop offset="0" stop-color="#ff3d00" stop-opacity=".85"/><stop offset=".6" stop-color="#ff9100" stop-opacity=".35"/><stop offset="1" stop-color="#ff9100" stop-opacity="0"/></radialGradient>
+          </defs>
+          <ellipse id="heatGlow" cx="190" cy="132" rx="170" ry="70" fill="url(#heatG)" opacity="0"/>
+          <g id="waves" stroke="#ff5722" stroke-width="3" fill="none" stroke-linecap="round" opacity="0">
+            <path d="M130,70 q-8,-10 0,-20 q8,-10 0,-20"/><path d="M190,64 q-8,-10 0,-20 q8,-10 0,-20"/><path d="M250,70 q-8,-10 0,-20 q8,-10 0,-20"/>
+          </g>
+          <!-- bottom hand (sleeve + palm + fingers) -->
+          <g>
+            <rect x="268" y="138" width="60" height="52" rx="8" fill="#2a9d8f"/>
+            <path d="M60,140 h215 v46 h-215 a23,23 0 0 1 0,-46z" fill="#f2c18d" stroke="#c98e5a"/>
+            <g stroke="#c98e5a" stroke-width="1.5"><line x1="70" y1="151" x2="150" y2="151"/><line x1="66" y1="163" x2="150" y2="163"/><line x1="70" y1="175" x2="150" y2="175"/></g>
+            <ellipse cx="215" cy="192" rx="32" ry="10" fill="#f2c18d" stroke="#c98e5a"/>
+          </g>
+          <g id="topHand">
+            <rect x="268" y="84" width="60" height="52" rx="8" fill="#1d7f74"/>
+            <path d="M60,92 h215 v44 h-215 a22,22 0 0 1 0,-44z" fill="#ffd3a5" stroke="#c98e5a"/>
+            <g stroke="#c98e5a" stroke-width="1.5"><line x1="70" y1="103" x2="150" y2="103"/><line x1="66" y1="114" x2="150" y2="114"/><line x1="70" y1="125" x2="150" y2="125"/></g>
+            <ellipse cx="215" cy="88" rx="32" ry="10" fill="#ffd3a5" stroke="#c98e5a"/>
+          </g>
+          <!-- thermometer -->
+          <g>
+            <rect x="356" y="30" width="22" height="170" rx="11" fill="#fff" stroke="#9aa"/>
+            <rect id="thermo" x="362" y="190" width="10" height="0" fill="#e63946" rx="5"/>
+            <circle cx="367" cy="210" r="16" fill="#e63946" stroke="#9aa"/>
+            <text id="tempTxt" x="340" y="230" font-size="15" font-weight="800" fill="#b3261e" text-anchor="middle">33°</text>
+          </g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button class="btn" id="autoRub">🙌 اضغط مطولاً للفرك</button>
+        <div class="meter"><label>الحرارة المتولدة</label><div class="mbar"><i id="heatBar" style="background:var(--heat)"></i></div></div>
+      </div>
+      <div class="chain" id="rubChain"><span class="chip c-kin" data-k="kin">🏃 حركية</span><span class="arrow">←</span><span class="chip c-heat" data-k="heat">🔥 حرارية</span></div>
+    </div>
+    <div class="card">
+      <h3>🔬 خطوات النشاط</h3>
+      <ol class="steps" id="rubSteps">
+        <li data-s="rub">أفرك يديّ ببعضهما مدّة من الوقت (في المحاكاة، وفي الواقع أيضاً!) وأسجّل ملاحظاتي.
+          <div class="ans" id="r1">🔥 أشعر بسخونة في كفّيّ، وكلما زادت سرعة الفرك <b>زادت الحرارة</b>. وإذا توقفت تبرد اليدان تدريجياً.</div></li>
+        <li data-s="src">ما مصدر الحرارة التي شعرت بها؟ <button class="reveal" data-r="r2">إجابة</button>
+          <div class="ans" id="r2">مصدرها <b>الاحتكاك</b> بين اليدين أثناء حركتهما.</div></li>
+      </ol>
+      <div class="conc">
+        <b class="t">💡 تحوّلت الطاقة في هذا النشاط:</b>
+        من الطاقة <select class="blank" data-a="حركية" data-g="rub"></select>
+        إلى الطاقة <select class="blank" data-a="حرارية" data-g="rub"></select>
+      </div>
+      <div class="info">❄️ <b>من الحياة:</b> لماذا نفرك أيدينا في أيام الشتاء الباردة؟ لنحوّل طاقة الحركة إلى حرارة تُدفئنا!</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BAND ================= -->
+<section class="page" id="band">
+  <div class="ptitle"><span class="num">نشاط ٢-ب</span><h2>الوتر المطاطي</h2></div>
+  <div class="grid2">
+    <div class="card sticky">
+      <p class="lead" style="font-size:15px">ربطنا قطعة مطاط رفيعة بين مسمارين على قطعة من الخشب.</p>
+      <div class="sim">
+        <div class="hint" id="bandHint">👆 اسحب المطاط من الوسط ثم اتركه</div>
+        <svg id="bandSvg" viewBox="0 -22 400 242">
+          <defs><linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset=".5" stop-color="#c48447"/><stop offset="1" stop-color="#a86a33"/></linearGradient></defs>
+          <polygon points="34,40 366,40 394,196 6,196" fill="url(#wood)" stroke="#8a5a2b"/>
+          <g stroke="#a9733f" stroke-width="1" opacity=".6" fill="none"><path d="M40,70 q150,10 330,0"/><path d="M30,120 q170,-10 345,4"/><path d="M20,165 q180,12 360,-2"/></g>
+          <g id="sWaves" stroke="#9b51e0" stroke-width="3" fill="none" stroke-linecap="round" opacity="0">
+            <path d="M150,30 q50,-18 100,0"/><path d="M130,18 q70,-24 140,0"/><path d="M110,6 q90,-28 180,0"/>
+          </g>
+          <path id="bandPath" d="" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/>
+          <path id="bandGhost" d="" fill="none" stroke="#2b2b2b" stroke-width="2" opacity=".25"/>
+          <circle id="nail1" r="6" fill="#777" stroke="#333"/><circle id="nail2" r="6" fill="#777" stroke="#333"/>
+        </svg>
+      </div>
+      <div class="controls">
+        <button class="btn" id="pluckBtn">🎵 انقر الوتر</button>
+        <div class="meter"><label>شدّ الوتر (تجربة إضافية) <span id="tenTxt">متوسط</span></label><input type="range" id="tension" min="0" max="1" step="0.01" value="0.4"></div>
+      </div>
+      <div class="chain"><span class="chip c-kin" data-k="kin">🏃 حركية</span><span class="arrow">←</span><span class="chip c-sound" data-k="sound">🔊 صوتية</span></div>
+    </div>
+    <div class="card">
+      <h3>🔬 خطوات النشاط</h3>
+      <ol class="steps" id="bandSteps">
+        <li data-s="pluck">أحرّك قطعة المطاط من الوسط لتهتزّ. ماذا أسمع؟ أفسّر.
+          <div class="ans" id="b1">🔊 نسمع <b>صوتاً</b> لأن قطعة المطاط <b>تهتزّ</b> بسرعة ذهاباً وإياباً، والاهتزاز يُصدر الصوت. وعندما يتوقف الاهتزاز يختفي الصوت.</div></li>
+        <li data-s="tense">تجربة إضافية: غيّر شدّ الوتر وانقره مرة أخرى. هل تغيّر الصوت؟
+          <div class="ans" id="b2">🎼 نعم! كلما زاد شدّ الوتر صار الصوت <b>أحدّ (أرفع)</b>، وكلما كان مرتخياً صار الصوت <b>أغلظ</b>.</div></li>
+      </ol>
+      <div class="conc">
+        <b class="t">💡 تحوّلت الطاقة في هذا النشاط:</b>
+        من الطاقة <select class="blank" data-a="حركية" data-g="band"></select>
+        إلى الطاقة <select class="blank" data-a="صوتية" data-g="band"></select>
+      </div>
+      <div class="conc" style="border-color:var(--g400);background:linear-gradient(135deg,#ecfbf2,#fff)">
+        <b class="t" style="color:var(--g800)">🏆 أستنتج من النشاطين (١) و(٢) أنّ الطاقة الحركية تتحوّل إلى:</b>
+        أ. طاقة <select class="blank" data-a="كهربائية" data-g="band"></select> مثل المولّد الكهربائي.<br>
+        ب. طاقة <select class="blank" data-a="حرارية" data-g="band"></select> مثل الاحتكاك.<br>
+        ج. طاقة <select class="blank" data-a="صوتية" data-g="band"></select> مثل الوتر المطاطي.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ELECTRIC ================= -->
+<section class="page" id="elec">
+  <div class="ptitle"><span class="num">مهمة تعليمية</span><h2>إلى أين تذهب الطاقة الكهربائية؟</h2></div>
+  <div class="card">
+    <p class="lead">١) اضغط على دائرة <b>الطاقة الكهربائية</b> لتوصيل التيار، وشغّل كل جهاز بزرّه. ٢) اختر شكل الطاقة من الأسفل، ثم انقر الجهاز الذي يحوّل الكهرباء إلى هذا الشكل.</p>
+    <div class="center-e off" id="mainE">⚡<br>الطاقة<br>الكهربائية<br><small style="font-weight:600">(انقر للتوصيل)</small></div>
+    <div class="hub" id="hub"></div>
+    <div class="rowlbl" style="text-align:center;margin-top:14px">اختر شكل الطاقة ثم انقر الجهاز المناسب 👇</div>
+    <div class="palette" id="palette"></div>
+    <div class="fb" id="elecFb"></div>
+  </div>
+</section>
+
+<!-- ================= SOLAR ================= -->
+<section class="page" id="solar">
+  <div class="ptitle"><span class="num">نشاط ٤</span><h2>تحوّلات الطاقة الضوئيّة — البيت الشمسي</h2></div>
+  <div class="grid2">
+    <div class="card sticky">
+      <div class="sim" style="touch-action:pan-y">
+        <svg id="solSvg" viewBox="0 0 400 300">
+          <defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff7c2"/><stop offset=".5" stop-color="#ffd43b"/><stop offset="1" stop-color="#ffb300"/></radialGradient>
+          <radialGradient id="lampGlowG"><stop offset="0" stop-color="#fff59d"/><stop offset="1" stop-color="#fff59d" stop-opacity="0"/></radialGradient></defs>
+          <rect id="sky" x="0" y="0" width="400" height="300" fill="#8fd3ff"/>
+          <g id="stars" fill="#fff" opacity="0"><circle cx="30" cy="30" r="1.6"/><circle cx="80" cy="60" r="1.2"/><circle cx="140" cy="25" r="1.6"/><circle cx="260" cy="40" r="1.3"/><circle cx="330" cy="20" r="1.7"/><circle cx="370" cy="70" r="1.2"/><circle cx="200" cy="55" r="1"/></g>
+          <g id="sunRays" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"></g>
+          <circle id="sun" r="24" fill="url(#sunG)"/>
+          <g id="clouds" opacity="0" fill="#e9eef2">
+            <g id="cl1"><ellipse cx="0" cy="0" rx="46" ry="18"/><ellipse cx="-20" cy="-10" rx="22" ry="16"/><ellipse cx="16" cy="-14" rx="26" ry="18"/></g>
+          </g>
+          <g id="beam" stroke="#ffe066" stroke-width="3" stroke-dasharray="6 8" opacity="0"><line id="beamL" x1="0" y1="0" x2="160" y2="120"/></g>
+          <rect x="0" y="250" width="400" height="50" fill="#5fbf62"/>
+          <!-- house -->
+          <rect x="110" y="150" width="180" height="100" fill="#f6ecd6" stroke="#b39b6e"/>
+          <line x1="200" y1="150" x2="200" y2="250" stroke="#b39b6e"/>
+          <polygon points="92,154 200,86 308,154" fill="#7a4b2a"/>
+          <polygon id="panel" points="122,140 192,96 204,104 134,148" fill="#1f3c88" stroke="#c7d2fe"/>
+          <g stroke="#7f95d8" stroke-width="1"><line x1="140" y1="128" x2="152" y2="136"/><line x1="157" y1="117" x2="169" y2="125"/><line x1="174" y1="106" x2="186" y2="114"/></g>
+          <rect x="218" y="214" width="20" height="36" fill="#9c6b3c"/>
+          <!-- wires -->
+          <path id="solWire" d="M140,146 L140,162 L270,162 L270,210" fill="none" stroke="#e67e22" stroke-width="3"/>
+          <line x1="155" y1="162" x2="155" y2="176" stroke="#e67e22" stroke-width="2"/>
+          <line x1="245" y1="162" x2="245" y2="176" stroke="#e67e22" stroke-width="2"/>
+          <g id="solDots"></g>
+          <!-- lamps -->
+          <circle class="lglow" cx="155" cy="186" r="34" fill="url(#lampGlowG)" opacity="0"/>
+          <circle class="lglow" cx="245" cy="186" r="34" fill="url(#lampGlowG)" opacity="0"/>
+          <circle class="lb" cx="155" cy="184" r="8" fill="#eee" stroke="#999"/>
+          <circle class="lb" cx="245" cy="184" r="8" fill="#eee" stroke="#999"/>
+          <!-- battery -->
+          <rect x="258" y="210" width="26" height="36" rx="3" fill="#fff" stroke="#333" stroke-width="2"/>
+          <rect x="265" y="206" width="12" height="5" fill="#333"/>
+          <rect id="batLvl" x="261" y="243" width="20" height="0" fill="#14a39a"/>
+          <text x="271" y="276" font-size="12" font-weight="700" fill="#0b3d2a" text-anchor="middle">بطارية</text>
+          <text x="150" y="276" font-size="12" font-weight="700" fill="#0b3d2a" text-anchor="middle">خلايا شمسية على السطح ☝️</text>
+        </svg>
+      </div>
+      <div class="controls">
+        <div class="meter" style="min-width:100%"><label>⏰ الوقت: <b id="tTxt">12:00 ظهراً</b></label><input type="range" dir="ltr" id="time" min="4" max="20" step="0.05" value="12"></div>
+        <button class="btn" id="playDay">▶️ شغّل يوماً كاملاً</button>
+        <button class="btn alt" id="cloudBtn">☁️ أضف غيوماً</button>
+        <button class="btn alt" id="lampBtn">💡 المصابيح: تعمل</button>
+      </div>
+      <div class="stat">
+        <div>☀️ ضوء الشمس<b id="sLight">100%</b></div>
+        <div>⚡ الكهرباء من الخلايا<b id="sElec">100%</b></div>
+        <div>🔋 البطارية<b id="sBat">40%</b></div>
+        <div>💡 المصابيح<b id="sLamp">مضيئة</b></div>
+      </div>
+      <div class="chain" id="solChain">
+        <span class="chip c-light" data-k="sun">☀️ ضوئية</span><span class="arrow">←</span>
+        <span class="chip c-elec" data-k="elec">⚡ كهربائية</span><span class="arrow">←</span>
+        <span class="chip c-light" data-k="lamp">💡 ضوئية</span>
+        <span class="chip c-chem" data-k="chem">🔋 كيميائية (تخزين)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🔬 أتأمّل وأناقش زملائي</h3>
+      <ol class="steps" id="solSteps">
+        <li>ما مصدر الطاقة في الصورة؟ <select class="blank" data-a="الشمس" data-o="الشمس,الرياح,الوقود,المياه الجارية" data-g="solar"></select></li>
+        <li>تحوّلت الطاقة الضوئية المستمدة من الشمس في الخلية الشمسية إلى طاقة <select class="blank" data-a="كهربائية" data-g="solar"></select></li>
+        <li>تحوّلت الطاقة الكهربائية الناتجة عن الخلية الشمسية إلى طاقة <select class="blank" data-a="ضوئية" data-g="solar"></select> في المصباح.</li>
+        <li>بالاعتماد على الأنشطة السابقة، هل اختفت الطاقة؟ <select class="blank" data-a="لم تختفِ بل تحوّلت إلى شكل آخر" data-o="اختفت تماماً,لم تختفِ بل تحوّلت إلى شكل آخر,صنعنا طاقة جديدة" data-g="solar"></select></li>
+        <li>ما رأيك في التحوّل من الاعتماد على الطاقة الكهربائية (من المحطات) إلى الاعتماد على الطاقة الشمسية؟
+          <textarea placeholder="اكتب رأيك هنا ثم ناقشه مع مجموعتك..."></textarea>
+          <button class="reveal" data-r="s5">عرض إجابة مقترحة</button>
+          <div class="ans" id="s5">✅ فكرة رائعة: الشمس مصدر <b>متجدد لا ينفد</b>، و<b>صديق للبيئة</b> لا يلوّثها، وهي <b>مجانية</b>. لكن تحتاج إلى بطاريات لتخزين الطاقة ليلاً وفي الأيام الغائمة — جرّب ذلك في المحاكاة!</div></li>
+      </ol>
+      <div class="conc">
+        <b class="t">💡 أستنتجُ أنّ:</b>
+        الطاقة تتحوّل من <select class="blank" data-a="شكل" data-o="شكل,لا شيء" data-g="solar"></select> إلى <select class="blank" data-a="شكل آخر" data-o="العدم,شكل آخر" data-g="solar"></select>
+      </div>
+      <div class="info">🔍 <b>جرّب واكتشف:</b> حرّك الوقت إلى الليل. لماذا ما زالت المصابيح مضيئة؟ لأن <b>البطارية</b> خزّنت الطاقة نهاراً على شكل طاقة كيميائية، ثم أعادتها طاقة كهربائية ليلاً. وماذا يحدث إذا فرغت البطارية؟</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="page" id="quiz">
+  <div class="ptitle"><span class="num">تقويم</span><h2>اختبر نفسك</h2></div>
+  <div class="card" id="quizBox"></div>
+</section>
+
+</main>
+<footer>مختبر تحوّلات الطاقة • مبنيّ على الرزمة التعليمية — الدرس الثالث 🌿</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== Data ===================== */
+const E={
+  kin:{n:'حركية',i:'🏃',c:'var(--kin)',d:'طاقة الجسم بسبب حركته'},
+  pot:{n:'وضع',i:'⛰️',c:'var(--pot)',d:'طاقة الجسم بسبب موضعه'},
+  elec:{n:'كهربائية',i:'⚡',c:'var(--elec)',d:'تشغّل الأجهزة'},
+  light:{n:'ضوئية',i:'💡',c:'var(--light)',d:'من الشمس والمصابيح'},
+  sound:{n:'صوتية',i:'🔊',c:'var(--sound)',d:'من الأجسام المهتزّة'},
+  heat:{n:'حرارية',i:'🔥',c:'var(--heat)',d:'تدفئنا وتطهو طعامنا'},
+  chem:{n:'كيميائية',i:'🧪',c:'var(--chem)',d:'مخزونة في الغذاء والوقود والبطاريات'}
+};
+const PAGES=['gen','rub','band','elec','solar','quiz'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ===================== Progress ===================== */
+let done=new Set(JSON.parse(localStorage.getItem('etDone')||'[]').filter(p=>PAGES.includes(p)));
+function markDone(p){
+  if(done.has(p))return;
+  done.add(p);localStorage.setItem('etDone',JSON.stringify([...done]));
+  updateProg();toast('🌟 أحسنت! أنجزت هذه المحطة');burst();
+}
+function updateProg(){
+  $('#pbar').style.width=(done.size/PAGES.length*100)+'%';
+  $('#ptxt').textContent=`أنجزت ${done.size} من ${PAGES.length} محطات`+(done.size==PAGES.length?' 🏆 رائع! أنهيت المختبر كاملاً':'');
+  $$('.tab').forEach(t=>t.classList.toggle('done',done.has(t.dataset.p)));
+  $$('.exp').forEach(t=>t.classList.toggle('done',done.has(t.dataset.p)));
+}
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2300)}
+function burst(){
+  const em=['⭐','🌟','⚡','🍃','✨'];
+  for(let i=0;i<16;i++){const s=document.createElement('span');s.className='burst';s.textContent=em[i%em.length];
+    s.style.left='50%';s.style.top='60%';s.style.setProperty('--dx',(Math.random()*360-180)+'px');s.style.setProperty('--dy',(-Math.random()*320-40)+'px');
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1300);}
+}
+
+/* ===================== Navigation ===================== */
+let current='home';
+function show(p){
+  current=p;if(p!='elec'&&typeof bellIv!=='undefined')clearInterval(bellIv);
+  $$('.page').forEach(s=>s.classList.toggle('show',s.id==p));
+  $$('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.p==p);if(t.dataset.p==p)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+  window.scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'});
+}
+$$('.tab').forEach(t=>t.onclick=()=>show(t.dataset.p));
+
+/* Home */
+$('#forms').innerHTML=Object.values(E).map(e=>`<div class="form" style="color:${e.c}" onclick="toast('${e.i} الطاقة ال${e.n}: ${e.d}')"><span class="em">${e.i}</span>${e.n}<small>${e.d}</small></div>`).join('');
+const EXPS=[['gen','⚙️','المولّد الكهربائي','أدِر الدولاب وأضئ المصباح أو أرنّ الجرس'],['rub','🙌','فرك اليدين','حوّل الحركة إلى دفء وراقب الحرارة'],['band','🎸','الوتر المطاطي','اهزز المطاط واسمع الصوت'],['elec','🔌','الطاقة الكهربائية','إلى أين تذهب الكهرباء في أجهزتنا؟'],['solar','☀️','البيت الشمسي','من ضوء الشمس إلى نور المصباح'],['quiz','📝','اختبر نفسك','أسئلة من الرزمة مع التغذية الراجعة']];
+$('#expgrid').innerHTML=EXPS.map(x=>`<div class="exp" data-p="${x[0]}"><span class="badge">✓ أُنجز</span><div class="em">${x[1]}</div><h4>${x[2]}</h4><p>${x[3]}</p></div>`).join('');
+$$('.exp').forEach(x=>x.onclick=()=>show(x.dataset.p));
+
+/* reveal buttons */
+$$('.reveal').forEach(b=>b.onclick=()=>{$('#'+b.dataset.r).classList.add('show');const li=b.closest('li');if(li)li.classList.add('done');checkSteps()});
+
+/* ===================== Blanks ===================== */
+const ALLN=Object.values(E).map(e=>e.n);
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+$$('select.blank').forEach(s=>{
+  const opts=s.dataset.o?s.dataset.o.split(','):shuffle(ALLN);
+  s.innerHTML='<option value="">اختر…</option>'+opts.map(o=>`<option>${o}</option>`).join('');
+  s.onchange=()=>{
+    const ok=s.dataset.a.split('|').includes(s.value);
+    s.classList.remove('good','bad');void s.offsetWidth;
+    if(s.value)s.classList.add(ok?'good':'bad');
+    if(ok){beep(660,.08,'sine',.12);const li=s.closest('li');if(li&&![...li.querySelectorAll('select.blank')].some(x=>!x.classList.contains('good')))li.classList.add('done')}
+    else if(s.value) beep(180,.15,'square',.05);
+    checkSteps();
+  };
+});
+function blanksOK(g){return $$(`select.blank[data-g="${g}"]`).every(s=>s.classList.contains('good'))}
+
+/* ===================== Audio ===================== */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
+function beep(f,d=.15,type='sine',v=.15){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d+.02)}
+function ding(v=.2){[1250,1880,2500].forEach((f,i)=>beep(f,.5-i*.12,'sine',v/(i+1)))}
+function pluck(f,v){const a=ac();if(!a)return;const t=a.currentTime;
+  [1,2,3].forEach((h,i)=>{const o=a.createOscillator(),g=a.createGain();o.type=i?'sine':'triangle';o.frequency.setValueAtTime(f*h*1.02,t);o.frequency.exponentialRampToValueAtTime(f*h,t+.08);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*.35/(h),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6/h);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.7)})}
+
+/* helpers */
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function holdBtn(btn,onDown,onUp){
+  const d=e=>{e.preventDefault();ac();onDown();btn.classList.add('on')},u=()=>{onUp();btn.classList.remove('on')};
+  btn.addEventListener('pointerdown',d);['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,u));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function makeDots(g,n,col){const out=[];for(let i=0;i<n;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',3.2);c.setAttribute('fill',col);g.appendChild(c);out.push(c)}return out}
+function stepDone(listSel,key){const li=$(`${listSel} li[data-s="${key}"]`);if(li&&!li.classList.contains('done')){li.classList.add('done');const a=li.querySelector('.ans');if(a)a.classList.add('show')}}
+
+/* ===================== Generator ===================== */
+const G={ang:0,om:0,drag:false,last:null,lt:0,crank:false,bell:false,lit:false,ringT:0,belled:false,t:0};
+const gsvg=$('#genSvg'),WC={x:320,y:120};
+const wireA=$('#wireA'),wireB=$('#wireB'),LA=wireA.getTotalLength(),LB=wireB.getTotalLength();
+const dotsA=makeDots($('#dots'),6,'#ffd43b'),dotsB=makeDots($('#dots'),6,'#ffd43b');
+gsvg.addEventListener('pointerdown',e=>{ac();const p=svgPt(gsvg,e);if(Math.hypot(p.x-WC.x,p.y-WC.y)>110)return;G.drag=true;G.last=Math.atan2(p.y-WC.y,p.x-WC.x);G.lt=performance.now();gsvg.setPointerCapture(e.pointerId);$('#genHint').style.opacity=0});
+gsvg.addEventListener('pointermove',e=>{if(!G.drag)return;const p=svgPt(gsvg,e);const a=Math.atan2(p.y-WC.y,p.x-WC.x);let d=a-G.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const now=performance.now(),dt=Math.max(8,now-G.lt)/1000;G.ang+=d;G.om=G.om*.6+(d/dt)*.4;G.last=a;G.lt=now});
+['pointerup','pointercancel'].forEach(ev=>gsvg.addEventListener(ev,()=>G.drag=false));
+holdBtn($('#crank'),()=>{G.crank=true;$('#genHint').style.opacity=0},()=>G.crank=false);
+$('#showLbl').onclick=()=>{const l=$('#labels');const v=l.style.display=='none';l.style.display=v?'':'none';$('#showLbl').textContent=v?'🏷️ أخفِ المكونات':'🏷️ أظهر المكونات';if(v){stepDone('#genSteps','parts')}};
+$('#swapLoad').onclick=()=>{G.bell=!G.bell;$('#lampG').style.display=G.bell?'none':'';$('#bellG').style.display=G.bell?'':'none';
+  $('#swapLoad').textContent=G.bell?'💡 أعِد المصباح':'🔔 استبدل المصباح بالجرس';$('#lampLbl').textContent=G.bell?'جرس':'مصباح';
+  const o=$('#genOut');o.className='chip '+(G.bell?'c-sound':'c-light');o.textContent=G.bell?'🔊 صوتية':'💡 ضوئية'};
+
+function genFrame(dt){
+  if(G.crank){G.om+= (14-G.om)*Math.min(1,dt*3)}
+  if(!G.drag){G.ang+=G.om*dt;G.om*=Math.pow(.45,dt)}
+  else if(performance.now()-G.lt>120){G.om*=Math.pow(.05,dt)}
+  if(Math.abs(G.om)<.05)G.om=0;
+  const p=clamp(Math.abs(G.om)/11,0,1);
+  const deg=G.ang*180/Math.PI;
+  $('#wheel').setAttribute('transform',`rotate(${deg} 320 120)`);
+  $('#pulley').setAttribute('transform',`rotate(${deg*5} 215 165)`);
+  const s=Math.abs(Math.cos(G.ang*5))*.85+.15;
+  $('#coil').setAttribute('transform',`translate(132 165) scale(1 ${s.toFixed(3)}) translate(-132 -165)`);
+  G.t+=dt*p*120;
+  dotsA.forEach((c,i)=>{const L=(G.t+i*LA/6)%LA;const q=wireA.getPointAtLength(L);c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.setAttribute('opacity',p>.03?1:0)});
+  dotsB.forEach((c,i)=>{const L=LB-((G.t+i*LB/6)%LB);const q=wireB.getPointAtLength(L);c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.setAttribute('opacity',p>.03?1:0)});
+  $('#lampGlow').setAttribute('opacity',p*p);
+  $('#bulb').setAttribute('fill',p>.05?`rgb(255,${Math.round(244-30*p)},${Math.round(244-180*p)})`:'#f4f4f4');
+  $('#spdBar').style.width=p*100+'%';$('#elBar').style.width=(p>.03?p*100:0)+'%';
+  $$('#genChain .chip').forEach(c=>c.classList.toggle('lit',(c.dataset.k=='kin'&&p>.03)||(c.dataset.k!='kin'&&p>.08)));
+  if(G.bell){
+    $('#bellWaves').setAttribute('opacity',p>.15?p:0);
+    $('#bellBody').setAttribute('transform',p>.15?`rotate(${Math.sin(performance.now()/30)*10*p} 45 34)`:'');
+    if(p>.15){G.ringT-=dt;if(G.ringT<=0){ding(.12+.15*p);G.ringT=.55-.4*p;if(!G.belled){G.belled=true;setTimeout(()=>{stepDone('#genSteps','bell');checkSteps()},600)}}}
+  }else if(p>.55&&!G.lit){G.lit=true;stepDone('#genSteps','spin');checkSteps()}
+}
+
+/* ===================== Rub ===================== */
+const R={hx:0,heat:0,drag:false,lx:0,auto:false,at:0,maxed:false};
+const rsvg=$('#rubSvg');
+rsvg.addEventListener('pointerdown',e=>{R.drag=true;R.lx=svgPt(rsvg,e).x;rsvg.setPointerCapture(e.pointerId);$('#rubHint').style.opacity=0});
+rsvg.addEventListener('pointermove',e=>{if(!R.drag)return;const x=svgPt(rsvg,e).x;moveHand(x-R.lx);R.lx=x});
+['pointerup','pointercancel'].forEach(ev=>rsvg.addEventListener(ev,()=>R.drag=false));
+function moveHand(dx){const nh=clamp(R.hx+dx,-75,75);R.heat=clamp(R.heat+Math.abs(nh-R.hx)*.0011,0,1);R.hx=nh}
+holdBtn($('#autoRub'),()=>{R.auto=true;$('#rubHint').style.opacity=0},()=>R.auto=false);
+function rubFrame(dt){
+  if(R.auto){R.at+=dt;const target=70*Math.sin(R.at*13);moveHand(target-R.hx)}
+  else if(!R.drag){R.hx*=Math.pow(.02,dt)}
+  R.heat=Math.max(0,R.heat-R.heat*.22*dt-.01*dt);
+  const h=R.heat;
+  $('#topHand').setAttribute('transform',`translate(${R.hx.toFixed(1)} 0)`);
+  $('#heatGlow').setAttribute('opacity',h*.95);
+  $('#waves').setAttribute('opacity',h>.35?(h-.35)*1.5:0);
+  $('#waves').setAttribute('transform',`translate(0 ${-((performance.now()/40)%10)})`);
+  $('#thermo').setAttribute('height',h*150);$('#thermo').setAttribute('y',192-h*150);
+  $('#tempTxt').textContent=(33+h*6).toFixed(1)+'°';
+  $('#heatBar').style.width=h*100+'%';
+  $$('#rubChain .chip').forEach(c=>c.classList.toggle('lit',c.dataset.k=='kin'?(R.drag||R.auto):h>.15));
+  if(h>.8&&!R.maxed){R.maxed=true;stepDone('#rubSteps','rub');toast('🔥 يداك ساخنتان الآن!');checkSteps()}
+}
+
+/* ===================== Band ===================== */
+const B={drag:false,cy:118,A:0,t:0,ten:.4,plucked:false,tensed:false,lastTen:.4,vis:0};
+const bsvg=$('#bandSvg');
+function bandGeom(){const half=115+45*B.ten;return{x1:200-half,x2:200+half,y:118}}
+function drawBand(cx,cy){const g=bandGeom();$('#nail1').setAttribute('cx',g.x1);$('#nail1').setAttribute('cy',g.y);$('#nail2').setAttribute('cx',g.x2);$('#nail2').setAttribute('cy',g.y);
+  $('#bandPath').setAttribute('d',`M${g.x1},${g.y} Q${cx},${2*cy-g.y} ${g.x2},${g.y}`);$('#bandPath').setAttribute('stroke-width',3.8-1.4*B.ten)}
+bsvg.addEventListener('pointerdown',e=>{ac();const p=svgPt(bsvg,e);B.drag=true;B.A=0;B.cy=clamp(p.y,58,178);bsvg.setPointerCapture(e.pointerId);$('#bandHint').style.opacity=0});
+bsvg.addEventListener('pointermove',e=>{if(!B.drag)return;const p=svgPt(bsvg,e);B.cy=clamp(p.y,58,178)});
+['pointerup','pointercancel'].forEach(ev=>bsvg.addEventListener(ev,()=>{if(!B.drag)return;B.drag=false;release(B.cy-118)}));
+function release(d){B.A=d;B.t=0;const v=clamp(Math.abs(d)/60,.08,1);if(Math.abs(d)>3){pluck(150+B.ten*300,v);
+  if(!B.plucked){B.plucked=true;stepDone('#bandSteps','pluck');checkSteps()}
+  if(Math.abs(B.ten-B.lastTen)>.25&&B.plucked&&!B.tensed){B.tensed=true;stepDone('#bandSteps','tense');checkSteps()}
+  B.lastTen=B.ten}}
+$('#pluckBtn').onclick=()=>{ac();$('#bandHint').style.opacity=0;release(45)};
+$('#tension').oninput=e=>{B.ten=+e.target.value;$('#tenTxt').textContent=B.ten<.33?'مرتخٍ':B.ten<.66?'متوسط':'مشدود جداً'};
+function bandFrame(dt){
+  let cy;
+  if(B.drag){cy=B.cy;B.vis=0}
+  else{B.t+=dt;const f=5+B.ten*5;const env=Math.exp(-B.t/(0.7+0.3*B.ten));cy=118+B.A*env*Math.cos(2*Math.PI*f*B.t);B.vis=Math.abs(B.A)*env/60;
+    $('#bandGhost').setAttribute('d',B.vis>.05?(()=>{const g=bandGeom();return `M${g.x1},${g.y} Q200,${118-B.A*env} ${g.x2},${g.y}`})():'')}
+  drawBand(200,cy);
+  $('#sWaves').setAttribute('opacity',clamp(B.vis*1.6,0,1));
+  $$('#band .chain .chip').forEach(c=>c.classList.toggle('lit',c.dataset.k=='kin'?(B.drag||B.vis>.15):B.vis>.05));
+}
+
+/* ===================== Electric hub ===================== */
+const DEV=[
+ {k:'heat',n:'المدفأة',svg:`<svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="72" rx="8" fill="#333"/><rect x="21" y="21" width="58" height="58" rx="4" fill="#555"/><rect class="glowbar" x="27" y="28" width="46" height="8" rx="4"/><rect class="glowbar" x="27" y="46" width="46" height="8" rx="4"/><rect class="glowbar" x="27" y="64" width="46" height="8" rx="4"/><rect x="22" y="87" width="10" height="7" fill="#333"/><rect x="68" y="87" width="10" height="7" fill="#333"/></svg>`},
+ {k:'kin',n:'المروحة',svg:`<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="32" fill="#e8f4ff" stroke="#9cc3e6" stroke-width="3"/><g class="blades"><ellipse cx="50" cy="24" rx="9" ry="16" fill="#4ea5f0"/><ellipse cx="64" cy="48" rx="9" ry="16" fill="#4ea5f0" transform="rotate(120 64 48)"/><ellipse cx="36" cy="48" rx="9" ry="16" fill="#4ea5f0" transform="rotate(240 36 48)"/><circle cx="50" cy="40" r="6" fill="#2f6fb0"/></g><rect x="46" y="72" width="8" height="16" fill="#ccc"/><ellipse cx="50" cy="91" rx="22" ry="6" fill="#ccc"/></svg>`},
+ {k:'sound',n:'الجرس',svg:`<svg viewBox="0 0 100 100"><rect x="38" y="6" width="24" height="26" rx="4" fill="#9aa"/><g class="bellg"><path d="M50,30 c-20,0 -26,18 -26,34 l-6,12 h64 l-6,-12 c0,-16 -6,-34 -26,-34z" fill="#8c9aa0" stroke="#555"/></g><circle cx="50" cy="82" r="5" fill="#444"/><g class="waves" stroke="#9b51e0" stroke-width="3" fill="none" stroke-linecap="round"><path d="M86,44 q8,14 0,28"/><path d="M14,44 q-8,14 0,28"/></g></svg>`},
+ {k:'light',n:'المصباح',svg:`<svg viewBox="0 0 100 100"><circle class="bulb" cx="50" cy="40" r="26" stroke="#bbb" stroke-width="2"/><path d="M42,46 q8,-16 16,0" stroke="#999" stroke-width="2" fill="none"/><rect x="39" y="64" width="22" height="20" rx="3" fill="#b7a27a"/><line x1="39" y1="70" x2="61" y2="70" stroke="#8d7a55"/><line x1="39" y1="77" x2="61" y2="77" stroke="#8d7a55"/></svg>`}
+];
+const EL={power:false,sel:null,matched:new Set()};
+$('#hub').innerHTML=DEV.map((d,i)=>`<div class="dev" data-i="${i}"><h4>${d.n}</h4>${d.svg}<div class="slot">؟</div><button class="btn sm alt sw">⏻ تشغيل</button></div>`).join('');
+$('#palette').innerHTML=['kin','heat','light','sound','chem'].map(k=>`<button class="pchip" style="color:${E[k].c}" data-k="${k}"><span>${E[k].i} ${E[k].n}</span></button>`).join('');
+let bellIv=null;
+function refreshBell(){const on=EL.power&&$('#hub .dev[data-i="2"]').classList.contains('want');clearInterval(bellIv);if(on){ding(.12);bellIv=setInterval(()=>ding(.1),420)}}
+$('#mainE').onclick=()=>{ac();EL.power=!EL.power;$('#mainE').classList.toggle('off',!EL.power);$('#mainE small').textContent=EL.power?'(التيار موصول ✔)':'(انقر للتوصيل)';
+  $$('#hub .dev').forEach(d=>d.classList.toggle('on',EL.power&&d.classList.contains('want')));refreshBell();if(EL.power)beep(520,.12)};
+$$('#hub .sw').forEach(b=>b.onclick=e=>{e.stopPropagation();ac();const d=b.closest('.dev');d.classList.toggle('want');b.textContent=d.classList.contains('want')?'⏻ إيقاف':'⏻ تشغيل';
+  if(!EL.power&&d.classList.contains('want'))toast('⚠️ لا تيار! انقر دائرة الطاقة الكهربائية أولاً');
+  d.classList.toggle('on',EL.power&&d.classList.contains('want'));refreshBell()});
+$$('#palette .pchip').forEach(c=>c.onclick=()=>{$$('#palette .pchip').forEach(x=>x.classList.remove('sel'));EL.sel=c.dataset.k;c.classList.add('sel');$$('#hub .dev').forEach(d=>d.classList.toggle('target',!EL.matched.has(+d.dataset.i)))});
+$$('#hub .dev').forEach(d=>d.onclick=()=>{
+  if(!EL.sel){toast('اختر شكل الطاقة أولاً من الأسفل 👇');return}
+  const i=+d.dataset.i,dv=DEV[i];if(EL.matched.has(i))return;
+  const fb=$('#elecFb');
+  if(dv.k==EL.sel){EL.matched.add(i);const s=d.querySelector('.slot');s.innerHTML=`<span style="color:${E[dv.k].c}">${E[dv.k].i} ${E[dv.k].n}</span>`;s.classList.add('good');
+    $(`#palette .pchip[data-k="${dv.k}"]`).classList.add('used');beep(700,.1);
+    fb.className='fb show good';fb.innerHTML=`✅ صحيح! ${dv.n}: طاقة كهربائية ← طاقة ${E[dv.k].n}.`;
+  }else{fb.className='fb show bad';fb.innerHTML=EL.sel=='chem'?'🤔 الطاقة الكيميائية مخزونة في الغذاء والوقود والبطاريات، ولا تنتج عن أي من هذه الأجهزة.':`❌ حاول مرة أخرى. هل ${dv.n} يُنتج طاقة ${E[EL.sel].n}؟ شغّله وراقب!`;beep(180,.15,'square',.05)}
+  EL.sel=null;$$('#palette .pchip').forEach(x=>x.classList.remove('sel'));$$('#hub .dev').forEach(x=>x.classList.remove('target'));
+  if(EL.matched.size==4){fb.innerHTML+='<br>🏆 أحسنت! الطاقة الكهربائية تتحوّل إلى: حرارية (المدفأة)، حركية (المروحة)، صوتية (الجرس)، ضوئية (المصباح).';markDone('elec')}
+});
+
+/* ===================== Solar ===================== */
+const S={t:12,cloud:false,lamps:true,bat:.4,play:false};
+const solWire=$('#solWire'),SL=solWire.getTotalLength(),sDots=makeDots($('#solDots'),8,'#ffd43b');let sOff=0;
+const rays=$('#sunRays');for(let i=0;i<10;i++){const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',0);l.setAttribute('y1',-32);l.setAttribute('x2',0);l.setAttribute('y2',-42);l.setAttribute('transform',`rotate(${i*36})`);rays.appendChild(l)}
+$('#time').oninput=e=>{S.t=+e.target.value;S.play=false;$('#playDay').textContent='▶️ شغّل يوماً كاملاً'};
+$('#playDay').onclick=()=>{S.play=!S.play;if(S.play&&S.t>=19.9)S.t=4;$('#playDay').textContent=S.play?'⏸️ إيقاف':'▶️ شغّل يوماً كاملاً'};
+$('#cloudBtn').onclick=()=>{S.cloud=!S.cloud;$('#cloudBtn').textContent=S.cloud?'🌤️ أزِل الغيوم':'☁️ أضف غيوماً'};
+$('#lampBtn').onclick=()=>{S.lamps=!S.lamps;$('#lampBtn').textContent=S.lamps?'💡 المصابيح: تعمل':'💡 المصابيح: مطفأة'};
+function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+function solarFrame(dt){
+  if(S.play){S.t+=dt*1.1;if(S.t>20){S.t=20;S.play=false;$('#playDay').textContent='▶️ شغّل يوماً كاملاً'}$('#time').value=S.t}
+  const ph=(S.t-6)/12;const sunUp=ph>0&&ph<1;const L0=sunUp?Math.sin(Math.PI*ph):0;const L=L0*(S.cloud?.3:1);
+  const ang=Math.PI*clamp(ph,-.08,1.08);const sx=200-185*Math.cos(ang),sy=255-200*Math.sin(ang);
+  $('#sun').setAttribute('cx',sx);$('#sun').setAttribute('cy',sy);rays.setAttribute('transform',`translate(${sx} ${sy}) rotate(${performance.now()/50%360})`);rays.setAttribute('opacity',L0>0?.9:0);
+  const night=[11,29,58],day=S.cloud?[150,170,185]:[143,211,255],dusk=[255,170,120];
+  let col=L0<=0?night:(L0<.25?mix(mix(night,dusk,L0/.25),day,0):mix(dusk,day,clamp((L0-.25)/.4,0,1)));
+  $('#sky').setAttribute('fill',`rgb(${col})`);$('#stars').setAttribute('opacity',L0<=0?1:clamp(1-L0*6,0,1));
+  $('#clouds').setAttribute('opacity',S.cloud?1:0);$('#cl1').setAttribute('transform',`translate(${clamp(sx,60,340)} ${Math.max(30,sy-4)}) scale(1.4)`);
+  $('#beam').setAttribute('opacity',L>.05?L:0);$('#beamL').setAttribute('x1',sx);$('#beamL').setAttribute('y1',sy);$('#beamL').setAttribute('x2',162);$('#beamL').setAttribute('y2',120);
+  $('#panel').setAttribute('fill',L>.05?`rgb(${mix([31,60,136],[70,120,230],L)})`:'#1f3c88');
+  const gen=L;const need=S.lamps?.45:0;let lampP=0,charging=false,disch=false;
+  if(gen>=need){lampP=S.lamps?1:0;const extra=gen-need;if(extra>.02&&S.bat<1){S.bat=Math.min(1,S.bat+extra*dt*.06);charging=true}}
+  else{const deficit=need-gen;if(S.bat>0){S.bat=Math.max(0,S.bat-deficit*dt*.05);lampP=1;disch=true}else lampP=gen/need}
+  if(!S.lamps)lampP=0;
+  $$('#solSvg .lglow').forEach(c=>c.setAttribute('opacity',lampP*.95));
+  $$('#solSvg .lb').forEach(c=>c.setAttribute('fill',lampP>.1?'#ffe066':'#eee'));
+  $('#batLvl').setAttribute('height',S.bat*32);$('#batLvl').setAttribute('y',243-S.bat*32);$('#batLvl').setAttribute('fill',S.bat<.15?'#e63946':'#14a39a');
+  const flow=Math.max(gen,disch?.5:0);sOff+=dt*60*(flow>.02?(disch?-1:1):0);
+  sDots.forEach((c,i)=>{const q=solWire.getPointAtLength(((sOff+i*SL/8)%SL+SL)%SL);c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.setAttribute('opacity',flow>.02?1:0)});
+  const hh=Math.floor(S.t),mm=Math.round((S.t-hh)*60/5)*5%60;const h12=((hh+11)%12)+1;
+  $('#tTxt').textContent=`${h12}:${String(mm).padStart(2,'0')} ${hh<12?'صباحاً':hh<15?'ظهراً':hh<18?'عصراً':'مساءً'}${L0<=0?' 🌙':''}`;
+  $('#sLight').textContent=Math.round(L*100)+'%'+(S.cloud&&L0>0?' (غيوم)':'');
+  $('#sElec').textContent=Math.round(gen*100)+'%';
+  $('#sBat').textContent=Math.round(S.bat*100)+'%'+(charging?' ⬆️ تشحن':disch?' ⬇️ تُفرَّغ':'');
+  $('#sLamp').textContent=!S.lamps?'مطفأة':lampP>.95?(disch?'مضيئة من البطارية':'مضيئة من الشمس'):lampP>.05?'ضعيفة':'لا تضيء ❌';
+  const k=$$('#solChain .chip');k[0].classList.toggle('lit',gen>.02);k[1].classList.toggle('lit',gen>.02||disch);k[2].classList.toggle('lit',lampP>.1);k[3].classList.toggle('lit',charging||disch);
+}
+
+/* ===================== Quiz ===================== */
+const Q=[
+ {q:'🌺☀️ نبتة تنمو قرب النافذة في ضوء الشمس. ما تحوّلات الطاقة فيها؟',o:['من طاقة ضوئية إلى طاقة كيميائية','من طاقة كيميائية إلى طاقة ضوئية','من طاقة كيميائية إلى طاقة حركية','من طاقة حركية إلى طاقة ضوئية'],x:'النبات يحوّل ضوء الشمس إلى غذاء يخزّن فيه الطاقة الكيميائية.'},
+ {q:'ماذا ينتج عند تحريك ملف داخل مغناطيس؟',o:['كهرباء','حركة','ضوء','صوت'],x:'هذه فكرة عمل المولّد الكهربائي.'},
+ {q:'ما تحوّلات الطاقة في المولّد الكهربائي المتصل بمصباح؟',o:['حركية ← كهربائية ← ضوئية','ضوئية ← كهربائية ← حركية','كيميائية ← حرارية ← ضوئية','كهربائية ← حركية ← صوتية'],x:'ندير الدولاب (حركية) فتتولد كهرباء تتحوّل إلى ضوء في المصباح.'},
+ {q:'عند فرك اليدين ببعضهما نشعر بالدفء. ما التحوّل الحاصل؟',o:['من حركية إلى حرارية','من حرارية إلى حركية','من كهربائية إلى حرارية','من صوتية إلى حرارية'],x:'الاحتكاك يحوّل طاقة الحركة إلى حرارة.'},
+ {q:'عند اهتزاز الوتر المطاطي نسمع صوتاً. تحوّلت الطاقة:',o:['من حركية إلى صوتية','من صوتية إلى حركية','من كهربائية إلى صوتية','من ضوئية إلى صوتية'],x:'الوتر المهتز يحوّل طاقته الحركية إلى صوت.'},
+ {q:'أيّ الأجهزة الآتية يحوّل الطاقة الكهربائية إلى طاقة حركية؟',o:['المروحة','المصباح','المدفأة','الجرس'],x:'شفرات المروحة تدور: كهربائية ← حركية.'},
+ {q:'ما تحوّلات الطاقة في جسم الإنسان (العضلات)؟',o:['كيميائية إلى حركية','كيميائية إلى ضوئية','كهربائية إلى ضوئية','حركية إلى ضوئية'],x:'الغذاء يزوّد العضلات بطاقة كيميائية تتحوّل إلى حركة.'},
+ {q:'أداة تحوّل ضوء الشمس إلى طاقة كهربائية هي:',o:['الخلية الشمسية','البطارية','الجرس','المولّد'],x:'الخلايا الشمسية على سطح البيت تنتج الكهرباء من ضوء الشمس.'},
+ {q:'ما مصدر الطاقة الرئيس على سطح الأرض؟',o:['الشمس','الرياح','الوقود','المياه الجارية'],x:'الشمس هي المصدر الرئيس للطاقة على سطح الأرض.'},
+ {q:'ما تحوّلات الطاقة في البطارية عند تشغيل لعبة؟',o:['كيميائية إلى كهربائية','كهربائية إلى كيميائية','حركية إلى كهربائية','ضوئية إلى كهربائية'],x:'البطارية تخزّن طاقة كيميائية وتحوّلها إلى كهرباء.'},
+ {q:'إشعال عود ثقاب يحوّل الطاقة الكيميائية إلى:',o:['حرارية وضوئية','كهربائية','صوتية فقط','حركية فقط'],x:'اللهب يعطي حرارة وضوءاً.'},
+ {q:'أيّ العبارات الآتية تعبّر عن قانون حفظ الطاقة؟',o:['الطاقة لا تفنى ولا تُستحدث وإنّما تتحوّل من شكل إلى آخر','الطاقة تختفي بعد استخدامها','يمكننا صنع الطاقة من لا شيء','الطاقة لها شكل واحد فقط'],x:'هذا هو قانون حفظ الطاقة الذي ناقشناه.'}
+];
+let QS={order:[],i:0,score:0,res:[]};
+function startQuiz(){QS={order:shuffle(Q.map((_,i)=>i)),i:0,score:0,res:[]};renderQ()}
+function renderQ(){
+  const box=$('#quizBox');
+  if(QS.i>=Q.length){const sc=QS.score,n=Q.length,st=sc>=n-1?3:sc>=n*.7?2:sc>=n*.4?1:0;
+    box.innerHTML=`<div class="result"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h3>نتيجتك: ${sc} من ${n}</h3><p>${st==3?'🏆 رائع! أنت خبير في تحوّلات الطاقة':st==2?'👏 أحسنت! راجع الأسئلة التي أخطأت فيها':'💪 حاول مرة أخرى بعد مراجعة التجارب'}</p><button class="btn" id="again">🔁 أعد الاختبار</button></div>`;
+    $('#again').onclick=startQuiz;if(sc>=n*.6)markDone('quiz');else toast('حقّق ٦٠٪ على الأقل لإنجاز المحطة');return}
+  const q=Q[QS.order[QS.i]],ops=shuffle(q.o.map((t,i)=>({t,ok:i==0})));
+  box.innerHTML=`<div class="qtop"><span>السؤال ${QS.i+1} من ${Q.length}</span><div class="dots">${Q.map((_,i)=>`<i class="${QS.res[i]===true?'r':QS.res[i]===false?'w':''} ${i==QS.i?'c':''}"></i>`).join('')}</div></div>
+   <div class="q">${q.q}</div><div class="opts">${ops.map((o,i)=>`<button class="opt" data-i="${i}">${'أبجد'[i]}. ${o.t}</button>`).join('')}</div><div class="fb" id="qFb"></div>`;
+  $$('.opt').forEach(b=>b.onclick=()=>{
+    if(box.dataset.lock==1)return;box.dataset.lock=1;const o=ops[+b.dataset.i];
+    $$('.opt').forEach((x,i)=>{if(ops[i].ok)x.classList.add('right')});
+    if(!o.ok)b.classList.add('wrong');
+    QS.res[QS.i]=o.ok;if(o.ok){QS.score++;beep(760,.12)}else beep(180,.18,'square',.05);
+    const fb=$('#qFb');fb.className='fb show '+(o.ok?'good':'bad');fb.innerHTML=(o.ok?'✅ إجابة صحيحة! ':'❌ الإجابة الصحيحة مظللة بالأخضر. ')+q.x+`<div class="controls"><button class="btn sm" id="nxt">${QS.i==Q.length-1?'النتيجة 🏁':'التالي ←'}</button></div>`;
+    $('#nxt').onclick=()=>{box.dataset.lock=0;QS.i++;renderQ()};
+  });
+}
+startQuiz();
+
+/* ===================== Completion checks ===================== */
+function checkSteps(){
+  if(G.lit&&blanksOK('gen'))markDone('gen');
+  if(R.maxed&&blanksOK('rub'))markDone('rub');
+  if(B.plucked&&blanksOK('band'))markDone('band');
+  if(blanksOK('solar'))markDone('solar');
+}
+
+/* ===================== Main loop ===================== */
+let lastT=performance.now();
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  if(current=='gen')genFrame(dt);
+  if(current=='rub')rubFrame(dt);
+  if(current=='band')bandFrame(dt);
+  if(current=='solar')solarFrame(dt);
+  requestAnimationFrame(loop)}
+genFrame(0);rubFrame(0);bandFrame(0);solarFrame(0);
+requestAnimationFrame(loop);
+updateProg();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="g5u2" data-lesson="الدرس الثالث: تحوّلات الطاقة" data-crumb="الصف الخامس • العلوم • الفصل الأول" data-back="grade-5-s1.html" data-book="العلوم والحياة ٥ – الفصل الأول"></script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تجربة أمراض جهاز الدوران – الصف السادس</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--red:#d62839;--blue:#3a6ea5;--fat:#f2c14e;--ok:#2a9d8f;--warn:#f4a261;--bad:#c1121f;--ink:#1d2433;--soft:#f5f7fb;--card:#fff;--line:#e3e8f0}
+body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--soft);color:var(--ink);line-height:1.7;font-size:15px}
+header{background:linear-gradient(135deg,#9d0208,#d62839);color:#fff;padding:16px 14px 14px;text-align:center}
+header h1{font-size:20px}
+header p{font-size:12px;opacity:.9}
+nav{display:flex;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;padding:11px 2px;font:inherit;font-size:13px;color:#667;border-bottom:3px solid transparent}
+nav button.on{color:var(--red);border-color:var(--red);font-weight:bold}
+main{max-width:620px;margin:auto;padding:12px}
+section{display:none}
+section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.box h2{font-size:16px;margin-bottom:6px;color:#9d0208}
+.box h3{font-size:15px;margin:8px 0 4px}
+.goal{background:#fff4f4;border-color:#f6caca}
+ul.mis{list-style:none}
+ul.mis li{padding:3px 0;font-size:14px;color:#555}
+ul.mis li::before{content:"⬜ "}
+ul.mis li.done{color:var(--ok);font-weight:bold}
+ul.mis li.done::before{content:"✅ "}
+#stage{width:100%;height:auto;display:block;background:#fffdfd;border-radius:12px;border:1px solid var(--line);touch-action:manipulation}
+.slot{cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stat{background:var(--soft);border-radius:10px;padding:6px;text-align:center}
+.stat b{display:block;font-size:16px}
+.stat span{font-size:11px;color:#667}
+#msg{margin-top:8px;padding:10px;border-radius:10px;background:#eef6ff;font-size:14px;min-height:44px}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;border:0;border-radius:12px;padding:12px 6px;font:inherit;font-weight:bold;color:#fff;background:var(--red)}
+.btn.g{background:#6c757d}
+.btn:active{transform:scale(.97)}
+#fatBox{display:none;margin-top:10px;background:#fff8e6;border-radius:10px;padding:8px}
+#fatBox input{width:100%;accent-color:#e09f00}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;cursor:pointer;user-select:none}
+.card svg{width:46px;height:46px;display:block;margin:0 auto 2px}
+.card.sel{border-color:var(--red);background:#fff1f1;box-shadow:0 0 0 3px #ffd6d6}
+.card.used{opacity:.35}
+.hint{font-size:12px;color:#667;margin-bottom:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:#1d2433;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;width:min(92%,520px);text-align:center;transition:.3s;z-index:50}
+#toast.show{transform:translateX(-50%) translateY(0)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px 4px;text-align:center}
+th{background:#fff1f1}
+td.e{color:#aaa}
+.q{margin-bottom:10px}
+.q p{font-weight:bold;font-size:14px}
+.ans{display:none;background:#effaf6;border-radius:8px;padding:6px 8px;margin-top:4px;font-size:14px}
+.sm{border:0;background:#e9ecf3;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;margin-top:4px}
+.dz{border-right:5px solid var(--red);padding-right:8px;margin:10px 0}
+.dz.y{border-color:#e09f00}.dz.b{border-color:var(--blue)}
+.opt{display:block;width:100%;text-align:right;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;margin-top:6px;font:inherit;font-size:14px}
+.opt.r{background:#e3f7ef;border-color:var(--ok)}
+.opt.w{background:#fde8e8;border-color:var(--bad)}
+#score{font-weight:bold;text-align:center;font-size:16px}
+footer{text-align:center;font-size:11px;color:#889;padding:14px}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+<header>
+  <h1>🔬 مختبر أمراض جهاز الدوران</h1>
+  <p>العلوم والحياة ٦ • الفصل الثاني • الوحدة المتمازجة الثالثة • الدرس الأول: جهاز الدوران</p>
+</header>
+<nav>
+  <button class="on" data-t="lab">التجربة</button>
+  <button data-t="res">النتائج</button>
+  <button data-t="info">المعلومات</button>
+  <button data-t="quiz">اختبر نفسك</button>
+</nav>
+<main>
+
+<!-- ============ التجربة ============ -->
+<section id="lab" class="on">
+  <div class="box goal">
+    <h2>🎯 هدف التجربة</h2>
+    <p>أركّب دارة دموية (قلب ← شريان ← عضو ← وريد ← قلب)، ثم أستبدل الشريان السليم بشريان متصلّب أو مسدود بجلطة، وألاحظ أثر ذلك في تدفق الدم وضغطه ووصول الأكسجين إلى العضو.</p>
+  </div>
+
+  <div class="box">
+    <h2>📋 خطوات العمل</h2>
+    <ul class="mis" id="mis">
+      <li id="m1">ركّب الدارة كاملة: القلب، الشريان، العضو، الوريد.</li>
+      <li id="m2">شغّل القلب مع <b>شريان سليم</b> ولاحظ.</li>
+      <li id="m3">استبدله بـ <b>شريان متصلّب</b> وزِد كمية الدهون.</li>
+      <li id="m4">استبدله بـ <b>شريان فيه جلطة</b> مع الدماغ.</li>
+      <li id="m5">جرّب الجلطة مع <b>عضلة القلب</b>.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <svg id="stage" viewBox="0 0 360 420" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker>
+      </defs>
+      <!-- الأنابيب الواصلة -->
+      <path d="M180,60 H300 V340 H60 V60 Z" fill="none" stroke="#d9dde5" stroke-width="28" stroke-linejoin="round"/>
+      <path id="lumen" d="M180,60 H300 V340 H60 V60 Z" fill="none" stroke="#f3f4f8" stroke-width="18" stroke-linejoin="round"/>
+      <path d="M232,60 H250" stroke="#999" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M140,340 H120" stroke="#999" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M100,60 H118" stroke="#999" stroke-width="2" marker-end="url(#ar)"/>
+      <g id="vesselLayer"></g>
+      <g id="particles"></g>
+      <g id="overLayer"></g>
+      <g id="slots"></g>
+    </svg>
+
+    <div class="stats">
+      <div class="stat"><span>ضغط الدم</span><b id="sP">--</b></div>
+      <div class="stat"><span>تدفق الدم</span><b id="sF">--</b></div>
+      <div class="stat"><span>أكسجين العضو</span><b id="sO">--</b></div>
+    </div>
+    <div id="fatBox">
+      <label>🧈 كمية الدهون المترسّبة على جدار الشريان: <b id="fatV">40%</b></label>
+      <input type="range" id="fat" min="0" max="90" value="40">
+    </div>
+    <div id="msg">اضغط على قطعة من الأسفل، ثم اضغط على مكانها في الدارة (؟).</div>
+    <div class="btns">
+      <button class="btn" id="run">▶ شغّل القلب</button>
+      <button class="btn g" id="reset">↺ إعادة</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>🧩 مكوّنات الدارة</h2>
+    <p class="hint">اضغط على القطعة لاختيارها ثم اضغط مكانها. لإزالة قطعة اضغط عليها داخل الدارة.</p>
+    <div class="tray" id="tray"></div>
+  </div>
+</section>
+
+<!-- ============ النتائج ============ -->
+<section id="res">
+  <div class="box">
+    <h2>📊 جدول الملاحظات</h2>
+    <p class="hint">يُملأ تلقائيًا عند تشغيل كل حالة لمدة ثلاث ثوانٍ تقريبًا.</p>
+    <table>
+      <tr><th>نوع الشريان</th><th>تدفق الدم</th><th>ضغط الدم</th><th>حالة العضو</th></tr>
+      <tr id="r-ok"><td>سليم</td><td class="e">—</td><td class="e">—</td><td class="e">—</td></tr>
+      <tr id="r-fat"><td>متصلّب (دهون)</td><td class="e">—</td><td class="e">—</td><td class="e">—</td></tr>
+      <tr id="r-clot"><td>مسدود بجلطة</td><td class="e">—</td><td class="e">—</td><td class="e">—</td></tr>
+    </table>
+  </div>
+  <div class="box">
+    <h2>💡 أستنتج</h2>
+    <div class="q"><p>1) ماذا حدث لتدفق الدم عندما ترسّبت الدهون على جدار الشريان؟ لماذا؟</p>
+      <button class="sm">أظهر الإجابة</button><div class="ans">قلّ تدفق الدم؛ لأن الدهون ضيّقت مجرى الشريان (تجويفه) فأصبح مرور الدم فيه أصعب.</div></div>
+    <div class="q"><p>2) لماذا ارتفع ضغط الدم في الشريان المتصلّب؟</p>
+      <button class="sm">أظهر الإجابة</button><div class="ans">لأن القلب يحتاج إلى قوة أكبر ليدفع الدم في شريان ضيّق فاقد لمرونته، فيرتفع ضغط الدم.</div></div>
+    <div class="q"><p>3) ماذا يحدث للعضو إذا سدّت جلطة الشريان الذي يغذّيه؟</p>
+      <button class="sm">أظهر الإجابة</button><div class="ans">يتوقف وصول الدم المحمّل بالأكسجين والغذاء إليه، فتتضرّر خلاياه وقد تموت. إذا كان العضو الدماغ تسمى جلطة دماغية، وإذا كان عضلة القلب تسمى جلطة قلبية.</div></div>
+    <div class="q"><p>4) ما العلاقة بين تصلّب الشرايين والجلطة؟</p>
+      <button class="sm">أظهر الإجابة</button><div class="ans">تصلّب الشرايين يضيّق مجرى الشريان، فيسهل أن تسدّه خثرة دموية فتحدث الجلطة.</div></div>
+  </div>
+</section>
+
+<!-- ============ المعلومات ============ -->
+<section id="info">
+  <div class="box">
+    <h2>🩺 من أمراض جهاز الدوران</h2>
+    <div class="dz y"><h3>1) تصلّب الشرايين</h3>
+      <p>ترسّب الدهون (الكوليسترول) على الجدران الداخلية للشرايين، فيضيق مجراها وتفقد مرونتها، فيقلّ تدفق الدم ويرتفع ضغطه.</p></div>
+    <div class="dz"><h3>2) ارتفاع ضغط الدم</h3>
+      <p>ضغط الدم هو القوة التي يدفع بها الدمُ جدرانَ الأوعية الدموية. يرتفع عند تضيّق الشرايين وفقدانها مرونتها، وقد يُتلف القلب والأوعية الدموية والدماغ والكلى. يُقاس بجهاز قياس ضغط الدم، والقيمة الطبيعية تقريبًا 120/80.</p></div>
+    <div class="dz b"><h3>3) الجلطة</h3>
+      <p>خثرة دموية تسدّ وعاءً دمويًا فتمنع وصول الدم إلى جزء من الجسم:</p>
+      <p>• <b>الجلطة القلبية:</b> انسداد أحد الشرايين التاجية التي تغذّي عضلة القلب.</p>
+      <p>• <b>الجلطة الدماغية:</b> انسداد أحد الشرايين التي تغذّي الدماغ.</p></div>
+    <div class="dz"><h3>4) فقر الدم (الأنيميا)</h3>
+      <p>النقص في معدّل تكوين خلايا الدم الحمراء أو في كمية الهيموغلوبين فيها، فيقلّ الأكسجين الواصل إلى الخلايا، ويشعر المصاب بالتعب والدوخة وشحوب اللون. يُوقى منه بتناول الأغذية الغنية بالحديد كالخضار الورقية والبقوليات واللحوم.</p></div>
+  </div>
+  <div class="box">
+    <h2>⚠️ عوامل تزيد خطر الإصابة</h2>
+    <p>• الإكثار من الأطعمة الغنية بالدهون والملح.<br>• التدخين.<br>• قلّة الحركة وعدم ممارسة الرياضة.<br>• السمنة (زيادة الوزن).<br>• التوتر والضغط النفسي.</p>
+  </div>
+  <div class="box">
+    <h2>✅ كيف أحافظ على سلامة جهاز الدوران؟</h2>
+    <p>• تناول غذاء صحي متوازن غني بالخضار والفواكه، والتقليل من الدهون والملح.<br>• ممارسة الرياضة بانتظام.<br>• الابتعاد عن التدخين.<br>• المحافظة على وزن مناسب.<br>• الفحص الدوري وقياس ضغط الدم.</p>
+  </div>
+</section>
+
+<!-- ============ اختبر نفسك ============ -->
+<section id="quiz">
+  <div class="box"><h2>📝 اختبر نفسك</h2><div id="qz"></div><p id="score"></p>
+  <div class="btns"><button class="btn g" id="qreset">↺ أعد الاختبار</button></div></div>
+</section>
+</main>
+<footer>تجربة تفاعلية تعليمية – درس أمراض جهاز الدوران</footer>
+<div id="toast"></div>
+
+<script>
+/* ---------- تبويبات ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  scrollTo(0,0);
+});
+document.querySelectorAll('.sm').forEach(b=>b.onclick=()=>{const a=b.nextElementSibling;a.style.display=a.style.display==='block'?'none':'block'});
+
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2800)}
+
+/* ---------- المكوّنات ---------- */
+const HEART='M0,22 C-30,2 -34,-22 -16,-28 C-6,-31 0,-24 0,-18 C0,-24 6,-31 16,-28 C34,-22 30,2 0,22 Z';
+const C={
+  pump:{name:'القلب (المضخة)',slot:'heart',icon:`<path d="${HEART}" transform="translate(23,25) scale(.7)" fill="#c1121f"/>`},
+  aOk:{name:'شريان سليم',slot:'artery',icon:`<rect x="17" y="3" width="12" height="40" rx="5" fill="#d62839"/><rect x="20" y="3" width="6" height="40" fill="#ff8a8a"/>`},
+  aFat:{name:'شريان متصلّب',slot:'artery',icon:`<rect x="17" y="3" width="12" height="40" rx="5" fill="#d62839"/><rect x="20" y="3" width="6" height="40" fill="#ff8a8a"/><rect x="19" y="13" width="3" height="20" rx="1.5" fill="#f2c14e"/><rect x="24" y="13" width="3" height="20" rx="1.5" fill="#f2c14e"/>`},
+  aClot:{name:'شريان فيه جلطة',slot:'artery',icon:`<rect x="17" y="3" width="12" height="40" rx="5" fill="#d62839"/><rect x="20" y="3" width="6" height="40" fill="#ff8a8a"/><ellipse cx="23" cy="23" rx="6" ry="7" fill="#5c0a0a"/>`},
+  vein:{name:'وريد',slot:'vein',icon:`<rect x="17" y="3" width="12" height="40" rx="5" fill="#3a6ea5"/><rect x="20" y="3" width="6" height="40" fill="#8fb3dd"/><path d="M20,18 L23,23 L26,18" stroke="#fff" fill="none" stroke-width="1.5"/>`},
+  brain:{name:'الدماغ',slot:'organ',icon:`<text x="23" y="33" font-size="28" text-anchor="middle">🧠</text>`},
+  muscle:{name:'عضلة القلب',slot:'organ',icon:`<text x="23" y="33" font-size="26" text-anchor="middle">❤️</text>`}
+};
+const HINT={
+  heart:'هذا مكان القلب: العضو الذي يضخ الدم في الأوعية الدموية.',
+  artery:'هذا مكان الشريان: الوعاء الذي يحمل الدم من القلب إلى أعضاء الجسم.',
+  organ:'هذا مكان العضو الذي يصل إليه الدم ليأخذ الأكسجين والغذاء.',
+  vein:'هذا مكان الوريد: الوعاء الذي يعيد الدم من الأعضاء إلى القلب.'
+};
+const SLOTS={heart:{x:180,y:60,cap:'القلب'},artery:{x:300,y:200,cap:'الشريان'},organ:{x:180,y:340,cap:'العضو'},vein:{x:60,y:200,cap:'الوريد'}};
+let filled={heart:null,artery:null,organ:null,vein:null};
+let sel=null;
+
+/* ---------- لوحة القطع ---------- */
+function drawTray(){
+  const t=$('tray');t.innerHTML='';
+  for(const id in C){
+    const used=Object.values(filled).includes(id);
+    const d=document.createElement('div');
+    d.className='card'+(sel===id?' sel':'')+(used?' used':'');
+    d.innerHTML=`<svg viewBox="0 0 46 46">${C[id].icon}</svg>${C[id].name}`;
+    d.onclick=()=>{ if(used){toast('هذه القطعة مركّبة في الدارة. اضغط عليها داخل الدارة لإزالتها.');return}
+      sel=sel===id?null:id;drawTray();
+      if(sel)setMsg('اختَرتَ: <b>'+C[id].name+'</b>. اضغط الآن على مكانها المناسب في الدارة.');};
+    t.appendChild(d);
+  }
+}
+
+/* ---------- رسم أماكن التركيب ---------- */
+function drawSlots(){
+  const g=$('slots');g.innerHTML='';
+  const vl=$('vesselLayer');vl.innerHTML='';
+  const ol=$('overLayer');ol.innerHTML='';
+  for(const s in SLOTS){
+    const p=SLOTS[s],id=filled[s];
+    const sg=el('g',{class:'slot'},g);
+    sg.addEventListener('click',()=>tapSlot(s));
+    if(!id){
+      const w=s==='artery'||s==='vein'?50:80,h=s==='artery'||s==='vein'?110:70;
+      el('rect',{x:p.x-w/2,y:p.y-h/2,width:w,height:h,rx:12,fill:'#fff','stroke':'#d62839','stroke-width':2,'stroke-dasharray':'6 5'},sg);
+      el('text',{x:p.x,y:p.y+8,'font-size':26,'text-anchor':'middle',fill:'#d62839','font-weight':'bold'},sg).textContent='؟';
+      const tx=el('text',{x:p.x,y:p.y+h/2+16,'font-size':12,'text-anchor':'middle',fill:'#667'},sg);tx.textContent=p.cap;
+      continue;
+    }
+    if(s==='heart'){
+      const hg=el('g',{id:'pumpG',transform:`translate(${p.x},${p.y})`},sg);
+      el('path',{d:HEART,fill:'#c1121f',transform:'scale(1.25)'},hg);
+      el('text',{x:0,y:2,'font-size':12,'text-anchor':'middle',fill:'#fff','font-weight':'bold'},hg).textContent='القلب';
+    }
+    if(s==='artery'||s==='vein'){
+      const col=s==='artery'?'#d62839':'#3a6ea5';
+      el('rect',{x:p.x-15,y:p.y-60,width:30,height:120,rx:8,fill:col},vl);
+      el('rect',{x:p.x-9,y:p.y-60,width:18,height:120,fill:s==='artery'?'#ffe1e1':'#e2ecf8'},vl);
+      if(id==='aFat'){
+        const f=fat();
+        el('rect',{id:'fatL',x:p.x-9,y:p.y-45,width:f*8,height:90,rx:3,fill:'#f2c14e'},ol);
+        el('rect',{id:'fatR',x:p.x+9-f*8,y:p.y-45,width:f*8,height:90,rx:3,fill:'#f2c14e'},ol);
+      }
+      if(id==='aClot'){
+        el('ellipse',{cx:p.x,cy:p.y+8,rx:11,ry:13,fill:'#5c0a0a'},ol);
+        el('text',{x:p.x-22,y:p.y+36,'font-size':11,'text-anchor':'end',fill:'#5c0a0a','font-weight':'bold'},ol).textContent='جلطة';
+      }
+      if(id==='vein'){ for(const dy of[-30,10]) el('path',{d:`M${p.x-8},${p.y+dy+6} L${p.x},${p.y+dy-2} L${p.x+8},${p.y+dy+6}`,stroke:'#3a6ea5',fill:'none','stroke-width':2},ol); }
+      el('rect',{x:p.x-25,y:p.y-62,width:50,height:124,fill:'transparent'},sg);
+      const tx=el('text',{x:s==='artery'?p.x-22:p.x+22,y:p.y-40,'font-size':11,'text-anchor':s==='artery'?'end':'start',fill:col,'font-weight':'bold'},sg);
+      tx.textContent=C[id].name;
+    }
+    if(s==='organ'){
+      el('circle',{id:'organBg',cx:p.x,cy:p.y,r:34,fill:'#e3f7ef',stroke:'#2a9d8f','stroke-width':3},sg);
+      el('text',{id:'organIc',x:p.x,y:p.y+12,'font-size':34,'text-anchor':'middle'},sg).textContent=id==='brain'?'🧠':'❤️';
+      el('text',{x:p.x,y:p.y+54,'font-size':12,'text-anchor':'middle',fill:'#1d2433','font-weight':'bold'},sg).textContent=C[id].name;
+    }
+  }
+}
+
+function tapSlot(s){
+  if(!sel){
+    if(filled[s]){filled[s]=null;drawAll();setMsg('أزلتَ القطعة. اختر قطعة أخرى من الأسفل.');return}
+    toast('اختر قطعة من الأسفل أولًا، ثم اضغط هنا.');return;
+  }
+  const c=C[sel];
+  if(c.slot!==s){toast('❌ ليس مكانها! '+HINT[s]);return}
+  filled[s]=sel;sel=null;drawAll();
+  const k=filled.artery;
+  if(s==='artery'&&k==='aFat')setMsg('شريان متصلّب: لاحظ الدهون الصفراء على جداره. حرّك المؤشر لزيادة الدهون.');
+  else if(s==='artery'&&k==='aClot')setMsg('شريان فيه خثرة دموية (جلطة) تسدّ مجراه.');
+  else setMsg('✔ أحسنت! '+HINT[s]);
+  if(complete()){mark('m1');if(!running)setMsg('اكتملت الدارة 👏 اضغط «شغّل القلب».')}
+}
+function complete(){return Object.values(filled).every(Boolean)}
+function drawAll(){drawTray();drawSlots();$('fatBox').style.display=filled.artery==='aFat'?'block':'none'}
+function setMsg(h){$('msg').innerHTML=h}
+function mark(id){$(id).classList.add('done')}
+function fat(){return +$('fat').value/100}
+$('fat').oninput=()=>{$('fatV').textContent=$('fat').value+'%';const f=fat(),p=SLOTS.artery;
+  const L=$('fatL'),R=$('fatR');if(L){L.setAttribute('width',f*8);R.setAttribute('width',f*8);R.setAttribute('x',p.x+9-f*8)}};
+
+/* ---------- مسار الدم ---------- */
+const TOTAL=1040;
+function pt(s){
+  s=((s%TOTAL)+TOTAL)%TOTAL;
+  if(s<120)return{x:180+s,y:60,nx:0,ny:1};
+  if(s<400)return{x:300,y:60+(s-120),nx:1,ny:0};
+  if(s<640)return{x:300-(s-400),y:340,nx:0,ny:1};
+  if(s<920)return{x:60,y:340-(s-640),nx:1,ny:0};
+  return{x:60+(s-920),y:60,nx:0,ny:1};
+}
+const N=24,parts=[];
+const pg=$('particles');
+for(let i=0;i<N;i++){parts.push({s:i*TOTAL/N,o:Math.random()*2-1,e:el('circle',{r:4,fill:'#d62839',opacity:0},pg)})}
+
+/* ---------- المحاكاة ---------- */
+let running=false,last=0,O=100,tCfg=0,cfgKey='',t=0;
+function kind(){return filled.artery==='aOk'?'ok':filled.artery==='aFat'?'fat':'clot'}
+$('run').onclick=()=>{
+  if(!complete()){toast('أكمل تركيب الدارة أولًا: القلب، الشريان، العضو، الوريد.');return}
+  running=!running;$('run').textContent=running?'⏸ أوقف القلب':'▶ شغّل القلب';
+  if(running){last=performance.now();requestAnimationFrame(loop)}
+};
+$('reset').onclick=()=>{running=false;$('run').textContent='▶ شغّل القلب';filled={heart:null,artery:null,organ:null,vein:null};sel=null;O=100;
+  parts.forEach(p=>p.e.setAttribute('opacity',0));['sP','sF','sO'].forEach(i=>$(i).textContent='--');drawAll();
+  setMsg('اضغط على قطعة من الأسفل، ثم اضغط على مكانها في الدارة (؟).')};
+
+function loop(now){
+  if(!running)return;
+  if(!complete()){last=now;requestAnimationFrame(loop);return}
+  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+  const k=kind(),f=k==='fat'?fat():0,org=filled.organ;
+  const v=k==='ok'?130:k==='fat'?130*(1-.85*f):110;
+  const BLOCK=242;
+  if(k==='clot'){
+    const pre=parts.filter(p=>(p.s%TOTAL+TOTAL)%TOTAL<BLOCK+1).sort((a,b)=>b.s-a.s);
+    pre.forEach((p,i)=>{p.s=((p.s%TOTAL)+TOTAL)%TOTAL;p.s=Math.min(p.s+v*dt,BLOCK-i*9)});
+    parts.filter(p=>!pre.includes(p)).forEach(p=>{p.s+=v*dt;if(p.s>=TOTAL)p.s-=TOTAL});
+  } else parts.forEach(p=>{p.s=(p.s+v*dt)%TOTAL});
+  // رسم الكريات
+  parts.forEach(p=>{
+    const s=((p.s%TOTAL)+TOTAL)%TOTAL,q=pt(s);
+    let half=5; if(k==='fat'&&s>155&&s<245+20)half=Math.max(0,5-f*7);
+    const x=q.x+q.nx*p.o*half,y=q.y+q.ny*p.o*half;
+    p.e.setAttribute('cx',x);p.e.setAttribute('cy',y);p.e.setAttribute('opacity',1);
+    p.e.setAttribute('fill',(s>540&&s<1000)?'#7b2d6b':'#d62839');
+  });
+  // نبض القلب
+  const rate=k==='ok'?1.2:k==='fat'?1.2+f*1.2:2.4;
+  const beat=1+.09*Math.max(0,Math.sin(t*rate*2*Math.PI))**4;
+  const hg=$('pumpG');if(hg)hg.setAttribute('transform',`translate(180,60) scale(${beat})`);
+  // الأكسجين والضغط
+  const target=k==='ok'?100:k==='fat'?100-75*f:0;
+  O+=(target-O)*Math.min(1,dt*(k==='clot'?.9:1.5));
+  const sys=Math.round(k==='ok'?120:k==='fat'?120+70*f:175),dia=Math.round(k==='ok'?80:k==='fat'?80+30*f:105);
+  const flow=k==='ok'?'طبيعي':k==='fat'?(f<.25?'شبه طبيعي':f<.6?'قليل':'قليل جدًا'):'متوقف';
+  $('sP').textContent=sys+'/'+dia;$('sP').style.color=sys>135?'#c1121f':'#2a9d8f';
+  $('sF').textContent=flow;$('sF').style.color=k==='clot'?'#c1121f':(k==='ok'||f<.25)?'#2a9d8f':'#e07b00';
+  $('sO').textContent=Math.round(O)+'%';$('sO').style.color=O>75?'#2a9d8f':O>40?'#e07b00':'#c1121f';
+  const bg=$('organBg');
+  if(bg){bg.setAttribute('fill',O>75?'#e3f7ef':O>40?'#fff3d6':'#fde0e0');bg.setAttribute('stroke',O>75?'#2a9d8f':O>40?'#e09f00':'#c1121f');
+    $('organIc').setAttribute('opacity',O<15?.35:1)}
+  // الرسائل والنتائج
+  const key=k+'|'+org+'|'+(k==='fat'?(f>=.4?'hi':'lo'):'');
+  if(key!==cfgKey){cfgKey=key;tCfg=0}
+  tCfg+=dt;
+  const on=org==='brain'?'الدماغ':'عضلة القلب';
+  if(k==='ok')setMsg('✅ <b>شريان سليم:</b> الدم يتدفق بسهولة، وضغط الدم طبيعي، ويصل الأكسجين والغذاء إلى '+on+'.');
+  else if(k==='fat')setMsg(f<.25?'🧈 الدهون قليلة بعد. حرّك المؤشر لزيادة الدهون ولاحظ ما يحدث.':'⚠️ <b>تصلّب الشرايين:</b> ترسّبت الدهون على جدار الشريان فضاق مجراه، فقلّ تدفق الدم وارتفع ضغطه، وقلّ وصول الأكسجين إلى '+on+'.');
+  else setMsg(org==='brain'?'⛔ <b>جلطة دماغية:</b> خثرة دموية سدّت الشريان، فتوقف وصول الدم والأكسجين إلى الدماغ.':'⛔ <b>جلطة قلبية:</b> خثرة دموية سدّت الشريان التاجي، فتوقف وصول الدم والأكسجين إلى عضلة القلب.');
+  if(tCfg>3){
+    if(k==='ok'){mark('m2');rec('ok','طبيعي','طبيعي (120/80)','سليم – يصله الأكسجين')}
+    if(k==='fat'&&f>=.4){mark('m3');rec('fat','قليل','مرتفع','يصله أكسجين أقل')}
+    if(k==='clot'){rec('clot','متوقف','مرتفع جدًا','لا يصله أكسجين – يتضرّر');mark(org==='brain'?'m4':'m5')}
+  }
+  requestAnimationFrame(loop);
+}
+function rec(id,a,b,c){const r=$('r-'+id);if(r.dataset.d)return;r.dataset.d=1;const td=r.querySelectorAll('td');
+  [a,b,c].forEach((v,i)=>{td[i+1].textContent=v;td[i+1].classList.remove('e')});toast('📊 سُجّلت الملاحظة في جدول النتائج');}
+
+/* ---------- الاختبار ---------- */
+const QZ=[
+ ['ترسّب الدهون على الجدران الداخلية للشرايين يسمّى:',['ارتفاع ضغط الدم','تصلّب الشرايين','الجلطة الدماغية','فقر الدم'],1],
+ ['عندما يضيق مجرى الشريان فإن ضغط الدم:',['يرتفع','ينخفض','لا يتغير','يصبح صفرًا'],0],
+ ['انسداد أحد الشرايين التاجية المغذية لعضلة القلب بخثرة دموية يسمّى:',['جلطة دماغية','جلطة قلبية','تصلّب شرايين','دوالي'],1],
+ ['الوعاء الذي يحمل الدم من القلب إلى أعضاء الجسم هو:',['الوريد','الشريان','الشعيرة الدموية فقط','الصمّام'],1],
+ ['أيّ مما يأتي يزيد خطر الإصابة بأمراض جهاز الدوران؟',['ممارسة الرياضة','أكل الخضار','التدخين','النوم الكافي'],2],
+ ['النقص في معدّل تكوين خلايا الدم الحمراء يُسمّى:',['الجلطة','فقر الدم','ارتفاع ضغط الدم','تصلّب الشرايين'],1],
+ ['أفضل طريقة للوقاية من تصلّب الشرايين:',['الإكثار من الأطعمة الدهنية','التقليل من الدهون وممارسة الرياضة','قلّة الحركة','الإكثار من الملح'],1]
+];
+let score=0,answered=0;
+function buildQuiz(){
+  const z=$('qz');z.innerHTML='';score=0;answered=0;$('score').textContent='';
+  QZ.forEach((q,qi)=>{
+    const d=document.createElement('div');d.className='q';d.innerHTML='<p>'+(qi+1)+') '+q[0]+'</p>';
+    q[1].forEach((o,oi)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.onclick=()=>{if(d.dataset.a)return;d.dataset.a=1;answered++;
+        if(oi===q[2]){b.classList.add('r');score++}else{b.classList.add('w');d.querySelectorAll('.opt')[q[2]].classList.add('r')}
+        if(answered===QZ.length)$('score').textContent='نتيجتك: '+score+' من '+QZ.length+(score===QZ.length?' 🌟 ممتاز!':score>=4?' 👏 أحسنت':' 💪 راجع الدرس وحاول مرة أخرى');};
+      d.appendChild(b)});
+    z.appendChild(d);
+  });
+}
+$('qreset').onclick=buildQuiz;
+buildQuiz();drawAll();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="body" data-lesson="الدرس الأول: جهاز الدوران (أمراض جهاز الدوران)"></script>
+</body>
+</html>

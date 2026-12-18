@@ -1,0 +1,76 @@
+plugins { id 'com.android.application' }
+
+def ks = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+def AES_KEY_HEX = 'bdf576f4338a6f4a8e64d7b75e19e03dbbe27e3fd4b9dcd408a7278485ff619f'
+def WEB_SRC = file('websrc')
+def SECURE_OUT = file('src/main/assets/secure')
+
+tasks.register('encryptWebAssets') {
+    inputs.dir WEB_SRC
+    outputs.dir SECURE_OUT
+    doLast {
+        project.delete(SECURE_OUT)
+        SECURE_OUT.mkdirs()
+        def keyBytes = AES_KEY_HEX.decodeHex()
+        def spec = new javax.crypto.spec.SecretKeySpec(keyBytes, 'AES')
+        def rnd = new java.security.SecureRandom()
+        int n = 0
+        WEB_SRC.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+            if (f.name.endsWith('.md')) return
+            def rel = WEB_SRC.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+            def out = new File(SECURE_OUT, rel)
+            out.parentFile.mkdirs()
+            byte[] iv = new byte[16]; rnd.nextBytes(iv)
+            def c = javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding')
+            c.init(javax.crypto.Cipher.ENCRYPT_MODE, spec, new javax.crypto.spec.IvParameterSpec(iv))
+            def enc = c.doFinal(f.bytes)
+            out.withOutputStream { it.write(iv); it.write(enc) }
+            n++
+        }
+        println "encrypted ${n} web files"
+    }
+}
+preBuild.dependsOn 'encryptWebAssets'
+
+android {
+    namespace 'ps.gaza.sciencelab'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ps.gaza.sciencelab'
+        minSdk 21
+        targetSdk 35
+        versionCode 9
+        versionName '3.0'
+    }
+    signingConfigs {
+        release {
+            storeFile file('release.keystore')
+            storePassword ks.getProperty('storePassword')
+            keyAlias ks.getProperty('keyAlias', 'gazalab')
+            keyPassword ks.getProperty('keyPassword')
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+            enableV4Signing true
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

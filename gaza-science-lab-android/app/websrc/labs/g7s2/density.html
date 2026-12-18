@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f9e9e">
+<title>تجارب درس الكثافة</title>
+<style>
+:root{
+  --t1:#e6fbfa; --t2:#bff1ee; --t3:#5fd3cc; --t4:#14b8b0; --t5:#0f8f8a; --t6:#0b6663; --t7:#073f3d;
+  --ink:#123332; --card:#ffffff; --warn:#f59e0b; --ok:#16a34a; --bad:#dc2626;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:linear-gradient(180deg,var(--t1),#f4fffe 40%);color:var(--ink);line-height:1.8}
+header{background:linear-gradient(135deg,var(--t6),var(--t4));color:#fff;padding:22px 16px 30px;text-align:center;border-radius:0 0 28px 28px;box-shadow:0 6px 20px #0b666355}
+header .unit{font-size:.9rem;opacity:.9}
+header h1{margin:4px 0 2px;font-size:1.9rem}
+header p{margin:0;font-size:.95rem;opacity:.95}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#ffffffee;backdrop-filter:blur(6px);border-bottom:1px solid var(--t2)}
+nav button{flex:0 0 auto;border:1.5px solid var(--t4);background:#fff;color:var(--t6);padding:7px 14px;border-radius:999px;font:inherit;font-size:.9rem;font-weight:700}
+nav button.on{background:var(--t4);color:#fff}
+main{max-width:760px;margin:auto;padding:14px}
+section{display:none;animation:fade .35s}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 3px 14px #0b666318;border:1px solid var(--t2)}
+.tag{display:inline-block;background:var(--t4);color:#fff;border-radius:10px;padding:2px 12px;font-weight:700;font-size:.9rem}
+h2{color:var(--t6);margin:8px 0;font-size:1.35rem}
+h3{color:var(--t5);margin:10px 0 4px;font-size:1.1rem}
+ul,ol{padding-right:20px;margin:6px 0}
+.btn{border:none;background:var(--t4);color:#fff;font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;margin:4px 2px;box-shadow:0 3px 0 var(--t6);cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--t6)}
+.btn.alt{background:#fff;color:var(--t6);border:1.5px solid var(--t4);box-shadow:none}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+th{background:var(--t5);color:#fff;padding:6px 3px;font-weight:700}
+td{border:1px solid var(--t2);padding:4px 2px;text-align:center}
+td input{width:100%;max-width:70px;border:1.5px solid var(--t3);border-radius:8px;padding:4px;text-align:center;font:inherit;font-size:.85rem}
+td input.ok{border-color:var(--ok);background:#ecfdf3}
+td input.bad{border-color:var(--bad);background:#fef2f2}
+.tblwrap{overflow-x:auto}
+.formula{background:var(--t1);border:2px dashed var(--t4);border-radius:14px;padding:12px;text-align:center;font-size:1.15rem;font-weight:700;color:var(--t6)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}
+.note{background:#fff8e6;border-right:5px solid var(--warn);border-radius:10px;padding:10px 12px;margin:10px 0}
+.msg{margin-top:8px;font-weight:700;min-height:1.6em}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+/* lab activity 1 */
+.bench{position:relative;background:linear-gradient(#f2fbfa,#dff5f3);border-radius:16px;height:200px;overflow:hidden;border:1px solid var(--t2)}
+.table-top{position:absolute;bottom:0;left:0;right:0;height:34px;background:linear-gradient(#a7735036,#8a5a3a);}
+.block{position:absolute;bottom:34px;border-radius:4px;cursor:pointer;transition:.4s;
+  background:repeating-linear-gradient(90deg,#d9a866 0 7px,#c89255 7px 10px,#e0b373 10px 18px);
+  box-shadow:inset 0 -6px 0 #0002,0 0 0 2px #8a5a3a;display:flex;align-items:center;justify-content:center;color:#5a3415;font-weight:800}
+.block.sel{box-shadow:inset 0 -6px 0 #0002,0 0 0 3px var(--t4),0 0 18px var(--t3)}
+.scale{position:absolute;bottom:34px;left:12px;width:120px}
+.scale .pan{height:10px;background:#9aa;border-radius:6px;margin:0 6px}
+.scale .body{height:44px;background:#334;border-radius:8px 8px 4px 4px;display:flex;align-items:center;justify-content:center}
+.scale .lcd{background:#a7f3d0;color:#063;font-family:monospace;font-size:1.05rem;padding:2px 8px;border-radius:4px;min-width:84px;text-align:center}
+.ruler-out{margin-top:10px;background:#fffbe8;border:1px solid #f3d27a;border-radius:12px;padding:8px 12px;display:none}
+.ruler{height:26px;margin:6px 0;background:repeating-linear-gradient(90deg,#333 0 1px,transparent 1px 10px),#fde68a;border-radius:4px;position:relative}
+/* glass */
+.lab2{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;justify-content:center}
+.glass{position:relative;width:150px;height:240px;border:4px solid #8fd6d2;border-top:none;border-radius:0 0 26px 26px;background:#ffffff88;overflow:hidden}
+.glass::after{content:"";position:absolute;top:0;right:10px;width:10px;height:90%;background:#fff8;border-radius:8px}
+.layer{position:absolute;left:0;right:0;transition:all 1.4s ease;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#0008}
+.obj{position:absolute;transition:top 1.8s cubic-bezier(.3,.7,.4,1);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px;z-index:3}
+.bottles{display:flex;flex-direction:column;gap:6px}
+.bottles .btn{min-width:150px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-left:4px}
+select{font:inherit;border:1.5px solid var(--t3);border-radius:8px;padding:3px;font-size:.85rem;width:100%}
+.q{border:1px solid var(--t2);border-radius:14px;padding:10px 12px;margin:10px 0;background:#fbffff}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.opts button{font:inherit;border:1.5px solid var(--t3);background:#fff;border-radius:10px;padding:8px;font-weight:700;color:var(--ink)}
+.opts button.ok{background:#dcfce7;border-color:var(--ok)}
+.opts button.bad{background:#fee2e2;border-color:var(--bad)}
+.calc input{width:100%;border:1.5px solid var(--t3);border-radius:10px;padding:8px;font:inherit;text-align:center}
+.calc label{font-weight:700;font-size:.9rem;color:var(--t6)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.room{width:100%;max-width:300px;display:block;margin:10px auto}
+.big{font-size:1.3rem;font-weight:800;color:var(--t6);text-align:center}
+footer{text-align:center;color:var(--t5);font-size:.8rem;padding:20px}
+.hide{display:none}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div class="unit">الوحدة الثالثة • الدرس الأول</div>
+  <h1>الكثافـــة</h1>
+  <p>تجارب تفاعلية من الرزمة التعليمية</p>
+</header>
+
+<nav id="nav">
+  <button data-s="a1" class="on">نشاط ١: أحسب الكثافة</button>
+  <button data-s="info">مفهوم الكثافة</button>
+  <button data-s="a2">نشاط ٢: كثافة السوائل</button>
+  <button data-s="ex">مثال وسؤال</button>
+  <button data-s="quiz">اختبر نفسك</button>
+</nav>
+
+<main>
+<!-- ============ ACTIVITY 1 ============ -->
+<section id="a1" class="on">
+  <div class="card">
+    <span class="tag">نشاط (١)</span>
+    <h2>أَحسب الكثافة</h2>
+    <h3>المواد والأدوات:</h3>
+    <p>ميزان حساس، ومسطرة، وقطع خشبية مختلفة الأبعاد منتظمة الشكل من النوع نفسه.</p>
+    <h3>خطوات العمل:</h3>
+    <ul>
+      <li>قُم بقياس أبعاد كل قطعة، وسجّلها في الجدول أدناه.</li>
+      <li>احسب حجم كل قطعة وسجلها.</li>
+      <li>قُم بقياس كتلة كل قطعة خشبية وسجّلها.</li>
+      <li>جد ناتج قسمة كتلة كل قطعة على حجمها وسجلها.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🔬 المختبر الافتراضي</h3>
+    <p style="margin:0;font-size:.9rem">١) اضغط على قطعة خشبية لاختيارها ٢) استخدم المسطرة أو الميزان.</p>
+    <div class="bench" id="bench">
+      <div class="scale"><div class="pan" id="pan"></div><div class="body"><div class="lcd" id="lcd">0.0 غم</div></div></div>
+      <div class="table-top"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="bRuler">📏 قِس الأبعاد بالمسطرة</button>
+      <button class="btn" id="bScale">⚖️ ضع القطعة على الميزان</button>
+    </div>
+    <div class="ruler-out" id="rulerOut"></div>
+  </div>
+
+  <div class="card">
+    <h3>📋 جدول النتائج (أكمله بنفسك)</h3>
+    <div class="tblwrap">
+    <table id="t1">
+      <thead><tr><th>رقم القطعة</th><th>الطول<br>(سم)</th><th>العرض<br>(سم)</th><th>الارتفاع<br>(سم)</th><th>الحجم<br>(سم³)</th><th>الكتلة<br>(غم)</th><th><span class="frac"><span>الكتلة</span><span>الحجم</span></span></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="check1">✔ تحقّق من إجاباتي</button>
+      <button class="btn alt" id="fill1">إظهار الحل</button>
+    </div>
+    <div class="msg" id="msg1"></div>
+  </div>
+
+  <div class="card">
+    <h3>❓ قارن بين النتائج التي حصلت عليها، ما تفسير ذلك؟</h3>
+    <button class="btn alt" onclick="toggle('exp1')">عرض التفسير</button>
+    <div id="exp1" class="hide note">
+      رغم اختلاف أبعاد القطع وحجومها وكتلها، إلا أن ناتج قسمة <b>الكتلة على الحجم</b> كان متساوياً تقريباً لجميع القطع؛
+      لأنها من <b>المادة نفسها</b> (النوع نفسه من الخشب). هذه النسبة الثابتة تُسمّى <b>الكثافة</b>.
+    </div>
+  </div>
+</section>
+
+<!-- ============ INFO ============ -->
+<section id="info">
+  <div class="card">
+    <h2>ما الكثافة؟</h2>
+    <p>تُعرّف المادة بأنها كل شيء له كتلة ويشغل حيزاً. عندما تتساوى المواد المختلفة في حجومها، فإنها تختلف في كتلها، وبالتالي نميز مادة من أخرى باختلاف النسبة بين الكتلة الى الحجم في المادتين التي تعرف <b>بالكثافة</b>.</p>
+    <div class="note">الكثافة هي <b>كتلة وحدة الحجوم من المادة</b>، وتحسب من خلال كتلة جسم ما إلى حجمه، وهي ثابتة للمادة الواحدة عند درجة حرارة معينة، وتختلف من مادة لأخرى.</div>
+    <h3>علاقة الكثافة بكل من الكتلة والحجم رياضياً:</h3>
+    <div class="formula">الكثافة = <span class="frac"><span>الكتلة</span><span>الحجم</span></span></div>
+    <p style="font-size:.9rem">وحدة الكثافة: غم/سم³ أو كغم/م³</p>
+  </div>
+  <div class="card">
+    <span class="tag">مثال</span>
+    <p>احسب كثافة عينة من مادة ما كتلتها <b>١٧٨ غم</b> وحجمها <b>٢٠ سم³</b>.</p>
+    <button class="btn alt" onclick="toggle('sol0')">عرض الحل</button>
+    <div id="sol0" class="hide formula" style="margin-top:8px">
+      الكثافة = <span class="frac"><span>الكتلة</span><span>الحجم</span></span> = <span class="frac"><span>١٧٨</span><span>٢٠</span></span> = ٨,٩ غم/سم³
+    </div>
+  </div>
+  <div class="card calc">
+    <h3>🧮 حاسبة الكثافة</h3>
+    <div class="grid3">
+      <div><label>الكتلة (غم)</label><input type="number" id="cm" inputmode="decimal"></div>
+      <div><label>الحجم (سم³)</label><input type="number" id="cv" inputmode="decimal"></div>
+      <div><label>الكثافة (غم/سم³)</label><input type="number" id="cd" inputmode="decimal"></div>
+    </div>
+    <p style="font-size:.85rem;margin:6px 0">أدخل أي قيمتين، واضغط احسب لإيجاد الثالثة.</p>
+    <div class="row"><button class="btn" id="calcBtn">احسب</button><button class="btn alt" id="calcClr">مسح</button></div>
+    <div class="msg" id="calcMsg"></div>
+  </div>
+</section>
+
+<!-- ============ ACTIVITY 2 ============ -->
+<section id="a2">
+  <div class="card">
+    <span class="tag">نشاط (٢)</span>
+    <h2>كثافة السوائل</h2>
+    <h3>المواد والأدوات:</h3>
+    <p>كأس زجاجية، وماء، وصبغة طعام، وعسل، وزيت.</p>
+    <h3>خطوات العمل:</h3>
+    <ol>
+      <li>ضع كمية من الماء في الكأس ثم أضِف إليها كمية قليلة من الصبغة وحرك جيدا حتى يتجانس المحلول.</li>
+      <li>أضف كمية من العسل إلى الكأس وانتظر قليلاً، وسجّل ملاحظاتك.</li>
+      <li>أضف كمية من الزيت إلى الكأس، سجّل ملاحظاتك.</li>
+      <li>قارن ملاحظاتك بالشكل.</li>
+      <li>أكمل الجدول حسب ملاحظاتك.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>🧪 المختبر الافتراضي</h3>
+    <div class="lab2">
+      <div class="glass" id="glass"></div>
+      <div class="bottles">
+        <button class="btn" id="addW">١) 💧 ماء + صبغة</button>
+        <button class="btn" id="addH" disabled>٢) 🍯 أضف العسل</button>
+        <button class="btn" id="addO" disabled>٣) 🫒 أضف الزيت</button>
+        <button class="btn alt" id="reset2">↺ إعادة التجربة</button>
+      </div>
+    </div>
+    <div class="msg" id="obs2" style="color:var(--t6)"></div>
+  </div>
+
+  <div class="card">
+    <h3>📋 أكمل الجدول حسب ملاحظاتك</h3>
+    <table>
+      <tr><th>اسم السائل</th><th>ماء</th><th>عسل</th><th>زيت</th></tr>
+      <tr><td><b>موقع السائل في الكأس</b></td>
+        <td><select id="pw"><option value="">—</option><option value="t">الأعلى</option><option value="m">الوسط</option><option value="b">الأسفل</option></select></td>
+        <td><select id="ph"><option value="">—</option><option value="t">الأعلى</option><option value="m">الوسط</option><option value="b">الأسفل</option></select></td>
+        <td><select id="po"><option value="">—</option><option value="t">الأعلى</option><option value="m">الوسط</option><option value="b">الأسفل</option></select></td>
+      </tr>
+    </table>
+    <button class="btn" id="check2" style="margin-top:8px">✔ تحقّق</button>
+    <div class="msg" id="msg2"></div>
+  </div>
+
+  <div class="card">
+    <h3>٦) أجب عن الأسئلة الآتية:</h3>
+    <div class="q"><b>• أيّ هذه السوائل الأكثر كثافة؟ ولماذا؟</b>
+      <div class="opts" data-ans="1"><button>الماء</button><button>العسل</button><button>الزيت</button></div>
+      <div class="msg"></div>
+      <div class="hide note why">العسل هو الأكثر كثافة؛ لأنه استقر في <b>أسفل</b> الكأس.</div>
+    </div>
+    <div class="q"><b>• أيّ هذه السوائل الأقل كثافة؟ ولماذا؟</b>
+      <div class="opts" data-ans="2"><button>الماء</button><button>العسل</button><button>الزيت</button></div>
+      <div class="msg"></div>
+      <div class="hide note why">الزيت هو الأقل كثافة؛ لأنه استقر في <b>أعلى</b> الكأس.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>• إذا قمت بوضع الأجسام الآتية في الكأس، أين ستستقر كل منها؟</h3>
+    <p style="font-size:.9rem;margin:0">قطعة معدنية، وقطعة فلين، وغطاء بلاستيكي، وقطعة إسفنج. (املأ الكأس بالسوائل الثلاثة أولاً ثم أسقط الأجسام)</p>
+    <div class="lab2" style="margin-top:10px">
+      <div class="glass" id="glass2"></div>
+      <div class="bottles">
+        <button class="btn" data-o="metal">🔩 قطعة معدنية</button>
+        <button class="btn" data-o="cork">🟫 قطعة فلين</button>
+        <button class="btn" data-o="cap">🔵 غطاء بلاستيكي</button>
+        <button class="btn" data-o="sponge">🟨 قطعة إسفنج</button>
+        <button class="btn alt" id="reset3">↺ إخراج الأجسام</button>
+      </div>
+    </div>
+    <div class="msg" id="obs3" style="color:var(--t6)"></div>
+    <div class="note">💡 الجسم الأكثر كثافة من السائل يغوص فيه، والجسم الأقل كثافة من السائل يطفو فوقه.</div>
+  </div>
+
+  <div class="card">
+    <h3>📌 الخلاصة</h3>
+    <p>تُعدّ الكثافة من الخصائص التي تميز المواد من بعضها بعضاً، فعند درجة حرارة معينة إذا اختلط سائلان لا يذوب أحدهما في الآخر فإن <b>السائل الأقل كثافة يستقر في الأعلى</b>.</p>
+  </div>
+</section>
+
+<!-- ============ EXAMPLES ============ -->
+<section id="ex">
+  <div class="card">
+    <span class="tag">مثال (١)</span>
+    <p>سبيكة ذهبية كتلتها <b>٥٧ غم</b> وكثافتها <b>١٩ غم/سم³</b> فما حجمها؟</p>
+    <div class="calc grid3" style="grid-template-columns:1fr auto">
+      <input type="number" id="e1" inputmode="decimal" placeholder="اكتب الحجم (سم³)">
+      <button class="btn" onclick="chk('e1',3,'m1')">تحقّق</button>
+    </div>
+    <div class="msg" id="m1"></div>
+    <button class="btn alt" onclick="toggle('sol1')">عرض الحل</button>
+    <div id="sol1" class="hide formula" style="margin-top:8px;font-size:1rem">
+      الكثافة = <span class="frac"><span>الكتلة</span><span>الحجم</span></span> ⟵ الحجم = <span class="frac"><span>الكتلة</span><span>الكثافة</span></span>
+      = <span class="frac"><span>٥٧ غم</span><span>١٩ غم/سم³</span></span> = ٣ سم³
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="tag">سؤال (١)</span>
+    <p>ما كتلة الهواء داخل غرفة قياسها <b>٦م × ٥م × ٤م</b>، إذا علمت أن كثافة الهواء <b>١,٣ كغم/م³</b>؟</p>
+    <svg class="room" viewBox="0 0 300 200">
+      <polygon points="40,70 190,70 250,30 100,30" fill="#bff1ee" stroke="#0b6663" stroke-width="2"/>
+      <polygon points="40,70 190,70 190,180 40,180" fill="#e6fbfa" stroke="#0b6663" stroke-width="2"/>
+      <polygon points="190,70 250,30 250,140 190,180" fill="#5fd3cc" stroke="#0b6663" stroke-width="2"/>
+      <text x="115" y="196" text-anchor="middle" font-size="14" fill="#073f3d" font-weight="bold">٦ م</text>
+      <text x="236" y="172" font-size="14" fill="#073f3d" font-weight="bold">٥ م</text>
+      <text x="22" y="130" font-size="14" fill="#073f3d" font-weight="bold">٤ م</text>
+      <text x="115" y="130" text-anchor="middle" font-size="13" fill="#0f8f8a">هواء ١,٣ كغم/م³</text>
+    </svg>
+    <div class="calc">
+      <label>الخطوة ١: حجم الغرفة (م³)</label>
+      <div class="grid3" style="grid-template-columns:1fr auto"><input type="number" id="q1v" inputmode="decimal"><button class="btn" onclick="chk('q1v',120,'mq1')">تحقّق</button></div>
+      <div class="msg" id="mq1"></div>
+      <label>الخطوة ٢: كتلة الهواء (كغم)</label>
+      <div class="grid3" style="grid-template-columns:1fr auto"><input type="number" id="q1m" inputmode="decimal"><button class="btn" onclick="chk('q1m',156,'mq2')">تحقّق</button></div>
+      <div class="msg" id="mq2"></div>
+    </div>
+    <button class="btn alt" onclick="toggle('sol2')">عرض الحل</button>
+    <div id="sol2" class="hide formula" style="margin-top:8px;font-size:1rem;line-height:2.2">
+      الحجم = ٦ × ٥ × ٤ = ١٢٠ م³<br>
+      الكتلة = الكثافة × الحجم = ١,٣ × ١٢٠ = ١٥٦ كغم
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <div class="card">
+    <h2>اختبر نفسك</h2>
+    <p style="font-size:.9rem;margin:0">من نموذج الاختبار في الرزمة:</p>
+    <div class="q"><b>إذا كانت كثافة الزئبق ١٣,٦ غم/سم³، فما كتلة ٢ سم³ من الزئبق؟</b>
+      <div class="opts" data-ans="3"><button>أ- ٢ غم</button><button>ب- ٦,٨ غم</button><button>ج- ١٣,٦ غم</button><button>د- ٢٧,٢ غم</button></div>
+      <div class="msg"></div>
+      <div class="hide note why">الكتلة = الكثافة × الحجم = ١٣,٦ × ٢ = ٢٧,٢ غم</div>
+    </div>
+    <h3 style="margin-top:14px">ومن الدرس:</h3>
+    <div class="q"><b>الكثافة هي:</b>
+      <div class="opts" data-ans="0" style="grid-template-columns:1fr"><button>كتلة وحدة الحجوم من المادة</button><button>الحيّز الذي يشغله الجسم</button><button>كمية المادة في الجسم</button></div>
+      <div class="msg"></div>
+    </div>
+    <div class="q"><b>قطعتان خشبيتان من النوع نفسه، الأولى أكبر حجماً من الثانية، فإن كثافة الأولى:</b>
+      <div class="opts" data-ans="2"><button>أكبر</button><button>أصغر</button><button>تساوي كثافة الثانية</button></div>
+      <div class="msg"></div>
+      <div class="hide note why">الكثافة ثابتة للمادة الواحدة عند درجة حرارة معينة (كما في نشاط ١).</div>
+    </div>
+    <div class="q"><b>إذا اختلط سائلان لا يذوب أحدهما في الآخر، فإن السائل الذي يستقر في الأعلى هو:</b>
+      <div class="opts" data-ans="1"><button>الأكثر كثافة</button><button>الأقل كثافة</button></div>
+      <div class="msg"></div>
+    </div>
+    <div class="q"><b>احسب كثافة عينة من مادة كتلتها ١٧٨ غم وحجمها ٢٠ سم³:</b>
+      <div class="opts" data-ans="1"><button>٣٥٦٠ غم/سم³</button><button>٨,٩ غم/سم³</button><button>١٥٨ غم/سم³</button><button>٠,١١ غم/سم³</button></div>
+      <div class="msg"></div>
+    </div>
+    <div class="big" id="score"></div>
+  </div>
+</section>
+</main>
+<footer>الوحدة الثالثة – الدرس الأول: الكثافة • من الرزمة التعليمية</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('ar-EG');
+const toNum=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(',','.'));
+function toggle(id){$(id).classList.toggle('hide')}
+
+// nav
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.s).classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// ===== Activity 1 =====
+const D=0.6; // كثافة الخشب (غم/سم³)
+const blocks=[{l:10,w:6,h:5},{l:8,w:5,h:4},{l:5,w:4,h:3}];
+blocks.forEach(b=>{b.v=b.l*b.w*b.h;b.m=b.v*D});
+let sel=null,onScale=null;
+const bench=$('bench');
+const pos=[[150,1],[250,2],[330,3]];
+blocks.forEach((b,i)=>{
+  const el=document.createElement('div');el.className='block';el.textContent=i+1;
+  el.style.width=b.l*9+'px';el.style.height=b.h*11+'px';
+  b.el=el;b.home=i;placeHome(i);
+  el.onclick=()=>{sel=i;blocks.forEach(x=>x.el.classList.remove('sel'));el.classList.add('sel')};
+  bench.appendChild(el);
+});
+function placeHome(i){const b=blocks[i];b.el.style.right=(i===0?12:i===1?112:190)+'px';b.el.style.left='auto';b.el.style.bottom='34px'}
+function layout(){const w=bench.clientWidth;let x=12;blocks.forEach((b,i)=>{if(onScale===i)return;b.el.style.right=x+'px';b.el.style.left='auto';b.el.style.bottom='34px';x+=b.l*9+14})}
+layout();window.addEventListener('resize',layout);
+$('bScale').onclick=()=>{
+  if(sel===null){alert('اختر قطعة خشبية أولاً');return}
+  onScale=sel;layout();
+  const b=blocks[sel];b.el.style.right='auto';b.el.style.left=(72-b.l*4.5)+'px';b.el.style.bottom='88px';
+  $('lcd').textContent='…';
+  setTimeout(()=>$('lcd').textContent=b.m.toFixed(1)+' غم',700);
+};
+$('bRuler').onclick=()=>{
+  if(sel===null){alert('اختر قطعة خشبية أولاً');return}
+  const b=blocks[sel],r=$('rulerOut');r.style.display='block';
+  const bar=(n,lab)=>`<div>${lab}: <b>${fmt(n)} سم</b><div class="ruler" style="width:${n*20}px;max-width:100%"></div></div>`;
+  r.innerHTML=`<b>📏 قياس القطعة رقم ${sel+1}</b>`+bar(b.l,'الطول')+bar(b.w,'العرض')+bar(b.h,'الارتفاع');
+};
+const tb=document.querySelector('#t1 tbody');
+blocks.forEach((b,i)=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><b>${fmt(i+1)}</b></td>`+['l','w','h','v','m','d'].map(k=>`<td><input inputmode="decimal" data-i="${i}" data-k="${k}"></td>`).join('');
+  tb.appendChild(tr);
+});
+$('check1').onclick=()=>{
+  let ok=0,tot=0;
+  document.querySelectorAll('#t1 input').forEach(inp=>{
+    const b=blocks[inp.dataset.i],k=inp.dataset.k,val=toNum(inp.value);tot++;
+    const want=k==='d'?D:b[k];
+    const good=!isNaN(val)&&Math.abs(val-want)<=Math.max(0.05,want*0.02);
+    inp.classList.toggle('ok',good);inp.classList.toggle('bad',!good);if(good)ok++;
+  });
+  const m=$('msg1');
+  if(ok===tot){m.className='msg ok';m.textContent='🎉 ممتاز! لاحظ أن ناتج (الكتلة ÷ الحجم) متساوٍ لجميع القطع = ٠,٦ غم/سم³'}
+  else{m.className='msg bad';m.textContent=`صحيح ${fmt(ok)} من ${fmt(tot)} — راجع الخانات الحمراء. (الحجم = الطول × العرض × الارتفاع)`}
+};
+$('fill1').onclick=()=>{
+  document.querySelectorAll('#t1 input').forEach(inp=>{const b=blocks[inp.dataset.i],k=inp.dataset.k;inp.value=k==='d'?D:b[k]});
+  $('check1').click();
+};
+
+// calculator
+$('calcBtn').onclick=()=>{
+  const m=toNum($('cm').value),v=toNum($('cv').value),d=toNum($('cd').value),o=$('calcMsg');o.className='msg ok';
+  if(!isNaN(m)&&!isNaN(v)&&isNaN(d)){$('cd').value=+(m/v).toFixed(3);o.textContent=`الكثافة = ${fmt(m)} ÷ ${fmt(v)} = ${fmt(m/v)} غم/سم³`}
+  else if(!isNaN(m)&&!isNaN(d)&&isNaN(v)){$('cv').value=+(m/d).toFixed(3);o.textContent=`الحجم = الكتلة ÷ الكثافة = ${fmt(m)} ÷ ${fmt(d)} = ${fmt(m/d)} سم³`}
+  else if(!isNaN(v)&&!isNaN(d)&&isNaN(m)){$('cm').value=+(v*d).toFixed(3);o.textContent=`الكتلة = الحجم × الكثافة = ${fmt(v)} × ${fmt(d)} = ${fmt(v*d)} غم`}
+  else{o.className='msg bad';o.textContent='أدخل قيمتين فقط واترك الثالثة فارغة'}
+};
+$('calcClr').onclick=()=>{['cm','cv','cd'].forEach(i=>$(i).value='');$('calcMsg').textContent=''};
+
+// ===== Activity 2 =====
+const LIQ={w:{name:'ماء ملوّن',c:'#38bdf8cc'},h:{name:'عسل',c:'#d97706'},o:{name:'زيت',c:'#fde047cc'}};
+function buildGlass(g,state){
+  g.innerHTML='';
+  // state: array of keys bottom->top
+  const H=240,lh=62;let y=0;
+  state.forEach(k=>{
+    const d=document.createElement('div');d.className='layer';d.style.background=LIQ[k].c;
+    d.style.bottom=y+'px';d.style.height=lh+'px';d.textContent=LIQ[k].name;g.appendChild(d);y+=lh;
+  });
+  return y;
+}
+let st=[];
+const g=$('glass'),obs=$('obs2');
+$('addW').onclick=()=>{st=['w'];buildGlass(g,st);obs.textContent='أضفنا الماء مع الصبغة وحرّكنا حتى تجانس المحلول.';$('addW').disabled=true;$('addH').disabled=false};
+$('addH').onclick=()=>{
+  // honey poured at top then sinks
+  g.innerHTML='';
+  const w=document.createElement('div');w.className='layer';w.style.background=LIQ.w.c;w.style.bottom='0';w.style.height='62px';w.textContent=LIQ.w.name;
+  const h=document.createElement('div');h.className='layer';h.style.background=LIQ.h.c;h.style.bottom='62px';h.style.height='62px';h.textContent=LIQ.h.name;
+  g.append(w,h);
+  obs.textContent='انتظر قليلاً... 👀';
+  setTimeout(()=>{h.style.bottom='0';w.style.bottom='62px'},300);
+  setTimeout(()=>{obs.textContent='ملاحظة: نزل العسل واستقر أسفل الماء.';},1700);
+  st=['h','w'];$('addH').disabled=true;$('addO').disabled=false;
+};
+$('addO').onclick=()=>{
+  const o=document.createElement('div');o.className='layer';o.style.background=LIQ.o.c;o.style.bottom='240px';o.style.height='62px';o.textContent=LIQ.o.name;
+  g.appendChild(o);setTimeout(()=>o.style.bottom='124px',50);
+  setTimeout(()=>{obs.textContent='ملاحظة: الزيت طفا واستقر فوق الماء. ترتيب السوائل من الأسفل: عسل ← ماء ← زيت.'},1500);
+  st=['h','w','o'];$('addO').disabled=true;
+};
+$('reset2').onclick=()=>{st=[];g.innerHTML='';obs.textContent='';$('addW').disabled=false;$('addH').disabled=true;$('addO').disabled=true};
+$('check2').onclick=()=>{
+  const a={pw:'m',ph:'b',po:'t'};let ok=0;
+  Object.keys(a).forEach(k=>{const s=$(k);const good=s.value===a[k];s.style.borderColor=good?'#16a34a':'#dc2626';s.style.background=good?'#ecfdf3':'#fef2f2';if(good)ok++});
+  const m=$('msg2');if(ok===3){m.className='msg ok';m.textContent='✔ صحيح: العسل في الأسفل، والماء في الوسط، والزيت في الأعلى.'}else{m.className='msg bad';m.textContent='راجع إجابتك، وانظر إلى الكأس في المختبر الافتراضي.'}
+};
+
+// objects
+const g2=$('glass2');
+function fillG2(){buildGlass(g2,['h','w','o'])}
+fillG2();
+const OBJ={
+  metal:{t:'قطعة معدنية',c:'#94a3b8',w:34,h:16,top:240-16-2,msg:'القطعة المعدنية غاصت إلى قاع الكأس؛ لأن كثافتها أكبر من كثافة السوائل الثلاثة.'},
+  cork:{t:'فلين',c:'#a16207',w:34,h:18,top:50-14,msg:'قطعة الفلين طفت على سطح الزيت؛ لأن كثافتها أقل من كثافة السوائل.'},
+  cap:{t:'غطاء',c:'#2563eb',w:30,h:12,top:50-9,msg:'الغطاء البلاستيكي طفا في أعلى الكأس؛ لأنه أقل كثافة من السوائل.'},
+  sponge:{t:'إسفنج',c:'#facc15',w:34,h:20,top:50-15,msg:'قطعة الإسفنج طفت في أعلى الكأس (إلى أن تمتص السائل).'}
+};
+// glass top surface: 240-186=54 => liquid top at 54px
+let placed={};
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.o,o=OBJ[k];if(placed[k])return;
+  const el=document.createElement('div');el.className='obj';el.textContent=o.t;el.style.background=o.c;el.style.color=k==='metal'||k==='cap'?'#fff':'#000';
+  el.style.width=o.w+'px';el.style.height=o.h+'px';
+  const n=Object.keys(placed).length;el.style.left=(8+n*34)+'px';el.style.top='-30px';
+  g2.appendChild(el);placed[k]=el;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.top=o.top+'px'));
+  setTimeout(()=>$('obs3').textContent=o.msg,1200);
+});
+$('reset3').onclick=()=>{placed={};fillG2();$('obs3').textContent=''};
+
+// examples check
+function chk(id,ans,out){
+  const v=toNum($(id).value),m=$(out);
+  if(Math.abs(v-ans)<0.01){m.className='msg ok';m.textContent='✔ إجابة صحيحة!'}else{m.className='msg bad';m.textContent='✘ حاول مرة أخرى'}
+}
+
+// MCQs
+let score=0,answered=0;const total=document.querySelectorAll('#quiz .opts').length;
+document.querySelectorAll('.opts').forEach(box=>{
+  const ans=+box.dataset.ans,q=box.parentElement,inQuiz=!!box.closest('#quiz');
+  box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+    if(box.dataset.done)return;box.dataset.done=1;
+    box.querySelectorAll('button')[ans].classList.add('ok');
+    const m=q.querySelector('.msg');
+    if(i===ans){m.className='msg ok';m.textContent='✔ أحسنت!';if(inQuiz)score++}else{b.classList.add('bad');m.className='msg bad';m.textContent='✘ الإجابة الصحيحة مظللة بالأخضر'}
+    const w=q.querySelector('.why');if(w)w.classList.remove('hide');
+    if(inQuiz){answered++;if(answered===total)$('score').textContent=`نتيجتك: ${fmt(score)} من ${fmt(total)} ${score===total?'🏆':'👍'}`}
+  });
+});
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="density" data-lesson="الدرس الأول: الكثافة" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

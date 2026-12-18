@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f57c00">
+<title>المواد الموصلة والمواد العازلة للحرارة - تجارب تفاعلية</title>
+<style>
+:root{
+  --o1:#fff3e0; --o2:#ffe0b2; --o3:#ffb74d; --o4:#ff9800; --o5:#f57c00; --o6:#e65100; --o7:#bf360c;
+  --ink:#3e2723; --muted:#795548; --card:#ffffff; --ok:#2e7d32; --bad:#c62828; --cold:#1e88e5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;background:linear-gradient(180deg,var(--o1),#fff8f0 40%,var(--o1));color:var(--ink);line-height:1.8;font-size:17px}
+header{background:linear-gradient(135deg,var(--o6),var(--o4));color:#fff;padding:22px 16px 18px;text-align:center;border-radius:0 0 26px 26px;box-shadow:0 6px 18px rgba(230,81,0,.3)}
+header .badge{display:inline-block;background:rgba(255,255,255,.22);padding:2px 14px;border-radius:20px;font-size:14px;margin-bottom:6px}
+header h1{margin:4px 0 2px;font-size:24px;line-height:1.5}
+header p{margin:0;opacity:.92;font-size:14px}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,243,224,.96);backdrop-filter:blur(6px);display:flex;gap:6px;overflow-x:auto;padding:10px 10px;border-bottom:2px solid var(--o2);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:2px solid var(--o3);background:#fff;color:var(--o6);border-radius:22px;padding:6px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+nav button.active{background:var(--o5);border-color:var(--o5);color:#fff}
+main{max-width:780px;margin:0 auto;padding:14px 12px 60px}
+section.act{display:none;animation:fade .35s}
+section.act.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;margin:12px 0;box-shadow:0 3px 12px rgba(191,54,12,.10);border-top:5px solid var(--o4)}
+.act-title{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.act-title .num{background:var(--o5);color:#fff;border-radius:12px;padding:2px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.act-title h2{margin:0;font-size:21px;color:var(--o7)}
+h3{margin:4px 0 6px;color:var(--o6);font-size:18px}
+ol,ul{margin:4px 0;padding-inline-start:22px}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tools span{background:var(--o1);border:1px solid var(--o3);border-radius:14px;padding:1px 10px;font-size:15px}
+.stage{background:linear-gradient(180deg,#fffdf9,#fff3e0);border:2px dashed var(--o3);border-radius:16px;padding:8px;margin:8px 0;text-align:center}
+.stage svg{width:100%;height:auto;display:block;max-height:420px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.btn{border:none;background:var(--o5);color:#fff;border-radius:12px;padding:9px 16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--o7)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--o7)}
+.btn.alt{background:#fff;color:var(--o6);border:2px solid var(--o4);box-shadow:0 3px 0 var(--o3)}
+.btn.blue{background:var(--cold);box-shadow:0 3px 0 #0d47a1}
+.btn:disabled{opacity:.5}
+.readout{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.readout div{background:#fff;border:2px solid var(--o2);border-radius:12px;padding:4px 12px;font-size:15px}
+.readout b{color:var(--o6)}
+.obs{background:var(--o1);border-right:5px solid var(--o5);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:16px;min-height:1.8em}
+.q{border:2px solid var(--o2);border-radius:14px;padding:8px 12px;margin:8px 0;background:#fffaf4}
+.q .qt{font-weight:700}
+.q .ans{display:none;margin-top:6px;background:#e8f5e9;border-right:4px solid var(--ok);border-radius:8px;padding:6px 10px}
+.q.open .ans{display:block}
+.q button.show{margin-top:6px;border:none;background:var(--o2);color:var(--o7);border-radius:10px;padding:4px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.concept{background:linear-gradient(135deg,var(--o5),var(--o4));color:#fff;border-radius:16px;padding:12px 16px;margin:12px 0;box-shadow:0 4px 12px rgba(245,124,0,.3)}
+.concept h3{color:#fff;margin:0 0 4px}
+input[type=range]{width:100%;accent-color:var(--o5);height:30px}
+.note{font-size:13px;color:var(--muted);text-align:center}
+/* sorting game */
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0;min-height:44px}
+.chip{background:#fff;border:2px solid var(--o4);border-radius:20px;padding:4px 14px;font-weight:700;cursor:pointer;user-select:none;font-size:16px}
+.chip.sel{background:var(--o5);color:#fff;transform:scale(1.07)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{border:3px dashed var(--o3);border-radius:14px;padding:8px;min-height:110px;background:#fff;cursor:pointer}
+.bin h4{margin:0 0 6px;text-align:center;font-size:15px}
+.bin.good{border-color:#ef6c00;background:#fff3e0}
+.bin.poor{border-color:#1e88e5;background:#e3f2fd}
+.bin .chip{cursor:default;font-size:14px;display:inline-block;margin:3px}
+.chip.right{border-color:var(--ok);background:#e8f5e9;color:var(--ok)}
+.chip.wrong{border-color:var(--bad);background:#ffebee;color:var(--bad)}
+/* quiz */
+.mcq .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.mcq .opts button{border:2px solid var(--o3);background:#fff;border-radius:12px;padding:8px;font:inherit;font-size:16px;cursor:pointer;text-align:right}
+.mcq .opts button.right{background:#e8f5e9;border-color:var(--ok);color:var(--ok);font-weight:800}
+.mcq .opts button.wrong{background:#ffebee;border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:6px;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.calc input,.calc select{font:inherit;font-size:16px;padding:6px 10px;border:2px solid var(--o3);border-radius:10px;width:140px;text-align:center;background:#fff}
+.calc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.score{position:sticky;bottom:10px;text-align:center;margin-top:10px}
+.score span{background:var(--o6);color:#fff;border-radius:20px;padding:6px 18px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 24px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.home-grid button{border:none;border-radius:16px;padding:14px 8px;background:#fff;box-shadow:0 3px 10px rgba(191,54,12,.12);font:inherit;cursor:pointer;color:var(--o7);font-weight:800;font-size:16px;border-bottom:5px solid var(--o4)}
+.home-grid button small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.home-grid .ic{font-size:30px;display:block}
+@media (max-width:420px){body{font-size:16px}.mcq .opts{grid-template-columns:1fr}header h1{font-size:21px}}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div class="badge">الدرس الخامس</div>
+  <h1>المواد الموصلة والمواد العازلة للحرارة</h1>
+  <p>تجارب ومحاكاة تفاعلية من الرزمة التعليمية</p>
+</header>
+
+<nav id="nav">
+  <button data-t="home" class="active">🏠 الرئيسية</button>
+  <button data-t="a1">نشاط ١</button>
+  <button data-t="a2">نشاط ٢</button>
+  <button data-t="a3">نشاط ٣</button>
+  <button data-t="a4">نشاط ٤</button>
+  <button data-t="a5">نشاط ٥</button>
+  <button data-t="quiz">📝 أختبر نفسي</button>
+</nav>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="act show" id="home">
+  <div class="card">
+    <h3>اختر النشاط</h3>
+    <div class="home-grid">
+      <button data-go="a1"><span class="ic">🥤</span>نشاط (١)<small>موصل وعازل</small></button>
+      <button data-go="a2"><span class="ic">🪟</span>نشاط (٢)<small>العزل الحراري</small></button>
+      <button data-go="a3"><span class="ic">🕯️</span>نشاط (٣)<small>انتقال الحرارة في المواد الصلبة</small></button>
+      <button data-go="a4"><span class="ic">🔔</span>نشاط (٤)<small>تمدد الأجسام بالحرارة</small></button>
+      <button data-go="a5"><span class="ic">💧</span>نشاط (٥)<small>حكمة في شذوذ الماء</small></button>
+      <button data-go="quiz"><span class="ic">📝</span>أختبر نفسي<small>أسئلة الدرس</small></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= A1 ================= -->
+<section class="act" id="a1">
+  <div class="act-title"><span class="num">نشاط (١)</span><h2>موصل وعازل</h2></div>
+  <div class="card">
+    <h3>المواد والأدوات:</h3>
+    <div class="tools"><span>كأس معدنية</span><span>كأس زجاجية</span><span>ماء مثلَج</span></div>
+    <h3 style="margin-top:8px">خطوات العمل:</h3>
+    <ol>
+      <li>ضع كميتين متساويتين من الماء المثلَج في كل كأس، ثم ضع مباشرة يدك اليمنى على السطح الخارجي للكأس المعدنية، ويدك اليسرى على السطح الخارجي للكأس الزجاجية.</li>
+      <li>أي الكأسين أكثر برودة؟ ولماذا؟</li>
+      <li>أيّ الكأسين يحتفظ بسخونة أكبر للماء؟ ولماذا؟</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>🔬 المحاكاة (أ): الماء المثلَج</h3>
+    <div class="stage">
+      <svg viewBox="0 0 400 250" id="a1svg">
+        <defs>
+          <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#9e9e9e"/><stop offset=".3" stop-color="#eeeeee"/><stop offset=".6" stop-color="#bdbdbd"/><stop offset="1" stop-color="#757575"/></linearGradient>
+          <linearGradient id="glassG" x1="0" x2="1"><stop offset="0" stop-color="#e1f5fe" stop-opacity=".7"/><stop offset=".4" stop-color="#ffffff" stop-opacity=".3"/><stop offset="1" stop-color="#b3e5fc" stop-opacity=".7"/></linearGradient>
+        </defs>
+        <!-- table -->
+        <rect x="0" y="210" width="400" height="40" fill="#d7a86e"/><rect x="0" y="210" width="400" height="6" fill="#bf8f50"/>
+        <!-- metal cup (right side in RTL view => draw at right) -->
+        <g id="cupMetal">
+          <path d="M240 90 h90 l-6 120 h-78 z" fill="url(#metal)" stroke="#616161" stroke-width="2"/>
+          <path d="M330 110 q30 0 30 30 q0 30 -32 32" fill="none" stroke="#9e9e9e" stroke-width="9"/>
+          <path id="mWater" d="M245 118 h80 l-4 88 h-72 z" fill="#4fc3f7" opacity="0"/>
+          <text x="285" y="236" text-anchor="middle" font-size="14" font-weight="700" fill="#3e2723">كأس معدنية</text>
+        </g>
+        <g id="cupGlass">
+          <path d="M60 90 h90 l-6 120 h-78 z" fill="url(#glassG)" stroke="#81d4fa" stroke-width="2.5"/>
+          <path d="M60 110 q-30 0 -30 30 q0 30 32 32" fill="none" stroke="#b3e5fc" stroke-width="8"/>
+          <path d="M65 118 h80 l-4 88 h-72 z" fill="#4fc3f7" opacity=".55"/>
+          <g fill="#e3f2fd" stroke="#90caf9"><rect x="80" y="120" width="18" height="16" rx="3" transform="rotate(12 89 128)"/><rect x="108" y="126" width="18" height="16" rx="3" transform="rotate(-10 117 134)"/></g>
+          <text x="105" y="236" text-anchor="middle" font-size="14" font-weight="700" fill="#3e2723">كأس زجاجية</text>
+        </g>
+        <!-- frost on metal -->
+        <g id="frost" opacity="0">
+          <g fill="#e3f2fd"><circle cx="252" cy="140" r="3"/><circle cx="262" cy="170" r="2.5"/><circle cx="300" cy="150" r="3"/><circle cx="315" cy="185" r="2.5"/><circle cx="280" cy="195" r="2"/><circle cx="318" cy="120" r="2"/><circle cx="270" cy="125" r="2"/></g>
+        </g>
+        <!-- hands -->
+        <g id="handR" opacity="0" transform="translate(0,-30)">
+          <rect x="268" y="130" width="40" height="52" rx="16" fill="#ffcc80" stroke="#e0a060" stroke-width="2"/>
+          <text x="288" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#6d4c41">يمنى</text>
+        </g>
+        <g id="handL" opacity="0" transform="translate(0,-30)">
+          <rect x="85" y="130" width="40" height="52" rx="16" fill="#ffcc80" stroke="#e0a060" stroke-width="2"/>
+          <text x="105" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#6d4c41">يسرى</text>
+        </g>
+        <!-- cold meters -->
+        <g>
+          <text x="285" y="22" text-anchor="middle" font-size="12" fill="#795548">إحساس اليد اليمنى بالبرودة</text>
+          <rect x="235" y="30" width="100" height="14" rx="7" fill="#eceff1" stroke="#90a4ae"/>
+          <rect x="235" y="30" width="0" height="14" rx="7" fill="#1e88e5" id="coldR"/>
+          <text x="105" y="22" text-anchor="middle" font-size="12" fill="#795548">إحساس اليد اليسرى بالبرودة</text>
+          <rect x="55" y="30" width="100" height="14" rx="7" fill="#eceff1" stroke="#90a4ae"/>
+          <rect x="55" y="30" width="0" height="14" rx="7" fill="#1e88e5" id="coldL"/>
+        </g>
+      </svg>
+    </div>
+    <div class="ctrls">
+      <button class="btn blue" id="a1Ice">🧊 ضع الماء المثلج</button>
+      <button class="btn" id="a1Hands" disabled>✋ ضع يديك على الكأسين</button>
+      <button class="btn alt" id="a1Reset">↺ إعادة</button>
+    </div>
+    <div class="obs" id="a1Obs">ابدأ بوضع كميتين متساويتين من الماء المثلج في الكأسين.</div>
+  </div>
+
+  <div class="card">
+    <h3>🔬 المحاكاة (ب): أيّ الكأسين يحتفظ بسخونة الماء؟</h3>
+    <div class="stage">
+      <svg viewBox="0 0 400 240" id="a1hot">
+        <rect x="0" y="200" width="400" height="40" fill="#d7a86e"/>
+        <path d="M240 80 h90 l-6 120 h-78 z" fill="url(#metal)" stroke="#616161" stroke-width="2"/>
+        <path d="M330 100 q30 0 30 30 q0 30 -32 32" fill="none" stroke="#9e9e9e" stroke-width="9"/>
+        <path d="M60 80 h90 l-6 120 h-78 z" fill="url(#glassG)" stroke="#81d4fa" stroke-width="2.5"/>
+        <path d="M60 100 q-30 0 -30 30 q0 30 32 32" fill="none" stroke="#b3e5fc" stroke-width="8"/>
+        <path d="M65 100 h80 l-5 96 h-70 z" fill="#ff8a65" opacity=".55" id="gHotW"/>
+        <path d="M245 100 h80 l-5 96 h-70 z" fill="#ff8a65" opacity=".45" id="mHotW"/>
+        <g id="steamM" stroke="#bdbdbd" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M265 70 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M285 70 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M305 70 q-8 -12 0 -24 q8 -12 0 -24"/>
+        </g>
+        <g id="steamG" stroke="#bdbdbd" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M85 70 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M105 70 q-8 -12 0 -24 q8 -12 0 -24"/><path d="M125 70 q-8 -12 0 -24 q8 -12 0 -24"/>
+        </g>
+        <text x="285" y="225" text-anchor="middle" font-size="14" font-weight="700">كأس معدنية</text>
+        <text x="105" y="225" text-anchor="middle" font-size="14" font-weight="700">كأس زجاجية</text>
+        <!-- thermometers -->
+        <g><rect x="352" y="60" width="12" height="120" rx="6" fill="#fff" stroke="#9e9e9e"/><circle cx="358" cy="185" r="10" fill="#e53935"/><rect x="355" y="80" width="6" height="100" fill="#e53935" id="thM"/></g>
+        <g><rect x="12" y="60" width="12" height="120" rx="6" fill="#fff" stroke="#9e9e9e"/><circle cx="18" cy="185" r="10" fill="#e53935"/><rect x="15" y="80" width="6" height="100" fill="#e53935" id="thG"/></g>
+      </svg>
+    </div>
+    <div class="readout">
+      <div>الزمن: <b id="a1t">0</b> دقيقة</div>
+      <div>المعدنية: <b id="a1tm">80</b> س°</div>
+      <div>الزجاجية: <b id="a1tg">80</b> س°</div>
+    </div>
+    <div class="ctrls">
+      <button class="btn" id="a1HotGo">♨️ ضع ماءً ساخناً وابدأ</button>
+      <button class="btn alt" id="a1HotReset">↺ إعادة</button>
+    </div>
+    <div class="obs" id="a1HotObs">املأ الكأسين بكميتين متساويتين من الماء الساخن وراقب درجة الحرارة.</div>
+  </div>
+
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="q"><div class="qt">أي الكأسين أكثر برودة؟ ولماذا؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">الكأس المعدنية؛ لأن المعدن مادة جيدة التوصيل للحرارة، فتنتقل الحرارة بسرعة من اليد إلى الماء المثلج عبرها، فنشعر ببرودة أكبر. أما الزجاج فمادة رديئة التوصيل للحرارة.</div></div>
+    <div class="q"><div class="qt">أيّ الكأسين يحتفظ بسخونة أكبر للماء؟ ولماذا؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">الكأس الزجاجية؛ لأن الزجاج رديء التوصيل للحرارة (عازل)، فيقلل انتقال الحرارة من الماء إلى الخارج، بينما المعدن جيد التوصيل فيفقد الماء حرارته بسرعة.</div></div>
+  </div>
+</section>
+
+<!-- ================= A2 ================= -->
+<section class="act" id="a2">
+  <div class="act-title"><span class="num">نشاط (٢)</span><h2>العزل الحراري</h2></div>
+  <div class="card">
+    <p style="margin:0">تُعاني كثير من دول العالم من انخفاض درجات الحرارة أو ارتفاعها، ففكر الإنسان في إيجاد طرق للحد من ارتفاع درجات الحرارة وانخفاضها داخل المنازل. تأمل الشكل، ثم أجب عن الأسئلة.</p>
+  </div>
+  <div class="card">
+    <h3>🔬 المحاكاة: نافذة بطبقتين من الزجاج</h3>
+    <div class="stage">
+      <svg viewBox="0 0 400 260" id="a2svg">
+        <!-- outside (left) cold -->
+        <rect x="0" y="0" width="150" height="260" fill="#e3f2fd"/>
+        <text x="75" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1565c0">الخارج ❄️</text>
+        <text x="75" y="44" text-anchor="middle" font-size="13" fill="#1565c0">0 س°</text>
+        <g fill="#fff" stroke="#90caf9"><circle cx="30" cy="80" r="4"/><circle cx="90" cy="110" r="3"/><circle cx="50" cy="160" r="4"/><circle cx="110" cy="200" r="3"/><circle cx="25" cy="230" r="3"/><circle cx="120" cy="70" r="3"/></g>
+        <!-- inside warm -->
+        <rect x="250" y="0" width="150" height="260" fill="#fff3e0" id="a2in"/>
+        <text x="325" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#e65100">داخل المنزل 🏠</text>
+        <text x="325" y="44" text-anchor="middle" font-size="13" fill="#e65100" id="a2inT">22 س°</text>
+        <!-- heater -->
+        <g><rect x="330" y="170" width="50" height="70" rx="6" fill="#ef6c00"/><g stroke="#ffcc80" stroke-width="4"><line x1="340" y1="180" x2="340" y2="230"/><line x1="355" y1="180" x2="355" y2="230"/><line x1="370" y1="180" x2="370" y2="230"/></g><text x="355" y="256" text-anchor="middle" font-size="11">مدفأة</text></g>
+        <!-- window frame (aluminum) -->
+        <rect x="150" y="50" width="100" height="18" fill="#9e9e9e" stroke="#616161"/>
+        <rect x="150" y="212" width="100" height="18" fill="#9e9e9e" stroke="#616161"/>
+        <!-- glass panes -->
+        <rect x="165" y="68" width="12" height="144" fill="#b3e5fc" stroke="#4fc3f7" id="pane1"/>
+        <rect x="177" y="68" width="46" height="144" fill="#ffffff" opacity=".9" id="gap"/>
+        <text x="200" y="145" text-anchor="middle" font-size="12" fill="#546e7a" id="gapTxt" transform="rotate(-90 200 140)">هواء محصور</text>
+        <rect x="223" y="68" width="12" height="144" fill="#b3e5fc" stroke="#4fc3f7" id="pane2"/>
+        <!-- labels -->
+        <g font-size="11" fill="#3e2723">
+          <text x="171" y="42" text-anchor="middle">زجاج</text>
+          <text x="229" y="42" text-anchor="middle">زجاج</text>
+          <text x="200" y="250" text-anchor="middle">إطار ألومنيوم</text>
+        </g>
+        <!-- heat arrows (inside -> outside) -->
+        <g id="arrows"></g>
+      </svg>
+    </div>
+    <div class="ctrls">
+      <button class="btn" id="a2Double">🪟 زجاج مزدوج (بينهما هواء)</button>
+      <button class="btn alt" id="a2Single">▫️ طبقة زجاج واحدة</button>
+    </div>
+    <div class="readout">
+      <div>الحرارة المتسربة إلى الخارج: <b id="a2loss">قليلة</b></div>
+    </div>
+    <div class="obs" id="a2Obs">الأسهم الحمراء تمثل الحرارة المتسربة من داخل المنزل الدافئ إلى الخارج البارد.</div>
+  </div>
+
+  <div class="card">
+    <h3>🎯 لعبة التصنيف: صنّف المواد حسب قدرتها على توصيل الحرارة</h3>
+    <p class="note">اضغط على المادة ثم اضغط على المجموعة المناسبة.</p>
+    <div class="chips" id="sortPool"></div>
+    <div class="bins">
+      <div class="bin good" data-bin="good"><h4>🔥 جيدة التوصيل للحرارة</h4><div class="binIn"></div></div>
+      <div class="bin poor" data-bin="poor"><h4>🧊 رديئة التوصيل للحرارة</h4><div class="binIn"></div></div>
+    </div>
+    <div class="obs" id="sortObs">صنّف المواد السبع.</div>
+    <div class="ctrls"><button class="btn alt" id="sortReset">↺ إعادة اللعبة</button></div>
+  </div>
+
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="q"><div class="qt">ما المادة الموجودة بين طبقتي الزجاج؟ وما أهميتها؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">الهواء (غاز)؛ وهو مادة رديئة التوصيل للحرارة، فيعمل عازلاً يحد من انتقال الحرارة بين داخل المنزل وخارجه، فيحافظ على دفء المنزل شتاءً وبرودته صيفاً.</div></div>
+    <div class="q"><div class="qt">اذكر أسماء المواد الظاهرة.</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">الزجاج، والهواء بين طبقتي الزجاج، والإطار المعدني (الألومنيوم).</div></div>
+    <div class="q"><div class="qt">صنّف هذه المواد حسب قدرتها على توصيل الحرارة.</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">جيدة التوصيل للحرارة: الألومنيوم (الإطار المعدني).<br>رديئة التوصيل للحرارة: الزجاج، والهواء.</div></div>
+  </div>
+  <div class="concept"><h3>💡 الخلاصة</h3>تختلف المواد في قدرتها على توصيل الحرارة؛ فهناك مواد جيدة التوصيل للحرارة مثل: النحاس، والألومنيوم، والحديد، ومواد رديئة التوصيل للحرارة مثل: البلاستيك، والزجاج، والخشب، والغازات.</div>
+</section>
+
+<!-- ================= A3 ================= -->
+<section class="act" id="a3">
+  <div class="act-title"><span class="num">نشاط (٣)</span><h2>انتقال الحرارة في المواد الصلبة</h2></div>
+  <div class="card">
+    <h3>المواد والأدوات:</h3>
+    <div class="tools"><span>قضيب معدني</span><span>عيدان أسنان</span><span>شمع</span><span>مصدر حراري</span><span>حامل معدني مع ماسك</span></div>
+    <h3 style="margin-top:8px">خطوات العمل:</h3>
+    <ol>
+      <li>ثبّت عيدان الأسنان باستخدام الشمع على القضيب المعدني على مسافات مختلفة.</li>
+      <li>أشعل المصدر الحراري من أحد الأطراف وانتظر فترة من الزمن، وسجّل ملاحظاتك.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>🔬 المحاكاة</h3>
+    <div class="stage">
+      <svg viewBox="0 0 420 260" id="a3svg">
+        <defs><linearGradient id="rodG" x1="0" x2="1" id2="x"></linearGradient></defs>
+        <rect x="0" y="235" width="420" height="25" fill="#d7a86e"/>
+        <!-- stand -->
+        <rect x="235" y="120" width="8" height="112" fill="#9e9e9e"/>
+        <ellipse cx="239" cy="234" rx="45" ry="7" fill="#757575"/>
+        <!-- rod segments -->
+        <g id="rodSegs"></g>
+        <rect x="40" y="104" width="360" height="12" rx="3" fill="none" stroke="#5d4037" stroke-width="1.5"/>
+        <!-- toothpicks -->
+        <g id="picks"></g>
+        <!-- candle -->
+        <g id="candle">
+          <rect x="22" y="150" width="26" height="84" rx="4" fill="#ffb74d" stroke="#ef6c00"/>
+          <line x1="35" y1="150" x2="35" y2="140" stroke="#3e2723" stroke-width="2"/>
+          <g id="flame" opacity="0"><path d="M35 96 q14 22 0 44 q-14 -22 0 -44z" fill="#ff9800"/><path d="M35 112 q7 13 0 26 q-7 -13 0 -26z" fill="#fff59d"/></g>
+        </g>
+      </svg>
+    </div>
+    <div class="readout"><div>الزمن: <b id="a3t">0</b> ث</div><div>العيدان الساقطة: <b id="a3n">0</b> / 8</div></div>
+    <div class="ctrls">
+      <button class="btn" id="a3Go">🔥 أشعل المصدر الحراري</button>
+      <button class="btn alt" id="a3Fast">⏩ تسريع ×1</button>
+      <button class="btn alt" id="a3Reset">↺ إعادة</button>
+    </div>
+    <div class="obs" id="a3Obs">ثُبّتت ٨ عيدان أسنان بالشمع على مسافات مختلفة من طرف القضيب.</div>
+    <p class="note">ألوان القضيب: كلما اقترب اللون من الأحمر كانت درجة حرارة ذلك الجزء أعلى.</p>
+  </div>
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="q"><div class="qt">صِف ما يحدث لكل من الشمع، وعيدان الأسنان.</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">ينصهر الشمع تدريجياً بدءاً من الأقرب إلى المصدر الحراري، فتسقط عيدان الأسنان واحداً تلو الآخر.</div></div>
+    <div class="q"><div class="qt">أيّ العيدان يسقط أولاً، وأيها يسقط آخراً؟ فسّر إجابتك.</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">يسقط أولاً العود الأقرب إلى المصدر الحراري، ويسقط آخراً العود الأبعد عنه؛ لأن الحرارة تنتقل في القضيب بالتوصيل من الطرف الأكثر سخونة إلى الطرف الأقل سخونة تدريجياً.</div></div>
+    <div class="q"><div class="qt">ما احتياطات السلامة الواجب مراعاتها خلال تنفيذ النشاط؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">عدم لمس القضيب المعدني الساخن باليد، والابتعاد عن اللهب، وتثبيت القضيب جيداً بالحامل والماسك، وإبعاد المواد القابلة للاشتعال، وإطفاء المصدر الحراري بعد الانتهاء.</div></div>
+  </div>
+  <div class="concept"><h3>💡 الخلاصة</h3>تنتقل الحرارة في الأجسام الصلبة بطريقة <b>التوصيل الحراري</b> من الطرف الأكثر سخونة إلى الطرف الأقل سخونة، كما يحدث عند تسخين طرف قضيب من الحديد من جهة واحدة، حيث تنتقل الحرارة إلى الطرف الآخر. كما تنتقل الحرارة <b>بالإشعاع</b>، حيث إن جميع الأجسام تشعّ وتمتص طاقة بالإشعاع، وبهذه الطريقة تنتقل الطاقة الحرارية من الشمس إلى الأرض، وهي السبب في شعورنا بحرارة اللهب في حال كنّا بجانبها أو بعيدين عنها.</div>
+</section>
+
+<!-- ================= A4 ================= -->
+<section class="act" id="a4">
+  <div class="act-title"><span class="num">نشاط (٤)</span><h2>تمدد الأجسام بالحرارة</h2></div>
+  <div class="card">
+    <h3>المواد والأدوات:</h3>
+    <div class="tools"><span>أسلاك توصيل</span><span>بطارية</span><span>جرس</span><span>لهب بنسن</span><span>حامل</span><span>برغي</span></div>
+    <h3 style="margin-top:8px">خطوات العمل:</h3>
+    <ol>
+      <li>أركّب دارة كهربائية كما في الشكل.</li>
+      <li>أشعل الشمعة تحت طرف القضيب النحاسي، سجّل ملاحظاتك.</li>
+      <li>أجب عن الأسئلة الآتية.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>🔬 المحاكاة</h3>
+    <div class="stage">
+      <svg viewBox="0 0 420 270" id="a4svg">
+        <rect x="0" y="245" width="420" height="25" fill="#d7a86e"/>
+        <!-- wires -->
+        <g fill="none" stroke-width="3" id="wires" stroke="#616161">
+          <path d="M40 160 V30 H150"/>
+          <path d="M220 30 H300"/>
+          <path d="M340 30 H385 V150 H360"/>
+        </g>
+        <!-- battery -->
+        <g><rect x="150" y="18" width="70" height="24" rx="5" fill="#c62828" stroke="#7f0000"/><rect x="220" y="24" width="6" height="12" fill="#7f0000"/><text x="185" y="35" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">بطارية</text></g>
+        <!-- bell -->
+        <g id="bell">
+          <path d="M300 48 q0 -30 20 -30 q20 0 20 30 z" fill="#fdd835" stroke="#f9a825" stroke-width="2"/>
+          <circle cx="320" cy="50" r="4" fill="#f9a825"/>
+          <text x="320" y="68" text-anchor="middle" font-size="12" font-weight="700">جرس</text>
+          <g id="waves" opacity="0" stroke="#ef6c00" stroke-width="2.5" fill="none" stroke-linecap="round">
+            <path d="M348 18 q8 12 0 24"/><path d="M356 12 q12 18 0 36"/>
+            <path d="M292 18 q-8 12 0 24"/><path d="M284 12 q-12 18 0 36"/>
+          </g>
+        </g>
+        <!-- left stand holding rod -->
+        <rect x="36" y="160" width="8" height="85" fill="#757575"/><rect x="20" y="240" width="40" height="6" fill="#616161"/>
+        <!-- rod -->
+        <rect x="40" y="152" width="250" height="12" rx="3" fill="#d84315" stroke="#8d2a0b" id="rod"/>
+        <text x="150" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#8d2a0b">قضيب نحاسي</text>
+        <!-- screw stand right -->
+        <rect x="355" y="150" width="10" height="95" fill="#757575"/><rect x="335" y="240" width="50" height="6" fill="#616161"/>
+        <g id="screw"><rect x="300" y="152" width="60" height="12" fill="#bdbdbd" stroke="#616161"/><g stroke="#757575" stroke-width="1.5"><line x1="308" y1="152" x2="304" y2="164"/><line x1="316" y1="152" x2="312" y2="164"/><line x1="324" y1="152" x2="320" y2="164"/><line x1="332" y1="152" x2="328" y2="164"/><line x1="340" y1="152" x2="336" y2="164"/><line x1="348" y1="152" x2="344" y2="164"/></g></g>
+        <text x="330" y="182" text-anchor="middle" font-size="12" font-weight="700">برغي</text>
+        <!-- gap marker -->
+        <text x="296" y="200" text-anchor="middle" font-size="11" fill="#c62828" id="gapLbl">فجوة</text>
+        <!-- candle under rod end -->
+        <g>
+          <rect x="235" y="200" width="22" height="45" rx="4" fill="#ffb74d" stroke="#ef6c00"/>
+          <line x1="246" y1="200" x2="246" y2="192" stroke="#3e2723" stroke-width="2"/>
+          <g id="flame4" opacity="0"><path d="M246 160 q12 18 0 34 q-12 -16 0 -34z" fill="#ff9800"/><path d="M246 174 q6 10 0 20 q-6 -10 0 -20z" fill="#fff59d"/></g>
+          <text x="246" y="262" text-anchor="middle" font-size="11">شمعة</text>
+        </g>
+        <!-- rod temp -->
+      </svg>
+    </div>
+    <div class="readout"><div>حرارة القضيب: <b id="a4T">25</b> س°</div><div>الدارة: <b id="a4C">مفتوحة</b></div></div>
+    <div class="ctrls">
+      <button class="btn" id="a4Go">🔥 أشعل الشمعة</button>
+      <button class="btn alt" id="a4Snd">🔊 الصوت: يعمل</button>
+    </div>
+    <div class="obs" id="a4Obs">يوجد فراغ صغير بين طرف القضيب النحاسي والبرغي، لذلك الدارة مفتوحة والجرس لا يقرع.</div>
+    <p class="note">التمدد في المحاكاة مُكبَّر ليسهل رؤيته.</p>
+  </div>
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="q"><div class="qt">ما عناصر الدارة الكهربائية؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">بطارية، وأسلاك توصيل، وجرس، وقضيب نحاسي، وبرغي.</div></div>
+    <div class="q"><div class="qt">ما أهمية اللهب في هذا النشاط؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">تسخين القضيب النحاسي ورفع درجة حرارته، فيتمدد.</div></div>
+    <div class="q"><div class="qt">ما سبب قرع الجرس؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">تمدد القضيب النحاسي بالحرارة فيزداد طوله ويلامس البرغي، فتُغلق الدارة الكهربائية ويمر التيار فيقرع الجرس. وعند إطفاء اللهب يبرد القضيب ويتقلص فتنفتح الدارة ويتوقف الجرس.</div></div>
+  </div>
+  <div class="concept"><h3>💡 الخلاصة</h3>تتمدد المواد بارتفاع درجة حرارتها وتتقلص بانخفاضها، وهذا ينطبق على جميع المواد الصلبة والغازية والسائلة، ولكن الماء عند درجة حرارة معينة يسلك سلوكاً مهماً قد يبدو فيه غريباً وشاذاً عن هذه القاعدة.</div>
+</section>
+
+<!-- ================= A5 ================= -->
+<section class="act" id="a5">
+  <div class="act-title"><span class="num">نشاط (٥)</span><h2>حكمة في شذوذ الماء</h2></div>
+  <div class="card">
+    <p style="margin:0">تأمّل الشكل الذي يوضح أثر ارتفاع درجة الحرارة على حجم الماء، ثم أجب عن الأسئلة. حرّك المؤشر لتغيير درجة حرارة عينة الماء.</p>
+  </div>
+  <div class="card">
+    <h3>🔬 المحاكاة</h3>
+    <div class="stage">
+      <svg viewBox="0 0 420 250" id="a5svg">
+        <!-- cylinder -->
+        <text x="70" y="18" text-anchor="middle" font-size="12" font-weight="700">حجم عينة الماء</text>
+        <rect x="40" y="30" width="60" height="190" rx="6" fill="#fff" stroke="#78909c" stroke-width="2"/>
+        <rect x="42" y="120" width="56" height="98" fill="#4fc3f7" id="a5water"/>
+        <line x1="36" y1="120" x2="104" y2="120" stroke="#e65100" stroke-width="2" stroke-dasharray="4 3" id="a5ref"/>
+        <text x="70" y="238" text-anchor="middle" font-size="11" fill="#795548">الخط المنقط: الحجم عند 4 س°</text>
+        <!-- graph -->
+        <g transform="translate(150,20)">
+          <text x="125" y="0" text-anchor="middle" font-size="12" font-weight="700">الكثافة (غم/سم³)</text>
+          <rect x="30" y="10" width="220" height="170" fill="#fffdf7" stroke="#bcaaa4"/>
+          <g id="a5grid" stroke="#efebe9"></g>
+          <path id="a5curve" fill="#bbdefb" stroke="#1e88e5" stroke-width="2.5"/>
+          <line id="a5vl" stroke="#e65100" stroke-dasharray="4 3"/>
+          <circle id="a5pt" r="7" fill="#e65100" stroke="#fff" stroke-width="2"/>
+          <g font-size="10" fill="#5d4037" id="a5ax"></g>
+          <text x="140" y="212" text-anchor="middle" font-size="11">درجة الحرارة (س°)</text>
+        </g>
+      </svg>
+    </div>
+    <input type="range" dir="ltr" id="a5s" min="0" max="10" step="0.5" value="4">
+    <div class="readout">
+      <div>درجة الحرارة: <b id="a5T">4</b> س°</div>
+      <div>الكثافة: <b id="a5D">1.0000</b></div>
+    </div>
+    <div class="ctrls">
+      <button class="btn blue" id="a5Cool">❄️ تبريد درجة</button>
+      <button class="btn" id="a5Heat">🔥 تسخين درجة</button>
+    </div>
+    <div class="obs" id="a5Obs"></div>
+  </div>
+
+  <div class="card">
+    <h3>🌊 البحيرة في الشتاء</h3>
+    <div class="stage">
+      <svg viewBox="0 0 400 200">
+        <rect width="400" height="200" fill="#e3f2fd"/>
+        <rect x="0" y="40" width="400" height="18" fill="#e1f5fe" stroke="#90caf9"/>
+        <text x="200" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1565c0">جليد (يطفو على السطح)</text>
+        <rect x="0" y="58" width="400" height="40" fill="#81d4fa"/><text x="370" y="82" font-size="11" text-anchor="middle">1 س°</text>
+        <rect x="0" y="98" width="400" height="40" fill="#4fc3f7"/><text x="370" y="122" font-size="11" text-anchor="middle">3 س°</text>
+        <rect x="0" y="138" width="400" height="62" fill="#0288d1"/><text x="370" y="172" font-size="11" text-anchor="middle" fill="#fff">4 س°</text>
+        <g id="fish" font-size="24"><text x="80" y="175">🐟</text><text x="170" y="185">🐠</text><text x="250" y="168">🐟</text></g>
+        <text x="20" y="22" font-size="12" fill="#1565c0">الهواء: تحت الصفر ❄️</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>❓ أسئلة النشاط</h3>
+    <div class="q"><div class="qt">ما أثر ارتفاع درجة حرارة عينة من الماء من 5 س° إلى 10 س° على كثافتها؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">تقل كثافتها (لأن حجمها يزداد بالتسخين فوق 4 س°).</div></div>
+    <div class="q"><div class="qt">ما أثر انخفاض درجة حرارة عينة من الماء من 3 س° إلى 1 س° على حجمها؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">يزداد حجمها (يتمدد الماء بالبرودة تحت 4 س°) وتقل كثافته.</div></div>
+    <div class="q"><div class="qt">مستعيناً بالشكل، عند أي درجة حرارة تكون كثافة الماء أعلى ما يمكن؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">عند 4 س°.</div></div>
+    <div class="q"><div class="qt">ما أهمية هذه الظاهرة للكائنات البحرية؟</div><button class="show">إظهار الإجابة</button>
+      <div class="ans">عندما تبرد المياه في الشتاء يبقى الماء الأعلى كثافة (عند 4 س°) في القاع، ويتجمد السطح فقط ويطفو الجليد عليه لأن كثافته أقل، فيعمل طبقة عازلة تحمي الماء تحته من التجمد، فتبقى الكائنات البحرية حيّة.</div></div>
+  </div>
+  <div class="concept"><h3>💡 الخلاصة</h3>يتمدد الماء بالحرارة ويتقلص بالبرودة في درجات الحرارة التي تزيد عن 4 س° كبقية السوائل، لكنه يشذّ عن هذه القاعدة في درجات الحرارة التي تقل عن 4 س° فيتمدد بالبرودة وتقل كثافته ويتقلص بالسخونة وتزداد كثافته، وتسمى هذه الظاهرة <b>بظاهرة شذوذ الماء</b>.</div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="act" id="quiz">
+  <div class="act-title"><span class="num">📝</span><h2>أختبر نفسي</h2></div>
+  <div class="card">
+    <h3>السؤال الأول: اختر الإجابة الصحيحة</h3>
+    <div id="mcqs"></div>
+  </div>
+  <div class="card calc">
+    <h3>السؤال الثاني</h3>
+    <p>كرة من الحديد كتلتها 300 غرام في درجة 175 س° بردت إلى 25 س°. احسب كمية الحرارة التي تفقدها الكرة علماً بأن الحرارة النوعية للحديد 460 جول/كغم.س°.</p>
+    <div class="row"><input id="c2" inputmode="decimal" placeholder="الجواب"> <span>جول</span> <button class="btn" data-check="c2">تحقّق</button></div>
+    <div class="fb" id="c2fb"></div>
+    <div class="q"><button class="show">إظهار الحل</button><div class="ans">ك = 300 غم = 0.3 كغم ، ∆د = 175 − 25 = 150 س°<br>كمية الحرارة المفقودة = ك × ح × ∆د = 0.3 × 460 × 150 = <b>20700 جول</b></div></div>
+  </div>
+  <div class="card calc">
+    <h3>السؤال الثالث</h3>
+    <p>إناء من النحاس كتلته 0.04 كغم في درجة 25 س°. احسب درجة الحرارة التي يصل إليها الإناء لإكسابه حرارة مقدارها 1200 جول، علماً بأن الحرارة النوعية للنحاس 400 جول/كغم.س°.</p>
+    <div class="row"><input id="c3" inputmode="decimal" placeholder="الجواب"> <span>س°</span> <button class="btn" data-check="c3">تحقّق</button></div>
+    <div class="fb" id="c3fb"></div>
+    <div class="q"><button class="show">إظهار الحل</button><div class="ans">كمية الحرارة = ك × ح × ∆د ⟸ 1200 = 0.04 × 400 × ∆د = 16 × ∆د<br>∆د = 1200 ÷ 16 = 75 س°<br>درجة الحرارة النهائية = 25 + 75 = <b>100 س°</b></div></div>
+  </div>
+  <div class="card calc">
+    <h3>السؤال الرابع</h3>
+    <p>يبين الشكل الآتي طرق انتقال الطاقة الحرارية من المصدر للأجسام المجاورة كما تشير الأسهم. اذكر اسم طريقة الانتقال التي يشير إليها كل سهم.</p>
+    <div class="stage">
+      <svg viewBox="0 0 400 230">
+        <rect width="400" height="230" fill="#fffdf7"/>
+        <!-- fire -->
+        <g><rect x="150" y="200" width="100" height="10" rx="4" fill="#6d4c41"/><path d="M160 200 q10 -50 25 -30 q5 -35 20 -40 q10 30 20 15 q15 25 15 55z" fill="#ff7043"/><path d="M180 200 q5 -25 15 -15 q8 -20 12 -20 q8 20 13 35z" fill="#ffca28"/></g>
+        <!-- convection: hands above with wavy arrows -->
+        <g stroke="#e53935" stroke-width="2.5" fill="none"><path d="M175 120 q-6 -10 0 -20 q6 -10 0 -20"/><path d="M200 120 q-6 -10 0 -20 q6 -10 0 -20"/><path d="M225 120 q-6 -10 0 -20 q6 -10 0 -20"/></g>
+        <g fill="#e53935"><path d="M170 80 l5 -10 l5 10z"/><path d="M195 80 l5 -10 l5 10z"/><path d="M220 80 l5 -10 l5 10z"/></g>
+        <rect x="165" y="40" width="70" height="24" rx="10" fill="#ffcc80" stroke="#e0a060"/>
+        <circle cx="200" cy="25" r="13" fill="#ff9800"/><text x="200" y="30" text-anchor="middle" font-size="14" fill="#fff" font-weight="800">1</text>
+        <!-- conduction: rod into fire held by hand -->
+        <line x1="210" y1="175" x2="340" y2="95" stroke="#5d4037" stroke-width="6" stroke-linecap="round"/>
+        <rect x="330" y="78" width="40" height="30" rx="10" fill="#8d6e63" transform="rotate(-30 350 93)"/>
+        <path d="M265 128 l40 -25" stroke="#e53935" stroke-width="3" marker-end="url(#ah)"/>
+        <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#e53935"/></marker></defs>
+        <circle cx="300" cy="140" r="13" fill="#ff9800"/><text x="300" y="145" text-anchor="middle" font-size="14" fill="#fff" font-weight="800">2</text>
+        <!-- radiation: hands at side -->
+        <rect x="40" y="150" width="30" height="45" rx="10" fill="#ffcc80" stroke="#e0a060"/>
+        <g stroke="#e53935" stroke-width="2.5" fill="none"><path d="M145 160 q-8 -6 -16 0 q-8 6 -16 0 q-8 -6 -16 0 q-8 6 -16 0" marker-end="url(#ah)"/><path d="M145 182 q-8 -6 -16 0 q-8 6 -16 0 q-8 -6 -16 0 q-8 6 -16 0" marker-end="url(#ah)"/></g>
+        <circle cx="105" cy="135" r="13" fill="#ff9800"/><text x="105" y="140" text-anchor="middle" font-size="14" fill="#fff" font-weight="800">3</text>
+      </svg>
+    </div>
+    <div class="row">السهم (1): <select id="m1"><option value="">اختر</option><option>التوصيل</option><option>الحمل</option><option>الإشعاع</option></select></div>
+    <div class="row">السهم (2): <select id="m2"><option value="">اختر</option><option>التوصيل</option><option>الحمل</option><option>الإشعاع</option></select></div>
+    <div class="row">السهم (3): <select id="m3"><option value="">اختر</option><option>التوصيل</option><option>الحمل</option><option>الإشعاع</option></select></div>
+    <div class="ctrls"><button class="btn" id="mCheck">تحقّق</button></div>
+    <div class="fb" id="mfb"></div>
+    <div class="q"><button class="show">إظهار الإجابة</button><div class="ans">السهم (1): الحمل — الهواء الساخن يرتفع فوق النار.<br>السهم (2): التوصيل — عبر القضيب الصلب من طرفه الساخن إلى اليد.<br>السهم (3): الإشعاع — نشعر بحرارة اللهب ونحن بجانبه.</div></div>
+  </div>
+  <div class="score"><span id="score">النتيجة: 0 / 8</span></div>
+</section>
+</main>
+<footer>الدرس الخامس • المواد الموصلة والمواد العازلة للحرارة</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+/* ---------- navigation ---------- */
+function go(t){
+  $$("section.act").forEach(s=>s.classList.toggle("show",s.id===t));
+  $$("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.t===t));
+  const b=$(`#nav button[data-t="${t}"]`); if(b) b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+$$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$$(".q .show").forEach(b=>{b.dataset.l=b.textContent;b.onclick=()=>{const q=b.closest(".q");q.classList.toggle("open");b.textContent=q.classList.contains("open")?"إخفاء":b.dataset.l;};});
+
+/* ---------- A1: ice water ---------- */
+(function(){
+  let iced=false, raf=null, start=0;
+  const mW=$("#mWater");
+  const iceBtn=$("#a1Ice"), handBtn=$("#a1Hands"), obs=$("#a1Obs");
+  // add ice water to metal cup visually
+  iceBtn.onclick=()=>{iced=true;mW.setAttribute("opacity",".55");$("#frost").style.transition="opacity 2s";$("#frost").setAttribute("opacity","1");handBtn.disabled=false;iceBtn.disabled=true;obs.textContent="وُضعت كميتان متساويتان من الماء المثلج في الكأسين. الآن ضع يديك على السطح الخارجي للكأسين.";};
+  handBtn.onclick=()=>{
+    handBtn.disabled=true;
+    ["#handR","#handL"].forEach(h=>{const g=$(h);g.style.transition="opacity .5s";g.setAttribute("opacity","1");});
+    start=performance.now();
+    const step=now=>{
+      const t=(now-start)/1000;
+      const r=100*(1-Math.exp(-t/0.9)); const l=38*(1-Math.exp(-t/3));
+      $("#coldR").setAttribute("width",r.toFixed(1)); $("#coldL").setAttribute("width",l.toFixed(1));
+      if(t<5) raf=requestAnimationFrame(step);
+      else obs.innerHTML="📌 <b>الملاحظة:</b> اليد اليمنى (على الكأس المعدنية) تشعر ببرودة أكبر وبسرعة، أما اليد اليسرى (على الكأس الزجاجية) فتشعر ببرودة أقل. المعدن ينقل الحرارة من اليد إلى الماء المثلج بسرعة لأنه <b>جيد التوصيل للحرارة</b>، والزجاج <b>رديء التوصيل للحرارة</b>.";
+    };
+    obs.textContent="⏳ قارن بين إحساس اليدين بالبرودة...";
+    raf=requestAnimationFrame(step);
+  };
+  $("#a1Reset").onclick=()=>{cancelAnimationFrame(raf);iced=false;mW.setAttribute("opacity","0");$("#frost").setAttribute("opacity","0");["#handR","#handL"].forEach(h=>$(h).setAttribute("opacity","0"));$("#coldR").setAttribute("width",0);$("#coldL").setAttribute("width",0);iceBtn.disabled=false;handBtn.disabled=true;obs.textContent="ابدأ بوضع كميتين متساويتين من الماء المثلج في الكأسين.";};
+})();
+
+/* ---------- A1: hot water ---------- */
+(function(){
+  let raf=null,t0=0,running=false;
+  const T=(k,t)=>25+55*Math.exp(-t/k);
+  const setTh=(id,temp)=>{const h=100*(temp-0)/100;const e=$(id);e.setAttribute("y",180-h);e.setAttribute("height",h);};
+  const render=t=>{
+    const tm=T(14,t), tg=T(45,t);
+    $("#a1t").textContent=Math.round(t); $("#a1tm").textContent=tm.toFixed(1); $("#a1tg").textContent=tg.toFixed(1);
+    setTh("#thM",tm); setTh("#thG",tg);
+    $("#steamM").setAttribute("opacity",Math.max(0,(tm-35)/45).toFixed(2));
+    $("#steamG").setAttribute("opacity",Math.max(0,(tg-35)/45).toFixed(2));
+  };
+  render(0); $("#steamM").setAttribute("opacity",0);$("#steamG").setAttribute("opacity",0);
+  $("#a1HotGo").onclick=()=>{
+    if(running)return; running=true; t0=performance.now(); $("#a1HotGo").disabled=true;
+    $("#a1HotObs").textContent="⏳ راقب انخفاض درجة حرارة الماء في الكأسين...";
+    const step=now=>{const t=(now-t0)/1000*4; render(t); if(t<40) raf=requestAnimationFrame(step); else {running=false;
+      $("#a1HotObs").innerHTML="📌 <b>الملاحظة:</b> انخفضت حرارة الماء في الكأس المعدنية بسرعة أكبر، بينما <b>احتفظت الكأس الزجاجية بسخونة أكبر للماء</b>؛ لأن الزجاج رديء التوصيل للحرارة فيقلل فقدانها.";}};
+    raf=requestAnimationFrame(step);
+  };
+  $("#a1HotReset").onclick=()=>{cancelAnimationFrame(raf);running=false;$("#a1HotGo").disabled=false;render(0);$("#steamM").setAttribute("opacity",0);$("#steamG").setAttribute("opacity",0);$("#a1HotObs").textContent="املأ الكأسين بكميتين متساويتين من الماء الساخن وراقب درجة الحرارة.";};
+  // initial state before start: show 80 but no steam => after click steam
+  const goBtn=$("#a1HotGo"); const o=goBtn.onclick; goBtn.onclick=()=>{render(0);o();};
+})();
+
+/* ---------- A2: window ---------- */
+(function(){
+  const ar=$("#arrows"); let mode="double", off=0;
+  function setMode(m){
+    mode=m;
+    const dbl=m==="double";
+    $("#pane1").setAttribute("opacity",dbl?1:0);
+    $("#gap").setAttribute("opacity",dbl?.9:0);
+    $("#gapTxt").setAttribute("opacity",dbl?1:0);
+    $("#a2Double").className=dbl?"btn":"btn alt"; $("#a2Single").className=dbl?"btn alt":"btn";
+    $("#a2loss").textContent=dbl?"قليلة":"كبيرة";
+    $("#a2inT").textContent=dbl?"22 س°":"14 س°";
+    $("#a2in").setAttribute("fill",dbl?"#fff3e0":"#fbe9e7");
+    $("#a2Obs").innerHTML=dbl?"📌 الهواء المحصور بين طبقتي الزجاج <b>رديء التوصيل للحرارة</b>، فيقلل تسرب الحرارة من داخل المنزل إلى الخارج، فيبقى المنزل دافئاً.":"📌 بطبقة زجاج واحدة تتسرب كمية أكبر من الحرارة إلى الخارج، فتنخفض درجة الحرارة داخل المنزل.";
+  }
+  function draw(){
+    ar.innerHTML="";
+    const n=mode==="double"?2:6;
+    for(let i=0;i<6;i++){
+      const y=82+i*22; const pass=i<n;
+      const len=pass?230:70;
+      const x=(380-((off*1.2+i*37)%len));
+      if(pass||x>235){
+        el("path",{d:`M${x} ${y} l-22 0`,stroke:"#e53935","stroke-width":3,"marker-end":"url(#ah2)",opacity:x<150?Math.max(0,(x-20)/130):1},ar);
+      }
+    }
+    off+=1; requestAnimationFrame(draw);
+  }
+  const defs=el("defs",{},$("#a2svg")); const mk=el("marker",{id:"ah2",markerWidth:8,markerHeight:8,refX:4,refY:4,orient:"auto"},defs); el("path",{d:"M0 0 L8 4 L0 8z",fill:"#e53935"},mk);
+  $("#a2Double").onclick=()=>setMode("double"); $("#a2Single").onclick=()=>setMode("single");
+  setMode("double"); draw();
+})();
+
+/* ---------- A2: sorting ---------- */
+(function(){
+  const items=[["النحاس","good"],["الألومنيوم","good"],["الحديد","good"],["البلاستيك","poor"],["الزجاج","poor"],["الخشب","poor"],["الغازات (الهواء)","poor"]];
+  let sel=null, done=0, right=0;
+  function reset(){
+    const pool=$("#sortPool"); pool.innerHTML=""; $$(".binIn").forEach(b=>b.innerHTML=""); sel=null; done=0; right=0;
+    [...items].sort(()=>Math.random()-.5).forEach(([n,c])=>{const s=document.createElement("span");s.className="chip";s.textContent=n;s.dataset.c=c;s.onclick=()=>{$$("#sortPool .chip").forEach(x=>x.classList.remove("sel"));s.classList.add("sel");sel=s;};pool.appendChild(s);});
+    $("#sortObs").textContent="صنّف المواد السبع.";
+  }
+  $$(".bin").forEach(b=>b.onclick=()=>{
+    if(!sel)return; const ok=sel.dataset.c===b.dataset.bin;
+    sel.classList.remove("sel"); sel.classList.add(ok?"right":"wrong"); sel.onclick=null;
+    if(!ok){sel.textContent+=" ✗";} else sel.textContent+=" ✓";
+    b.querySelector(".binIn").appendChild(sel); sel=null; done++; if(ok)right++;
+    $("#sortObs").innerHTML=done<items.length?(ok?"✅ أحسنت!":"❌ تصنيف غير صحيح، انتبه للون."):`انتهيت! الإجابات الصحيحة: <b>${right} من ${items.length}</b>${right===items.length?" 🎉 ممتاز!":" — أعد المحاولة."}`;
+  });
+  $("#sortReset").onclick=reset; reset();
+})();
+
+/* ---------- A3: rod & toothpicks ---------- */
+(function(){
+  const N=60, x0=40, L=360, segW=L/N;
+  const segs=$("#rodSegs"), picksG=$("#picks");
+  let T, picks, lit=false, speed=1, time=0, last=0, raf=null;
+  const pickCells=[6,13,20,27,34,41,48,55];
+  const rects=[]; for(let i=0;i<N;i++) rects.push(el("rect",{x:x0+i*segW,y:104,width:segW+.5,height:12,fill:"#9e9e9e"},segs));
+  function color(t){const f=Math.min(1,Math.max(0,(t-25)/250));const r=Math.round(158+(229-158)*f),g=Math.round(158+(57-158)*f),b=Math.round(158+(53-158)*f);return `rgb(${r},${g},${b})`;}
+  function reset(){
+    cancelAnimationFrame(raf); T=new Array(N).fill(25); time=0; lit=false; $("#flame").setAttribute("opacity",0);
+    picksG.innerHTML=""; picks=pickCells.map(c=>{
+      const cx=x0+(c+.5)*segW; const g=el("g",{},picksG);
+      el("rect",{x:cx-1.8,y:116,width:3.6,height:58,fill:"#d7b377",stroke:"#a1887f","stroke-width":.6},g);
+      const wax=el("ellipse",{cx:cx,cy:118,rx:6,ry:4,fill:"#fff8e1",stroke:"#ffe082"},g);
+      return {c,g,wax,fallen:false,y:0,v:0,rot:0,melt:0};
+    });
+    $("#a3Go").textContent="🔥 أشعل المصدر الحراري"; $("#a3t").textContent=0; $("#a3n").textContent=0;
+    $("#a3Obs").textContent="ثُبّتت ٨ عيدان أسنان بالشمع على مسافات مختلفة من طرف القضيب.";
+    render();
+  }
+  function render(){
+    for(let i=0;i<N;i++) rects[i].setAttribute("fill",color(T[i]));
+    let n=0;
+    picks.forEach(p=>{
+      p.wax.setAttribute("ry",Math.max(0,4*(1-p.melt))); p.wax.setAttribute("rx",6+3*p.melt*(p.melt<1?1:0));
+      if(p.fallen){n++; p.g.setAttribute("transform",`translate(0,${p.y}) rotate(${p.rot} ${x0+(p.c+.5)*segW} 145)`);}
+    });
+    $("#a3n").textContent=n;
+    return n;
+  }
+  let order=[];
+  function step(now){
+    const dtReal=Math.min(.05,(now-last)/1000); last=now;
+    const sub=Math.round(240*dtReal*speed);
+    for(let s=0;s<sub;s++){
+      const nT=T.slice();
+      for(let i=0;i<N;i++){
+        const l=i>0?T[i-1]:T[i], r=i<N-1?T[i+1]:T[i];
+        nT[i]=T[i]+0.45*(l-2*T[i]+r)-0.0004*(T[i]-25);
+      }
+      if(lit){nT[0]=nT[0]+(420-nT[0])*0.2; nT[1]=nT[1]+(420-nT[1])*0.05;}
+      T=nT;
+    }
+    time+=dtReal*speed*1;
+    picks.forEach((p,k)=>{
+      if(!p.fallen){ if(T[p.c]>55){p.melt=Math.min(1,p.melt+dtReal*speed*1.5); if(p.melt>=1){p.fallen=true;order.push(k+1);
+        const first=order.length===1; $("#a3Obs").innerHTML=first?"📌 انصهر الشمع وسقط <b>العود الأقرب</b> إلى المصدر الحراري أولاً.":`📌 سقط العود رقم ${order.length} ... الحرارة تنتقل على طول القضيب.`;}} }
+      else if(p.y<62){p.v+=600*dtReal; p.y=Math.min(62,p.y+p.v*dtReal); p.rot=Math.min(80,p.rot+220*dtReal);}
+    });
+    $("#a3t").textContent=Math.round(time);
+    const n=render();
+    if(n===picks.length && picks.every(p=>p.y>=62)){ $("#a3Obs").innerHTML="📌 <b>الملاحظة:</b> انصهر الشمع تدريجياً وسقطت العيدان بالترتيب: الأقرب إلى المصدر الحراري أولاً والأبعد آخراً؛ لأن الحرارة انتقلت في القضيب <b>بالتوصيل</b> من الطرف الساخن إلى الطرف الأقل سخونة."; }
+    raf=requestAnimationFrame(step);
+  }
+  $("#a3Go").onclick=()=>{
+    lit=!lit; $("#flame").setAttribute("opacity",lit?1:0);
+    $("#a3Go").textContent=lit?"⏸ أطفئ المصدر الحراري":"🔥 أشعل المصدر الحراري";
+    if(lit && time===0){order=[]; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(step); $("#a3Obs").textContent="⏳ انتظر فترة من الزمن وراقب الشمع وعيدان الأسنان...";}
+  };
+  $("#a3Fast").onclick=()=>{speed=speed===1?2:speed===2?4:1; $("#a3Fast").textContent=`⏩ تسريع ×${speed}`;};
+  $("#a3Reset").onclick=()=>{order=[];reset();};
+  // flicker
+  setInterval(()=>{if(lit)$("#flame").setAttribute("transform",`translate(35 140) scale(${1+Math.random()*.08} ${1+Math.random()*.12}) translate(-35 -140)`);},90);
+  reset();
+})();
+
+/* ---------- A4: expansion & bell ---------- */
+(function(){
+  let lit=false, T=25, snd=true, ctx=null, ringT=0, closed=false;
+  const rod=$("#rod"), baseW=250, gapPx=10;
+  function beep(){
+    if(!snd)return;
+    try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type="square";o.frequency.value=880;
+      g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.12);
+      o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.13);}catch(e){}
+  }
+  function loop(now){
+    T += lit ? (320-T)*0.006 : (25-T)*0.004;
+    const ext=(T-25)*0.045;
+    rod.setAttribute("width",baseW+ext);
+    const r=Math.round(216+Math.min(1,(T-25)/250)*(255-216)), gcol=Math.round(67-Math.min(1,(T-25)/250)*30);
+    rod.setAttribute("fill",`rgb(${r},${gcol},21)`);
+    $("#a4T").textContent=Math.round(T);
+    const nowClosed=ext>=gapPx;
+    if(nowClosed!==closed){
+      closed=nowClosed;
+      $("#a4C").textContent=closed?"مغلقة ✅":"مفتوحة";
+      $("#wires").setAttribute("stroke",closed?"#fb8c00":"#616161");
+      $("#gapLbl").setAttribute("opacity",closed?0:1);
+      $("#a4Obs").innerHTML=closed?"📌 تمدد القضيب النحاسي بالحرارة فلامس البرغي، فأُغلقت الدارة الكهربائية <b>وقرع الجرس</b> 🔔":(lit?"⏳ القضيب يسخن ويتمدد...":"📌 برد القضيب فتقلص وابتعد عن البرغي، فانفتحت الدارة وتوقف الجرس.");
+    }
+    if(closed){
+      if(now-ringT>160){ringT=now;beep();}
+      $("#waves").setAttribute("opacity",(Math.floor(now/120)%2)?1:.2);
+      $("#bell").setAttribute("transform",`rotate(${Math.sin(now/30)*6} 320 30)`);
+    } else {$("#waves").setAttribute("opacity",0);$("#bell").removeAttribute("transform");}
+    if(lit)$("#flame4").setAttribute("transform",`translate(246 194) scale(${1+Math.random()*.06} ${1+Math.random()*.12}) translate(-246 -194)`);
+    requestAnimationFrame(loop);
+  }
+  $("#a4Go").onclick=()=>{
+    lit=!lit; $("#flame4").setAttribute("opacity",lit?1:0);
+    $("#a4Go").textContent=lit?"💨 أطفئ الشمعة":"🔥 أشعل الشمعة";
+    if(lit && !closed) $("#a4Obs").textContent="⏳ القضيب يسخن ويتمدد...";
+    if(!lit && closed) $("#a4Obs").textContent="⏳ القضيب يبرد ويتقلص...";
+    if(snd){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();}catch(e){}}
+  };
+  $("#a4Snd").onclick=()=>{snd=!snd;$("#a4Snd").textContent=snd?"🔊 الصوت: يعمل":"🔇 الصوت: مغلق";};
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- A5: anomaly ---------- */
+(function(){
+  const rho=t=>1-8.3e-6*(t-4)*(t-4);
+  const gx=t=>30+t*22, gy=d=>10+ (1.00002-d)/(1.00002-0.99965)*170;
+  // grid & axes
+  const grid=$("#a5grid"), ax=$("#a5ax");
+  for(let t=0;t<=10;t+=2){el("line",{x1:gx(t),y1:10,x2:gx(t),y2:180},grid);const tx=el("text",{x:gx(t),y:194,"text-anchor":"middle"},ax);tx.textContent=t;}
+  [1.0000,0.9999,0.9998,0.9997].forEach(d=>{el("line",{x1:30,y1:gy(d),x2:250,y2:gy(d)},grid);const tx=el("text",{x:26,y:gy(d)+3,"text-anchor":"end"},ax);tx.textContent=d.toFixed(4);});
+  let p=`M${gx(0)} 180`; for(let t=0;t<=10.01;t+=.25)p+=` L${gx(t).toFixed(1)} ${gy(rho(t)).toFixed(1)}`; p+=` L${gx(10)} 180 Z`;
+  $("#a5curve").setAttribute("d",p);
+  const s=$("#a5s");
+  function upd(){
+    const t=+s.value, d=rho(t);
+    $("#a5T").textContent=t; $("#a5D").textContent=d.toFixed(4);
+    $("#a5pt").setAttribute("cx",gx(t)); $("#a5pt").setAttribute("cy",gy(d));
+    $("#a5vl").setAttribute("x1",gx(t)); $("#a5vl").setAttribute("x2",gx(t)); $("#a5vl").setAttribute("y1",gy(d)); $("#a5vl").setAttribute("y2",180);
+    const extra=(1/d-1)*230000; // exaggerated
+    const top=120-extra; $("#a5water").setAttribute("y",top); $("#a5water").setAttribute("height",218-top);
+    const col=t<4?`hsl(200,90%,${70-t*3}%)`:`hsl(${200-(t-4)*4},85%,${58+ (t-4)*2}%)`;
+    $("#a5water").setAttribute("fill",col);
+    let msg;
+    if(t===4) msg="📌 عند <b>4 س°</b> يكون حجم الماء أقل ما يمكن و<b>كثافته أعلى ما يمكن</b>.";
+    else if(t>4) msg="📌 فوق 4 س°: <b>بالتسخين يزداد الحجم وتقل الكثافة</b>، وبالتبريد يقل الحجم وتزداد الكثافة (كبقية السوائل).";
+    else msg="📌 تحت 4 س° (شذوذ الماء): <b>بالتبريد يزداد الحجم وتقل الكثافة</b>، وبالتسخين يقل الحجم وتزداد الكثافة.";
+    $("#a5Obs").innerHTML=msg;
+  }
+  s.oninput=upd;
+  $("#a5Cool").onclick=()=>{s.value=Math.max(0,+s.value-1);upd();};
+  $("#a5Heat").onclick=()=>{s.value=Math.min(10,+s.value+1);upd();};
+  upd();
+})();
+
+/* ---------- QUIZ ---------- */
+(function(){
+  const qs=[
+    ["أيّ من المواد الآتية يُعدّ جيد التوصيل للحرارة؟",["الخشب","البلاستيك","الهواء","النحاس"],3,"النحاس من المواد جيدة التوصيل للحرارة."],
+    ["ما قيمة السعة الحرارية لكمية من الماء كتلتها 100 غم، علماً أن الحرارة النوعية للماء = 4000 جول/كغ.س°؟",["100 جول/س°","400 جول/س°","4000 جول/س°","4400 جول/س°"],1,"السعة الحرارية = ك × ح = 0.1 × 4000 = 400 جول/س°"],
+    ["ماذا يطلق على طريقة انتقال الطاقة من الشمس إلى الأرض وبسرعة الضوء؟",["التوصيل","الإشعاع","الحمل","الضغط"],1,"تنتقل الطاقة الحرارية من الشمس إلى الأرض بالإشعاع."],
+    ["عند أيّ درجة حرارة تبدأ ظاهرة شذوذ الماء بالتبريد؟",["(صفر س°)","(-4 س°)","(4 س°)","(5 س°)"],2,"يشذ الماء في درجات الحرارة التي تقل عن 4 س°."],
+    ["ماذا يحدث لحجم عينة من الماء درجة حرارتها 2 س° إذا تم تسخينها؟",["يقل","يقل ثم يزيد","يزداد ثم يقل","يزداد"],1,"يقل حجمها حتى 4 س° (شذوذ الماء) ثم يزداد فوق 4 س°."]
+  ];
+  const L=["أ","ب","ج","د"]; const box=$("#mcqs"); const st={};
+  qs.forEach((q,i)=>{
+    const d=document.createElement("div"); d.className="q mcq";
+    d.innerHTML=`<div class="qt">${i+1}- ${q[0]}</div><div class="opts"></div><div class="fb"></div>`;
+    const o=d.querySelector(".opts");
+    q[1].forEach((t,j)=>{const b=document.createElement("button");b.textContent=`${L[j]}. ${t}`;b.onclick=()=>{
+      if(st["m"+i]!==undefined)return; const ok=j===q[2]; st["m"+i]=ok;
+      b.classList.add(ok?"right":"wrong"); o.children[q[2]].classList.add("right");
+      const fb=d.querySelector(".fb"); fb.className="fb "+(ok?"ok":"no"); fb.textContent=(ok?"✅ إجابة صحيحة. ":"❌ الإجابة الصحيحة: "+L[q[2]]+". ")+q[3]; score();
+    };o.appendChild(b);});
+    box.appendChild(d);
+  });
+  const num=v=>parseFloat(String(v).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[,،٫]/g,"."));
+  const ansC={c2:20700,c3:100};
+  $$("[data-check]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.check, v=num($("#"+id).value), fb=$("#"+id+"fb");
+    const ok=Math.abs(v-ansC[id])<0.5; st[id]=ok;
+    fb.className="fb "+(ok?"ok":"no"); fb.textContent=ok?"✅ إجابة صحيحة!":"❌ حاول مرة أخرى، أو اضغط إظهار الحل."; score();
+  });
+  $("#mCheck").onclick=()=>{
+    const a=[$("#m1").value,$("#m2").value,$("#m3").value], r=["الحمل","التوصيل","الإشعاع"];
+    const n=a.filter((x,i)=>x===r[i]).length; st.m4=n===3;
+    $("#mfb").className="fb "+(n===3?"ok":"no"); $("#mfb").textContent=n===3?"✅ ممتاز! جميع الإجابات صحيحة.":`❌ ${n} من 3 صحيحة. حاول مرة أخرى.`; score();
+  };
+  function score(){const n=Object.values(st).filter(Boolean).length;$("#score").textContent=`النتيجة: ${n} / 8`;}
+})();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="heat" data-lesson="الدرس الخامس: المواد الموصلة والعازلة" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

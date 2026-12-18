@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f97316">
+<title>تجارب درس الحرارة</title>
+<style>
+:root{
+  --o1:#fff7ed; --o2:#ffedd5; --o3:#fed7aa; --o4:#fdba74; --o5:#fb923c;
+  --o6:#f97316; --o7:#ea580c; --o8:#c2410c; --o9:#9a3412; --o10:#7c2d12;
+  --ink:#3b1d0a; --muted:#7a5a44; --cold:#0ea5e9; --hot:#dc2626; --ok:#16a34a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Arial",sans-serif;background:var(--o1);color:var(--ink);line-height:1.8;font-size:16px}
+header{background:linear-gradient(135deg,var(--o7),var(--o5));color:#fff;padding:26px 16px 22px;text-align:center;border-radius:0 0 28px 28px;box-shadow:0 6px 20px #ea580c44}
+header .tag{display:inline-block;background:#ffffff33;padding:2px 14px;border-radius:20px;font-size:.85rem}
+header h1{margin:6px 0 2px;font-size:2rem}
+header p{margin:0;opacity:.95;font-size:.95rem}
+nav{position:sticky;top:0;z-index:20;background:#fff7edee;backdrop-filter:blur(6px);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-bottom:2px solid var(--o3)}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--o9);background:#fff;border:2px solid var(--o3);padding:4px 12px;border-radius:20px;font-size:.88rem;font-weight:600}
+nav a:active{background:var(--o3)}
+main{max-width:860px;margin:auto;padding:14px}
+section.card{background:#fff;border-radius:22px;padding:16px;margin:18px 0;box-shadow:0 4px 18px #c2410c1a;border-top:6px solid var(--o6)}
+.act{display:inline-block;background:var(--o6);color:#fff;padding:2px 14px;border-radius:12px 12px 12px 0;font-weight:700;font-size:.9rem}
+h2{margin:6px 0 10px;color:var(--o9);font-size:1.35rem}
+h3{color:var(--o8);margin:14px 0 6px;font-size:1.05rem}
+.box{background:var(--o1);border:1px dashed var(--o4);border-radius:14px;padding:10px 14px;margin:10px 0}
+.box ol,.box ul{margin:4px 0;padding-right:22px}
+.concl{background:linear-gradient(135deg,var(--o2),#fff);border-right:6px solid var(--o6);border-radius:12px;padding:10px 14px;margin:12px 0}
+.concl b{color:var(--o8)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font-family:inherit;font-size:.95rem;border:0;border-radius:14px;padding:9px 16px;background:var(--o6);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--o8)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--o8)}
+button.alt{background:#fff;color:var(--o8);border:2px solid var(--o5);box-shadow:0 3px 0 var(--o3)}
+button:disabled{opacity:.45;pointer-events:none}
+.stage{background:linear-gradient(#fffaf5,#ffe8d2);border-radius:18px;padding:10px;margin:10px 0;position:relative;overflow:hidden;border:2px solid var(--o3)}
+.stage svg{width:100%;height:auto;display:block}
+.msg{min-height:1.6em;font-weight:700;color:var(--o9);text-align:center;margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.92rem;background:#fff}
+th{background:var(--o6);color:#fff;padding:6px}
+td{border:1px solid var(--o3);padding:6px;text-align:center}
+tr.now td{background:var(--o2);font-weight:700}
+details{background:var(--o1);border:1px solid var(--o3);border-radius:12px;margin:8px 0;padding:6px 12px}
+details summary{cursor:pointer;font-weight:700;color:var(--o8)}
+details[open] summary{margin-bottom:4px}
+.q{margin:0}
+.ans{color:#14532d;background:#f0fdf4;border-radius:10px;padding:6px 10px;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.stat{background:#fff;border:2px solid var(--o3);border-radius:14px;padding:8px;text-align:center}
+.stat .v{font-size:1.4rem;font-weight:800;color:var(--o8)}
+.feel{display:inline-block;padding:2px 12px;border-radius:12px;color:#fff;font-weight:700}
+label{font-weight:600}
+select,input{font-family:inherit;font-size:1rem;padding:7px 10px;border:2px solid var(--o4);border-radius:12px;width:100%;background:#fff;color:var(--ink)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.form{grid-template-columns:1fr}}
+.result{font-size:1.1rem;background:var(--o2);border-radius:14px;padding:10px;margin-top:10px;text-align:center;font-weight:700;color:var(--o10)}
+.formula{direction:rtl;text-align:center;font-size:1.1rem;font-weight:800;color:var(--o9);background:#fff;border:2px solid var(--o4);border-radius:14px;padding:10px;margin:8px 0}
+.mcq .opt{display:block;width:100%;text-align:right;margin:5px 0;background:#fff;color:var(--ink);border:2px solid var(--o3);box-shadow:none;font-weight:600}
+.mcq .opt.right{background:#dcfce7;border-color:var(--ok)}
+.mcq .opt.wrong{background:#fee2e2;border-color:var(--hot)}
+.qcard{border:2px solid var(--o3);border-radius:16px;padding:10px 12px;margin:10px 0;background:#fffdfb}
+.score{font-weight:800;color:var(--o8);text-align:center;font-size:1.1rem}
+.range{display:flex;align-items:center;gap:10px}
+.range input{flex:1;accent-color:var(--o6);padding:0;border:0}
+.safety{background:#fef2f2;border-right:6px solid var(--hot);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:.93rem}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+.flame{animation:fl .25s infinite alternate;transform-origin:50% 100%}
+@keyframes fl{from{transform:scaleY(1) scaleX(1)}to{transform:scaleY(1.12) scaleX(.92)}}
+.steam{animation:st 2s infinite linear;opacity:0}
+@keyframes st{0%{opacity:0;transform:translateY(0)}30%{opacity:.6}100%{opacity:0;transform:translateY(-25px)}}
+.bub{animation:bb 1.4s infinite linear}
+@keyframes bb{0%{transform:translateY(0);opacity:.8}100%{transform:translateY(-40px);opacity:0}}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <span class="tag">الدرس الرابع</span>
+  <h1>🔥 الحرارة</h1>
+  <p>تجارب تفاعلية من الرزمة التعليمية</p>
+</header>
+
+<nav>
+  <a href="#a1">١- الإحساس بسخونة الأجسام</a>
+  <a href="#a2">٢- الطاقة ودرجة الحرارة</a>
+  <a href="#a3">٣- الطاقة والكتلة</a>
+  <a href="#a4">٤- كمية الحرارة ونوع المادة</a>
+  <a href="#calc">🧮 الحاسبة</a>
+  <a href="#quiz">✅ اختبر نفسي</a>
+</nav>
+
+<main>
+
+<!-- ============ ACTIVITY 1 ============ -->
+<section class="card" id="a1">
+  <span class="act">نشاط (١)</span>
+  <h2>الإحساس بسخونة الأجسام</h2>
+  <div class="box"><b>المواد والأدوات:</b> وعاء عدد ٣، وماء دافئ، وماء بارد، وماء صنبور، وثلج، وميزان حرارة.</div>
+  <div class="box"><b>خطوات العمل:</b>
+    <ol>
+      <li>ضع كمية من الثلج في الوعاء الأول وضع عليه كمية من الماء البارد.</li>
+      <li>ضع كمية من ماء الصنبور في الوعاء الثاني.</li>
+      <li>ضع كمية من الماء الدافئ في الوعاء الثالث.</li>
+      <li>ضع يدك اليمنى في وعاء الماء الدافئ، واليد اليسرى في وعاء الماء البارد، وسجّل ملاحظاتك.</li>
+      <li>ضع يديك في الوعاء الذي يحتوي على ماء الصنبور، وسجّل ملاحظاتك.</li>
+      <li>ضع ميزان الحرارة في الأوعية الثلاثة على التوالي، وسجّل قراءاتك.</li>
+    </ol>
+  </div>
+
+  <div class="stage">
+    <svg id="s1" viewBox="0 0 600 300"></svg>
+  </div>
+  <div class="msg" id="m1">ابدأ بالخطوة ٤ 👇</div>
+  <div class="btns">
+    <button id="b1s4">الخطوة ٤: اليمنى في الدافئ واليسرى في البارد</button>
+    <button id="b1s5" disabled>الخطوة ٥: اليدان في ماء الصنبور</button>
+    <button id="b1s6" class="alt">الخطوة ٦: القياس بميزان الحرارة</button>
+    <button id="b1r" class="alt">↺ إعادة</button>
+  </div>
+  <table>
+    <tr><th>الوعاء</th><th>المحتوى</th><th>القراءة (س°)</th></tr>
+    <tr><td>الأول</td><td>ثلج + ماء بارد</td><td id="r1a">—</td></tr>
+    <tr><td>الثاني</td><td>ماء صنبور</td><td id="r1b">—</td></tr>
+    <tr><td>الثالث</td><td>ماء دافئ</td><td id="r1c">—</td></tr>
+  </table>
+
+  <h3>أجب عن الأسئلة الآتية:</h3>
+  <details><summary class="q">في البند ٤ في أي من الوعاءين شعرت بسخونة أكبر للماء؟ فسّر إجابتك.</summary>
+    <div class="ans">في وعاء الماء الدافئ (اليد اليمنى)؛ لأن درجة حرارة الماء الدافئ أعلى من درجة حرارة اليد، فنشعر بسخونته.</div></details>
+  <details><summary class="q">هل هناك علاقة بين درجة حرارة الماء في كل من الوعاءين وإحساسنا بسخونة كل منهما؟</summary>
+    <div class="ans">نعم؛ نشعر بسخونة الجسم أو برودته عند لمسه اعتماداً على الفرق في درجة الحرارة بينه وبين درجة حرارة اليد.</div></details>
+  <details><summary class="q">في البند ٥، أيّ يديك شعرت بسخونة ماء الصنبور؟ وأيهما شعرت ببرودته؟ ولماذا؟</summary>
+    <div class="ans">اليد اليسرى (كانت في الماء البارد) شعرت بسخونته؛ لأن درجة حرارة ماء الصنبور أعلى من درجة حرارتها. واليد اليمنى (كانت في الماء الدافئ) شعرت ببرودته؛ لأن درجة حرارة ماء الصنبور أقل من درجة حرارتها. مع أن الماء نفسه!</div></details>
+  <details><summary class="q">ما سبب استخدام ميزان الحرارة؟ وما أهمية ذلك؟</summary>
+    <div class="ans">لأن الإحساس باليد يعتمد على فرق درجة الحرارة بين الجسم واليد فلا يعطي حكماً دقيقاً (ماء الصنبور نفسه شعرت به يد ساخناً والأخرى بارداً)، أما ميزان الحرارة فيعطي قياساً دقيقاً لدرجة الحرارة.</div></details>
+  <details><summary class="q">ما الخطوات الواجب اتباعها عند قياس درجة حرارة سائل ما؟</summary>
+    <div class="ans">نغمر مستودع ميزان الحرارة في السائل دون أن يلمس جدار الوعاء أو قاعه، وننتظر حتى تثبت القراءة، ثم نقرأ التدريج والعين على مستوى سطح السائل في الميزان، ونسجّل القراءة.</div></details>
+
+  <div class="concl">نشعر بسخونة الجسم أو برودته عند لمسه اعتماداً على الفرق في درجة الحرارة بينه وبين درجة حرارة اليد؛ فعند لمس جسم درجة حرارته أعلى من درجة حرارة اليد نشعر بسخونته، في حين عند لمس جسم درجة حرارته أقل من درجة حرارة اليد نشعر ببرودته.<br><br>
+  تُعرّف <b>درجة الحرارة</b> بأنها صفة للمادة تحدد اتجاه انتقال الطاقة الحرارية بين الأجسام عند تلامسها؛ حيث تنتقل هذه الطاقة من الأجسام الساخنة إلى الأجسام الأقل سخونة.</div>
+</section>
+
+<!-- ============ ACTIVITY 2 ============ -->
+<section class="card" id="a2">
+  <span class="act">نشاط (٢)</span>
+  <h2>الطاقة ودرجة الحرارة</h2>
+  <div class="box"><b>المواد والأدوات:</b> كأسان زجاجيتان متماثلتان، وماء، ولهب بنسن، ومنصب ثلاثي، وشبكة تسخين، وميزان حرارة عدد ٢.</div>
+  <div class="box"><b>خطوات العمل:</b>
+    <ol>
+      <li>ضع ٢٠٠ سم³ ماء في كل من الكأسين.</li>
+      <li>ضع في كل كأس ميزان حرارة، وسجّل قراءته.</li>
+      <li>ضع الكأسين فوق شبكة التسخين على المنصب الثلاثي.</li>
+      <li>أشعل اللهب، وسجّل قراءة كل من الميزانين في الجدول أدناه.</li>
+      <li>ارفع إحدى الكأسين عن اللهب بعد مرور ٦٠ ثانية، وضعه فوق الطاولة مع مراعاة قواعد السلامة العامة، وقُم بقياس درجة حرارة الماء في كل منهما، وأكمل الجدول.</li>
+    </ol>
+  </div>
+  <div class="safety">⚠️ <b>السلامة:</b> لا تلمس الكأس الساخنة بيدك مباشرة (استخدم ملقطاً أو قفازاً)، وأبعد المواد القابلة للاشتعال عن اللهب، وأطفئ اللهب بعد الانتهاء.</div>
+
+  <div class="stage"><svg id="s2" viewBox="0 0 600 320"></svg></div>
+  <div class="grid2">
+    <div class="stat">⏱️ الزمن<div class="v"><span id="t2">0</span> ث</div></div>
+    <div class="stat">🌡️ الكأس الأول | الكأس الثاني<div class="v"><span id="T2a">20.0</span> | <span id="T2b">20.0</span> س°</div></div>
+  </div>
+  <div class="msg" id="m2">اضغط "أشعل اللهب" لبدء التجربة</div>
+  <div class="btns">
+    <button id="b2go">🔥 أشعل اللهب</button>
+    <button id="b2lift" class="alt" disabled>ارفع الكأس الثاني عن اللهب</button>
+    <button id="b2fast" class="alt">السرعة ×1</button>
+    <button id="b2r" class="alt">↺ إعادة</button>
+  </div>
+  <label style="font-size:.9rem"><input type="checkbox" id="auto2" checked style="width:auto"> ارفع الكأس الثاني تلقائياً عند ٦٠ ثانية</label>
+  <table id="tab2">
+    <tr><th>الزمن (بالثانية)</th><th>درجة حرارة الماء في الكأس الأول</th><th>درجة حرارة الماء في الكأس الثاني</th></tr>
+  </table>
+  <div class="stage" style="padding:4px"><svg id="g2" viewBox="0 0 600 260"></svg></div>
+
+  <h3>أجب عن الأسئلة الآتية:</h3>
+  <details><summary class="q">قارن بين درجة حرارة الماء في كل من الكأسين عند الأزمان المحددة في الجدول. فسّر إجابتك.</summary>
+    <div class="ans">قبل ٦٠ ثانية تكون درجتا الحرارة متساويتين تقريباً لأن الكأسين تكتسبان الطاقة الحرارية نفسها. بعد رفع الكأس الثاني تستمر درجة حرارة الكأس الأول بالارتفاع لأنه ما زال يكتسب طاقة حرارية من اللهب، أما الكأس الثاني فتتوقف درجة حرارته عن الارتفاع بل تنخفض قليلاً لأنه يفقد حرارة.</div></details>
+  <details><summary class="q">ما شكل طاقة اللهب؟</summary>
+    <div class="ans">طاقة حرارية (ويرافقها طاقة ضوئية).</div></details>
+  <details><summary class="q">ما إجراءات السلامة الواجب مراعاتها أثناء تنفيذ النشاط؟</summary>
+    <div class="ans">عدم لمس الكأس الساخنة باليد مباشرة، والحذر عند إشعال اللهب وإبعاد المواد القابلة للاشتعال عنه، ووضع الكأس الساخنة فوق الطاولة بحذر، وإطفاء اللهب بعد الانتهاء.</div></details>
+  <details><summary class="q">ما العلاقة بين كمية الحرارة والارتفاع في درجة الحرارة؟ فسّر إجابتك.</summary>
+    <div class="ans">علاقة طردية؛ كلما زادت كمية الحرارة التي يكتسبها الجسم زاد الارتفاع في درجة حرارته (الكأس الذي بقي على اللهب مدة أطول اكتسب حرارة أكثر فارتفعت درجة حرارته أكثر).</div></details>
+
+  <div class="concl">عند تعريض جسم لمصدر حراري فإن الطاقة الحرارية التي يكتسبها تزداد بمرور الزمن، وتبعاً لذلك ترتفع درجة حرارته تدريجياً ما دام محافظاً على حالته من حيث الصلابة أو السيولة، فكمية الحرارة التي تكتسبها الأجسام أو تفقدها تسبب ارتفاع درجة حرارتها أو انخفاضها، فكلما كان <b>التغير في درجة حرارة جسم ما أكبر كانت كمية الحرارة اللازمة لإحداث هذا التغير أكبر.</b></div>
+</section>
+
+<!-- ============ ACTIVITY 3 ============ -->
+<section class="card" id="a3">
+  <span class="act">نشاط (٣)</span>
+  <h2>الطاقة والكتلة</h2>
+  <div class="box"><b>المواد والأدوات:</b> مكعبا جليد متماثلان، ماء حجمه لتر بدرجة حرارة ٧٠°س، دورقان زجاجيان.</div>
+  <div class="box"><b>خطوات العمل:</b>
+    <ol>
+      <li>ضع مكعب جليد في كل دورق.</li>
+      <li>اسكب ١٠٠ مل من الماء في الدورق الأول، و٥٠٠ مل في الدورق الثاني.</li>
+      <li>راقب ما يحدث لمكعب الجليد في كل من الدورقين وسجّل ملاحظاتك.</li>
+    </ol>
+  </div>
+
+  <div class="stage"><svg id="s3" viewBox="0 0 600 300"></svg></div>
+  <div class="grid2">
+    <div class="stat">الدورق الأول (١٠٠ مل)<div class="v">🧊 <span id="ice3a">100</span>% | 🌡️ <span id="T3a">70</span>°</div></div>
+    <div class="stat">الدورق الثاني (٥٠٠ مل)<div class="v">🧊 <span id="ice3b">100</span>% | 🌡️ <span id="T3b">70</span>°</div></div>
+  </div>
+  <div class="msg" id="m3">اضغط "اسكب الماء" لبدء المراقبة</div>
+  <div class="btns">
+    <button id="b3go">💧 اسكب الماء (٧٠°س)</button>
+    <button id="b3r" class="alt">↺ إعادة</button>
+  </div>
+
+  <h3>أجب عن الأسئلة الآتية:</h3>
+  <details><summary class="q">صِف ما يحدث لمكعب الجليد في كل من الدورقين. فسّر إجابتك.</summary>
+    <div class="ans">ينصهر مكعب الجليد في الدورقين؛ لأنه يكتسب طاقة حرارية من الماء الساخن (تنتقل الطاقة من الأسخن إلى الأقل سخونة)، وتنخفض درجة حرارة الماء.</div></details>
+  <details><summary class="q">في أي الدورقين كان انصهار مكعب الجليد أسرع؟ فسّر إجابتك. وما سبب انصهار مكعب الجليد؟</summary>
+    <div class="ans">في الدورق الثاني (٥٠٠ مل)؛ لأن كمية الماء فيه أكبر فيمتلك طاقة حرارية أكبر رغم تساوي درجة الحرارة. وسبب الانصهار اكتساب الجليد طاقة حرارية من الماء.</div></details>
+
+  <div class="concl">لعلك توصلت في هذا النشاط إلى أن الطاقة الحرارية التي يمتلكها جسم ما تعتمد على كتلته عند درجة حرارة معينة، فعلى الرغم من تساوي درجة حرارة الماء في الدورقين إلا أن مكعب الجليد قد انصهر بشكل أسرع في الدورق الذي يحتوي كمية أكبر من الماء، مما يدل على أن <b>الطاقة الحرارية التي يمتلكها الماء تناسبت طردياً مع كتلته.</b></div>
+</section>
+
+<!-- ============ ACTIVITY 4 ============ -->
+<section class="card" id="a4">
+  <span class="act">نشاط (٤)</span>
+  <h2>العلاقة بين كمية الحرارة ونوع المادة</h2>
+  <div class="box"><b>المواد والأدوات:</b> كأسان زجاجيتان متماثلتان، وماء، وزيت، ولهب بنسن، ومنصب ثلاثي، وشبكة تسخين، وميزان، وميزان حرارة عدد ٢.</div>
+  <div class="box"><b>خطوات العمل:</b>
+    <ol>
+      <li>ضع ١٥٠ غم ماء في الكأس الأولى، و١٥٠ غم زيت في الكأس الثانية.</li>
+      <li>ضع الكأسين فوق شبكة التسخين على المنصب الثلاثي.</li>
+      <li>ضع ميزان حرارة في كل كأس، وسجّل قراءته.</li>
+      <li>أشعل اللهب، وانتظر مدة دقيقتين، وسجّل قراءة الميزانين.</li>
+    </ol>
+  </div>
+
+  <div class="stage"><svg id="s4" viewBox="0 0 600 320"></svg></div>
+  <div class="grid2">
+    <div class="stat">💧 الماء (١٥٠ غم)<div class="v"><span id="T4a">25.0</span> س°</div><small>حرارة مكتسبة: <span id="Q4a">0</span> جول</small></div>
+    <div class="stat">🫒 الزيت (١٥٠ غم)<div class="v"><span id="T4b">25.0</span> س°</div><small>حرارة مكتسبة: <span id="Q4b">0</span> جول</small></div>
+  </div>
+  <div class="msg" id="m4">⏱️ <span id="t4">0</span> / 120 ثانية</div>
+  <div class="btns">
+    <button id="b4go">🔥 أشعل اللهب (دقيقتان)</button>
+    <button id="b4fast" class="alt">السرعة ×1</button>
+    <button id="b4r" class="alt">↺ إعادة</button>
+  </div>
+
+  <h3>أجب عن الأسئلة الآتية:</h3>
+  <details><summary class="q">قارن بين درجة حرارة الماء والزيت.</summary>
+    <div class="ans">درجة حرارة الزيت أعلى من درجة حرارة الماء بعد دقيقتين من التسخين.</div></details>
+  <details><summary class="q">قارن بين كمية الحرارة التي اكتسبها كل من الماء والزيت.</summary>
+    <div class="ans">متساوية؛ لأنهما سُخّنا باللهب نفسه المدة نفسها.</div></details>
+  <details><summary class="q">هل تعتمد كمية الحرارة التي يكتسبها جسم ما على نوع مادته؟ فسّر إجابتك.</summary>
+    <div class="ans">نعم؛ فعند تزويد كتلتين متساويتين من الماء والزيت بالكمية نفسها من الحرارة ارتفعت درجة حرارتيهما بمقدار مختلف، لأن الحرارة النوعية للماء (٤١٨٦) أكبر من الحرارة النوعية للزيت (١٩٧١).</div></details>
+
+  <div class="concl">تعتمد كمية الحرارة اللازمة لرفع درجة حرارة جسم ما على نوع مادته المرتبطة بحرارته النوعية. و<b>الحرارة النوعية</b> تعرف على أنها كمية الحرارة اللازمة لرفع درجة حرارة وحدة الكتل من المادة درجة سلسيوس واحدة؛ فعند تزويد جسمين مختلفين بالكمية نفسها من الطاقة الحرارية يتفاوت الجسمان في مقدار ارتفاع درجة حرارة كل منهما.
+  <div class="formula">كمية الحرارة المكتسبة أو المفقودة = كتلة الجسم × حرارته النوعية × التغير في درجة الحرارة<br>ك ح = ك × ح<sub>ن</sub> × ( د<sub>٢</sub> − د<sub>١</sub> )</div>
+  ويُعبّر عن حاصل ضرب كتلة الجسم في حرارته النوعية بـ<b>السعة الحرارية</b> التي تعرف بأنها كمية الطاقة الحرارية اللازمة لرفع درجة حرارة الجسم كله درجة سلسيوس واحدة.
+  <div class="formula">كمية الحرارة المكتسبة أو المفقودة = السعة الحرارية × التغير في درجة الحرارة</div></div>
+</section>
+
+<!-- ============ CALCULATOR ============ -->
+<section class="card" id="calc">
+  <span class="act">🧮 تطبيق</span>
+  <h2>جدول الحرارة النوعية وحاسبة كمية الحرارة</h2>
+  <table>
+    <tr><th>المادة</th><th>الحرارة النوعية (جول/كغم.س°)</th></tr>
+    <tbody id="ctab"></tbody>
+  </table>
+
+  <div class="form">
+    <div><label>المادة</label><select id="cmat"></select></div>
+    <div><label>الحرارة النوعية (جول/كغم.س°)</label><input id="cc" type="number" step="any"></div>
+    <div><label>الكتلة (غم)</label><input id="cm" type="number" step="any" value="20"></div>
+    <div><label>درجة الحرارة الابتدائية د١ (س°)</label><input id="ct1" type="number" step="any" value="25"></div>
+    <div><label>درجة الحرارة النهائية د٢ (س°)</label><input id="ct2" type="number" step="any" value="100"></div>
+  </div>
+  <div class="result" id="cres"></div>
+
+  <h3>مثال (١)</h3>
+  <div class="box">وضع خاتم من الذهب كتلته ٢٠ غم ودرجة حرارته ٢٥°س، في وعاء به ماء له درجة الحرارة نفسها، ثم تم تسخين الماء حتى درجة الغليان. ما كمية الحرارة التي اكتسبها الخاتم إذا علمت أن الحرارة النوعية للذهب ١٢٥ جول/كغم.س°؟
+  <details><summary>الحل</summary>
+    كتلة الخاتم = ٢٠ غم ÷ ١٠٠٠ = ٠٫٠٢ كغم<br>
+    كمية الحرارة المكتسبة = ك × ح<sub>ن</sub> × Δد = ٠٫٠٢ × ١٢٥ × (١٠٠ − ٢٥) = <b>١٨٧٫٥ جول</b>
+  </details>
+  <details><summary>❓ سؤال: بالاعتماد على المثال السابق احسب السعة الحرارية لخاتم الذهب</summary>
+    السعة الحرارية = ك × ح<sub>ن</sub> = ٠٫٠٢ × ١٢٥ = <b>٢٫٥ جول/س°</b>
+  </details>
+  <button class="alt" onclick="loadEx(1)">جرّبه في الحاسبة</button>
+  </div>
+
+  <h3>مثال (٢)</h3>
+  <div class="box">احسب السعة الحرارية لقطعة خشب كتلتها ١٠٠ غم وحرارتها النوعية ١٦٧٢ جول/كغم.س°.
+  <details><summary>الحل</summary>
+    السعة الحرارية = ك × ح<sub>ن</sub> = ٠٫١ × ١٦٧٢ = <b>١٦٧٫٢ جول/س°</b>
+  </details>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="card" id="quiz">
+  <span class="act">✅ أختبر نفسي</span>
+  <h2>أسئلة من الرزمة على درس الحرارة</h2>
+  <div id="mcqs"></div>
+  <div class="score" id="score"></div>
+
+  <div class="qcard">
+    <b>السؤال الثاني:</b> كرة من الحديد كتلتها ٣٠٠ غرام في درجة ١٧٥°س بردت إلى ٢٥°س. احسب كمية الحرارة التي تفقدها الكرة علماً بأن الحرارة النوعية للحديد ٤٦٠ جول/كغم.س°.
+    <details><summary>الحل</summary>
+      ك = ٣٠٠ ÷ ١٠٠٠ = ٠٫٣ كغم ، Δد = ١٧٥ − ٢٥ = ١٥٠°س<br>
+      كمية الحرارة المفقودة = ٠٫٣ × ٤٦٠ × ١٥٠ = <b>٢٠٧٠٠ جول</b>
+    </details>
+  </div>
+  <div class="qcard">
+    <b>السؤال الثالث:</b> إناء من النحاس كتلته ٠٫٠٤ كغم في درجة ٢٥°س. احسب درجة الحرارة التي يصل إليها الإناء لإكسابه حرارة مقدارها ١٢٠٠ جول، علماً بأن الحرارة النوعية للنحاس ٤٠٠ جول/كغم.س°.
+    <details><summary>الحل</summary>
+      ك ح = ك × ح<sub>ن</sub> × Δد ⟵ ١٢٠٠ = ٠٫٠٤ × ٤٠٠ × Δد<br>
+      Δد = ١٢٠٠ ÷ ١٦ = ٧٥°س<br>
+      د٢ = ٢٥ + ٧٥ = <b>١٠٠°س</b>
+    </details>
+  </div>
+</section>
+
+</main>
+<footer>تجارب درس الحرارة — مأخوذة من الرزمة التعليمية 🔥</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]).replace(".","٫");
+const fx=(n,d=1)=>Number(n).toFixed(d);
+
+/* temperature → color (cold blue → hot red) */
+function tColor(t){
+  const k=Math.max(0,Math.min(1,(t-0)/80));
+  const c1=[56,189,248],c2=[249,115,22],c3=[220,38,38];
+  let a,b,f; if(k<.5){a=c1;b=c2;f=k*2}else{a=c2;b=c3;f=(k-.5)*2}
+  return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(",")})`;
+}
+/* thermometer svg string */
+function thermo(x,y,h,id){
+  return `<g transform="translate(${x},${y})">
+   <rect x="-7" y="0" width="14" height="${h}" rx="7" fill="#fff" stroke="#9a3412" stroke-width="2"/>
+   <circle cx="0" cy="${h+8}" r="12" fill="#dc2626" stroke="#9a3412" stroke-width="2"/>
+   <rect id="${id}" x="-3.5" y="${h}" width="7" height="0" fill="#dc2626"/>
+   ${[0,.25,.5,.75].map(f=>`<line x1="7" x2="12" y1="${h*f+4}" y2="${h*f+4}" stroke="#9a3412"/>`).join("")}
+  </g>`;
+}
+function setThermo(id,t,h,max=100){
+  const el=$(id); if(!el)return;
+  const hh=Math.max(4,Math.min(1,t/max)*(h-6));
+  el.setAttribute("y",h-hh+4); el.setAttribute("height",hh+2);
+}
+function burner(x,y,id){
+  return `<g transform="translate(${x},${y})">
+   <rect x="-10" y="0" width="20" height="55" fill="#94a3b8" stroke="#475569"/>
+   <rect x="-30" y="55" width="60" height="10" rx="4" fill="#64748b"/>
+   <g id="${id}" style="display:none"><g class="flame">
+    <path d="M0,-45 C14,-20 14,-5 0,0 C-14,-5 -14,-20 0,-45Z" fill="#fb923c"/>
+    <path d="M0,-28 C7,-14 7,-4 0,0 C-7,-4 -7,-14 0,-28Z" fill="#3b82f6"/></g></g>
+  </g>`;
+}
+function beaker(x,y,w,h,idWater,idLiquidTop){
+  return `<g transform="translate(${x},${y})">
+   <rect id="${idWater}" x="3" y="${h*.35}" width="${w-6}" height="${h*.65-3}" fill="#7dd3fc" opacity=".85"/>
+   <path d="M0,0 L0,${h} Q0,${h} 6,${h} L${w-6},${h} Q${w},${h} ${w},${h-6} L${w},0" fill="none" stroke="#475569" stroke-width="3"/>
+  </g>`;
+}
+
+/* ================= ACTIVITY 1 ================= */
+const A1={temps:[5,24,42],names:["ثلج + ماء بارد","ماء صنبور","ماء دافئ"]};
+function drawA1(state){
+  const s=$("s1"); const bx=[460,300,140]; /* bowl1 on right (RTL) */
+  let g=`<text x="300" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#9a3412">${state.title||""}</text>`;
+  A1.temps.forEach((t,i)=>{
+    const x=bx[i];
+    g+=`<g>
+     <ellipse cx="${x}" cy="200" rx="70" ry="16" fill="${tColor(t)}" opacity=".85"/>
+     <path d="M${x-75},198 Q${x-70},250 ${x},252 Q${x+70},250 ${x+75},198" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+     <ellipse cx="${x}" cy="198" rx="75" ry="18" fill="none" stroke="#64748b" stroke-width="3"/>
+     ${i==0?`<rect x="${x-30}" y="186" width="18" height="14" rx="3" fill="#e0f2fe" stroke="#7dd3fc"/><rect x="${x+8}" y="188" width="18" height="12" rx="3" fill="#e0f2fe" stroke="#7dd3fc"/>`:""}
+     ${i==2?`<path class="steam" d="M${x-20},180 q-6,-10 0,-20 q6,-10 0,-20" stroke="#fb923c" fill="none" stroke-width="2"/><path class="steam" style="animation-delay:.7s" d="M${x+15},180 q-6,-10 0,-20 q6,-10 0,-20" stroke="#fb923c" fill="none" stroke-width="2"/>`:""}
+     <text x="${x}" y="280" text-anchor="middle" font-size="14" fill="#7c2d12" font-weight="700">الوعاء ${["الأول","الثاني","الثالث"][i]}</text>
+     <text x="${x}" y="296" text-anchor="middle" font-size="12" fill="#7a5a44">${A1.names[i]}</text>
+    </g>`;
+  });
+  (state.hands||[]).forEach(h=>{
+    const x=bx[h.bowl]+(h.dx||0);
+    g+=`<g transform="translate(${x},150)">
+      <rect x="-14" y="-90" width="28" height="70" rx="12" fill="#fcd9b6" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="0" cy="-12" rx="18" ry="24" fill="#fcd9b6" stroke="#c2410c" stroke-width="2"/>
+      <text x="0" y="-98" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">${h.label}</text>
+      ${h.feel?`<g transform="translate(0,-130)"><rect x="-48" y="-18" width="96" height="26" rx="13" fill="${h.feelCol}"/><text x="0" y="0" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">${h.feel}</text></g>`:""}
+    </g>`;
+  });
+  if(state.thermo!=null){
+    const x=bx[state.thermo]+40;
+    g+=`<g transform="rotate(-12 ${x} 120)">${thermo(x,60,120,"th1")}</g>
+    <g transform="translate(${x+20},70)"><rect x="0" y="-18" width="70" height="28" rx="10" fill="#fff" stroke="#ea580c" stroke-width="2"/><text id="th1v" x="35" y="2" text-anchor="middle" font-weight="800" fill="#c2410c">--</text></g>`;
+  }
+  s.innerHTML=g;
+}
+let a1Step=0;
+function a1Reset(){a1Step=0;drawA1({title:"ثلاثة أوعية جاهزة"});$("m1").textContent="ابدأ بالخطوة ٤ 👇";$("b1s5").disabled=true;["r1a","r1b","r1c"].forEach(i=>$(i).textContent="—")}
+$("b1s4").onclick=()=>{
+  a1Step=4;
+  drawA1({title:"الخطوة ٤",hands:[
+    {bowl:2,label:"اليمنى",feel:"ساخن 🔥",feelCol:"#dc2626"},
+    {bowl:0,label:"اليسرى",feel:"بارد جداً ❄️",feelCol:"#0284c7"}]});
+  $("m1").textContent="اليد اليمنى تشعر بالسخونة، واليسرى تشعر بالبرودة… انتظر قليلاً ثم انتقل للخطوة ٥";
+  $("b1s5").disabled=true; setTimeout(()=>$("b1s5").disabled=false,1200);
+};
+$("b1s5").onclick=()=>{
+  drawA1({title:"الخطوة ٥: اليدان في ماء الصنبور نفسه!",hands:[
+    {bowl:1,dx:-38,label:"اليمنى",feel:"بارد ❄️",feelCol:"#0284c7"},
+    {bowl:1,dx:38,label:"اليسرى",feel:"ساخن 🔥",feelCol:"#dc2626"}]});
+  $("m1").innerHTML="🤔 الماء نفسه! اليمنى (كانت في الدافئ) تشعر ببرودته، واليسرى (كانت في البارد) تشعر بسخونته";
+};
+let a1i=0;
+$("b1s6").onclick=()=>{
+  let i=0; const ids=["r1a","r1b","r1c"];
+  $("b1s6").disabled=true;
+  const next=()=>{
+    if(i>2){$("b1s6").disabled=false;$("m1").textContent="✔️ ميزان الحرارة يعطي قراءة دقيقة لا تعتمد على إحساس اليد";return}
+    drawA1({title:"الخطوة ٦: القياس بميزان الحرارة",thermo:i});
+    let t=20,target=A1.temps[i];const k=i;
+    $("m1").textContent=`ننتظر حتى تثبت قراءة الميزان في الوعاء ${["الأول","الثاني","الثالث"][k]}…`;
+    const iv=setInterval(()=>{
+      t+=(target-t)*.15; setThermo("th1",t,120,60); $("th1v").textContent=fx(t,0)+"°";
+      if(Math.abs(t-target)<.3){clearInterval(iv);$("th1v").textContent=target+"°";setThermo("th1",target,120,60);$(ids[k]).textContent=ar(target);i++;setTimeout(next,900)}
+    },60);
+  };
+  next();
+};
+$("b1r").onclick=a1Reset;
+a1Reset();
+
+/* ================= ACTIVITY 2 ================= */
+const A2={t:0,Ta:20,Tb:20,run:false,lifted:false,speed:1,iv:null,times:[20,40,60,80,100,120,160],rows:{},hist:[]};
+function drawA2(){
+  const s=$("s2");
+  const bx2=A2.lifted?470:330;
+  s.innerHTML=`
+   <line x1="140" y1="200" x2="400" y2="200" stroke="#475569" stroke-width="5"/>
+   <line x1="150" y1="200" x2="130" y2="310" stroke="#475569" stroke-width="5"/>
+   <line x1="390" y1="200" x2="410" y2="310" stroke="#475569" stroke-width="5"/>
+   <line x1="270" y1="200" x2="270" y2="300" stroke="#475569" stroke-width="5" opacity=".4"/>
+   <rect x="140" y="194" width="260" height="6" fill="#cbd5e1"/>
+   ${A2.lifted?`<rect x="430" y="300" width="160" height="10" fill="#a16207"/><text x="510" y="292" text-anchor="middle" font-size="12" fill="#7c2d12">الطاولة</text>`:""}
+   ${burner(270,235,"fl2")}
+   <g transform="translate(170,100)">${beaker(0,0,80,94,"w2a")}<text x="40" y="-46" text-anchor="middle" font-weight="700" font-size="13" fill="#7c2d12">الكأس الأول</text></g>
+   <g transform="translate(${bx2},${A2.lifted?206:100})">${beaker(0,0,80,94,"w2b")}<text x="40" y="-46" text-anchor="middle" font-weight="700" font-size="13" fill="#7c2d12">الكأس الثاني</text></g>
+   <g transform="translate(210,40)">${thermo(0,0,110,"th2a")}</g>
+   <g transform="translate(${bx2+40},${A2.lifted?146:40})">${thermo(0,0,110,"th2b")}</g>
+   <g transform="translate(60,60)"><circle r="28" fill="#fff" stroke="#9a3412" stroke-width="3"/><line id="hand2" x1="0" y1="0" x2="0" y2="-22" stroke="#dc2626" stroke-width="3"/><circle r="3" fill="#9a3412"/><rect x="-5" y="-38" width="10" height="8" fill="#9a3412"/></g>
+  `;
+  updA2();
+}
+function updA2(){
+  setThermo("th2a",A2.Ta,110,60); setThermo("th2b",A2.Tb,110,60);
+  $("w2a")&&$("w2a").setAttribute("fill",tColor(A2.Ta)); $("w2b")&&$("w2b").setAttribute("fill",tColor(A2.Tb));
+  $("fl2").style.display=A2.run?"block":"none";
+  $("hand2")&&$("hand2").setAttribute("transform",`rotate(${A2.t*6})`);
+  $("t2").textContent=ar(Math.floor(A2.t)); $("T2a").textContent=ar(fx(A2.Ta)); $("T2b").textContent=ar(fx(A2.Tb));
+}
+function buildTab2(){
+  const tb=$("tab2"); tb.querySelectorAll("tr:not(:first-child)").forEach(r=>r.remove());
+  A2.times.forEach(t=>{const r=tb.insertRow();r.id="r2_"+t;r.innerHTML=`<td>${ar(t)}</td><td>—</td><td>—</td>`});
+}
+function graph2(){
+  const g=$("g2"),W=600,H=260,L=50,B=220,R=580,T=20;
+  const X=t=>L+(t/160)*(R-L), Y=v=>B-((v-15)/30)*(B-T);
+  let s=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="#fff"/>`;
+  for(let v=15;v<=45;v+=5)s+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fed7aa"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#7a5a44">${ar(v)}</text>`;
+  for(let t=0;t<=160;t+=20)s+=`<text x="${X(t)}" y="${B+16}" font-size="11" text-anchor="middle" fill="#7a5a44">${ar(t)}</text>`;
+  s+=`<text x="${(L+R)/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="#9a3412">الزمن (ث)</text><text x="14" y="${(T+B)/2}" font-size="12" fill="#9a3412" transform="rotate(-90 14 ${(T+B)/2})" text-anchor="middle">درجة الحرارة (س°)</text>`;
+  if(A2.hist.length>1){
+    s+=`<polyline fill="none" stroke="#dc2626" stroke-width="3" points="${A2.hist.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>`;
+    s+=`<polyline fill="none" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="6 4" points="${A2.hist.map(p=>X(p[0])+","+Y(p[2])).join(" ")}"/>`;
+  }
+  s+=`<g font-size="12" font-weight="700"><rect x="${R-150}" y="${T+6}" width="140" height="44" rx="8" fill="#fff7ed" stroke="#fdba74"/><line x1="${R-140}" x2="${R-115}" y1="${T+20}" y2="${T+20}" stroke="#dc2626" stroke-width="3"/><text x="${R-20}" y="${T+24}" text-anchor="end" fill="#7c2d12">الكأس الأول</text><line x1="${R-140}" x2="${R-115}" y1="${T+40}" y2="${T+40}" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="6 4"/><text x="${R-20}" y="${T+44}" text-anchor="end" fill="#7c2d12">الكأس الثاني</text></g>`;
+  g.innerHTML=s;
+}
+function a2Reset(){
+  clearInterval(A2.iv);Object.assign(A2,{t:0,Ta:20,Tb:20,run:false,lifted:false,rows:{},hist:[[0,20,20]]});
+  $("b2go").disabled=false;$("b2lift").disabled=true;$("m2").textContent='اضغط "أشعل اللهب" لبدء التجربة';
+  buildTab2();drawA2();graph2();
+}
+function liftA2(){if(A2.lifted)return;A2.lifted=true;$("b2lift").disabled=true;drawA2();$("m2").textContent="رُفع الكأس الثاني عن اللهب ووُضع على الطاولة";}
+$("b2lift").onclick=liftA2;
+$("b2go").onclick=()=>{
+  A2.run=true;$("b2go").disabled=true;$("b2lift").disabled=false;$("m2").textContent="🔥 اللهب مشتعل… راقب الميزانين";updA2();
+  const dt=.1;
+  A2.iv=setInterval(()=>{
+    for(let k=0;k<A2.speed;k++){
+      A2.t+=dt;
+      A2.Ta+=0.15*dt;
+      if(!A2.lifted)A2.Tb+=0.15*dt; else A2.Tb-=0.012*(A2.Tb-20)*dt;
+      if($("auto2").checked&&!A2.lifted&&A2.t>=60)liftA2();
+      A2.times.forEach(T=>{if(!A2.rows[T]&&A2.t>=T-1e-6){A2.rows[T]=1;
+        const r=$("r2_"+T);r.cells[1].textContent=ar(fx(A2.Ta));r.cells[2].textContent=ar(fx(A2.Tb));
+        document.querySelectorAll("#tab2 tr").forEach(x=>x.classList.remove("now"));r.classList.add("now");}});
+      if(Math.round(A2.t*10)%10==0)A2.hist.push([A2.t,A2.Ta,A2.Tb]);
+      if(A2.t>=160){clearInterval(A2.iv);A2.run=false;$("m2").textContent="✔️ انتهى القياس: الكأس الذي بقي على اللهب اكتسب حرارة أكثر فارتفعت درجة حرارته أكثر";break}
+    }
+    updA2();graph2();
+  },100);
+};
+$("b2fast").onclick=()=>{A2.speed=A2.speed==1?3:A2.speed==3?6:1;$("b2fast").textContent="السرعة ×"+A2.speed};
+$("b2r").onclick=a2Reset;
+a2Reset();
+
+/* ================= ACTIVITY 3 ================= */
+/* simple model: 20 g ice, latent 334 J/g; heat flow ∝ (Twater-0) and contact; water temp drops by energy given */
+const A3={iv:null};
+function drawA3(st){
+  const s=$("s3");
+  const mk=(x,vol,ice,T,label)=>{
+    const lvl=vol==100?60:180, H=200, bottom=250;
+    const sz=36*Math.cbrt(Math.max(ice,0)/100);
+    const wy=bottom-lvl*(st.poured?1:0);
+    const iy=st.poured?(wy+4):(bottom-sz-2);
+    return `<g>
+      ${st.poured?`<rect x="${x-68}" y="${wy}" width="136" height="${bottom-wy}" fill="${tColor(T)}" opacity=".75"/>`:""}
+      ${ice>0?`<rect x="${x-sz/2}" y="${iy}" width="${sz}" height="${sz}" rx="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" opacity=".95"/>`:""}
+      ${st.poured&&T>40?`<path class="steam" d="M${x-20},${wy-6} q-6,-10 0,-20 q6,-10 0,-20" stroke="#fb923c" fill="none" stroke-width="2"/>`:""}
+      <path d="M${x-50},20 L${x-50},40 L${x-72},${bottom-10} Q${x-72},${bottom} ${x-62},${bottom} L${x+62},${bottom} Q${x+72},${bottom} ${x+72},${bottom-10} L${x+50},40 L${x+50},20" fill="none" stroke="#475569" stroke-width="3"/>
+      <text x="${x}" y="${bottom+22}" text-anchor="middle" font-weight="700" fill="#7c2d12">${label}</text>
+      <text x="${x}" y="${bottom+40}" text-anchor="middle" font-size="13" fill="#7a5a44">${ar(vol)} مل</text>
+    </g>`;
+  };
+  s.innerHTML=mk(440,100,st.ia,st.Ta,"الدورق الأول")+mk(160,500,st.ib,st.Tb,"الدورق الثاني")+
+    (st.done?`<text x="300" y="20" text-anchor="middle" font-weight="800" fill="#c2410c">${st.done}</text>`:"");
+}
+function a3Reset(){clearInterval(A3.iv);drawA3({poured:false,ia:100,ib:100,Ta:70,Tb:70});
+  $("ice3a").textContent=ar(100);$("ice3b").textContent=ar(100);$("T3a").textContent=ar(70);$("T3b").textContent=ar(70);
+  $("m3").textContent='اضغط "اسكب الماء" لبدء المراقبة';$("b3go").disabled=false;}
+$("b3go").onclick=()=>{
+  $("b3go").disabled=true;
+  const st={poured:true,ia:100,ib:100,Ta:70,Tb:70,ma:100,mb:500};
+  let firstB=null,firstA=null,time=0;
+  $("m3").textContent="👀 راقب مكعبي الجليد…";
+  A3.iv=setInterval(()=>{
+    time+=.25;
+    [["a","ma"],["b","mb"]].forEach(([k,mk])=>{
+      const ice="i"+k,T="T"+k;
+      if(st[ice]>0){
+        /* heat transfer rate depends on how much hot water surrounds ice (more water keeps it hot) */
+        const P=1.8*st[T]*(st[mk]==500?1.35:1);         /* J/tick-ish */
+        const meltG=P/334;                               /* grams melted */
+        st[ice]=Math.max(0,st[ice]-meltG/20*100);
+        st[T]-=P/(st[mk]*4.186);
+        if(st[ice]==0){if(k=="b")firstB=firstB||time;else firstA=firstA||time}
+      }
+    });
+    $("ice3a").textContent=ar(Math.round(st.ia));$("ice3b").textContent=ar(Math.round(st.ib));
+    $("T3a").textContent=ar(Math.round(st.Ta));$("T3b").textContent=ar(Math.round(st.Tb));
+    if(firstB&&!firstA)st.done="🧊 انصهر المكعب في الدورق الثاني (٥٠٠ مل) أولاً!";
+    if(firstA&&firstB){st.done="✔️ انصهر المكعبان، والأسرع كان في الدورق الذي فيه ماء أكثر";clearInterval(A3.iv);
+      $("m3").textContent="الطاقة الحرارية التي يمتلكها الماء تتناسب طردياً مع كتلته";}
+    else if(firstB)$("m3").textContent="انصهر الجليد في الدورق الثاني (٥٠٠ مل) أسرع، والأول ما زال ينصهر…";
+    drawA3(st);
+  },120);
+};
+$("b3r").onclick=a3Reset;
+a3Reset();
+
+/* ================= ACTIVITY 4 ================= */
+const A4={t:0,Ta:25,Tb:25,P:52,run:false,speed:1,iv:null,cw:4186,co:1971,m:.15};
+function drawA4(){
+  const s=$("s4");
+  s.innerHTML=`
+   <line x1="140" y1="200" x2="460" y2="200" stroke="#475569" stroke-width="5"/>
+   <line x1="150" y1="200" x2="130" y2="310" stroke="#475569" stroke-width="5"/>
+   <line x1="450" y1="200" x2="470" y2="310" stroke="#475569" stroke-width="5"/>
+   <rect x="140" y="194" width="320" height="6" fill="#cbd5e1"/>
+   ${burner(300,235,"fl4")}
+   <g transform="translate(350,100)">${beaker(0,0,80,94,"w4a")}<text x="40" y="-46" text-anchor="middle" font-weight="700" font-size="13" fill="#7c2d12">ماء</text></g>
+   <g transform="translate(170,100)">${beaker(0,0,80,94,"w4b")}<text x="40" y="-46" text-anchor="middle" font-weight="700" font-size="13" fill="#7c2d12">زيت</text></g>
+   <g transform="translate(390,40)">${thermo(0,0,110,"th4a")}</g>
+   <g transform="translate(210,40)">${thermo(0,0,110,"th4b")}</g>
+   <g id="bub4"></g>`;
+  $("w4b").setAttribute("fill","#facc15");
+  updA4();
+}
+function updA4(){
+  setThermo("th4a",A4.Ta,110,60);setThermo("th4b",A4.Tb,110,60);
+  $("fl4").style.display=A4.run?"block":"none";
+  $("T4a").textContent=ar(fx(A4.Ta));$("T4b").textContent=ar(fx(A4.Tb));
+  const Q=Math.round(A4.P*A4.t);$("Q4a").textContent=ar(Q);$("Q4b").textContent=ar(Q);
+  if($("t4"))$("t4").textContent=ar(Math.floor(A4.t));
+}
+function a4Reset(){clearInterval(A4.iv);$("m4").innerHTML=`⏱️ <span id="t4"></span> / ${ar(120)} ثانية`;Object.assign(A4,{t:0,Ta:25,Tb:25,run:false});$("b4go").disabled=false;drawA4();}
+$("b4go").onclick=()=>{
+  A4.run=true;$("b4go").disabled=true;
+  const dt=.1;
+  A4.iv=setInterval(()=>{
+    for(let k=0;k<A4.speed*2;k++){
+      A4.t+=dt;
+      A4.Ta+=A4.P*dt/(A4.m*A4.cw);
+      A4.Tb+=A4.P*dt/(A4.m*A4.co);
+      if(A4.t>=120){A4.t=120;clearInterval(A4.iv);A4.run=false;
+        $("m4").innerHTML=`✔️ بعد دقيقتين: الماء <b>${ar(fx(A4.Ta))}°</b> والزيت <b>${ar(fx(A4.Tb))}°</b> — مع أن كمية الحرارة المكتسبة متساوية!`;break}
+    }
+    if(A4.run)$("m4").innerHTML=`⏱️ <span id="t4"></span> / ${ar(120)} ثانية`;
+    updA4();
+  },100);
+};
+$("b4fast").onclick=()=>{A4.speed=A4.speed==1?3:A4.speed==3?6:1;$("b4fast").textContent="السرعة ×"+A4.speed};
+$("b4r").onclick=()=>{a4Reset();$("m4").innerHTML=`⏱️ <span id="t4">${ar(0)}</span> / ${ar(120)} ثانية`};
+a4Reset();
+
+/* ================= CALCULATOR ================= */
+const MATS=[["الذهب",125],["النحاس",387],["الحديد",448],["الالومنيوم",900],["الفضة",234],["الماء",4186],["السيليكون",703],["زيت الزيتون",1971],["الخشب (مثال ٢)",1672],["مادة أخرى",""]];
+$("ctab").innerHTML=MATS.slice(0,8).map(m=>`<tr><td>${m[0]}</td><td>${ar(m[1])}</td></tr>`).join("");
+$("cmat").innerHTML=MATS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join("");
+$("cmat").onchange=()=>{const v=MATS[$("cmat").value][1];if(v!=="")$("cc").value=v;calc()};
+["cc","cm","ct1","ct2"].forEach(i=>$(i).oninput=calc);
+function calc(){
+  const c=+$("cc").value,mg=+$("cm").value,t1=+$("ct1").value,t2=+$("ct2").value;
+  if(!c||!mg){$("cres").textContent="أدخل القيم";return}
+  const m=mg/1000,dT=t2-t1,Q=m*c*dT,C=m*c;
+  const r=n=>ar(Math.round(n*1000)/1000);
+  $("cres").innerHTML=`ك = ${r(mg)} ÷ ١٠٠٠ = ${r(m)} كغم ، Δد = ${r(t2)} − ${r(t1)} = ${r(dT)}°س<br>
+   كمية الحرارة = ${r(m)} × ${r(c)} × ${r(dT)} = <span style="color:#c2410c;font-size:1.3rem">${r(Math.abs(Q))} جول</span> ${Q>0?"(مكتسبة)":Q<0?"(مفقودة)":""}<br>
+   السعة الحرارية = ${r(m)} × ${r(c)} = ${r(C)} جول/س°`;
+}
+function loadEx(){ $("cmat").value=0;$("cc").value=125;$("cm").value=20;$("ct1").value=25;$("ct2").value=100;calc();$("cres").scrollIntoView({behavior:"smooth",block:"center"}) }
+$("cmat").value=0;$("cc").value=125;calc();
+
+/* ================= QUIZ ================= */
+const Q=[
+ ["ما قيمة السعة الحرارية لكمية من الماء كتلتها ١٠٠غم، علماً أن الحرارة النوعية للماء = ٤٠٠٠ جول/كغم.س°؟",["١٠٠ جول/س°","٤٠٠ جول/س°","٤٠٠٠ جول/س°","٤٤٠٠ جول/س°"],1,"السعة الحرارية = ك × ح<sub>ن</sub> = ٠٫١ × ٤٠٠٠ = ٤٠٠ جول/س°"],
+ ["كمية الحرارة اللازمة لرفع درجة حرارة الجسم جميعه درجة سلسيوس واحدة تعبّر عن:",["الحرارة النوعية","السعة الحرارية","السُعر","درجة الحرارة"],1,"السعة الحرارية: كمية الطاقة الحرارية اللازمة لرفع درجة حرارة الجسم كله درجة سلسيوس واحدة."],
+ ["كمية الحرارة اللازمة لرفع درجة حرارة وحدة الكتل من المادة درجة سلسيوس واحدة هي:",["السعة الحرارية","درجة الحرارة","الحرارة النوعية","الطاقة الحرارية"],2,"هذا تعريف الحرارة النوعية."],
+ ["صفة للمادة تحدد اتجاه انتقال الطاقة الحرارية بين الأجسام عند تلامسها:",["درجة الحرارة","الكتلة","الحرارة النوعية","السعة الحرارية"],0,"درجة الحرارة؛ وتنتقل الطاقة من الأجسام الساخنة إلى الأقل سخونة."],
+ ["سُخّنت كتلتان متساويتان من الماء والزيت باللهب نفسه مدة دقيقتين، أيهما ترتفع درجة حرارته أكثر؟",["الماء","الزيت","يتساويان","لا يتغيران"],1,"الزيت؛ لأن حرارته النوعية (١٩٧١) أقل من الحرارة النوعية للماء (٤١٨٦)."],
+ ["في نشاط الطاقة والكتلة، انصهر مكعب الجليد أسرع في الدورق الذي يحتوي:",["١٠٠ مل ماء","٥٠٠ مل ماء","انصهرا معاً","لم ينصهر"],1,"الطاقة الحرارية التي يمتلكها الماء تتناسب طردياً مع كتلته."]
+];
+let score=0,answered=0;
+$("mcqs").innerHTML=Q.map((q,i)=>`<div class="qcard mcq" id="q${i}"><b>${ar(i+1)}- ${q[0]}</b>
+  ${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${"أبجد"[j]}. ${o}</button>`).join("")}
+  <div class="ans" style="display:none"></div></div>`).join("");
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.q,j=+b.dataset.o,card=$("q"+i);
+  if(card.dataset.done)return;card.dataset.done=1;answered++;
+  const ok=j==Q[i][2];if(ok)score++;
+  card.querySelectorAll(".opt").forEach((x,k)=>{if(k==Q[i][2])x.classList.add("right");else if(k==j)x.classList.add("wrong")});
+  const a=card.querySelector(".ans");a.style.display="block";a.innerHTML=(ok?"✔️ صحيح! ":"❌ الإجابة الصحيحة: "+Q[i][1][Q[i][2]]+" — ")+Q[i][3];
+  $("score").textContent=`نتيجتك: ${ar(score)} من ${ar(Q.length)}`+(answered==Q.length?(score==Q.length?" 🏆 ممتاز!":" 👍"):"");
+});
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="heat" data-lesson="الدرس الرابع: الحرارة" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

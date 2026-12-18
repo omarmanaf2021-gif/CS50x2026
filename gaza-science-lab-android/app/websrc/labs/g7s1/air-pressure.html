@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تجارب درس الضغط الجوي</title>
+<style>
+:root{
+  --p1:#ff4f9a; --p2:#ff85b8; --p3:#ffc2dc; --p4:#ffe6f1; --p5:#fff5fa;
+  --dk:#9c1457; --tx:#4a1030; --ok:#1a9c5b; --bad:#d6304a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,var(--p4),var(--p5) 40%,#fff);color:var(--tx);line-height:1.8;min-height:100vh}
+header{background:linear-gradient(135deg,var(--p1),#e0307f 60%,var(--dk));color:#fff;padding:26px 16px 70px;text-align:center;position:relative;overflow:hidden}
+header h1{font-size:1.9rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+header p{opacity:.95;font-size:1rem}
+header .badge{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);border-radius:30px;padding:2px 14px;font-size:.85rem;margin-bottom:8px}
+header::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:46px;background:var(--p4);border-radius:50% 50% 0 0/100% 100% 0 0}
+.bubble{position:absolute;border-radius:50%;background:rgba(255,255,255,.15);animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,240,247,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--p3);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--dk);background:#fff;border:2px solid var(--p3);padding:5px 13px;border-radius:30px;font-weight:700;font-size:.88rem;transition:.2s}
+nav a.on,nav a:active{background:var(--p1);color:#fff;border-color:var(--p1)}
+main{max-width:860px;margin:auto;padding:12px 12px 40px}
+section{background:#fff;border-radius:22px;box-shadow:0 6px 24px rgba(255,79,154,.14);margin:18px 0;overflow:hidden;border:1px solid var(--p3)}
+.sh{background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.sh .num{background:#fff;color:var(--p1);font-weight:800;border-radius:12px;padding:0 10px;font-size:.9rem;white-space:nowrap}
+.sh h2{font-size:1.2rem}
+.sb{padding:16px}
+.box{background:var(--p5);border:1px dashed var(--p2);border-radius:14px;padding:10px 14px;margin:10px 0}
+.box h3{color:var(--dk);font-size:1rem;margin-bottom:4px}
+.box ol,.box ul{padding-right:22px}
+.def{background:linear-gradient(135deg,#fff,var(--p4));border-right:6px solid var(--p1);border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:600}
+.stage{background:linear-gradient(#ffeef6,#fff);border:2px solid var(--p3);border-radius:18px;padding:8px;margin:12px 0;position:relative}
+svg{width:100%;height:auto;display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font-family:inherit;font-size:.95rem;font-weight:700;border:none;border-radius:30px;padding:9px 16px;cursor:pointer;background:var(--p1);color:#fff;box-shadow:0 4px 0 var(--dk);transition:.1s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dk)}
+button.sec{background:#fff;color:var(--dk);border:2px solid var(--p2);box-shadow:0 4px 0 var(--p3)}
+button:disabled{opacity:.45;pointer-events:none}
+.status{text-align:center;font-weight:700;color:var(--dk);min-height:1.8em;background:var(--p4);border-radius:12px;padding:6px 10px;margin-top:6px}
+.qa{margin:8px 0;border:1px solid var(--p3);border-radius:14px;overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;padding:10px 14px;font-weight:700;background:var(--p5);position:relative;padding-left:36px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"＋";position:absolute;left:12px;top:9px;color:var(--p1);font-weight:800}
+.qa[open] summary::after{content:"－"}
+.qa .ans{padding:10px 14px;border-top:1px dashed var(--p3);background:#fff}
+.ans b{color:var(--dk)}
+input[type=range]{width:100%;accent-color:var(--p1);height:30px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 200px}
+.meter{background:var(--p5);border:2px solid var(--p3);border-radius:14px;padding:8px;text-align:center}
+.meter .v{font-size:1.5rem;font-weight:800;color:var(--p1);direction:ltr}
+.meter small{color:#8a4a6a}
+select{font-family:inherit;font-size:1rem;padding:7px 10px;border-radius:12px;border:2px solid var(--p2);background:#fff;color:var(--tx);width:100%}
+.chip{display:inline-block;background:var(--p4);border:1px solid var(--p2);border-radius:20px;padding:0 10px;margin:2px;font-size:.9rem}
+.quiz .q{border:2px solid var(--p3);border-radius:16px;padding:12px;margin:12px 0}
+.quiz .q p{font-weight:700;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:right;background:#fff;color:var(--tx);border:2px solid var(--p3);box-shadow:none;margin:5px 0;border-radius:12px;font-weight:600}
+.opt.ok{background:#e3f8ec;border-color:var(--ok);color:#0d5e36}
+.opt.no{background:#fde6ea;border-color:var(--bad);color:#8a1325}
+.fb{font-size:.92rem;margin-top:4px;display:none;padding:6px 10px;border-radius:10px;background:var(--p5)}
+.score{text-align:center;font-size:1.2rem;font-weight:800;color:var(--dk);background:var(--p4);border-radius:14px;padding:10px}
+.warn{background:#fff3cd;border:1px solid #f0c36d;border-radius:12px;padding:8px 12px;font-size:.92rem;margin:8px 0}
+footer{text-align:center;color:#a0517a;font-size:.85rem;padding:20px}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:.92rem}
+.tbl td,.tbl th{border:1px solid var(--p3);padding:6px;text-align:center}
+.tbl th{background:var(--p2);color:#fff}
+.tbl tr:nth-child(even) td{background:var(--p5)}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <span class="bubble" style="width:90px;height:90px;top:-20px;right:-20px"></span>
+  <span class="bubble" style="width:50px;height:50px;top:40px;left:20px;animation-delay:2s"></span>
+  <span class="bubble" style="width:30px;height:30px;bottom:60px;right:30%;animation-delay:4s"></span>
+  <div class="badge">الوحدة الثانية • الدرس السابع</div>
+  <h1>🌸 تجارب الضغط الجوي 🌸</h1>
+  <p>مختبر تفاعلي لأنشطة الدرس كما وردت في الرزمة التعليمية</p>
+</header>
+
+<nav id="nav">
+  <a href="#intro">الارتفاع والضغط</a>
+  <a href="#egg">نشاط ١: البيضة</a>
+  <a href="#torr">بارومتر تورشيللي</a>
+  <a href="#sea">نشاط ٢: البر والبحر</a>
+  <a href="#mtn">نشاط ٣: الجبل والوادي</a>
+  <a href="#graph">الرسم البياني</a>
+  <a href="#quiz">أختبر نفسي</a>
+</nav>
+
+<main>
+
+<!-- ============ INTRO ============ -->
+<section id="intro">
+  <div class="sh"><span class="num">تمهيد</span><h2>العلاقة بين الضغط الجوي والارتفاع</h2></div>
+  <div class="sb">
+    <div class="def">الضغط الجوي: وزن عمود الهواء الواقع عمودياً على وحدة المساحة.</div>
+    <p>ينتج عن الهواء الجوي المحيط بالأرض ضغطٌ يُسمّى الضغط الجوي. اختر مكاناً وراقب طول عمود الهواء فوق الشخص، وقيمة الضغط، وحالة طبلة الأذن.</p>
+
+    <div class="stage">
+      <svg id="altSvg" viewBox="0 0 400 260">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6ea"/><stop offset="1" stop-color="#fff"/></linearGradient>
+          <linearGradient id="col" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff85b8" stop-opacity=".15"/><stop offset="1" stop-color="#ff4f9a" stop-opacity=".55"/></linearGradient>
+        </defs>
+        <rect width="400" height="260" fill="url(#sky)"/>
+        <path d="M0 250 L0 230 Q80 228 140 190 Q220 120 290 60 Q330 40 400 36 L400 250Z" fill="#9bd38a"/>
+        <rect x="0" y="236" width="140" height="24" fill="#7cc4f2"/>
+        <text x="20" y="252" font-size="11" fill="#145a8a">سطح البحر</text>
+        <rect id="aCol" x="0" y="0" width="34" height="200" fill="url(#col)" stroke="#ff4f9a" stroke-dasharray="4 3"/>
+        <g id="aArrows"></g>
+        <g id="aMan">
+          <circle cx="0" cy="-30" r="7" fill="#f6c9a8"/>
+          <rect x="-7" y="-23" width="14" height="16" rx="3" fill="#e63b7a"/>
+          <rect x="-6" y="-7" width="5" height="12" fill="#3a5b9c"/><rect x="1" y="-7" width="5" height="12" fill="#3a5b9c"/>
+        </g>
+      </svg>
+    </div>
+
+    <select id="place">
+      <option value="-430">البحر الميت (−430 م تقريباً)</option>
+      <option value="-250">أريحا (−250 م تقريباً) – مكان منخفض</option>
+      <option value="0" selected>حيفا (مستوى سطح البحر)</option>
+      <option value="880">رام الله (≈ 880 م) – مكان مرتفع</option>
+      <option value="1200">جبل جرزيم (≈ 1200 م)</option>
+    </select>
+
+    <div class="row" style="margin-top:10px">
+      <div class="meter"><small>الارتفاع</small><div class="v" id="mAlt">0 m</div></div>
+      <div class="meter"><small>الضغط الجوي (تقريبي)</small><div class="v" id="mP">1013 mbar</div></div>
+      <div class="meter">
+        <small>طبلة الأذن</small>
+        <svg viewBox="0 0 120 60" style="height:60px">
+          <rect x="0" y="0" width="120" height="60" fill="#fff5fa"/>
+          <text x="10" y="56" font-size="9" fill="#9c1457">خارج</text><text x="88" y="56" font-size="9" fill="#9c1457">داخل</text>
+          <path id="drum" d="M60 8 Q60 30 60 52" stroke="#e63b7a" stroke-width="4" fill="none"/>
+        </svg>
+        <small id="earTxt">مرتاحة</small>
+      </div>
+    </div>
+    <div class="status" id="altMsg">اختر مكاناً للانتقال إليه</div>
+
+    <div class="box"><h3>💡 لاحظ</h3>
+      عند الانتقال من مكان مرتفع كمدينة رام الله إلى مكان منخفض كمدينة أريحا يزداد الضغط الجوي، فيحدث ألم وانسداد في الأذنين؛ لذلك يجب فتح الفم بين فترة وأخرى لتقليل الفرق في الضغط على جانبي طبلة الأذن.
+    </div>
+  </div>
+</section>
+
+<!-- ============ EGG ============ -->
+<section id="egg">
+  <div class="sh"><span class="num">نشاط (١)</span><h2>سِحر البيضة المسلوقة</h2></div>
+  <div class="sb">
+    <div class="box"><h3>🧪 المواد والأدوات</h3>قنينة زجاجية فارغة (ذات فوهة واسعة نوعاً ما)، وبيضة مسلوقة ومقشرة، وقطعة قطن مبللة بقليل من الزيت، وأعواد ثقاب.</div>
+    <div class="box"><h3>📝 خطوات العمل</h3>
+      <ol>
+        <li>أحضر قنينة عصير زجاجية ذات فوهة واسعة نوعاً ما.</li>
+        <li>أحضر بيضة مسلوقة ومقشرة حجمها أكبر قليلاً من فوهة القنينة.</li>
+        <li>حاول إدخال البيضة في الزجاجة دون دفعها.</li>
+        <li>أشعل قطعة القطن المبللة بالزيت وضعها في القنينة، ثم ضع البيضة على فوهة القنينة.</li>
+        <li>سجّل مشاهداتك، ثم أجب عن الأسئلة.</li>
+      </ol>
+    </div>
+    <div class="warn">⚠️ تُنفَّذ التجربة الحقيقية بإشراف المعلم فقط؛ لاستخدامها النار.</div>
+
+    <div class="stage">
+      <svg id="eggSvg" viewBox="0 0 400 300">
+        <rect x="0" y="270" width="400" height="30" fill="#ffc2dc"/>
+        <!-- outside arrows -->
+        <g id="outArr" opacity="0">
+          <g fill="#e63b7a"><path d="M200 40 l-9 -14 h6 v-18 h6 v18 h6z" transform="translate(0,20)"/></g>
+          <text x="214" y="30" font-size="12" fill="#9c1457" font-weight="700">ضغط جوي خارجي</text>
+        </g>
+        <!-- bottle -->
+        <g id="bottle">
+          <path id="bAir" d="M180 92 L180 120 Q130 140 130 180 L130 262 Q130 270 140 270 L260 270 Q270 270 270 262 L270 180 Q270 140 220 120 L220 92Z" fill="#ffeef6" opacity=".7"/>
+          <path d="M180 92 L180 120 Q130 140 130 180 L130 262 Q130 270 140 270 L260 270 Q270 270 270 262 L270 180 Q270 140 220 120 L220 92" fill="none" stroke="#9cc9e6" stroke-width="5"/>
+          <rect x="176" y="86" width="48" height="8" rx="3" fill="#9cc9e6"/>
+          <path d="M145 185 L145 255" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        </g>
+        <!-- in arrows -->
+        <g id="inArr" opacity="0" fill="#ff85b8">
+          <text x="200" y="150" text-anchor="middle" font-size="12" fill="#9c1457" font-weight="700" id="inTxt">ضغط داخلي</text>
+        </g>
+        <!-- fire -->
+        <g id="fire" opacity="0">
+          <rect x="185" y="255" width="30" height="12" rx="5" fill="#f5f0e6" stroke="#ccc"/>
+          <path id="flame" d="M200 255 Q186 238 198 215 Q200 228 206 230 Q214 240 200 255Z" fill="#ff9a1f">
+            <animate attributeName="d" dur=".35s" repeatCount="indefinite" values="M200 255 Q186 238 198 215 Q200 228 206 230 Q214 240 200 255Z;M200 255 Q184 240 202 212 Q203 226 209 232 Q214 242 200 255Z;M200 255 Q186 238 198 215 Q200 228 206 230 Q214 240 200 255Z"/>
+          </path>
+          <path d="M200 254 Q193 244 199 232 Q204 242 200 254Z" fill="#ffe14d"/>
+        </g>
+        <g id="smoke" opacity="0" fill="#bbb">
+          <circle cx="198" cy="225" r="8"/><circle cx="206" cy="200" r="11"/><circle cx="196" cy="175" r="13"/>
+        </g>
+        <!-- egg -->
+        <g id="eggG">
+          <ellipse id="eggShape" cx="0" cy="0" rx="27" ry="34" fill="#fffdf4" stroke="#e8d9b0" stroke-width="2"/>
+          <ellipse cx="-9" cy="-12" rx="6" ry="10" fill="#fff" opacity=".9"/>
+        </g>
+        <!-- hand -->
+        <text id="hand" x="270" y="70" font-size="34" opacity="0">✋</text>
+      </svg>
+    </div>
+    <div class="btns">
+      <button id="eTry">١) ضع البيضة دون إشعال</button>
+      <button id="eFire">٢) أشعل القطن وضعه داخل القنينة</button>
+      <button id="ePut" disabled>٣) ضع البيضة على الفوهة</button>
+      <button class="sec" id="eOut" disabled>إخراج البيضة 🔄</button>
+      <button class="sec" id="eReset">إعادة</button>
+    </div>
+    <div class="row">
+      <div class="meter"><small>الضغط داخل القنينة</small><div class="v" id="pin">= الخارجي</div></div>
+      <div class="meter"><small>الضغط الجوي خارج القنينة</small><div class="v">ثابت</div></div>
+    </div>
+    <div class="status" id="eggMsg">ابدأ بالخطوة الأولى</div>
+
+    <h3 style="color:var(--dk);margin-top:14px">❓ أسئلة النشاط</h3>
+    <details class="qa"><summary>في أيّ الحالتين دخلت البيضة في القنينة؟ فسّر ذلك.</summary>
+      <div class="ans">دخلت في <b>الحالة الثانية</b> (بعد إشعال القطن). اشتعال القطن يسخّن الهواء داخل القنينة فيتمدد ويخرج جزء منه، وعند وضع البيضة تنطفئ النار ويبرد الهواء الباقي <b>فيقلّ الضغط داخل القنينة</b>، فيصبح <b>الضغط الجوي الخارجي أكبر</b> فيدفع البيضة إلى الداخل.</div></details>
+    <details class="qa"><summary>ما أهمية إشعال قطعة القطن في القنينة؟</summary>
+      <div class="ans">تسخين الهواء داخل القنينة وإخراج جزء منه، وبعد انطفائها يبرد الهواء <b>فيقلّ الضغط داخلها</b> عن الضغط الجوي الخارجي.</div></details>
+    <details class="qa"><summary>كيف يمكن إخراج البيضة من القنينة دون تفتيتها؟ اقترح خطوات ذلك.</summary>
+      <div class="ans">نعكس الوضع: <b>نزيد الضغط داخل القنينة</b> عن الخارج. ١) نقلب القنينة بحيث تستقر البيضة على الفوهة من الداخل. ٢) ننفخ بقوة في القنينة (أو نسخّن القنينة المقلوبة بماء دافئ) فيزداد ضغط الهواء داخلها. ٣) يدفع الضغط الداخلي الأكبر البيضة إلى الخارج. جرّب زر «إخراج البيضة» في المحاكاة.</div></details>
+    <details class="qa"><summary>اقترح نشاطاً آخر تحقق فيه نفس الهدف مستخدماً مواد أخرى من البيئة.</summary>
+      <div class="ans">مثال: نضع قليلاً من الماء الساخن في قنينة بلاستيكية ونرجّها ثم نفرغها ونغلقها بإحكام، فعندما يبرد الهواء داخلها يقلّ الضغط فيها، فيكبسها الضغط الجوي الخارجي وتنبعج (تنكمش) القنينة.</div></details>
+    <details class="qa"><summary>هل تنصح بتناول البيضة المستخدمة في التجربة؟ ولماذا؟</summary>
+      <div class="ans"><b>لا</b>؛ لأنها تلوثت بالدخان والزيت والرماد الناتج عن احتراق القطن، وبالأوساخ الموجودة على فوهة القنينة.</div></details>
+  </div>
+</section>
+
+<!-- ============ TORRICELLI ============ -->
+<section id="torr">
+  <div class="sh"><span class="num">قياس</span><h2>البارومتر الزئبقي (تورشيللي)</h2></div>
+  <div class="sb">
+    <p>تمكّن العالم <b>تورشيللي</b> من اختراع البارومتر الزئبقي؛ حيث أخذ أنبوبة زجاجية مغلقة من أحد طرفيها طولها حوالي ١٠٠ سم، وملأها تماماً بالزئبق، ثم نكّسها في حوض فيه زئبق، فلاحظ بدء انخفاض الزئبق في الأنبوب حتى توقّف عند ارتفاع <b>٧٦ سم</b>، وهي قيمة الضغط الجوي عند مستوى سطح البحر في الظروف المعيارية.</p>
+    <div class="stage">
+      <svg id="tSvg" viewBox="0 0 400 320">
+        <!-- ruler -->
+        <g id="ruler" font-size="9" fill="#9c1457"></g>
+        <!-- basin -->
+        <rect x="90" y="250" width="220" height="50" rx="6" fill="#d9dde3" stroke="#8b95a3" stroke-width="3"/>
+        <rect x="93" y="262" width="214" height="36" fill="#a9b2bf"/>
+        <text x="200" y="314" text-anchor="middle" font-size="11" fill="#555">حوض مملوء بالزئبق</text>
+        <!-- tube -->
+        <g id="tube">
+          <rect id="tGlass" x="185" y="40" width="30" height="250" rx="15" fill="#eef7ff" stroke="#8cc4ea" stroke-width="3"/>
+          <rect id="tHg" x="188" y="43" width="24" height="244" rx="11" fill="#8f99a8"/>
+          <text id="vac" x="200" y="60" text-anchor="middle" font-size="10" fill="#9c1457" opacity="0">فراغ</text>
+        </g>
+        <g id="tAir" opacity="0" fill="#ff4f9a">
+          <path d="M120 220 v28 l-6 -8 m6 8 l6 -8" stroke="#ff4f9a" stroke-width="3" fill="none"/>
+          <path d="M280 220 v28 l-6 -8 m6 8 l6 -8" stroke="#ff4f9a" stroke-width="3" fill="none"/>
+          <text x="120" y="214" text-anchor="middle" font-size="10" font-weight="700">ضغط الهواء</text>
+          <text x="280" y="214" text-anchor="middle" font-size="10" font-weight="700">ضغط الهواء</text>
+        </g>
+        <g id="hLbl" opacity="0">
+          <line id="hLine" x1="235" y1="262" x2="235" y2="100" stroke="#e63b7a" stroke-width="2"/>
+          <text id="hTxt" x="242" y="180" font-size="14" font-weight="800" fill="#e63b7a">76 سم</text>
+        </g>
+      </svg>
+    </div>
+    <div class="btns">
+      <button id="tFill">١) املأ الأنبوب بالزئبق</button>
+      <button id="tFlip" disabled>٢) نكّس الأنبوب في الحوض</button>
+      <button class="sec" id="tReset">إعادة</button>
+    </div>
+    <label style="font-weight:700">🏔️ انقل البارومتر إلى مكان آخر:</label>
+    <select id="tPlace" disabled>
+      <option value="-430">البحر الميت</option>
+      <option value="0" selected>مستوى سطح البحر</option>
+      <option value="880">رام الله</option>
+      <option value="1200">جبل جرزيم</option>
+    </select>
+    <div class="status" id="tMsg">أنبوب زجاجي طوله ١٠٠ سم مغلق من أحد طرفيه</div>
+
+    <h3 style="color:var(--dk);margin-top:12px">📏 وحدات قياس الضغط الجوي</h3>
+    <table class="tbl">
+      <tr><th>الوحدة</th><th>الضغط عند مستوى سطح البحر</th></tr>
+      <tr><td>سم زئبق</td><td>76 سم زئبق</td></tr>
+      <tr><td>مليمتر زئبق</td><td>760 ملم زئبق</td></tr>
+      <tr><td>الملّي بار</td><td>1013 ملّي بار تقريباً</td></tr>
+      <tr><td>البار</td><td>1.013 بار تقريباً</td></tr>
+      <tr><td>الباسكال</td><td>101300 باسكال تقريباً</td></tr>
+    </table>
+    <div class="box"><h3>💡 الجهاز المستخدم لقياس الضغط الجوي</h3>هو <b>البارومتر</b>.</div>
+  </div>
+</section>
+
+<!-- ============ SEA BREEZE ============ -->
+<section id="sea">
+  <div class="sh"><span class="num">نشاط (٢)</span><h2>نسيم البر ونسيم البحر</h2></div>
+  <div class="sb">
+    <p>تأمّل الشكل، وبدّل بين النهار والليل، ثم أجب عن الأسئلة.</p>
+    <div class="stage">
+      <svg id="seaSvg" viewBox="0 0 400 260">
+        <rect id="seaSky" width="400" height="260" fill="#ffe1ef"/>
+        <g id="seaSun"><circle cx="200" cy="34" r="20" fill="#ffd23f"/><circle cx="200" cy="34" r="28" fill="#ffd23f" opacity=".3"/></g>
+        <g id="seaMoon" opacity="0"><circle cx="200" cy="34" r="18" fill="#fff6c9"/><circle cx="208" cy="28" r="16" fill="#3a2350"/></g>
+        <rect x="0" y="200" width="200" height="60" fill="#5fb6ec"/>
+        <path d="M0 205 q12 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" stroke="#fff" fill="none" opacity=".6"/>
+        <path d="M200 200 Q205 192 220 190 L400 186 L400 260 L200 260Z" fill="#e5c07b"/>
+        <text x="100" y="245" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">البحر</text>
+        <text x="300" y="240" text-anchor="middle" font-size="13" fill="#7a5418" font-weight="700">اليابسة</text>
+        <path id="seaLoop" d="" fill="none" stroke="#ff4f9a" stroke-width="3" stroke-dasharray="8 6" opacity=".8"/>
+        <g id="seaDots"></g>
+        <g font-weight="800" font-size="12">
+          <rect x="30" y="70" width="110" height="40" rx="10" fill="#fff" opacity=".9"/>
+          <text id="seaPS" x="85" y="88" text-anchor="middle" fill="#2264a8">ضغط جوي مرتفع</text>
+          <text id="seaTS" x="85" y="104" text-anchor="middle" fill="#555" font-size="11">٢٢°س</text>
+          <rect x="260" y="70" width="110" height="40" rx="10" fill="#fff" opacity=".9"/>
+          <text id="seaPL" x="315" y="88" text-anchor="middle" fill="#d6304a">ضغط جوي منخفض</text>
+          <text id="seaTL" x="315" y="104" text-anchor="middle" fill="#555" font-size="11">٣٠°س</text>
+        </g>
+        <text id="seaName" x="200" y="135" text-anchor="middle" font-size="15" font-weight="800" fill="#9c1457">نسيم البحر</text>
+      </svg>
+    </div>
+    <div class="btns"><button id="sDay">☀️ نهار</button><button class="sec" id="sNight">🌙 ليل</button></div>
+    <div class="status" id="seaMsg"></div>
+
+    <h3 style="color:var(--dk);margin-top:12px">❓ أسئلة النشاط</h3>
+    <details class="qa"><summary>ما أثر سقوط أشعة الشمس على درجة الحرارة فوق سطح البحر، وفوق اليابسة؟</summary><div class="ans">ترتفع درجة الحرارة فوق كلٍّ منهما.</div></details>
+    <details class="qa"><summary>أيهما ترتفع درجة حرارته أسرع؟</summary><div class="ans"><b>اليابسة</b> ترتفع درجة حرارتها أسرع من ماء البحر.</div></details>
+    <details class="qa"><summary>قارن بين الضغط الجوي فوق المنطقتين.</summary><div class="ans">نهاراً: الضغط الجوي فوق اليابسة <b>أقلّ</b> منه فوق البحر. (وليلاً يحدث العكس.)</div></details>
+    <details class="qa"><summary>ماذا ينتج عن هذا الاختلاف؟</summary><div class="ans">يتحرك الهواء من منطقة الضغط المرتفع إلى منطقة الضغط المنخفض، أي تهب رياح.</div></details>
+    <details class="qa"><summary>اقترح اسماً لهذا الهواء المتحرك.</summary><div class="ans">نهاراً: <b>نسيم البحر</b> (من البحر إلى اليابسة). ليلاً: <b>نسيم البر</b> (من اليابسة إلى البحر).</div></details>
+    <div class="box"><h3>📖 الخلاصة من الرزمة</h3>
+      تسقط أشعة الشمس على اليابسة وعلى البحر، فترتفع درجة حرارة اليابسة بشكل أسرع من ماء البحر، فيصبح الضغط الجوي فوق اليابسة أقل منه فوق ماء البحر، فيسبب هبوب الهواء الملامس لسطح البحر إلى اليابسة، وهو ما يسمى <b>نسيم البحر</b>. وفي الليل تنخفض درجة حرارة اليابسة بشكل أسرع من ماء البحر، فيصبح الضغط الجوي فوق اليابسة أعلى منه فوق البحر، فيهب الهواء الملامس لليابسة إلى البحر، وهذا ما يسمى <b>نسيم البر</b>.
+    </div>
+  </div>
+</section>
+
+<!-- ============ MOUNTAIN ============ -->
+<section id="mtn">
+  <div class="sh"><span class="num">نشاط (٣)</span><h2>نسيم الجبل ونسيم الوادي</h2></div>
+  <div class="sb">
+    <p>تأمّل الشكل، وبدّل بين النهار والليل، ثم أجب عن الأسئلة.</p>
+    <div class="stage">
+      <svg id="mSvg" viewBox="0 0 400 260">
+        <rect id="mSky" width="400" height="260" fill="#ffe1ef"/>
+        <g id="mSun"><circle cx="70" cy="45" r="20" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="3"><line x1="70" y1="12" x2="70" y2="18"/><line x1="70" y1="72" x2="70" y2="78"/><line x1="37" y1="45" x2="43" y2="45"/><line x1="97" y1="45" x2="103" y2="45"/><line x1="47" y1="22" x2="51" y2="26"/><line x1="89" y1="64" x2="93" y2="68"/><line x1="47" y1="68" x2="51" y2="64"/><line x1="89" y1="26" x2="93" y2="22"/></g></g>
+        <g id="mMoon" opacity="0"><circle cx="70" cy="45" r="18" fill="#fff6c9"/><circle cx="78" cy="39" r="16" fill="#3a2350"/></g>
+        <g id="rays" stroke="#ffd23f" stroke-width="2" stroke-dasharray="5 5" opacity=".8">
+          <line x1="90" y1="60" x2="190" y2="80"/><line x1="90" y1="60" x2="230" y2="110"/>
+        </g>
+        <path d="M30 240 Q120 230 200 70 Q230 40 260 75 Q330 220 380 240 L400 260 L0 260Z" fill="#6cbf6a"/>
+        <path d="M0 240 Q30 238 60 240 L60 260 L0 260Z" fill="#4e9a4c"/>
+        <path d="M190 85 Q205 60 225 60 Q240 62 248 72 Q225 70 210 82Z" fill="#fff" opacity=".7"/>
+        <text x="40" y="255" font-size="12" font-weight="700" fill="#fff">الوادي</text>
+        <text x="262" y="62" font-size="12" font-weight="700" fill="#2f6b2e">الجبل</text>
+        <path id="mPath1" d="" fill="none"/>
+        <path id="mPath2" d="" fill="none"/>
+        <g id="mDots"></g>
+        <text id="mName" x="320" y="40" text-anchor="middle" font-size="15" font-weight="800" fill="#9c1457">نسيم الوادي</text>
+        <g font-size="11" font-weight="700">
+          <rect x="250" y="120" width="120" height="22" rx="8" fill="#fff" opacity=".9"/>
+          <text id="mPtop" x="310" y="135" text-anchor="middle" fill="#d6304a">الجبل: ضغط منخفض</text>
+          <rect x="70" y="190" width="120" height="22" rx="8" fill="#fff" opacity=".9"/>
+          <text id="mPbot" x="130" y="205" text-anchor="middle" fill="#2264a8">الوادي: ضغط مرتفع</text>
+        </g>
+      </svg>
+    </div>
+    <div class="btns"><button id="mDay">☀️ نهار</button><button class="sec" id="mNight">🌙 ليل</button></div>
+    <div class="status" id="mMsg"></div>
+
+    <h3 style="color:var(--dk);margin-top:12px">❓ أسئلة النشاط</h3>
+    <details class="qa"><summary>١- متى يحدث نسيم الوادي؟</summary><div class="ans">يحدث <b>نهاراً</b>.</div></details>
+    <details class="qa"><summary>٢- ما سبب حركة الهواء من الوادي باتجاه الجبل؟ فسّر ذلك.</summary><div class="ans">تسقط أشعة الشمس صباحاً على الجبل قبل الوادي، فترتفع درجة حرارته، فيصبح الضغط الجوي في الوادي <b>أعلى</b> منه في الجبل، فينتقل الهواء من الوادي (الضغط المرتفع) باتجاه الجبل (الضغط المنخفض).</div></details>
+    <details class="qa"><summary>٣- هل يختلف الضغط الجوي بين الجبل والوادي ليلاً؟ فسّر ذلك.</summary><div class="ans"><b>نعم</b>؛ ليلاً تنخفض درجة حرارة الجبل فيصبح الضغط الجوي فوقه أعلى منه في الوادي، فينتقل الهواء من الجبل إلى الوادي، وهو <b>نسيم الجبل</b>.</div></details>
+    <div class="box"><h3>📖 الخلاصة من الرزمة</h3>تسقط أشعة الشمس صباحاً على الجبل قبل الوادي، فترتفع درجة حرارته، ليصبح الضغط الجوي في الوادي أعلى منه في الجبل، فينتقل الهواء من الوادي باتجاه الجبل وهو ما يُسمّى <b>نسيم الوادي</b>.</div>
+  </div>
+</section>
+
+<!-- ============ GRAPH ============ -->
+<section id="graph">
+  <div class="sh"><span class="num">السؤال الثالث</span><h2>الضغط الجوي والارتفاع (رسم بياني)</h2></div>
+  <div class="sb">
+    <p>يمثل الشكل العلاقة بين الارتفاع عن سطح البحر بالكيلومترات والضغط الجوي بالملّي بار. حرّك المؤشر لقراءة القيمة.</p>
+    <div class="stage">
+      <svg id="gSvg" viewBox="0 0 400 260" style="direction:ltr">
+        <g id="gGrid"></g>
+        <path id="gCurve" fill="none" stroke="#ff4f9a" stroke-width="3"/>
+        <line id="gV" stroke="#9c1457" stroke-dasharray="4 3"/>
+        <line id="gH" stroke="#9c1457" stroke-dasharray="4 3"/>
+        <circle id="gDot" r="6" fill="#9c1457" stroke="#fff" stroke-width="2"/>
+        <text x="215" y="252" font-size="11" fill="#9c1457" text-anchor="middle">الارتفاع (كم)</text>
+        <text x="12" y="14" font-size="11" fill="#9c1457">الضغط الجوي (ملّي بار)</text>
+      </svg>
+    </div>
+    <input type="range" id="gR" min="0" max="20" step="0.5" value="0">
+    <div class="row">
+      <div class="meter"><small>الارتفاع</small><div class="v" id="gA">0 km</div></div>
+      <div class="meter"><small>الضغط الجوي (تقريباً)</small><div class="v" id="gP">1013 mbar</div></div>
+    </div>
+    <details class="qa"><summary>١. حدد بالتقريب قيمة الضغط الجوي عند مستوى سطح البحر.</summary><div class="ans">حوالي <b>1013 ملّي بار</b>.</div></details>
+    <details class="qa"><summary>٢. حدد بالتقريب قيمة الضغط الجوي على ارتفاع ٥ كم، ١٥ كم.</summary><div class="ans">عند ٥ كم: حوالي <b>540 ملّي بار</b> (أكثر من ٥٠٠ بقليل). عند ١٥ كم: حوالي <b>150 ملّي بار</b>. (القيم تقريبية من الرسم)</div></details>
+    <details class="qa"><summary>٣. استنتج العلاقة بين الضغط الجوي والارتفاع عن مستوى سطح البحر.</summary><div class="ans">علاقة <b>عكسية</b>: كلما زاد الارتفاع عن سطح البحر قلّ الضغط الجوي.</div></details>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="quiz">
+  <div class="sh"><span class="num">أختبر نفسي</span><h2>اختبار تفاعلي</h2></div>
+  <div class="sb">
+    <div id="qWrap"></div>
+    <div class="score" id="score">النتيجة: 0 / 0</div>
+    <div class="btns"><button class="sec" id="qReset">إعادة الاختبار</button></div>
+  </div>
+</section>
+
+</main>
+<footer>🌸 أنشطة درس الضغط الجوي – وفق الرزمة التعليمية 🌸</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pAt=h=>1013*Math.exp(-h/8000); // h in meters, approximation
+
+/* ---------- INTRO ---------- */
+(function(){
+  const sel=$("place"); let prev=0;
+  // ground profile y(x)
+  const place={"-430":[40,248],"-250":[95,244],"0":[150,184],"880":[250,90],"1200":[340,44]};
+  function upd(){
+    const h=+sel.value,[x,y]=place[sel.value];
+    $("aMan").setAttribute("transform",`translate(${x},${y-6})`);
+    $("aCol").setAttribute("x",x-17);$("aCol").setAttribute("height",y-36);
+    const ar=$("aArrows");ar.innerHTML="";
+    const n=Math.round(2+(y-40)/45);
+    for(let i=0;i<n;i++){const yy=10+i*((y-60)/n);mk("path",{d:`M${x} ${yy} v14 l-4 -5 m4 5 l4 -5`,stroke:"#9c1457","stroke-width":2,fill:"none"},ar)}
+    const P=pAt(h);
+    $("mAlt").textContent=h+" m";$("mP").textContent=Math.round(P)+" mbar";
+    const d=h-prev; let bend=0,txt="مرتاحة",msg="";
+    if(d<0){bend=-14;txt="مضغوطة للداخل – ألم وانسداد!";msg="انتقلت إلى مكان أكثر انخفاضاً: عمود الهواء أطول فزاد الضغط الجوي ← افتح فمك لتقليل فرق الضغط على جانبي الطبلة 😮";}
+    else if(d>0){bend=14;txt="مدفوعة للخارج";msg="انتقلت إلى مكان أكثر ارتفاعاً: عمود الهواء أقصر فقلّ الضغط الجوي ← قد تشعر بانسداد الأذن.";}
+    else msg="عمود الهواء فوق الشخص يضغط عليه بوزنه.";
+    $("drum").setAttribute("d",`M60 8 Q${60+bend*2} 30 60 52`);$("earTxt").textContent=txt;$("altMsg").textContent=msg;
+    prev=h;
+    if(d!==0){setTimeout(()=>{$("drum").setAttribute("d","M60 8 Q60 30 60 52");$("earTxt").textContent="بعد فتح الفم: تعادل الضغط ✔";},2600)}
+  }
+  sel.onchange=upd;upd();
+})();
+
+/* ---------- EGG ---------- */
+(function(){
+  const egg=$("eggG"),shape=$("eggShape");let state=0,busy=false;
+  const msg=t=>$("eggMsg").innerHTML=t;
+  const setEgg=(y,sx=1,sy=1,dur=600)=>{egg.style.transition=`transform ${dur}ms ease-in`;egg.style.transform=`translate(200px,${y}px) scale(${sx},${sy})`;};
+  egg.style.transform="translate(200px,60px)";
+  function inArrows(size){const g=$("inArr");g.querySelectorAll("path").forEach(p=>p.remove());
+    const L=size;[[160,185],[240,185],[200,175]].forEach(([x,y],i)=>{
+      const ang=[180,0,-90][i];mk("path",{d:`M0 0 h${L} l-6 -6 m6 6 l-6 6`,stroke:"#ff4f9a","stroke-width":3,fill:"none",transform:`translate(${x},${y}) rotate(${ang})`},g)});}
+  function outArrows(show){$("outArr").style.opacity=show?1:0}
+  $("eTry").onclick=()=>{if(busy)return;reset(false);busy=true;
+    setEgg(80);setTimeout(()=>{msg("البيضة أكبر قليلاً من الفوهة… استقرت ولم تدخل. الضغط داخل القنينة يساوي الضغط الخارجي ❌");
+      outArrows(true);inArrows(26);$("inArr").style.opacity=1;$("inTxt").textContent="ضغط داخلي = خارجي";busy=false;},700)};
+  $("eFire").onclick=()=>{if(busy)return;reset(false);$("fire").style.transition="opacity .5s";$("fire").style.opacity=1;
+    $("bAir").setAttribute("fill","#ffd6a0");state=1;$("ePut").disabled=false;$("eFire").disabled=true;
+    msg("🔥 القطن يحترق: الهواء داخل القنينة يسخن ويتمدد فيخرج جزء منه من الفوهة.");$("pin").textContent="يخرج هواء ↑";};
+  $("ePut").onclick=()=>{if(state!==1||busy)return;busy=true;$("ePut").disabled=true;
+    setEgg(80);setTimeout(()=>{msg("البيضة سدّت الفوهة… النار تحتاج للهواء فتبدأ بالانطفاء.");
+      setTimeout(()=>{$("fire").style.opacity=0;$("smoke").style.transition="opacity .8s";$("smoke").style.opacity=.7;$("bAir").setAttribute("fill","#ffeef6");
+        msg("انطفأت النار، وبرد الهواء داخل القنينة ← <b>قلّ الضغط داخلها</b>.");$("pin").textContent="أقل ↓";
+        outArrows(true);inArrows(12);$("inArr").style.opacity=1;$("inTxt").textContent="ضغط داخلي أقل";
+        setTimeout(()=>{msg("الضغط الجوي الخارجي الأكبر يدفع البيضة…");setEgg(95,.82,1.25,900);
+          setTimeout(()=>{setEgg(232,1,1,600);setTimeout(()=>{msg("✅ دخلت البيضة القنينة بفعل الضغط الجوي!");busy=false;state=2;$("eOut").disabled=false;$("smoke").style.opacity=0},650)},1000)},1500)},1600)},700)};
+  $("eOut").onclick=()=>{if(state!==2||busy)return;busy=true;$("eOut").disabled=true;
+    msg("نقلب القنينة وننفخ فيها بقوة ← يزداد الضغط داخلها عن الخارج.");
+    const b=$("eggSvg");b.style.transition="transform .8s";b.style.transform="rotate(180deg)";
+    inArrows(30);$("inArr").style.opacity=1;$("inTxt").textContent="ضغط داخلي أكبر";outArrows(false);$("pin").textContent="أكبر ↑";
+    setTimeout(()=>{setEgg(95,.82,1.25,900);setTimeout(()=>{setEgg(20,1,1,500);setTimeout(()=>{msg("✅ خرجت البيضة دون أن تتفتت!");b.style.transform="";setTimeout(()=>{busy=false;reset(false);msg("خرجت البيضة سليمة ✔ — يمكنك إعادة التجربة")},900)},600)},1000)},900)};
+  function reset(m=true){$("fire").style.opacity=0;$("smoke").style.opacity=0;$("outArr").style.opacity=0;$("inArr").style.opacity=0;$("bAir").setAttribute("fill","#ffeef6");
+    setEgg(60,1,1,300);state=0;$("ePut").disabled=true;$("eFire").disabled=false;$("eOut").disabled=true;$("pin").textContent="= الخارجي";if(m)msg("ابدأ بالخطوة الأولى");}
+  $("eReset").onclick=()=>{if(!busy){$("eggSvg").style.transform="";reset()}};
+})();
+
+/* ---------- TORRICELLI ---------- */
+(function(){
+  const r=$("ruler");const top=262,cm=2.1; // 1cm=2.1px; tube bottom at basin level 262
+  for(let c=0;c<=100;c+=10){const y=top-c*cm;mk("line",{x1:150,y1:y,x2:160,y2:y,stroke:"#c06"},r);const t=mk("text",{x:146,y:y+3,"text-anchor":"end"},r);t.textContent=c}
+  mk("line",{x1:160,y1:top,x2:160,y2:top-100*cm,stroke:"#c06"},r);
+  const tube=$("tube"),hg=$("tHg");let st=0;
+  // initial: tube upright, outside basin, empty
+  function setTube(mode,h){
+    if(mode==="up"){tube.style.transition="transform 1s";tube.style.transform="translate(0,-10px)";}
+  }
+  function hgHeight(cmH){ // mercury column from basin level up to cmH
+    const y=top-cmH*cm;hg.setAttribute("y",y);hg.setAttribute("height",290-y-3);
+    $("hLine").setAttribute("y2",y);$("hTxt").setAttribute("y",(y+top)/2);$("hTxt").textContent=(+cmH.toFixed(1))+" سم";
+  }
+  function init(){st=0;tube.style.transition="none";tube.style.transformOrigin="200px 165px";tube.style.transform="translate(-130px,0) rotate(180deg)";
+    hg.setAttribute("y",43);hg.setAttribute("height",0);$("vac").style.opacity=0;$("tAir").style.opacity=0;$("hLbl").style.opacity=0;
+    $("tFill").disabled=false;$("tFlip").disabled=true;$("tPlace").disabled=true;$("tPlace").value="0";
+    $("tMsg").textContent="أنبوب زجاجي طوله حوالي ١٠٠ سم مغلق من أحد طرفيه (الفتحة للأعلى)";}
+  init();
+  $("tFill").onclick=()=>{hg.style.transition="all 1.2s";hg.setAttribute("y",43);hg.setAttribute("height",244);$("tFill").disabled=true;$("tFlip").disabled=false;
+    $("tMsg").textContent="امتلأ الأنبوب تماماً بالزئبق.";};
+  $("tFlip").onclick=()=>{$("tFlip").disabled=true;tube.style.transition="transform 1.4s ease-in-out";tube.style.transform="translate(0,0) rotate(0deg)";
+    $("tMsg").textContent="نكّسنا الأنبوب في حوض الزئبق… راقب!";
+    setTimeout(()=>{let c=100;const iv=setInterval(()=>{c-=1;hgHeight(c);if(c<=76){clearInterval(iv);$("vac").style.opacity=1;$("tAir").style.opacity=1;$("hLbl").style.opacity=1;
+      $("tMsg").innerHTML="توقف الزئبق عند ارتفاع <b>76 سم</b>: ضغط الهواء على سطح الحوض يوازن وزن عمود الزئبق. وفوقه فراغ.";$("tPlace").disabled=false;}},35)},1500)};
+  $("tPlace").onchange=()=>{const h=+$("tPlace").value,c=76*pAt(h)/1013;hgHeight(c);
+    $("tMsg").innerHTML=h>0?`في مكان مرتفع يقل الضغط الجوي فينخفض عمود الزئبق إلى حوالي <b>${c.toFixed(1)} سم</b>`:h<0?`في مكان منخفض يزداد الضغط الجوي فيرتفع عمود الزئبق إلى حوالي <b>${c.toFixed(1)} سم</b>`:"عند مستوى سطح البحر: <b>76 سم زئبق</b> = 760 ملم زئبق";};
+  $("tReset").onclick=init;
+})();
+
+/* ---------- breezes helper ---------- */
+function dots(group,paths,n,dur,color){group.innerHTML="";
+  paths.forEach(pid=>{for(let i=0;i<n;i++){const c=mk("circle",{r:5,fill:color,stroke:"#fff","stroke-width":1.5},group);
+    const a=mk("animateMotion",{dur:dur+"s",repeatCount:"indefinite",begin:(-i*dur/n)+"s"},c);mk("mpath",{href:"#"+pid},a);
+    const ar=mk("path",{d:"M-6 -4 L4 0 L-6 4",fill:color},group);const a2=mk("animateMotion",{dur:dur+"s",repeatCount:"indefinite",begin:(-i*dur/n-dur/(2*n))+"s",rotate:"auto"},ar);mk("mpath",{href:"#"+pid},a2);}});
+  const svg=group.ownerSVGElement;try{svg.setCurrentTime(0)}catch(e){}}
+
+/* ---------- SEA ---------- */
+(function(){
+  function set(day){
+    $("seaSky").setAttribute("fill",day?"#ffe1ef":"#3a2350");
+    $("seaSun").style.opacity=day?1:0;$("seaMoon").style.opacity=day?0:1;
+    const dayPath="M90 185 L310 175 Q330 120 310 70 L90 65 Q70 120 90 185Z"; // surface sea->land, up over land, back top
+    const nightPath="M310 175 L90 185 Q70 120 90 65 L310 70 Q330 120 310 175Z";
+    $("seaLoop").setAttribute("d",day?dayPath:nightPath);
+    $("seaPS").textContent=day?"ضغط جوي مرتفع":"ضغط جوي منخفض";$("seaPS").setAttribute("fill",day?"#2264a8":"#d6304a");
+    $("seaPL").textContent=day?"ضغط جوي منخفض":"ضغط جوي مرتفع";$("seaPL").setAttribute("fill",day?"#d6304a":"#2264a8");
+    $("seaTS").textContent=day?"البحر: أبرد (يسخن ببطء)":"البحر: أدفأ";
+    $("seaTL").textContent=day?"اليابسة: أسخن (تسخن بسرعة)":"اليابسة: أبرد (تبرد بسرعة)";
+    $("seaName").textContent=day?"نسيم البحر ←":"→ نسيم البر";$("seaName").setAttribute("fill",day?"#9c1457":"#ffc2dc");
+    $("seaMsg").innerHTML=day?"☀️ نهاراً: اليابسة تسخن أسرع ← ضغطها أقل ← يهب الهواء من البحر إلى اليابسة: <b>نسيم البحر</b>":"🌙 ليلاً: اليابسة تبرد أسرع ← ضغطها أعلى ← يهب الهواء من اليابسة إلى البحر: <b>نسيم البر</b>";
+    $("seaLoop").id="seaLoop";dots($("seaDots"),["seaLoop"],6,7,day?"#e63b7a":"#ffc2dc");
+    $("sDay").className=day?"":"sec";$("sNight").className=day?"sec":"";
+  }
+  $("sDay").onclick=()=>set(true);$("sNight").onclick=()=>set(false);set(true);
+})();
+
+/* ---------- MOUNTAIN ---------- */
+(function(){
+  function set(day){
+    $("mSky").setAttribute("fill",day?"#ffe1ef":"#3a2350");
+    $("mSun").style.opacity=day?1:0;$("mMoon").style.opacity=day?0:1;$("rays").style.opacity=day?.8:0;
+    const up1="M50 232 Q130 220 190 95",up2="M370 232 Q320 210 270 100";
+    const rev=p=>p==up1?"M190 95 Q130 220 50 232":"M270 100 Q320 210 370 232";
+    $("mPath1").setAttribute("d",day?up1:rev(up1));$("mPath2").setAttribute("d",day?up2:rev(up2));
+    $("mName").textContent=day?"نسيم الوادي":"نسيم الجبل";$("mName").setAttribute("fill",day?"#9c1457":"#ffc2dc");
+    $("mPtop").textContent=day?"الجبل: ضغط منخفض":"الجبل: ضغط مرتفع";$("mPtop").setAttribute("fill",day?"#d6304a":"#2264a8");
+    $("mPbot").textContent=day?"الوادي: ضغط مرتفع":"الوادي: ضغط منخفض";$("mPbot").setAttribute("fill",day?"#2264a8":"#d6304a");
+    $("mMsg").innerHTML=day?"☀️ نهاراً: الشمس تسقط على الجبل قبل الوادي فيسخن ← ضغط الوادي أعلى ← يتحرك الهواء من الوادي نحو الجبل: <b>نسيم الوادي</b>":"🌙 ليلاً: يبرد الجبل ← ضغطه أعلى ← يتحرك الهواء من الجبل نحو الوادي: <b>نسيم الجبل</b>";
+    dots($("mDots"),["mPath1","mPath2"],4,5,day?"#e63b7a":"#ffc2dc");
+    $("mDay").className=day?"":"sec";$("mNight").className=day?"sec":"";
+  }
+  $("mDay").onclick=()=>set(true);$("mNight").onclick=()=>set(false);set(true);
+})();
+
+/* ---------- GRAPH ---------- */
+(function(){
+  const X=k=>50+k*16,Y=p=>230-p*0.2; // 0..20km -> 50..370 ; 0..1000 -> 230..30
+  const g=$("gGrid");
+  for(let p=0;p<=1000;p+=200){mk("line",{x1:50,x2:370,y1:Y(p),y2:Y(p),stroke:"#ffd6ea"},g);const t=mk("text",{x:44,y:Y(p)+4,"font-size":10,"text-anchor":"end",fill:"#9c1457"},g);t.textContent=p}
+  for(let k=0;k<=20;k+=5){mk("line",{x1:X(k),x2:X(k),y1:30,y2:230,stroke:"#ffd6ea"},g);const t=mk("text",{x:X(k),y:243,"font-size":10,"text-anchor":"middle",fill:"#9c1457"},g);t.textContent=k}
+  mk("line",{x1:50,x2:370,y1:230,y2:230,stroke:"#9c1457","stroke-width":2},g);mk("line",{x1:50,x2:50,y1:24,y2:230,stroke:"#9c1457","stroke-width":2},g);
+  let d="";for(let k=0;k<=20;k+=.25){const p=pAt(k*1000);d+=(k?"L":"M")+X(k)+" "+Y(Math.min(p,1013))}
+  $("gCurve").setAttribute("d",d);
+  const t=mk("text",{x:X(0)+8,y:Y(1013)+4,"font-size":11,"font-weight":700,fill:"#e63b7a"},g);t.textContent="1013";
+  function upd(){const k=+$("gR").value,p=pAt(k*1000),x=X(k),y=Y(p);
+    $("gDot").setAttribute("cx",x);$("gDot").setAttribute("cy",y);
+    Object.entries({x1:x,x2:x,y1:y,y2:230}).forEach(([a,v])=>$("gV").setAttribute(a,v));
+    Object.entries({x1:50,x2:x,y1:y,y2:y}).forEach(([a,v])=>$("gH").setAttribute(a,v));
+    $("gA").textContent=k+" km";$("gP").textContent="≈ "+Math.round(p)+" mbar";}
+  $("gR").oninput=upd;upd();
+})();
+
+/* ---------- QUIZ (أختبر نفسي – أسئلة الدرس) ---------- */
+const Q=[
+ {q:"ما مقدار الضغط الجوي عند مستوى سطح البحر في الظروف المعيارية؟",o:["75 سم زئبق","70 سم زئبق","760 مليمتر زئبق","670 مليمتر زئبق"],a:2,e:"76 سم زئبق = 760 ملم زئبق."},
+ {q:"ما القوة التي تبقي الغازات المكونة للغلاف الجوي محيطة بالأرض؟",o:["قوة الاحتكاك","قوة الجاذبية الأرضية","قوة الفعل","قوة رد الفعل"],a:1,e:"الجاذبية الأرضية تشد الهواء نحو الأرض، ولهذا يكون للهواء وزن يسبب الضغط الجوي."},
+ {q:"ما الجهاز المستخدم لقياس الضغط الجوي؟",o:["الهيجرومتر","البارومتر","الثيرمومتر","الأنيمومتر"],a:1,e:"البارومتر، ومنه البارومتر الزئبقي الذي اخترعه تورشيللي."},
+ {q:"ما سبب حدوث نسيم البحر؟",o:["لأن الضغط الجوي فوق سطح اليابسة أعلى منه فوق ماء البحر.","لأن الضغط الجوي فوق سطح اليابسة وفوق ماء البحر متساوٍ.","لأن درجة حرارة ماء البحر واليابسة ترتفع بشكل متساوٍ.","لأن درجة حرارة اليابسة ترتفع أسرع من درجة حرارة ماء البحر."],a:3,e:"اليابسة تسخن أسرع فيقل الضغط فوقها، فيهب الهواء من البحر إلى اليابسة."},
+ {q:"في أي المناطق الفلسطينية الآتية تكون قيمة الضغط الجوي هي الأكبر؟",o:["رام الله","البحر الميت","حيفا","جبل جرزيم"],a:1,e:"البحر الميت أكثر المناطق انخفاضاً، فعمود الهواء فوقه أطول والضغط أكبر."},
+ {q:"يعبّر عن نسيم البحر بهبوب الرياح السطحية من:",o:["البر إلى البحر ليلاً","البحر إلى البر ليلاً","البحر إلى البر نهاراً","البر إلى البحر نهاراً"],a:2,e:"نسيم البحر يحدث نهاراً من البحر إلى البر. (من نموذج الاختبار في الرزمة)"},
+ {q:"يحدث نسيم الوادي:",o:["ليلاً من الجبل إلى الوادي","نهاراً من الوادي إلى الجبل","ليلاً من الوادي إلى الجبل","نهاراً من الجبل إلى الوادي"],a:1,e:"تسقط الشمس على الجبل قبل الوادي فيسخن ويقل ضغطه، فيتحرك الهواء من الوادي إلى الجبل."},
+ {q:"عند الانتقال من رام الله إلى أريحا يحدث ألم في الأذنين، لأن الضغط الجوي:",o:["يقل","يزداد","لا يتغير","يصبح صفراً"],a:1,e:"أريحا منخفضة فيزداد الضغط الجوي؛ لذا نفتح الفم لتقليل فرق الضغط على جانبي طبلة الأذن."},
+ {q:"في تجربة البيضة المسلوقة، دخلت البيضة القنينة لأن:",o:["الضغط داخل القنينة أصبح أكبر من الخارج","الضغط الجوي الخارجي أصبح أكبر من الضغط داخل القنينة","البيضة سخنت فصغر حجمها","النار سحبت البيضة"],a:1,e:"بعد انطفاء النار يبرد الهواء ويقل الضغط داخل القنينة فيدفع الضغط الجوي الخارجي البيضة."},
+ {q:"في تجربة تورشيللي توقف الزئبق في الأنبوب عند مستوى سطح البحر عند ارتفاع:",o:["100 سم","76 سم","50 سم","7.6 سم"],a:1,e:"76 سم، وهي قيمة الضغط الجوي عند سطح البحر في الظروف المعيارية."}
+];
+(function(){
+  const w=$("qWrap");let score=0,done=0;
+  function build(){w.innerHTML="";score=0;done=0;$("score").textContent=`النتيجة: 0 / ${Q.length}`;
+    Q.forEach((it,i)=>{const d=document.createElement("div");d.className="q";d.innerHTML=`<p>${i+1}- ${it.q}</p>`;
+      const fb=document.createElement("div");fb.className="fb";
+      it.o.forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.textContent="أبجد"[j]+". "+o;
+        b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;done++;
+          if(j===it.a){b.classList.add("ok");score++;fb.innerHTML="✅ أحسنت! "+it.e}else{b.classList.add("no");d.querySelectorAll(".opt")[it.a].classList.add("ok");fb.innerHTML="❌ الإجابة الصحيحة: "+it.o[it.a]+" — "+it.e}
+          fb.style.display="block";$("score").textContent=`النتيجة: ${score} / ${Q.length}`+(done===Q.length?(score>=8?" 🌸 ممتاز!":score>=5?" 👍 جيد":" 💪 راجع الأنشطة وحاول مجدداً"):"");};
+        d.appendChild(b)});
+      d.appendChild(fb);w.appendChild(d)});}
+  build();$("qReset").onclick=build;
+  const dq=document.createElement("div");dq.className="q";
+  dq.innerHTML=`<p>السؤال الثاني: وضّح المقصود بالمصطلح العلمي: الضغط الجوي</p><details class="qa"><summary>اضغط لعرض الإجابة</summary><div class="ans">وزن عمود الهواء الواقع عمودياً على وحدة المساحة.</div></details>`;
+  w.parentNode.insertBefore(dq,$("score"));
+})();
+
+/* nav highlight */
+const links=[...document.querySelectorAll("nav a")];
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id));
+  const a=links.find(l=>l.classList.contains("on"));a&&a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}}),{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("section").forEach(s=>obs.observe(s));
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="air" data-lesson="الدرس السابع: الضغط الجوي" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

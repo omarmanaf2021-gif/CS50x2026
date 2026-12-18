@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5c400">
+<title>تجارب درس الاستجابة – العلوم والحياة ٧</title>
+<style>
+:root{
+  --y1:#fff8d6; --y2:#ffe873; --y3:#f5c400; --y4:#d9a400; --y5:#7a5a00;
+  --ink:#3b2f00; --ok:#2e8b3a; --bad:#c0392b; --card:#fffdf2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:linear-gradient(180deg,var(--y2),var(--y1) 260px);color:var(--ink);line-height:1.8}
+header{background:var(--y3);padding:18px 14px 22px;text-align:center;border-bottom:5px solid var(--y4);border-radius:0 0 26px 26px;box-shadow:0 4px 14px #0002}
+header .tag{display:inline-block;background:#fff;color:var(--y5);border-radius:20px;padding:2px 14px;font-size:.85rem;font-weight:bold}
+header h1{margin:8px 0 2px;font-size:2rem;letter-spacing:4px}
+header p{margin:0;font-size:.9rem;opacity:.85}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:10px;background:#fff8d6ee;backdrop-filter:blur(4px);border-bottom:2px solid var(--y2)}
+nav button{flex:0 0 auto;border:2px solid var(--y4);background:#fff;color:var(--ink);border-radius:18px;padding:6px 12px;font:inherit;font-size:.85rem;font-weight:bold}
+nav button.on{background:var(--y3)}
+main{max-width:720px;margin:auto;padding:12px}
+section{display:none;animation:fade .35s}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:var(--card);border:2px solid var(--y2);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 10px #c9a20022}
+h2{margin:0 0 6px;font-size:1.3rem;color:var(--y5)}
+h2 .n{display:inline-block;background:var(--y3);border-radius:10px;padding:0 10px;margin-left:6px;color:var(--ink)}
+h3{margin:6px 0;font-size:1.05rem}
+.src{font-size:.78rem;background:var(--y1);border-right:4px solid var(--y3);padding:4px 8px;border-radius:6px;margin:6px 0}
+.def{background:var(--y2);border-radius:14px;padding:10px 12px;font-weight:bold}
+.stage{background:#fff;border:2px dashed var(--y3);border-radius:16px;overflow:hidden;position:relative;touch-action:none}
+svg{display:block;width:100%;height:auto}
+.btn{display:inline-block;border:none;background:var(--y3);color:var(--ink);font:inherit;font-weight:bold;border-radius:14px;padding:8px 16px;margin:4px 2px;box-shadow:0 3px 0 var(--y4)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--y4)}
+.btn.alt{background:#fff;border:2px solid var(--y3)}
+.btn.sel{background:var(--y5);color:#fff}
+input[type=range]{width:100%;accent-color:var(--y4)}
+.obs{background:#fff;border-radius:12px;padding:8px 12px;margin-top:8px;border:2px solid var(--y2);min-height:44px}
+.q{margin:10px 0}
+.q details{background:#fff;border:2px solid var(--y2);border-radius:12px;padding:6px 10px}
+.q summary{font-weight:bold;cursor:pointer}
+.q details p{margin:6px 0 0;color:var(--ok);font-weight:bold}
+/* diagram */
+.tree{display:grid;gap:10px;text-align:center}
+.box{background:#f9d9c8;border-radius:8px;padding:8px 4px;font-weight:bold;min-height:42px;display:flex;align-items:center;justify-content:center}
+.blank{background:#fff;border:2px dashed var(--y4);cursor:pointer}
+.blank.act{outline:3px solid var(--y3)}
+.blank.right{border-color:var(--ok);background:#e5f7e8}
+.blank.wrong{border-color:var(--bad);background:#fde6e3}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:.9rem}
+.bank{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.chip{background:var(--y3);border-radius:14px;padding:6px 14px;font-weight:bold;border:none;font:inherit}
+.chip.used{opacity:.35}
+/* quiz */
+.opt{display:block;width:100%;text-align:right;background:#fff;border:2px solid var(--y2);border-radius:12px;padding:8px 12px;margin:6px 0;font:inherit}
+.opt.right{background:#e5f7e8;border-color:var(--ok)}
+.opt.wrong{background:#fde6e3;border-color:var(--bad)}
+.score{font-size:1.2rem;font-weight:bold;text-align:center}
+footer{text-align:center;font-size:.75rem;padding:20px;opacity:.7}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;justify-content:center}
+.amoeba{transition:none}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <span class="tag">الوحدة الأولى · الدرس السادس</span>
+  <h1>الاستجابة</h1>
+  <p>تجارب تفاعلية من الرزمة التعليمية – العلوم والحياة للصف السابع</p>
+</header>
+
+<nav id="nav">
+  <button data-s="s0" class="on">المقدمة</button>
+  <button data-s="s1">١ دوار الشمس</button>
+  <button data-s="s2">٢ الست المستحية</button>
+  <button data-s="s3">٣ صائد الحشرات</button>
+  <button data-s="s4">٤ الأميبا</button>
+  <button data-s="s5">٥ المخطط (ب)</button>
+  <button data-s="s6">اختبر نفسك</button>
+</nav>
+
+<main>
+<!-- ============ المقدمة ============ -->
+<section id="s0" class="on">
+  <div class="card">
+    <h2>ما الاستجابة؟</h2>
+    <p>تمتلك الكائنات الحية وسائل مختلفة للتكيف مع مؤثرات البيئة المحيطة: فالأميبا مثلاً لا تمتلك خلايا متخصصة، لكنّها تنجذب للضوء، وتبتعد عن الحرارة الشديدة، ويُسمى هذا السلوك <b>الاستجابة</b>.</p>
+    <div class="def">الاستجابة: سلوك يقوم به الكائن الحي كوسيلة للتكيف مع مؤثرات البيئة.</div>
+    <p>أما الكائنات الحية الراقية كالإنسان فإنها تمتلك خلايا متخصصة تمكنها من الاستجابة وبسرعة للمؤثرات الخارجية.</p>
+    <div class="src">المصدر: الرزمة التعليمية – العلوم والحياة ٧، الدرس السادس (ص ١٢)</div>
+  </div>
+  <div class="card">
+    <h2>نشاط (١): استجابة النبات للضوء</h2>
+    <p>لاحظ عيسى أن قمة نبات دوار الشمس في حديقة المنزل تكون باتجاه الشمس، فطلب من أمه أن تفسّر له هذه الظاهرة. فأجابته بأن النباتات لا تمتلك خلايا أو أجهزة متخصصة للاستجابة، ولذلك تكون استجابتها بطيئة، إلا أن هناك حالات استجابة سريعة للمؤثرات الخارجية، كما في نبات دوار الشمس، ونبات الست المستحية، وغيرها.</p>
+    <p>نفّذ التجارب الآتية بالترتيب 👇</p>
+    <button class="btn" onclick="go('s1')">ابدأ التجربة الأولى ←</button>
+  </div>
+</section>
+
+<!-- ============ دوار الشمس ============ -->
+<section id="s1">
+  <div class="card">
+    <h2><span class="n">١</span>دوار الشمس والضوء</h2>
+    <p><b>الهدف:</b> ملاحظة استجابة نبات دوار الشمس للضوء.</p>
+    <p><b>الخطوات:</b> حرّك المؤشر لتغيير موقع الشمس من الشروق إلى الغروب، ولاحظ اتجاه قمة النبات.</p>
+    <div class="stage">
+      <svg id="sunSvg" viewBox="0 0 320 240">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#fff7cf"/></linearGradient>
+        </defs>
+        <rect width="320" height="240" fill="url(#sky)"/>
+        <path d="M30 230 A130 150 0 0 1 290 230" fill="none" stroke="#f5c40066" stroke-dasharray="4 5"/>
+        <g id="sun"><circle r="16" fill="#ffcc00"/><circle r="22" fill="#ffcc0044"/></g>
+        <rect y="210" width="320" height="30" fill="#7cbf4a"/>
+        <path d="M160 212 C158 180 162 160 160 128" stroke="#3f8a2a" stroke-width="6" fill="none"/>
+        <path d="M160 185 q-26 -6 -34 -22 q22 0 34 16z" fill="#4fa336"/>
+        <path d="M160 170 q26 -6 34 -22 q-22 0 -34 16z" fill="#4fa336"/>
+        <g id="flower" transform="translate(160 122)">
+          <g id="petals"></g>
+          <circle r="13" fill="#6b3d12"/>
+          <circle r="8" fill="#4a2a0c"/>
+        </g>
+      </svg>
+    </div>
+    <input id="sunRange" type="range" min="0" max="100" value="15">
+    <div class="legend"><span>🌅 شروق</span><span>☀️ ظهر</span><span>🌇 غروب</span></div>
+    <div class="obs" id="sunObs"></div>
+  </div>
+  <div class="card">
+    <h3>✍️ أسئلة التجربة</h3>
+    <div class="q"><details><summary>ما المؤثر الذي يستجيب له نبات دوار الشمس؟</summary><p>الضوء (الشمس).</p></details></div>
+    <div class="q"><details><summary>كيف استجاب النبات؟</summary><p>تتجه قمة نبات دوار الشمس باتجاه الشمس.</p></details></div>
+    <div class="q"><details><summary>لماذا تكون استجابة معظم النباتات بطيئة؟</summary><p>لأن النباتات لا تمتلك خلايا أو أجهزة متخصصة للاستجابة.</p></details></div>
+  </div>
+</section>
+
+<!-- ============ الست المستحية ============ -->
+<section id="s2">
+  <div class="card">
+    <h2><span class="n">٢</span>الست المستحية واللمس</h2>
+    <p><b>الهدف:</b> ملاحظة الاستجابة السريعة لنبات الست المستحية عند لمسه.</p>
+    <p><b>الخطوات:</b> المس (اضغط) أوراق النبات بإصبعك ولاحظ ما يحدث، ثم انتظر قليلاً ولاحظ مرة أخرى.</p>
+    <div class="stage">
+      <svg id="mimSvg" viewBox="0 0 320 240">
+        <rect width="320" height="240" fill="#f2fbe6"/>
+        <g id="mimosa"></g>
+        <text id="hand" x="0" y="0" font-size="30" opacity="0">👆</text>
+      </svg>
+    </div>
+    <div style="text-align:center">
+      <button class="btn" onclick="touchMimosa()">👆 المس الأوراق</button>
+    </div>
+    <div class="obs" id="mimObs">اضغط على الأوراق لتلمسها.</div>
+  </div>
+  <div class="card">
+    <h3>✍️ أسئلة التجربة</h3>
+    <div class="q"><details><summary>ما المؤثر في هذه التجربة؟</summary><p>اللمس.</p></details></div>
+    <div class="q"><details><summary>صف استجابة نبات الست المستحية.</summary><p>تنطوي (تنغلق) أوراقه بسرعة عند لمسها.</p></details></div>
+    <div class="q"><details><summary>هل تُعد هذه الاستجابة بطيئة أم سريعة؟</summary><p>سريعة، فهي من حالات الاستجابة السريعة في النبات.</p></details></div>
+  </div>
+</section>
+
+<!-- ============ صائد الحشرات ============ -->
+<section id="s3">
+  <div class="card">
+    <h2><span class="n">٣</span>صائد الحشرات</h2>
+    <p><b>الهدف:</b> ملاحظة استجابة نبات صائد الحشرات عند وقوف حشرة عليه.</p>
+    <p><b>الخطوات:</b> أطلق الحشرة ولاحظ ما يحدث عندما تقف داخل ورقة النبات.</p>
+    <div class="stage">
+      <svg id="vfSvg" viewBox="0 0 320 240">
+        <rect width="320" height="240" fill="#eef9e2"/>
+        <rect y="215" width="320" height="25" fill="#8a6a3a"/>
+        <path d="M160 216 C160 190 158 175 160 160" stroke="#3f8a2a" stroke-width="6" fill="none"/>
+        <path d="M160 205 q-40 -2 -55 -18 q30 -4 55 12z" fill="#4fa336"/>
+        <path d="M160 200 q40 -2 55 -18 q-30 -4 -55 12z" fill="#4fa336"/>
+        <g transform="translate(160 160)">
+          <g id="lobeL"><path d="M0 0 C-10 -40 -55 -60 -70 -40 C-70 -20 -40 0 0 0Z" fill="#7cc04a" stroke="#3d7d22" stroke-width="2"/><path d="M0 0 C-30 -8 -55 -24 -62 -38" stroke="#c0392b" stroke-width="5" fill="none" opacity=".7"/><g id="teethL"></g></g>
+          <g id="lobeR"><path d="M0 0 C10 -40 55 -60 70 -40 C70 -20 40 0 0 0Z" fill="#7cc04a" stroke="#3d7d22" stroke-width="2"/><path d="M0 0 C30 -8 55 -24 62 -38" stroke="#c0392b" stroke-width="5" fill="none" opacity=".7"/><g id="teethR"></g></g>
+        </g>
+        <text id="fly" x="20" y="40" font-size="24">🪰</text>
+      </svg>
+    </div>
+    <div style="text-align:center">
+      <button class="btn" onclick="releaseFly()">🪰 أطلق الحشرة</button>
+      <button class="btn alt" onclick="resetFly()">↺ إعادة</button>
+    </div>
+    <div class="obs" id="vfObs">اضغط «أطلق الحشرة».</div>
+  </div>
+  <div class="card">
+    <h3>✍️ أسئلة التجربة</h3>
+    <div class="q"><details><summary>ما المؤثر الذي استجاب له النبات؟</summary><p>وقوف الحشرة (لمسها) على ورقة النبات.</p></details></div>
+    <div class="q"><details><summary>كيف كانت الاستجابة؟</summary><p>انغلقت الورقة بسرعة على الحشرة فاصطادتها؛ وهي استجابة سريعة.</p></details></div>
+  </div>
+</section>
+
+<!-- ============ الأميبا ============ -->
+<section id="s4">
+  <div class="card">
+    <h2><span class="n">٤</span>استجابة الأميبا</h2>
+    <p><b>الهدف:</b> ملاحظة استجابة الأميبا – وهي من الأوليات ولا تمتلك خلايا متخصصة – للضوء وللحرارة الشديدة.</p>
+    <p><b>الخطوات:</b> اختر المؤثر ثم اضغط في أي مكان داخل الحوض لوضعه، ولاحظ حركة الأميبا.</p>
+    <div style="text-align:center">
+      <button class="btn sel" id="mLight" onclick="setMode('light')">💡 ضوء</button>
+      <button class="btn alt" id="mHeat" onclick="setMode('heat')">🔥 حرارة شديدة</button>
+      <button class="btn alt" onclick="clearStim()">↺ إزالة</button>
+    </div>
+    <div class="stage" id="pond">
+      <svg id="amSvg" viewBox="0 0 320 220">
+        <rect width="320" height="220" fill="#dff1f7"/>
+        <g id="stim"></g>
+        <g id="amoeba"><path id="amPath" fill="#c9b6e8" stroke="#7d5fb3" stroke-width="2" opacity=".9"/><circle r="6" fill="#6a4a9e"/></g>
+      </svg>
+    </div>
+    <div class="obs" id="amObs">ضع مصدر ضوء في الحوض.</div>
+  </div>
+  <div class="card">
+    <h3>✍️ أسئلة التجربة</h3>
+    <div class="q"><details><summary>كيف استجابت الأميبا للضوء؟</summary><p>تنجذب للضوء (تتحرك نحوه).</p></details></div>
+    <div class="q"><details><summary>كيف استجابت الأميبا للحرارة الشديدة؟</summary><p>تبتعد عن الحرارة الشديدة.</p></details></div>
+    <div class="q"><details><summary>هل تمتلك الأميبا خلايا متخصصة للاستجابة؟</summary><p>لا، لا تمتلك خلايا متخصصة، ومع ذلك تستجيب للمؤثرات.</p></details></div>
+  </div>
+</section>
+
+<!-- ============ المخطط ب ============ -->
+<section id="s5">
+  <div class="card">
+    <h2><span class="n">٥</span>أكمل المخطط (ب)</h2>
+    <p>اضغط على الفراغ ثم اختر الكلمة المناسبة من بنك الكلمات.</p>
+    <div class="tree">
+      <div class="box" style="width:60%;margin:auto">استجابة الكائنات الحية</div>
+      <div class="row2">
+        <div class="box blank" data-a="بطيئة">.......</div>
+        <div class="box">سريعة</div>
+      </div>
+      <div class="row4">
+        <div class="box">أوليات</div>
+        <div class="box blank" data-a="نباتات">.......</div>
+        <div class="box blank" data-a="حيوانات">.......</div>
+        <div class="box">إنسان</div>
+      </div>
+    </div>
+    <div class="bank" id="bank">
+      <button class="chip">حيوانات</button>
+      <button class="chip">بطيئة</button>
+      <button class="chip">نباتات</button>
+    </div>
+    <div style="text-align:center">
+      <button class="btn" onclick="checkTree()">✔ تحقق</button>
+      <button class="btn alt" onclick="resetTree()">↺ إعادة</button>
+    </div>
+    <div class="obs" id="treeObs"></div>
+  </div>
+</section>
+
+<!-- ============ اختبار ============ -->
+<section id="s6">
+  <div class="card">
+    <h2>اختبر نفسك</h2>
+    <div id="quiz"></div>
+    <div class="score" id="score"></div>
+    <div style="text-align:center"><button class="btn alt" onclick="buildQuiz()">↺ إعادة الاختبار</button></div>
+  </div>
+</section>
+</main>
+<footer>تجارب درس الاستجابة – مبنية على الرزمة التعليمية فقط · العلوم والحياة ٧</footer>
+
+<script>
+/* ---------- navigation ---------- */
+const navBtns=document.querySelectorAll('#nav button');
+function go(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  navBtns.forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+navBtns.forEach(b=>b.onclick=()=>go(b.dataset.s));
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+/* ---------- 1 sunflower ---------- */
+const petals=document.getElementById('petals');
+for(let i=0;i<16;i++){el('ellipse',{cx:0,cy:-20,rx:5,ry:11,fill:i%2?'#ffd400':'#ffb800',transform:`rotate(${i*22.5})`},petals);}
+const sun=document.getElementById('sun'),flower=document.getElementById('flower'),sunObs=document.getElementById('sunObs');
+let curAng=0;
+function updSun(){
+  const t=sunRange.value/100, a=Math.PI*t;
+  const sx=160+130*Math.cos(a), sy=230-150*Math.sin(a)*0.95;
+  sun.setAttribute('transform',`translate(${sx} ${sy})`);
+  const target=Math.max(-55,Math.min(55,(0.5-t)*110));
+  curAng=target;
+  flower.setAttribute('transform',`translate(${160+curAng*0.25} ${122+Math.abs(curAng)*0.05}) rotate(${curAng}) scale(${1-Math.abs(curAng)/250} 1)`);
+  sunObs.innerHTML = t<0.33?'🌅 الشمس في جهة الشروق ← قمة دوار الشمس تتجه نحو الشمس.'
+    : t<0.67?'☀️ الشمس في الأعلى ← قمة دوار الشمس تتجه نحو الشمس.'
+    :'🌇 الشمس في جهة الغروب ← قمة دوار الشمس ما زالت تتجه نحو الشمس.';
+  sunObs.innerHTML+='<br><b>الاستنتاج:</b> نبات دوار الشمس يستجيب للضوء؛ فتكون قمته باتجاه الشمس.';
+}
+sunRange.oninput=updSun; updSun();
+
+/* ---------- 2 mimosa ---------- */
+const mim=document.getElementById('mimosa'); const leaflets=[];
+el('path',{d:'M160 235 C160 200 150 160 160 120',stroke:'#4f7f2a','stroke-width':5,fill:'none'},mim);
+const branches=[{x:160,y:200,ang:-35,len:110},{x:156,y:170,ang:-150,len:100},{x:160,y:135,ang:-80,len:90}];
+branches.forEach(b=>{
+  const g=el('g',{transform:`translate(${b.x} ${b.y}) rotate(${b.ang})`},mim);
+  el('line',{x1:0,y1:0,x2:b.len,y2:0,stroke:'#4f7f2a','stroke-width':3},g);
+  for(let d=14;d<b.len;d+=9){
+    [-1,1].forEach(s=>{
+      const lg=el('g',{transform:`translate(${d} 0)`},g);
+      const lf=el('ellipse',{cx:0,cy:s*9,rx:4,ry:9,fill:'#5fb33c',stroke:'#3d7d22','stroke-width':.8},lg);
+      lf.style.transformBox='fill-box';lf.style.transformOrigin=s>0?'50% 0%':'50% 100%';
+      lf.style.transition=`transform .25s ease ${(d/b.len)*0.4}s`;
+      leaflets.push({lf,s});
+    });
+  }
+});
+let mimClosed=false, mimTimer;
+function touchMimosa(e){
+  if(mimClosed) return;
+  mimClosed=true;
+  const hand=document.getElementById('hand');
+  hand.setAttribute('x',e&&e.x?e.x:170); hand.setAttribute('y',e&&e.y?e.y:150); hand.setAttribute('opacity',1);
+  setTimeout(()=>hand.setAttribute('opacity',0),600);
+  leaflets.forEach(({lf,s})=>lf.style.transform=`scaleY(0.12) rotate(${s*-12}deg)`);
+  document.getElementById('mimObs').innerHTML='⚡ <b>مباشرة بعد اللمس:</b> انطوت أوراق الست المستحية بسرعة!';
+  clearTimeout(mimTimer);
+  mimTimer=setTimeout(()=>{
+    leaflets.forEach(({lf})=>{lf.style.transition='transform 1.6s ease';lf.style.transform='';});
+    document.getElementById('mimObs').innerHTML+='<br>⏳ بعد مدة: عادت الأوراق وانفتحت من جديد. جرّب مرة أخرى.<br><b>الاستنتاج:</b> نبات الست المستحية يستجيب للّمس استجابة سريعة.';
+    setTimeout(()=>{mimClosed=false;leaflets.forEach(({lf})=>lf.style.transition='transform .25s ease');},1700);
+  },3500);
+}
+document.getElementById('mimSvg').addEventListener('pointerdown',ev=>{
+  const r=ev.currentTarget.getBoundingClientRect();
+  touchMimosa({x:(ev.clientX-r.left)/r.width*320-10,y:(ev.clientY-r.top)/r.height*240+10});
+});
+
+/* ---------- 3 venus flytrap ---------- */
+['L','R'].forEach(side=>{
+  const g=document.getElementById('teeth'+side), s=side==='L'?-1:1;
+  for(let i=0;i<8;i++){const t=i/7;const x=s*(10+60*t),y=-(28+30*Math.sin(t*Math.PI*0.9))+(t>0.8?10:0);
+    el('line',{x1:x,y1:y,x2:x+s*4,y2:y-12,stroke:'#3d7d22','stroke-width':2},g);}
+});
+const lobeL=document.getElementById('lobeL'),lobeR=document.getElementById('lobeR'),fly=document.getElementById('fly');
+let flyAnim;
+function setLobes(a){lobeL.setAttribute('transform',`rotate(${a})`);lobeR.setAttribute('transform',`rotate(${-a})`);}
+function resetFly(){cancelAnimationFrame(flyAnim);setLobes(0);fly.setAttribute('x',20);fly.setAttribute('y',40);fly.style.opacity=1;document.getElementById('vfObs').textContent='اضغط «أطلق الحشرة».';}
+function releaseFly(){
+  resetFly(); const obs=document.getElementById('vfObs'); obs.textContent='🪰 الحشرة تطير...';
+  const t0=performance.now();
+  (function step(now){
+    const t=Math.min(1,(now-t0)/2200);
+    const x=20+(t*130), y=40+t*90+Math.sin(t*20)*12*(1-t);
+    fly.setAttribute('x',x); fly.setAttribute('y',y);
+    if(t<1){flyAnim=requestAnimationFrame(step);return;}
+    obs.textContent='🪰 وقفت الحشرة داخل ورقة النبات...';
+    const c0=performance.now();
+    (function close(n){
+      const k=Math.min(1,(n-c0)/250); setLobes(k*42);
+      if(k<1){flyAnim=requestAnimationFrame(close);return;}
+      fly.style.opacity=0;
+      obs.innerHTML='⚡ انغلقت الورقة بسرعة على الحشرة!<br><b>الاستنتاج:</b> نبات صائد الحشرات يستجيب لوقوف الحشرة عليه استجابة سريعة.';
+    })(performance.now());
+  })(t0);
+}
+resetFly();
+
+/* ---------- 4 amoeba ---------- */
+let mode='light', stims=[], am={x:160,y:110}, ph=0;
+const stimG=document.getElementById('stim'),amG=document.getElementById('amoeba'),amPath=document.getElementById('amPath'),amObs=document.getElementById('amObs');
+function setMode(m){mode=m;mLight.className='btn '+(m==='light'?'sel':'alt');mHeat.className='btn '+(m==='heat'?'sel':'alt');}
+function clearStim(){stims=[];stimG.innerHTML='';amObs.textContent='ضع مصدر ضوء أو حرارة في الحوض.';}
+document.getElementById('amSvg').addEventListener('pointerdown',ev=>{
+  const r=ev.currentTarget.getBoundingClientRect();
+  const x=(ev.clientX-r.left)/r.width*320, y=(ev.clientY-r.top)/r.height*220;
+  stims=stims.filter(s=>s.type!==mode); // one of each
+  stims.push({type:mode,x,y}); drawStims();
+  amObs.innerHTML = mode==='light'?'💡 وضعت مصدر ضوء... راقب الأميبا.':'🔥 وضعت مصدر حرارة شديدة... راقب الأميبا.';
+});
+function drawStims(){
+  stimG.innerHTML='';
+  stims.forEach(s=>{
+    if(s.type==='light'){el('circle',{cx:s.x,cy:s.y,r:45,fill:'#fff3a0',opacity:.7},stimG);el('text',{x:s.x-12,y:s.y+10,'font-size':26},stimG).textContent='💡';}
+    else{el('circle',{cx:s.x,cy:s.y,r:45,fill:'#ffb3a0',opacity:.6},stimG);el('text',{x:s.x-12,y:s.y+10,'font-size':26},stimG).textContent='🔥';}
+  });
+}
+let lastMsg='';
+function amLoop(){
+  ph+=0.05; let vx=0,vy=0;
+  stims.forEach(s=>{
+    const dx=s.x-am.x, dy=s.y-am.y, d=Math.hypot(dx,dy)||1;
+    if(s.type==='light'&&d>32){vx+=dx/d*0.6;vy+=dy/d*0.6;}
+    if(s.type==='heat'&&d<170){vx-=dx/d*1.1;vy-=dy/d*1.1;}
+  });
+  am.x=Math.max(28,Math.min(292,am.x+vx)); am.y=Math.max(28,Math.min(192,am.y+vy));
+  // blob
+  let p='';const n=10;
+  for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const r=22+5*Math.sin(a*3+ph)+4*Math.cos(a*2-ph*1.3)+((vx||vy)?6*Math.cos(a-Math.atan2(vy,vx)):0);
+    p+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1);}
+  amPath.setAttribute('d',p+'Z'); amG.setAttribute('transform',`translate(${am.x} ${am.y})`);
+  // observation
+  let msg='';
+  const L=stims.find(s=>s.type==='light'),H=stims.find(s=>s.type==='heat');
+  if(H&&Math.hypot(H.x-am.x,H.y-am.y)<170&&(vx||vy))msg='🔥 الأميبا <b>تبتعد عن الحرارة الشديدة</b>.';
+  else if(L&&Math.hypot(L.x-am.x,L.y-am.y)>32)msg='💡 الأميبا <b>تنجذب للضوء</b> وتتحرك نحوه.';
+  else if(L)msg='💡 وصلت الأميبا إلى الضوء.<br><b>الاستنتاج:</b> الأميبا تنجذب للضوء وتبتعد عن الحرارة الشديدة رغم أنها لا تمتلك خلايا متخصصة.';
+  else if(H)msg='🔥 ابتعدت الأميبا عن الحرارة الشديدة.<br><b>الاستنتاج:</b> الأميبا تنجذب للضوء وتبتعد عن الحرارة الشديدة رغم أنها لا تمتلك خلايا متخصصة.';
+  if(msg&&msg!==lastMsg){amObs.innerHTML=msg;lastMsg=msg;}
+  if(!stims.length)lastMsg='';
+  requestAnimationFrame(amLoop);
+}
+amLoop();
+
+/* ---------- 5 diagram ---------- */
+let activeBlank=null;
+const blanks=document.querySelectorAll('.blank'), chips=document.querySelectorAll('.chip');
+blanks.forEach(b=>b.onclick=()=>{blanks.forEach(x=>x.classList.remove('act'));activeBlank=b;b.classList.add('act');});
+chips.forEach(c=>c.onclick=()=>{
+  if(!activeBlank){document.getElementById('treeObs').textContent='اضغط على فراغ أولاً.';return;}
+  if(activeBlank.dataset.v){[...chips].find(x=>x.textContent===activeBlank.dataset.v).classList.remove('used');}
+  if(c.classList.contains('used')){blanks.forEach(b=>{if(b.dataset.v===c.textContent){b.dataset.v='';b.textContent='.......';}});}
+  activeBlank.textContent=c.textContent;activeBlank.dataset.v=c.textContent;c.classList.add('used');
+  activeBlank.classList.remove('act','right','wrong');activeBlank=null;
+});
+function checkTree(){
+  let ok=0;blanks.forEach(b=>{const r=b.dataset.v===b.dataset.a;b.classList.toggle('right',r);b.classList.toggle('wrong',!r);if(r)ok++;});
+  document.getElementById('treeObs').innerHTML= ok===3
+    ?'🎉 أحسنت! الاستجابة نوعان: <b>بطيئة</b> (الأوليات والنباتات؛ لأنها لا تمتلك خلايا أو أجهزة متخصصة للاستجابة) و<b>سريعة</b> (الكائنات الراقية كالحيوانات والإنسان؛ لأنها تمتلك خلايا متخصصة).'
+    :`إجاباتك الصحيحة: ${ok} من 3. راجع الفراغات الحمراء وحاول مجدداً.`;
+}
+function resetTree(){blanks.forEach(b=>{b.textContent='.......';b.dataset.v='';b.className='box blank';});chips.forEach(c=>c.classList.remove('used'));document.getElementById('treeObs').textContent='';}
+
+/* ---------- quiz ---------- */
+const Q=[
+ {q:'الاستجابة هي:',o:['سلوك يقوم به الكائن الحي كوسيلة للتكيف مع مؤثرات البيئة','انتقال الكائن الحي من مكان إلى آخر فقط','تخلص الكائن الحي من الفضلات'],a:0},
+ {q:'الأميبا لا تمتلك خلايا متخصصة، لكنها:',o:['تبتعد عن الضوء وتنجذب للحرارة الشديدة','تنجذب للضوء وتبتعد عن الحرارة الشديدة','لا تستجيب لأي مؤثر'],a:1},
+ {q:'تكون استجابة معظم النباتات بطيئة لأنها:',o:['لا تحتاج إلى الضوء','لا تمتلك خلايا أو أجهزة متخصصة للاستجابة','تمتلك جهازاً عصبياً'],a:1},
+ {q:'من أمثلة الاستجابة السريعة في النباتات:',o:['دوار الشمس والست المستحية','الخميرة','الأميبا'],a:0},
+ {q:'الكائنات الحية الراقية كالإنسان تستجيب بسرعة للمؤثرات الخارجية لأنها:',o:['كبيرة الحجم','تمتلك خلايا متخصصة','تعيش على اليابسة'],a:1},
+ {q:'قمة نبات دوار الشمس تكون باتجاه:',o:['الأرض','الشمس','الماء'],a:1},
+ {q:'في المخطط (ب)، تقع الأوليات ضمن الاستجابة:',o:['البطيئة','السريعة'],a:0}
+];
+function buildQuiz(){
+  const box=document.getElementById('quiz');box.innerHTML='';let score=0,done=0;
+  document.getElementById('score').textContent='';
+  Q.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='q';d.innerHTML=`<b>${i+1}. ${it.q}</b>`;
+    it.o.forEach((o,j)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;done++;
+        if(j===it.a){b.classList.add('right');score++;}else{b.classList.add('wrong');d.querySelectorAll('.opt')[it.a].classList.add('right');}
+        if(done===Q.length)document.getElementById('score').textContent=`نتيجتك: ${score} من ${Q.length} ${score===Q.length?'🏆':score>=5?'👏':'💪'}`;};
+      d.appendChild(b);});
+    box.appendChild(d);
+  });
+}
+buildQuiz();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="living" data-lesson="الدرس السادس: الاستجابة" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

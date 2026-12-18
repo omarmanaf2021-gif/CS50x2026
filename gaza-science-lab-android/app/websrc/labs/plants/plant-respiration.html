@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر التنفس في النبات – الصف السادس</title>
+<style>
+:root{--g:#2e7d32;--g2:#66bb6a;--bg:#f3f8ef;--card:#fff;--ink:#1d2b1f;--mut:#5d6b5f;--bad:#d32f2f;--ok:#2e7d32;--y:#ffb300}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:linear-gradient(135deg,#1b5e20,#43a047);color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0003}
+header h1{margin:0;font-size:1.15rem}
+header .sub{font-size:.8rem;opacity:.9}
+.stars{float:left;font-size:1rem;letter-spacing:2px;margin-top:4px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 10px 4px;scrollbar-width:none;background:var(--bg);position:sticky;top:62px;z-index:4}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:0;border-radius:20px;padding:7px 13px;background:#fff;color:var(--g);font:inherit;font-size:.85rem;font-weight:700;box-shadow:0 1px 3px #0002}
+nav button.on{background:var(--g);color:#fff}
+nav button.done::after{content:" ✔"}
+main{padding:8px 12px 90px;max-width:620px;margin:auto}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 6px #0001}
+h2{font-size:1.1rem;margin:0 0 6px;color:var(--g)}
+h3{font-size:.95rem;margin:8px 0 4px}
+.aim{background:#e8f5e9;border-right:4px solid var(--g);padding:8px 10px;border-radius:8px;font-size:.92rem}
+.eq{direction:rtl;text-align:center;background:#fffde7;border:2px dashed var(--y);border-radius:12px;padding:10px;font-weight:700;font-size:.95rem}
+.eq small{display:block;color:var(--mut);font-weight:400}
+.warn{background:#fff3e0;border-right:4px solid #fb8c00;padding:8px 10px;border-radius:8px;font-size:.88rem}
+.scene{width:100%;background:linear-gradient(#e3f2fd,#f1f8e9);border-radius:14px;display:block;touch-action:manipulation}
+.slot{cursor:pointer}
+.slot .box{fill:#ffffffaa;stroke:#90a4ae;stroke-width:2;stroke-dasharray:6 4}
+.pick .slot.empty .box{stroke:var(--y);stroke-width:3;animation:pulse 1s infinite}
+@keyframes pulse{50%{fill:#fff8e1}}
+.slot .num{fill:var(--g);}
+.slot.wrong .box{stroke:var(--bad);fill:#ffebee}
+.bin{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.part{width:84px;border:2px solid #dfe7dc;border-radius:12px;background:#fff;padding:4px 2px;text-align:center;font-size:.72rem;font-weight:700;color:var(--ink);font-family:inherit}
+.part svg{width:52px;height:52px;display:block;margin:auto}
+.part.sel{border-color:var(--y);background:#fff8e1;transform:scale(1.06)}
+.part.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+ol.hints{list-style:arabic-indic;margin:6px 0;padding-right:22px;font-size:.88rem}
+ol.hints li.ok{color:var(--ok);text-decoration:line-through;text-decoration-color:#2e7d3266}
+ol.hints li.ok::after{content:" ✔";text-decoration:none}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:1rem;background:var(--g);color:#fff;margin-top:10px}
+.btn:disabled{background:#b0bec5}
+.btn.sec{background:#fff;color:var(--g);border:2px solid var(--g)}
+.result{display:none}
+.result.show{display:block;animation:fade .5s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.concl{background:#e8f5e9;border-radius:10px;padding:10px;font-weight:700}
+.q .opt{display:block;width:100%;text-align:right;border:2px solid #dfe7dc;background:#fff;border-radius:10px;padding:9px 12px;margin:6px 0;font:inherit;font-size:.92rem}
+.q .opt.right{border-color:var(--ok);background:#e8f5e9}
+.q .opt.no{border-color:var(--bad);background:#ffebee}
+.fb{font-size:.88rem;font-weight:700;min-height:1.2em}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(120px);background:#263238;color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;transition:.3s;z-index:9;max-width:92%;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.bad{background:var(--bad)}#toast.good{background:var(--ok)}
+.running .sun g.rays{animation:spin 6s linear infinite;transform-origin:0 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bub{animation:rise 2.2s linear infinite;opacity:0}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-140px)}}
+.gas{transition:height 3s ease, y 3s ease}
+.flick{animation:flick .3s infinite alternate}
+@keyframes flick{to{transform:scale(1.15)}}
+.legend{display:flex;gap:12px;justify-content:center;font-size:.8rem;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:4px;vertical-align:middle;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+td,th{border:1px solid #cfd8dc;padding:6px;text-align:center}
+th{background:#e8f5e9}
+.score{font-size:1.3rem;text-align:center;font-weight:800;color:var(--g)}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+<header>
+  <span class="stars" id="stars">☆☆☆☆</span>
+  <h1>🌱 مختبر التنفس في النبات</h1>
+  <div class="sub">العلوم والحياة ٦ – الفصل الثاني – الدرس الخامس</div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="toast"></div>
+
+<script>
+/* ============ ألوان اليود ============ */
+const C={leaf:"#3a9d3a",pale:"#eee7c4",starch:"#1b2448",noStarch:"#c98a2b"};
+
+/* ============ رسم الأدوات ============ */
+function beaker(water="#9fd3f5",h=22){return `<path d="M-17,-20 L-17,17 Q-17,21 -13,21 L13,21 Q17,21 17,17 L17,-20" fill="#ffffff88" stroke="#5b7fa3" stroke-width="2.5"/><rect x="-15.5" y="${19-h}" width="31" height="${h+1}" rx="3" fill="${water}"/>`}
+function flame(y=28){return `<path d="M0,${y+6} C-8,${y} -4,${y-6} 0,${y-11} C4,${y-6} 8,${y} 0,${y+6}Z" fill="#ff7043"/><path d="M0,${y+5} C-4,${y+1} -2,${y-2} 0,${y-5} C2,${y-2} 4,${y+1} 0,${y+5}Z" fill="#ffd54f"/>`}
+function leafPath(s=1){return `M${-50*s},0 Q${-10*s},${-38*s} ${50*s},0 Q${-10*s},${38*s} ${-50*s},0 Z`}
+const P={
+ sun:{n:"الشمس (ضوء)",d:()=>`<g class="sun"><circle r="13" fill="#FDB813"/><g class="rays">${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return `<line x1="${18*Math.cos(a)}" y1="${18*Math.sin(a)}" x2="${27*Math.cos(a)}" y2="${27*Math.sin(a)}" stroke="#FDB813" stroke-width="3.5" stroke-linecap="round"/>`}).join("")}</g></g>`},
+ boil:{n:"ماء يغلي على لهب",d:()=>beaker()+`<circle cx="-5" cy="6" r="2" fill="#fff"/><circle cx="6" cy="12" r="2.5" fill="#fff"/><circle cx="2" cy="0" r="1.6" fill="#fff"/>`+flame()},
+ alcohol:{n:"كحول في حمّام مائي",d:()=>beaker()+`<rect x="-6" y="-30" width="12" height="44" rx="6" fill="#e6f5d0" stroke="#7a9" stroke-width="2"/><rect x="-4.5" y="-6" width="9" height="18" rx="4" fill="#b9e08a"/>`+flame()},
+ rinse:{n:"ماء دافئ",d:()=>beaker("#bfe4fb")+`<path d="M-7,-24 q3,-4 0,-8 q-3,-4 0,-8 M5,-24 q3,-4 0,-8 q-3,-4 0,-8" stroke="#90a4ae" stroke-width="2" fill="none"/>`},
+ dish:{n:"طبق زجاجي",d:()=>`<ellipse cx="0" cy="4" rx="27" ry="10" fill="#eef6fb" stroke="#78909c" stroke-width="2.5"/><ellipse cx="0" cy="1" rx="21" ry="6" fill="#fff" stroke="#b0bec5"/>`},
+ iodine:{n:"محلول اليود",d:()=>`<rect x="-11" y="-6" width="22" height="28" rx="4" fill="#8a4b12"/><rect x="-6" y="-14" width="12" height="9" fill="#5d3209"/><ellipse cx="0" cy="-20" rx="6" ry="7" fill="#222"/><rect x="-8" y="3" width="16" height="10" fill="#fff" rx="2"/><text x="0" y="11.5" font-size="7" text-anchor="middle" fill="#8a4b12" font-weight="bold">يود</text>`},
+ darkplant:{n:"نبات بقي في الظلام يومين",d:()=>`<rect x="-30" y="-30" width="60" height="60" rx="8" fill="#37474f"/><text x="14" y="-14" font-size="12">🌙</text>`+plant(0,10,.8)},
+ foil:{n:"ورق ألمنيوم",d:()=>`<rect x="-26" y="-8" width="52" height="16" rx="2" fill="#cfd5dc" stroke="#90a4ae" stroke-width="1.5"/><path d="M-20,-3 L12,-3" stroke="#fff" stroke-width="2.5"/><path d="M-10,4 L20,4" stroke="#eceff1" stroke-width="1.5"/>`},
+ variegated:{n:"ورقة مبرقشة (خضراء وبيضاء)",d:()=>`<path d="${leafPath(.55)}" fill="#f5f5f0" stroke="#7cb342" stroke-width="1.5"/><path d="${leafPath(.36)}" fill="${C.leaf}"/><line x1="-27" y1="0" x2="27" y2="0" stroke="#2e6b2e" stroke-width="1.2"/>`},
+ naoh:{n:"هيدروكسيد الصوديوم",d:()=>`<ellipse cx="0" cy="8" rx="26" ry="9" fill="#eceff1" stroke="#78909c" stroke-width="2"/>${[[-12,5],[-4,8],[5,4],[13,8],[0,1],[-8,10],[9,10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" stroke="#b0bec5"/>`).join("")}<text x="0" y="-8" font-size="10" text-anchor="middle" font-weight="bold" fill="#455a64">NaOH</text>`},
+ water:{n:"طبق فيه ماء",d:()=>`<ellipse cx="0" cy="8" rx="26" ry="9" fill="#9fd3f5" stroke="#5b7fa3" stroke-width="2"/><text x="0" y="-6" font-size="10" text-anchor="middle" font-weight="bold" fill="#1565c0">ماء</text>`},
+ hydrilla:{n:"نبات مائي (هيدريلا)",d:()=>`<path d="M0,26 C-3,10 3,-6 0,-26" stroke="#2e7d32" stroke-width="3" fill="none"/>${[-20,-12,-4,4,12,20].map((y,i)=>`<ellipse cx="${i%2?7:-7}" cy="${y}" rx="7" ry="2.6" fill="#43a047" transform="rotate(${i%2?-25:25} ${i%2?7:-7} ${y})"/>`).join("")}`},
+ funnel:{n:"قمع زجاجي مقلوب",d:()=>`<path d="M-28,20 L-6,-4 L-6,-26 M6,-26 L6,-4 L28,20" stroke="#5b7fa3" stroke-width="3" fill="none"/><path d="M-28,20 L-6,-4 L6,-4 L28,20Z" fill="#e3f2fd88"/>`},
+ tube:{n:"أنبوب اختبار مملوء بالماء",d:()=>`<path d="M-8,26 L-8,-20 A8,8 0 0 1 8,-20 L8,26" fill="#bfe4fb" stroke="#5b7fa3" stroke-width="2.5"/>`},
+ magnet:{n:"مغناطيس",d:()=>`<path d="M-16,-20 L-16,4 A16,16 0 0 0 16,4 L16,-20 L7,-20 L7,4 A7,7 0 0 1 -7,4 L-7,-20Z" fill="#e53935"/><rect x="-16" y="-24" width="9" height="8" fill="#cfd8dc"/><rect x="7" y="-24" width="9" height="8" fill="#cfd8dc"/>`},
+ salt:{n:"ملح الطعام",d:()=>`<path d="M-12,22 L-15,-8 Q0,-22 15,-8 L12,22Z" fill="#fafafa" stroke="#90a4ae" stroke-width="2"/><circle cx="-4" cy="-10" r="1.5" fill="#607d8b"/><circle cx="4" cy="-10" r="1.5" fill="#607d8b"/><circle cx="0" cy="-14" r="1.5" fill="#607d8b"/>`},
+ battery:{n:"بطارية",d:()=>`<rect x="-24" y="-11" width="44" height="22" rx="3" fill="#ffca28" stroke="#6d4c41" stroke-width="2"/><rect x="20" y="-5" width="6" height="10" fill="#6d4c41"/><rect x="-24" y="-11" width="16" height="22" rx="3" fill="#424242"/><text x="6" y="5" font-size="12" text-anchor="middle" font-weight="bold">+</text>`},
+ ice:{n:"مكعبات ثلج",d:()=>`<rect x="-20" y="-8" width="20" height="20" rx="3" fill="#e1f5fe" stroke="#81d4fa" stroke-width="2"/><rect x="-2" y="-16" width="20" height="20" rx="3" fill="#e1f5fe" stroke="#81d4fa" stroke-width="2"/>`},
+ lamp:{n:"مصباح كهربائي",d:()=>`<circle cy="-6" r="14" fill="#fff59d" stroke="#f9a825" stroke-width="2"/><rect x="-7" y="7" width="14" height="12" fill="#9e9e9e"/>`},
+};
+function plant(x,y,s=1){return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-18,8 L18,8 L13,30 L-13,30Z" fill="#8d5a3b"/><rect x="-20" y="4" width="40" height="6" rx="2" fill="#a1694a"/><path d="M0,5 L0,-30" stroke="#2e7d32" stroke-width="3"/><path d="M0,-12 Q-22,-26 -26,-8 Q-12,-6 0,-12Z" fill="${C.leaf}"/><path d="M0,-22 Q22,-38 26,-18 Q12,-15 0,-22Z" fill="${C.leaf}"/></g>`}
+function partSVG(id){return `<svg viewBox="-34 -34 68 68">${P[id].d()}</svg>`}
+function resultLeaf(x,y,s,base,opts={}){
+  const id="cl"+Math.random().toString(36).slice(2,7);
+  let inner="";
+  if(opts.band) inner=`<rect x="${-14*s}" y="${-40*s}" width="${28*s}" height="${80*s}" fill="${C.noStarch}" clip-path="url(#${id})"/>`;
+  if(opts.varieg) inner=`<path d="${leafPath(s)}" fill="${C.noStarch}"/><path d="${leafPath(s*.65)}" fill="${C.starch}"/>`;
+  return `<g transform="translate(${x},${y})"><clipPath id="${id}"><path d="${leafPath(s)}"/></clipPath><path d="${leafPath(s)}" fill="${base}" stroke="#555" stroke-width="1"/>${inner}<line x1="${-48*s}" y1="0" x2="${48*s}" y2="0" stroke="#0005" stroke-width="1.2"/></g>`;
+}
+function label(x,y,t,size=12,col="#263238"){return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="${col}" font-weight="bold">${t}</text>`}
+
+/* ============ التجارب ============ */
+Object.assign(P,{
+ germ:{n:"بذور منتشة (حيّة)",d:()=>`${[[-14,6],[0,10],[14,6],[-7,-6],[8,-5]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="#c8a165" stroke="#8d6e3f"/><path d="M${x},${y-5} q4,-8 0,-14" stroke="#7cb342" stroke-width="2.5" fill="none"/>`).join("")}`},
+ boiled:{n:"بذور مغليّة (ميتة)",d:()=>`${[[-14,8],[0,12],[14,8],[-7,-2],[8,-1]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="#e8dcc2" stroke="#a1887f"/>`).join("")}<path d="M-8,-14 q3,-4 0,-8 q-3,-4 0,-8 M6,-14 q3,-4 0,-8 q-3,-4 0,-8" stroke="#90a4ae" stroke-width="2" fill="none"/>`},
+ limewater:{n:"ماء الجير الرائق",d:()=>`<rect x="-12" y="-14" width="24" height="34" rx="4" fill="#f1fbff" stroke="#5b7fa3" stroke-width="2"/><rect x="-6" y="-22" width="12" height="9" fill="#607d8b"/><text x="0" y="8" font-size="7.5" text-anchor="middle" fill="#1565c0" font-weight="bold">ماء الجير</text>`},
+ thermometer:{n:"ميزان حرارة",d:()=>`<rect x="-4" y="-28" width="8" height="46" rx="4" fill="#fff" stroke="#607d8b" stroke-width="2"/><circle cy="22" r="7" fill="#e53935"/><rect x="-1.5" y="-4" width="3" height="24" fill="#e53935"/>${[-22,-14,-6,2,10].map(y=>`<line x1="4" x2="9" y1="${y}" y2="${y}" stroke="#607d8b"/>`).join("")}`},
+ candle:{n:"شمعة مشتعلة",d:()=>`<rect x="-6" y="-6" width="12" height="28" fill="#fff3e0" stroke="#bcaaa4"/><line x1="0" y1="-6" x2="0" y2="-10" stroke="#333" stroke-width="1.5"/>${flame(-16)}`},
+ cloth:{n:"قماش أسود",d:()=>`<path d="M-28,-18 Q-10,-26 0,-18 Q10,-10 28,-18 L28,18 Q10,26 0,18 Q-10,10 -28,18Z" fill="#263238"/>`},
+ pot:{n:"نبات أخضر في أصيص",d:()=>plant(0,-4,.9)},
+});
+function flask(x,y){return `<path d="M${x-13},${y-62} L${x-13},${y-32} L${x-42},${y+32} Q${x-44},${y+38} ${x-36},${y+38} L${x+36},${y+38} Q${x+44},${y+38} ${x+42},${y+32} L${x+13},${y-32} L${x+13},${y-62}" fill="#ffffff77" stroke="#5b7fa3" stroke-width="3"/><rect x="${x-15}" y="${y-70}" width="30" height="10" rx="3" fill="#8d6e63"/>`}
+function limeTube(x,st,on){if(!st.placed.s3)return `<path d="M${x-9},70 L${x-9},128 A9,9 0 0 0 ${x+9},128 L${x+9},70" fill="#fff" stroke="#5b7fa3" stroke-width="2.5"/>`;
+ const col=on&&st.gas?"#cfd3d6":"#d9f1ff";return `<path d="M${x-9},70 L${x-9},128 A9,9 0 0 0 ${x+9},128 L${x+9},70" fill="#fff" stroke="#5b7fa3" stroke-width="2.5"/><path d="M${x-7.5},95 L${x-7.5},128 A7.5,7.5 0 0 0 ${x+7.5},128 L${x+7.5},95Z" fill="${col}" ${on&&st.gas?'stroke="#b0bec5" style="transition:fill 2s"':''}/>${on&&st.gas?`<circle cx="${x}" cy="118" r="3" fill="#fff"/><circle cx="${x-3}" cy="108" r="2" fill="#fff"/>`:""}`}
+function thermoAt(x,top,h){return `<rect x="${x-4}" y="${top}" width="8" height="120" rx="4" fill="#fff" stroke="#607d8b" stroke-width="2"/><circle cx="${x}" cy="${top+124}" r="8" fill="#e53935"/><rect x="${x-1.5}" y="${top+118-h}" width="3" height="${h}" fill="#e53935" style="transition:all 2.5s"/>${[0,1,2,3,4,5].map(i=>`<line x1="${x+4}" x2="${x+9}" y1="${top+15+i*18}" y2="${top+15+i*18}" stroke="#607d8b"/>`).join("")}`}
+function candleIn(x,y,lit){return `<line x1="${x}" y1="${y-30}" x2="${x}" y2="${y-90}" stroke="#78909c" stroke-width="2"/><rect x="${x-5}" y="${y-30}" width="10" height="22" fill="#fff3e0" stroke="#bcaaa4"/><line x1="${x}" y1="${y-30}" x2="${x}" y2="${y-34}" stroke="#333" stroke-width="1.5"/>${lit?`<g transform="translate(${x},0)">${flame(y-40)}</g>`:`<path d="M${x},${y-36} q6,-8 0,-14 q-6,-8 0,-16" stroke="#9e9e9e" stroke-width="2.5" fill="none" opacity=".8"/>`}`}
+
+const EXP=[
+{
+ key:"r1",tab:"١ إنتاج CO₂",title:"نشاط (١): هل تُطلق البذور المنتشة غاز ثاني أكسيد الكربون؟",
+ aim:"إثبات أن البذور المنتشة (الحيّة) تتنفس فتُطلق غاز ثاني أكسيد الكربون.",
+ intro:"نضع بذوراً منتشة في دورق (أ)، وبذوراً مغليّة (ميتة) في دورق (ب)، ونوصل كل دورق بأنبوب فيه ماء الجير الرائق، ونترك الجهاز عدة ساعات.",
+ slots:[
+  {id:"s1",x:265,y:205,a:"germ",h:"الدورق (أ): بذور حيّة تقوم بالتنفس."},
+  {id:"s2",x:95,y:205,a:"boiled",h:"الدورق (ب): بذور ميتة للمقارنة."},
+  {id:"s3",x:180,y:105,a:"limewater",h:"كاشف عن غاز ثاني أكسيد الكربون يوضع في الأنبوبين."}],
+ extra:["iodine","salt","magnet"],
+ bg:st=>`${flask(265,195)}${flask(95,195)}
+  <path d="M265,125 L265,48 L330,48 L330,118" stroke="#78909c" stroke-width="3" fill="none"/><path d="M95,125 L95,48 L30,48 L30,118" stroke="#78909c" stroke-width="3" fill="none"/>
+  ${limeTube(330,st,1)}${limeTube(30,st,0)}${label(265,262,"(أ)",13,"#1565c0")}${label(95,262,"(ب)",13,"#1565c0")}`,
+ result:()=>`<svg viewBox="0 0 360 140" class="scene"><g transform="translate(265,10)"><path d="M-12,10 L-12,80 A12,12 0 0 0 12,80 L12,10" fill="#cfd3d6" stroke="#5b7fa3" stroke-width="3"/></g>${label(265,118,"(أ) تعكّر ماء الجير")}
+  <g transform="translate(95,10)"><path d="M-12,10 L-12,80 A12,12 0 0 0 12,80 L12,10" fill="#d9f1ff" stroke="#5b7fa3" stroke-width="3"/></g>${label(95,118,"(ب) بقي ماء الجير رائقاً")}</svg>
+  <p>✔ تعكّر ماء الجير (أصبح حليبياً) في الأنبوب المتصل بالبذور المنتشة فقط.</p>`,
+ concl:"الاستنتاج: البذور المنتشة الحيّة تتنفس وتُطلق غاز ثاني أكسيد الكربون، أما البذور الميتة فلا تتنفس.",
+ q:{t:"ما الكاشف الذي يتعكّر عند مرور غاز ثاني أكسيد الكربون فيه؟",o:["محلول اليود","ماء الجير الرائق","الكحول"],c:1}
+},
+{
+ key:"r2",tab:"٢ إنتاج الحرارة",title:"نشاط (٢): هل تُطلق البذور المنتشة طاقة حرارية؟",
+ aim:"إثبات أن البذور المنتشة تُطلق طاقة على شكل حرارة في أثناء التنفس.",
+ intro:"نضع بذوراً منتشة في وعاء حافظ للحرارة (ترمس) (أ)، وبذوراً مغليّة في ترمس (ب)، ونضع في كلٍّ منهما ميزان حرارة، ونسجّل القراءة بعد يومين.",
+ slots:[
+  {id:"s1",x:259,y:215,a:"germ",h:"الترمس (أ): بذور حيّة."},
+  {id:"s2",x:89,y:215,a:"boiled",h:"الترمس (ب): بذور ميتة للمقارنة."},
+  {id:"s3",x:180,y:70,a:"thermometer",h:"أداة لقياس درجة الحرارة داخل الترمسين."}],
+ extra:["limewater","ice","candle"],
+ bg:st=>`${[265,95].map((x,i)=>`<rect x="${x-44}" y="150" width="88" height="112" rx="12" fill="#cfd8dc" stroke="#78909c" stroke-width="3"/><rect x="${x-36}" y="160" width="72" height="96" rx="8" fill="#eceff1"/><rect x="${x-30}" y="138" width="60" height="14" rx="4" fill="#90a4ae"/>${label(x,276,i?"(ب)":"(أ)",13,"#1565c0")}`).join("")}
+  ${st.placed.s3?[265,95].map((x,i)=>thermoAt(x+28,80,(st.gas&&!i)?95:40)).join(""):""}`,
+ result:()=>`<svg viewBox="0 0 360 150" class="scene">${thermoAt(265,8,95)}${label(265,148,"(أ) ارتفعت درجة الحرارة")}${thermoAt(95,8,40)}${label(95,148,"(ب) لم تتغيّر")}</svg>`,
+ concl:"الاستنتاج: ترتفع درجة الحرارة في ترمس البذور المنتشة؛ لأن التنفس يُطلق طاقة يظهر جزء منها على شكل حرارة.",
+ q:{t:"لماذا استخدمنا الترمس (الوعاء الحافظ للحرارة)؟",o:["لمنع تسرّب الحرارة إلى الخارج","لتزويد البذور بالضوء","لقتل البذور"],c:0}
+},
+{
+ key:"r3",tab:"٣ استهلاك الأكسجين",title:"نشاط (٣): هل تستهلك البذور المنتشة غاز الأكسجين؟",
+ aim:"إثبات أن البذور المنتشة تستهلك غاز الأكسجين في أثناء التنفس.",
+ intro:"نضع بذوراً منتشة في دورق مغلق (أ)، وبذوراً مغليّة في دورق مغلق (ب)، ونتركهما يوماً كاملاً، ثم نُدخل في كلٍّ منهما شمعة مشتعلة.",
+ slots:[
+  {id:"s1",x:265,y:215,a:"germ",h:"الدورق (أ): بذور حيّة."},
+  {id:"s2",x:95,y:215,a:"boiled",h:"الدورق (ب): بذور ميتة للمقارنة."},
+  {id:"s3",x:180,y:60,a:"candle",h:"أداة نكشف بها عن وجود غاز الأكسجين داخل الدورقين."}],
+ extra:["thermometer","iodine","battery"],
+ bg:st=>`${flask(265,205)}${flask(95,205)}${label(265,268,"(أ)",13,"#1565c0")}${label(95,268,"(ب)",13,"#1565c0")}
+  ${st.placed.s3?candleIn(265,190,!st.gas)+candleIn(95,190,true):""}`,
+ result:()=>`<svg viewBox="0 0 360 140" class="scene">${candleIn(265,100,false)}${label(265,125,"(أ) انطفأت الشمعة")}${candleIn(95,100,true)}${label(95,125,"(ب) استمرّت مشتعلة")}</svg>`,
+ concl:"الاستنتاج: انطفأت الشمعة في دورق البذور المنتشة لأنها استهلكت الأكسجين في التنفس، والأكسجين ضروري للاشتعال.",
+ q:{t:"لماذا انطفأت الشمعة في الدورق (أ)؟",o:["لأن البذور أطلقت الأكسجين","لأن البذور المنتشة استهلكت الأكسجين","لأن الدورق كان بارداً"],c:1}
+},
+{
+ key:"r4",tab:"٤ النبات الأخضر يتنفس",title:"نشاط (٤): هل يتنفس النبات الأخضر؟",
+ aim:"إثبات أن النبات الأخضر يتنفس فيُطلق غاز ثاني أكسيد الكربون.",
+ intro:"نضع نباتاً أخضر في أصيص تحت ناقوس زجاجي، ونضع بجانبه كأساً فيه ماء الجير، ونغطي الناقوس بقماش أسود، ونتركه عدة ساعات.",
+ slots:[
+  {id:"s1",x:135,y:205,a:"pot",h:"كائن حي نريد أن نعرف هل يتنفس."},
+  {id:"s2",x:235,y:220,a:"limewater",h:"كاشف عن غاز ثاني أكسيد الكربون بجانب النبات."},
+  {id:"s3",x:180,y:42,a:"cloth",h:"غطاء يمنع الضوء حتى لا يحدث البناء الضوئي فيستهلك الغاز."}],
+ extra:["sun","iodine","candle"],
+ bg:st=>`<rect x="0" y="262" width="360" height="18" fill="#bcaaa4"/><path d="M70,262 L70,130 Q70,78 180,78 Q290,78 290,130 L290,262" fill="${st.placed.s3?"#26323866":"#e3f2fd55"}" stroke="#64b5f6" stroke-width="3"/><circle cx="180" cy="72" r="7" fill="#64b5f6"/>
+  ${st.placed.s2&&st.gas?`<rect x="219" y="212" width="32" height="26" rx="3" fill="#cfd3d6" opacity=".95"/>${label(235,206,"تعكّر!",11,"#fff")}`:""}`,
+ result:()=>`<svg viewBox="0 0 360 140" class="scene"><g transform="translate(180,15)">${beaker("#cfd3d6",26)}</g>${label(180,75,"تعكّر ماء الجير")}${label(180,110,"لأن النبات أطلق ثاني أكسيد الكربون في التنفس",12,"#555")}</svg>`,
+ concl:"الاستنتاج: النبات الأخضر يتنفس ليلاً ونهاراً ويُطلق غاز ثاني أكسيد الكربون، وغطّينا الناقوس حتى لا يستهلك البناء الضوئي هذا الغاز.",
+ q:{t:"لماذا غطّينا الناقوس بالقماش الأسود؟",o:["لتدفئة النبات","لمنع حدوث البناء الضوئي","لمنع النبات من التنفس"],c:1}
+}];
+
+/* ============ الحالة ============ */
+let S={};let cur="intro";
+try{S=JSON.parse(localStorage.getItem("resp6")||"{}")}catch(e){S={}}
+EXP.forEach(e=>{S[e.key]=Object.assign({placed:{},done:false},S[e.key]||{});S[e.key].run=false;S[e.key].sel=null});
+function save(){try{localStorage.setItem("resp6",JSON.stringify(S))}catch(e){}}
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])}
+EXP.forEach(e=>e.bin=shuffle([...e.slots.map(s=>s.a),...e.extra]));
+
+function toast(t,k=""){const el=document.getElementById("toast");el.textContent=t;el.className="show "+k;clearTimeout(el._t);el._t=setTimeout(()=>el.className="",2600)}
+function stars(){const n=EXP.filter(e=>S[e.key].done).length;document.getElementById("stars").textContent="★".repeat(n)+"☆".repeat(EXP.length-n)}
+
+/* ============ التنقل ============ */
+const TABS=[{k:"intro",t:"🌿 المقدمة"},...EXP.map(e=>({k:e.key,t:e.tab})),{k:"quiz",t:"📝 اختبر نفسك"}];
+function nav(){document.getElementById("nav").innerHTML=TABS.map(t=>`<button data-k="${t.k}" class="${t.k===cur?"on":""} ${S[t.k]&&S[t.k].done?"done":""}">${t.t}</button>`).join("")}
+document.getElementById("nav").onclick=ev=>{const b=ev.target.closest("button");if(b){cur=b.dataset.k;render();window.scrollTo(0,0)}};
+
+function render(){nav();stars();const m=document.getElementById("main");
+ if(cur==="intro")m.innerHTML=intro();
+ else if(cur==="quiz"){m.innerHTML=quiz();bindQuiz()}
+ else{const e=EXP.find(x=>x.key===cur);m.innerHTML=expHTML(e);bindExp(e)}
+}
+
+function intro(){return `
+<div class="card"><h2>ما التنفس في النبات؟</h2>
+<p>عملية تحدث في <b>جميع الخلايا الحيّة</b> للنبات <b>ليلاً ونهاراً</b>، يُحلَّل فيها <b>الغذاء (السكر)</b> بوجود <b>غاز الأكسجين</b> لإنتاج <b>الطاقة</b> التي يحتاجها النبات للنمو والقيام بأنشطته، ويُطلق خلالها <b>غاز ثاني أكسيد الكربون</b> و<b>الماء</b>.</p>
+<div class="eq">سكر (غلوكوز) + أكسجين ⟵ ثاني أكسيد الكربون + ماء + طاقة<small>يحدث في الميتوكندريا داخل الخلايا الحيّة</small></div>
+<p>يحصل النبات على الأكسجين عبر <b>الثغور</b> في الأوراق و<b>العديسات</b> في السيقان، ومن الهواء الموجود بين حبيبات التربة للجذور.</p></div>
+<div class="card"><h2>مقارنة بين البناء الضوئي والتنفس</h2>
+<table><tr><th>وجه المقارنة</th><th>البناء الضوئي</th><th>التنفس</th></tr>
+<tr><td>مكان الحدوث</td><td>الخلايا الخضراء (البلاستيدات الخضراء)</td><td>جميع الخلايا الحيّة (الميتوكندريا)</td></tr>
+<tr><td>وقت الحدوث</td><td>في الضوء فقط</td><td>ليلاً ونهاراً</td></tr>
+<tr><td>المواد الداخلة</td><td>ماء + ثاني أكسيد الكربون</td><td>سكر + أكسجين</td></tr>
+<tr><td>المواد الناتجة</td><td>سكر + أكسجين</td><td>ثاني أكسيد الكربون + ماء + طاقة</td></tr>
+<tr><td>الطاقة</td><td>تُخزَّن في الغذاء</td><td>تُطلَق من الغذاء</td></tr></table></div>
+<div class="card"><h2>🔄 التكامل بين البناء الضوئي والتنفس</h2>
+<p style="font-size:.92rem;margin-top:0">نواتج كل عملية هي المواد الداخلة في العملية الأخرى:</p>
+<div class="eq">ماء + ثاني أكسيد الكربون <small style="display:inline">(ضوء + كلوروفيل)</small> ⇄ سكر + أكسجين<small>← البناء الضوئي &nbsp;|&nbsp; التنفس → (ويُطلق الطاقة)</small></div>
+<p style="font-size:.9rem">أهمية التنفس للنبات: إطلاق <b>الطاقة</b> المخزّنة في الغذاء ليستخدمها النبات في النمو والقيام بأنشطته الحيوية.</p></div>
+<div class="card"><h2>كيف تستخدم المختبر؟</h2>
+<ol style="padding-right:20px;margin:0">
+<li>افتح إحدى التجارب الأربع من الشريط بالأعلى.</li>
+<li>اضغط على أداة من صندوق الأدوات، ثم على المكان المرقّم المناسب لها.</li>
+<li>بعد تركيب الجهاز اضغط <b>«شغّل التجربة»</b> وشاهد النتيجة.</li>
+<li>أجب عن سؤال التجربة لتحصل على نجمة ⭐</li></ol>
+<p style="font-size:.85rem;color:var(--mut)">لاحظ: في كل تجربة بذور مغليّة (ميتة) للمقارنة، لنتأكد أن النتيجة سببها التنفس في الكائن الحي.</p></div>
+<div class="card warn">⚠️ <b>قواعد الأمان:</b> انتبه عند استخدام الشمعة المشتعلة، ولا تتذوّق ماء الجير، ونفّذ التجارب الحقيقية بإشراف المعلم.</div>
+<button class="btn" onclick="cur='r1';render();scrollTo(0,0)">ابدأ التجربة الأولى ←</button>`}
+
+function slotSVG(e,s,i){const st=S[e.key];const p=st.placed[s.id];
+ return `<g class="slot ${p?"":"empty"}" data-slot="${s.id}" transform="translate(${s.x},${s.y})">
+ <rect class="box" x="-32" y="-32" width="64" height="64" rx="10" ${p?'style="stroke:none;fill:transparent"':''}/>
+ ${p?P[p].d():`<text y="8" font-size="24" text-anchor="middle" fill="#90a4ae">؟</text>`}
+ <circle class="num" cx="24" cy="-24" r="10"/><text x="24" y="-20" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">${"١٢٣٤٥"[i]}</text></g>`}
+
+function sceneSVG(e){const st=S[e.key];
+ return `<svg viewBox="0 0 360 280" class="scene ${st.sel?"pick":""} ${st.run?"running":""}" id="scene">
+ <defs><marker id="ar" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6Z" fill="#90a4ae"/></marker></defs>
+ ${e.bg(st)}${e.slots.map((s,i)=>slotSVG(e,s,i)).join("")}${e.fx?e.fx(st):""}</svg>`}
+
+function expHTML(e){const st=S[e.key];const left=e.bin.filter(id=>!Object.values(st.placed).includes(id));const full=e.slots.every(s=>st.placed[s.id]);
+ return `<div class="card"><h2>${e.title}</h2><div class="aim">🎯 الهدف: ${e.aim}</div><p style="font-size:.9rem">${e.intro}</p></div>
+ <div class="card"><h3>🔧 ركّب الجهاز</h3><div id="sc">${sceneSVG(e)}</div>
+ <ol class="hints">${e.slots.map(s=>`<li class="${st.placed[s.id]?"ok":""}">${s.h}</li>`).join("")}</ol>
+ <h3>🧰 صندوق الأدوات</h3><div class="bin">${left.map(id=>`<button class="part ${st.sel===id?"sel":""}" data-p="${id}">${partSVG(id)}${P[id].n}</button>`).join("")||'<span style="color:var(--mut);font-size:.85rem">تم تركيب كل الأدوات المطلوبة ✔</span>'}</div>
+ <button class="btn" id="run" ${full?"":"disabled"}>▶ شغّل التجربة</button>
+ <button class="btn sec" id="reset">↺ أعد التركيب</button></div>
+ <div class="card result" id="res"><h3>👀 المشاهدة</h3>${e.result()}<div class="concl">${e.concl}</div>
+ <div class="q"><h3>❓ ${e.q.t}</h3>${e.q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<div class="fb" id="fb"></div></div></div>`}
+
+function bindExp(e){const st=S[e.key];const m=document.getElementById("main");
+ m.querySelectorAll(".part").forEach(b=>b.onclick=()=>{st.sel=st.sel===b.dataset.p?null:b.dataset.p;render();if(st.sel)toast("اختر الآن المكان المناسب في الجهاز 👆")});
+ document.getElementById("scene").onclick=ev=>{const g=ev.target.closest("[data-slot]");if(!g)return;const s=e.slots.find(x=>x.id===g.dataset.slot);
+  if(st.placed[s.id])return;
+  if(!st.sel){toast("اختر أداة من صندوق الأدوات أولاً");return}
+  if(st.sel===s.a){st.placed[s.id]=st.sel;st.sel=null;save();render();toast("أحسنت! تركيب صحيح ✔","good")}
+  else{const isExtra=e.extra.includes(st.sel);g.classList.add("wrong");try{navigator.vibrate&&navigator.vibrate(120)}catch(_){}
+   const pb=m.querySelector(`.part[data-p="${st.sel}"]`);pb&&pb.classList.add("shake");
+   toast(isExtra?`«${P[st.sel].n}» لا تُستخدم في هذه التجربة`:"ليس هذا مكانها، اقرأ وصف الأماكن جيداً","bad");
+   setTimeout(()=>{g.classList.remove("wrong");pb&&pb.classList.remove("shake")},600)}};
+ document.getElementById("reset").onclick=()=>{st.placed={};st.sel=null;st.run=false;st.gas=false;e.bin=shuffle(e.bin);save();render()};
+ document.getElementById("run").onclick=()=>{st.run=true;st.gas=false;document.getElementById("sc").innerHTML=sceneSVG(e);
+  const btn=document.getElementById("run");btn.disabled=true;btn.textContent="⏳ التجربة تعمل...";
+  setTimeout(()=>{st.gas=true;document.getElementById("sc").innerHTML=sceneSVG(e)},400);
+  setTimeout(()=>{btn.textContent="✔ انتهت التجربة";const r=document.getElementById("res");r.classList.add("show");r.scrollIntoView({behavior:"smooth"})},2600)};
+ m.querySelectorAll(".q .opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const fb=document.getElementById("fb");
+  if(i===e.q.c){b.classList.add("right");fb.style.color="var(--ok)";fb.textContent="إجابة صحيحة! حصلت على نجمة ⭐";st.done=true;save();nav();stars()}
+  else{b.classList.add("no");fb.style.color="var(--bad)";fb.textContent="حاول مرة أخرى"}});
+ if(st.run){document.getElementById("res").classList.add("show")}
+}
+
+/* ============ اختبر نفسك ============ */
+const QZ=[
+ {t:"العملية التي يُحلّل فيها النبات الغذاء لإنتاج الطاقة تسمى:",o:["البناء الضوئي","التنفس","النتح","الامتصاص"],c:1},
+ {t:"يحدث التنفس في النبات:",o:["في النهار فقط","في الليل فقط","ليلاً ونهاراً","في الأوراق الخضراء فقط"],c:2},
+ {t:"المواد الداخلة في عملية التنفس هي:",o:["سكر وأكسجين","ماء وثاني أكسيد الكربون","نشا وماء","أكسجين وماء"],c:0},
+ {t:"يتعكّر ماء الجير الرائق بوجود غاز:",o:["الأكسجين","النيتروجين","ثاني أكسيد الكربون","الهيدروجين"],c:2},
+ {t:"ترتفع درجة الحرارة في ترمس البذور المنتشة لأن التنفس:",o:["يستهلك الحرارة","يُطلق طاقة حرارية","يُطلق الأكسجين","يصنع النشا"],c:1},
+ {t:"العضيّة التي يحدث فيها التنفس داخل الخلية:",o:["البلاستيدات الخضراء","الميتوكندريا","النواة","الجدار الخلوي"],c:1},
+ {t:"نستخدم البذور المغليّة في التجارب بهدف:",o:["تسريع الإنبات","المقارنة لأنها ميتة لا تتنفس","زيادة الحرارة","تعكير ماء الجير"],c:1},
+ {t:"أيّ مما يلي صحيح؟",o:["البناء الضوئي يُطلق الطاقة من الغذاء","التنفس يُخزّن الطاقة في الغذاء","التنفس يُطلق الطاقة المخزّنة في الغذاء","التنفس يحدث في الأوراق فقط"],c:2}];
+let qa={};
+function quiz(){return `<div class="card"><h2>📝 اختبر نفسك</h2><p style="font-size:.9rem">اختر الإجابة الصحيحة لكل سؤال:</p></div>`+
+ QZ.map((q,n)=>`<div class="card q" data-n="${n}"><h3>${n+1}. ${q.t}</h3>${q.o.map((o,i)=>`<button class="opt ${qa[n]!==undefined?(i===q.c?"right":(qa[n]===i?"no":"")):""}" data-i="${i}" ${qa[n]!==undefined?"disabled":""}>${o}</button>`).join("")}</div>`).join("")+
+ `<div class="card"><div class="score" id="score"></div><button class="btn sec" id="qr">↺ أعد الاختبار</button></div>`}
+function bindQuiz(){document.querySelectorAll(".q").forEach(c=>{const n=+c.dataset.n;c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(qa[n]!==undefined)return;qa[n]=+b.dataset.i;render()})});
+ const done=Object.keys(qa).length;const sc=QZ.filter((q,n)=>qa[n]===q.c).length;
+ document.getElementById("score").textContent=done===QZ.length?`نتيجتك: ${sc} من ${QZ.length} ${sc===QZ.length?"🏆 ممتاز!":sc>=6?"👏 أحسنت":"💪 راجع التجارب وحاول مجدداً"}`:`أجبت عن ${done} من ${QZ.length}`;
+ document.getElementById("qr").onclick=()=>{qa={};render()}}
+
+render();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="plants" data-lesson="الدرس الخامس: التنفس في النبات"></script>
+</body>
+</html>

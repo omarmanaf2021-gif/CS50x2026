@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3a3f45">
+<title>تركيز المحاليل – تجارب الدرس السادس</title>
+<style>
+:root{
+  --bg:#e6e8eb; --card:#f7f8f9; --card2:#eef0f2; --line:#cfd3d8;
+  --ink:#24282c; --muted:#5f666d; --dark:#3a3f45; --darker:#2b2f33;
+  --accent:#6b737c; --ok:#4f7a5a; --bad:#9a4b4b; --tea:#a8642a; --tea2:#c98a4b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8;font-size:17px}
+header{background:linear-gradient(160deg,var(--darker),#50565d);color:#fff;padding:22px 16px 18px;text-align:center;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0003}
+header .tag{display:inline-block;background:#ffffff22;border:1px solid #ffffff44;border-radius:30px;padding:2px 14px;font-size:14px}
+header h1{margin:8px 0 2px;font-size:28px}
+header p{margin:0;opacity:.85;font-size:15px}
+nav{position:sticky;top:0;z-index:9;background:#d9dce0ee;backdrop-filter:blur(6px);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line)}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--dark);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:14px;font-weight:600}
+main{max-width:760px;margin:auto;padding:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 2px 6px #0000000d}
+h2{margin:0 0 10px;font-size:21px;color:var(--darker);display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--dark);color:#fff;border-radius:10px;padding:0 10px;font-size:15px}
+h3{margin:12px 0 6px;font-size:18px;color:var(--dark)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:15px}
+ol.steps{padding-inline-start:20px;margin:6px 0}
+ol.steps li{margin:4px 0}
+.btn{font-family:inherit;font-size:16px;font-weight:700;border:none;border-radius:12px;padding:10px 14px;background:var(--dark);color:#fff;cursor:pointer;box-shadow:0 3px 0 #1d2023;transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1d2023}
+.btn.light{background:#d3d7dc;color:var(--ink);box-shadow:0 3px 0 #a9aeb4}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.stage{background:linear-gradient(#f2f3f5,#dfe2e6);border:1px solid var(--line);border-radius:14px;padding:8px;margin:10px 0;position:relative}
+.stage svg{width:100%;height:auto;display:block}
+.stepbar{display:flex;gap:4px;margin:6px 0 10px}
+.stepbar span{flex:1;height:8px;border-radius:5px;background:#cdd1d6}
+.stepbar span.on{background:var(--dark)}
+.msg{background:var(--card2);border-right:5px solid var(--dark);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:16px}
+.msg.ok{border-color:var(--ok)}
+.msg.bad{border-color:var(--bad)}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
+th{background:#d9dce0}
+.meter{height:16px;background:#d5d8dc;border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8d949b,#3a3f45);transition:width 1.2s}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}
+.q b{display:block}
+.ans{margin-top:8px;padding:8px 10px;background:var(--card2);border-radius:10px;display:none}
+.ans.show{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+textarea{width:100%;font-family:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:6px;margin-top:6px;background:#fbfbfc;resize:vertical}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px}
+.frac span:first-child{border-bottom:2px solid var(--ink);padding:0 6px}
+.law{text-align:center;font-size:20px;font-weight:700;background:#fff;border:2px dashed var(--accent);border-radius:14px;padding:12px;margin:10px 0}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.calc label{font-size:14px;color:var(--muted)}
+.calc input{width:100%;font-size:18px;font-family:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;text-align:center}
+.result{text-align:center;font-size:22px;font-weight:800;margin:10px 0;color:var(--darker)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.opt{font-family:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.opt.right{background:#dbe8dd;border-color:var(--ok)}
+.opt.wrong{background:#efdcdc;border-color:var(--bad)}
+.src{font-size:13px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
+.bubble{animation:rise 1s infinite ease-in}
+@keyframes rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-40px);opacity:0}}
+.flame{transform-origin:center bottom;animation:flick .25s infinite alternate}
+@keyframes flick{from{transform:scaleY(1)}to{transform:scaleY(1.12)}}
+.steam{animation:steam 2s infinite ease-out}
+@keyframes steam{0%{opacity:0;transform:translateY(0)}30%{opacity:.7}100%{opacity:0;transform:translateY(-30px)}}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <span class="tag">العلوم والحياة – الصف السابع – الرزمة التعليمية</span>
+  <h1>تركيز المحاليل</h1>
+  <p>الدرس السادس · نشاط (١): تركيز المحلول</p>
+</header>
+
+<nav>
+  <a href="#tools">المواد والأدوات</a>
+  <a href="#lab">المختبر التفاعلي</a>
+  <a href="#questions">الأسئلة</a>
+  <a href="#concept">المفهوم والقانون</a>
+  <a href="#example">المثال</a>
+  <a href="#calc">حاسبة التركيز</a>
+  <a href="#test">اختبر نفسك</a>
+</nav>
+
+<main>
+
+<!-- المواد والأدوات -->
+<section id="tools">
+  <h2><span class="n">١</span> المواد والأدوات</h2>
+  <div class="chips">
+    <span class="chip">🍬 سكر</span>
+    <span class="chip">💧 ماء</span>
+    <span class="chip">🫖 إبريق شاي صغير</span>
+    <span class="chip">⚖️ ميزان حساس</span>
+    <span class="chip">🥄 ملعقة</span>
+    <span class="chip">🍵 كيس شاي</span>
+    <span class="chip">🥃 كأس شاي عدد ٢</span>
+    <span class="chip">🔥 لهب بنسن</span>
+  </div>
+  <h3>خطوات العمل</h3>
+  <ol class="steps">
+    <li>زِن ٥ غم سكر، وضعها في كأس شاي، و١٠ غم سكر وضعها في كأس شاي آخر.</li>
+    <li>أضف كمية من الماء وكيس الشاي للإبريق ثم سخّنه حتى الغليان.</li>
+    <li>صبّ كميتين متساويتين من محلول الشاي الناتج في كلٍّ من الكأسين وحرّكهما حتى يذوب السكر في كلٍّ منهما، ثم تذوّق طعم كلٍّ منهما، وسجّل ملاحظاتك.</li>
+    <li>أجب عن الأسئلة.</li>
+  </ol>
+</section>
+
+<!-- المختبر -->
+<section id="lab">
+  <h2><span class="n">٢</span> المختبر التفاعلي</h2>
+  <div class="stepbar"><span id="sb1" class="on"></span><span id="sb2"></span><span id="sb3"></span><span id="sb4"></span><span id="sb5"></span></div>
+
+  <!-- الخطوة 1: الوزن -->
+  <div id="step1">
+    <h3>الخطوة ١: وزن السكر بالميزان الحساس</h3>
+    <div class="msg" id="m1">ضع ٥ غم سكر على الميزان من أجل <b>الكأس (أ)</b>.</div>
+    <div class="stage">
+      <svg viewBox="0 0 400 220">
+        <!-- الميزان -->
+        <rect x="110" y="150" width="180" height="50" rx="10" fill="#4a5056"/>
+        <rect x="150" y="162" width="100" height="26" rx="5" fill="#b7d3bb"/>
+        <text id="scaleTxt" x="200" y="182" text-anchor="middle" font-size="18" font-family="monospace" fill="#1d2b20">0.0 g</text>
+        <rect x="125" y="138" width="150" height="12" rx="4" fill="#8e959c"/>
+        <!-- صحن -->
+        <ellipse cx="200" cy="136" rx="70" ry="9" fill="#c9cdd2" stroke="#8e959c"/>
+        <g id="sugarPile"></g>
+        <!-- الملعقة -->
+        <g id="spoon" transform="translate(300,60)">
+          <ellipse cx="0" cy="0" rx="18" ry="10" fill="#b0b5bb" stroke="#7a8087"/>
+          <ellipse cx="0" cy="-2" rx="13" ry="5" fill="#fff"/>
+          <rect x="16" y="-3" width="60" height="6" rx="3" fill="#b0b5bb"/>
+        </g>
+        <!-- الكأسان -->
+        <g transform="translate(20,90)">
+          <path d="M0 0 L8 60 L52 60 L60 0 Z" fill="#e8f1f5aa" stroke="#7a8087" stroke-width="2"/>
+          <rect id="cupASugar" x="10" y="54" width="40" height="0" fill="#fff" stroke="#ccc"/>
+          <text x="30" y="80" text-anchor="middle" font-size="14" fill="#333">الكأس (أ)</text>
+        </g>
+        <g transform="translate(325,90)">
+          <path d="M0 0 L8 60 L52 60 L60 0 Z" fill="#e8f1f5aa" stroke="#7a8087" stroke-width="2"/>
+          <rect id="cupBSugar" x="10" y="54" width="40" height="0" fill="#fff" stroke="#ccc"/>
+          <text x="30" y="80" text-anchor="middle" font-size="14" fill="#333">الكأس (ب)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="addSugar(1)">+ ١ غم</button>
+      <button class="btn light" onclick="addSugar(0.5)">+ ٠٫٥ غم</button>
+      <button class="btn light" onclick="addSugar(-0.5)">− ٠٫٥ غم</button>
+      <button class="btn" id="putBtn" onclick="putInCup()">ضعه في الكأس</button>
+    </div>
+  </div>
+
+  <!-- الخطوة 2: الغليان -->
+  <div id="step2" class="hidden">
+    <h3>الخطوة ٢: تحضير محلول الشاي</h3>
+    <div class="msg" id="m2">أضف الماء وكيس الشاي إلى الإبريق، ثم أشعل لهب بنسن.</div>
+    <div class="stage">
+      <svg viewBox="0 0 400 260">
+        <!-- حامل -->
+        <rect x="120" y="150" width="160" height="6" fill="#555"/>
+        <rect x="125" y="156" width="6" height="90" fill="#555"/>
+        <rect x="269" y="156" width="6" height="90" fill="#555"/>
+        <!-- بنسن -->
+        <rect x="190" y="200" width="20" height="45" fill="#6d747b"/>
+        <rect x="172" y="240" width="56" height="10" rx="3" fill="#4a5056"/>
+        <g id="flame" class="hidden">
+          <path class="flame" d="M200 158 C185 180 188 196 200 200 C212 196 215 180 200 158Z" fill="#4a7bd8" opacity=".85"/>
+          <path class="flame" d="M200 172 C193 184 195 194 200 197 C205 194 207 184 200 172Z" fill="#9fc2ff"/>
+        </g>
+        <!-- إبريق -->
+        <g>
+          <path d="M140 150 Q130 90 160 70 L240 70 Q270 90 260 150 Z" fill="#c3c8cd" stroke="#6d747b" stroke-width="3"/>
+          <clipPath id="kclip"><path d="M140 150 Q130 90 160 70 L240 70 Q270 90 260 150 Z"/></clipPath>
+          <rect id="kWater" clip-path="url(#kclip)" x="130" y="150" width="140" height="0" fill="#9ec9e3"/>
+          <g id="bubbles" class="hidden" clip-path="url(#kclip)">
+            <circle class="bubble" cx="170" cy="145" r="4" fill="#fff"/>
+            <circle class="bubble" cx="200" cy="145" r="5" fill="#fff" style="animation-delay:.3s"/>
+            <circle class="bubble" cx="230" cy="145" r="3.5" fill="#fff" style="animation-delay:.6s"/>
+            <circle class="bubble" cx="185" cy="145" r="3" fill="#fff" style="animation-delay:.8s"/>
+            <circle class="bubble" cx="215" cy="145" r="4" fill="#fff" style="animation-delay:.15s"/>
+          </g>
+          <path d="M258 100 L300 78 L302 86 L262 118" fill="#c3c8cd" stroke="#6d747b" stroke-width="3"/>
+          <path d="M142 95 Q105 100 120 135" fill="none" stroke="#6d747b" stroke-width="6"/>
+          <rect x="185" y="58" width="30" height="12" rx="4" fill="#6d747b"/>
+          <g id="teabag" class="hidden">
+            <line x1="215" y1="58" x2="225" y2="30" stroke="#ddd" stroke-width="1.5"/>
+            <rect x="218" y="16" width="16" height="14" fill="#e6a94f"/>
+          </g>
+          <g id="steam" class="hidden">
+            <path class="steam" d="M298 75 q6 -10 0 -20 q-6 -10 0 -20" fill="none" stroke="#9aa1a8" stroke-width="3"/>
+            <path class="steam" style="animation-delay:.7s" d="M306 75 q6 -10 0 -20 q-6 -10 0 -20" fill="none" stroke="#9aa1a8" stroke-width="3"/>
+          </g>
+        </g>
+        <!-- ميزان حرارة رقمي -->
+        <rect x="20" y="20" width="90" height="40" rx="8" fill="#2b2f33"/>
+        <text id="tempTxt" x="65" y="47" text-anchor="middle" font-size="18" fill="#ffd27a" font-family="monospace">25°س</text>
+      </svg>
+    </div>
+    <div class="row">
+      <button class="btn" id="waterBtn" onclick="addWater()">💧 أضف الماء</button>
+      <button class="btn" id="bagBtn" onclick="addBag()" disabled>🍵 أضف كيس الشاي</button>
+      <button class="btn" id="fireBtn" onclick="fire()" disabled>🔥 أشعل لهب بنسن</button>
+    </div>
+  </div>
+
+  <!-- الخطوة 3: الصب والتحريك -->
+  <div id="step3" class="hidden">
+    <h3>الخطوة ٣: صبّ كميتين متساويتين والتحريك</h3>
+    <div class="msg" id="m3">صبّ كمية متساوية من الشاي في كل كأس.</div>
+    <div class="stage">
+      <svg viewBox="0 0 400 230">
+        <g id="cupA" transform="translate(70,60)">
+          <clipPath id="ca"><path d="M0 0 L14 120 L96 120 L110 0 Z"/></clipPath>
+          <path d="M0 0 L14 120 L96 120 L110 0 Z" fill="#eef5f8aa" stroke="#6d747b" stroke-width="3"/>
+          <rect id="teaA" clip-path="url(#ca)" x="0" y="120" width="110" height="0" fill="var(--tea)" opacity=".85"/>
+          <g id="crysA" clip-path="url(#ca)"></g>
+          <g id="spoonA" class="hidden"><rect x="60" y="-30" width="5" height="140" rx="2" fill="#9aa1a8"/></g>
+          <text x="55" y="150" text-anchor="middle" font-size="15" fill="#222">الكأس (أ) – ٥ غم</text>
+        </g>
+        <g id="cupB" transform="translate(230,60)">
+          <clipPath id="cb"><path d="M0 0 L14 120 L96 120 L110 0 Z"/></clipPath>
+          <path d="M0 0 L14 120 L96 120 L110 0 Z" fill="#eef5f8aa" stroke="#6d747b" stroke-width="3"/>
+          <rect id="teaB" clip-path="url(#cb)" x="0" y="120" width="110" height="0" fill="var(--tea)" opacity=".85"/>
+          <g id="crysB" clip-path="url(#cb)"></g>
+          <g id="spoonB" class="hidden"><rect x="45" y="-30" width="5" height="140" rx="2" fill="#9aa1a8"/></g>
+          <text x="55" y="150" text-anchor="middle" font-size="15" fill="#222">الكأس (ب) – ١٠ غم</text>
+        </g>
+        <line x1="70" y1="40" x2="340" y2="40" stroke="#9aa1a8" stroke-dasharray="4 4" id="eqLine" class="hidden"/>
+        <text x="205" y="32" text-anchor="middle" font-size="13" fill="#555" id="eqTxt" class="hidden">نفس المستوى = كميتان متساويتان</text>
+      </svg>
+    </div>
+    <div class="row">
+      <button class="btn" id="pourBtn" onclick="pour()">🫖 صبّ الشاي</button>
+      <button class="btn" id="stirA" onclick="stir('A')" disabled>🥄 حرّك الكأس (أ)</button>
+      <button class="btn" id="stirB" onclick="stir('B')" disabled>🥄 حرّك الكأس (ب)</button>
+    </div>
+  </div>
+
+  <!-- الخطوة 4: التذوق -->
+  <div id="step4" class="hidden">
+    <h3>الخطوة ٤: التذوّق وتسجيل الملاحظات</h3>
+    <div class="msg">تذوّق كل كأس (بعد أن يبرد قليلاً) وقارن درجة الحلاوة.</div>
+    <div class="row">
+      <button class="btn" onclick="taste('A')">👅 تذوّق الكأس (أ)</button>
+      <button class="btn" onclick="taste('B')">👅 تذوّق الكأس (ب)</button>
+    </div>
+    <table>
+      <tr><th>الكأس</th><th>كتلة السكر</th><th>كمية الشاي</th><th>درجة الحلاوة</th></tr>
+      <tr><td>(أ)</td><td>٥ غم</td><td>متساوية</td><td><div class="meter"><i id="swA"></i></div><span id="swAt">—</span></td></tr>
+      <tr><td>(ب)</td><td>١٠ غم</td><td>متساوية</td><td><div class="meter"><i id="swB"></i></div><span id="swBt">—</span></td></tr>
+    </table>
+    <div id="m4" class="msg ok hidden"></div>
+    <h3>سجّل ملاحظاتك</h3>
+    <textarea id="notes" rows="3" placeholder="اكتب ملاحظتك هنا… (تُحفظ على جهازك)"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn light" onclick="resetLab()">↺ أعد التجربة</button>
+    <a class="btn" href="#questions" style="text-decoration:none">إلى الأسئلة ←</a></div>
+  </div>
+</section>
+
+<!-- الأسئلة -->
+<section id="questions">
+  <h2><span class="n">٣</span> أجب عن الأسئلة الآتية</h2>
+  <p class="src">فكّر في إجابتك أولاً ثم اضغط «أظهر الإجابة».</p>
+  <div class="q"><b>• في أيّ الكأسين تتوقع كان طعم الشاي أكثر حلاوة؟ ولماذا؟</b>
+    <button class="btn light" onclick="toggleAns(this)">أظهر الإجابة</button>
+    <div class="ans">الكأس (ب)؛ لأن كمية السكر المذابة فيه (١٠ غم) أكبر من كمية السكر المذابة في الكأس (أ) (٥ غم) في الكمية نفسها من الشاي.</div></div>
+  <div class="q"><b>• ما العلاقة بين درجة الحلاوة وكمية السكر المذابة؟</b>
+    <button class="btn light" onclick="toggleAns(this)">أظهر الإجابة</button>
+    <div class="ans">علاقة طردية: كلما زادت كمية السكر المذابة في الحجم نفسه من المحلول زادت درجة الحلاوة.</div></div>
+  <div class="q"><b>• ما التعبير الذي يشير إلى كمية المذاب في حجم معين من المحلول؟</b>
+    <button class="btn light" onclick="toggleAns(this)">أظهر الإجابة</button>
+    <div class="ans"><b>التركيز</b>: وهو النسبة بين كتلة المادة المذابة إلى حجم معين من المحلول.</div></div>
+  <div class="q"><b>• لماذا ينصح الأطباء بعدم تناول الحلويات بكثرة؟</b>
+    <button class="btn light" onclick="toggleAns(this)">أظهر الإجابة</button>
+    <div class="ans">لأن الإكثار منها يزيد من تركيز السكر في الدم، مما يضر بالصحة.</div></div>
+</section>
+
+<!-- المفهوم -->
+<section id="concept">
+  <h2><span class="n">٤</span> المفهوم والقانون</h2>
+  <p>يُعبَّر عن <b>التركيز</b> بأنه النسبة بين كتلة المادة المذابة إلى حجم معين من المحلول، وبالتالي فإن:</p>
+  <div class="law">التركيز =
+    <span class="frac"><span>كتلة المذاب (غرام)</span><span>حجم المحلول (لتر)</span></span>
+  </div>
+  <p>ومن وحدات قياسه: <b>غم/لتر</b>.</p>
+  <div class="msg">في التجربة: الكأس (ب) فيه ضعف كمية السكر في الحجم نفسه من الشاي، لذلك <b>تركيزه ضعف تركيز</b> الكأس (أ).</div>
+</section>
+
+<!-- المثال -->
+<section id="example">
+  <h2><span class="n">٥</span> مثال محلول</h2>
+  <p><b>مثال:</b> احسب تركيز محلول ناتج عن إذابة ٤ غم من ملح كربونات الصوديوم في نصف لتر من المحلول.</p>
+  <button class="btn" id="exBtn" onclick="exStep()">أظهر خطوة الحل التالية</button>
+  <div id="ex1" class="msg hidden">التركيز = <span class="frac"><span>كتلة المذاب (غم)</span><span>حجم المحلول (لتر)</span></span></div>
+  <div id="ex2" class="msg hidden">كتلة المذاب = ٤ غم ، حجم المحلول = نصف لتر = ٠٫٥ لتر</div>
+  <div id="ex3" class="msg hidden">التركيز = <span class="frac"><span>٤ غم</span><span>٠٫٥ لتر</span></span></div>
+  <div id="ex4" class="msg ok hidden"><b>التركيز = ٨ غم/لتر</b></div>
+</section>
+
+<!-- الحاسبة -->
+<section id="calc">
+  <h2><span class="n">٦</span> حاسبة التركيز</h2>
+  <p class="src">جرّب القانون بنفسك: غيّر كتلة المذاب وحجم المحلول.</p>
+  <div class="calc">
+    <div><label>كتلة المذاب (غم)</label><input id="cm" type="number" inputmode="decimal" value="4" min="0" step="any"></div>
+    <div><label>حجم المحلول (لتر)</label><input id="cv" type="number" inputmode="decimal" value="0.5" min="0" step="any"></div>
+  </div>
+  <div class="result" id="cr">التركيز = ٨ غم/لتر</div>
+  <div class="stage" style="padding:4px">
+    <svg viewBox="0 0 400 140">
+      <rect x="150" y="10" width="100" height="120" rx="8" fill="#eef5f8" stroke="#6d747b" stroke-width="3"/>
+      <rect id="calcLiquid" x="153" y="40" width="94" height="87" rx="6" fill="#6b737c"/>
+      <text x="200" y="85" text-anchor="middle" fill="#fff" font-size="13" id="calcLbl">محلول</text>
+    </svg>
+  </div>
+  <p class="src">كلما زاد لون المحلول قتامة في الرسم زاد تركيزه.</p>
+</section>
+
+<!-- اختبر نفسك -->
+<section id="test">
+  <h2><span class="n">٧</span> اختبر نفسك</h2>
+  <p class="src">أسئلة من «أختبر نفسي» في الرزمة متعلقة بتركيز المحاليل.</p>
+  <div class="q"><b>ما تركيز المحلول الناتج من إذابة ٥ غم سكر في نصف لتر من المحلول؟</b>
+    <div class="opts" data-right="1">
+      <button class="opt" onclick="pick(this,0)">أ. ٥ غم/لتر</button>
+      <button class="opt" onclick="pick(this,1)">ب. ١٠ غم/لتر</button>
+      <button class="opt" onclick="pick(this,2)">ج. ٢ غم/لتر</button>
+      <button class="opt" onclick="pick(this,3)">د. ١٥ غم/لتر</button>
+    </div>
+    <div class="ans"></div>
+  </div>
+  <div class="q"><b>غلايكول الإيثيلين مادة سائلة تضاف لرديتور السيارة (المبرد)؛ لرفع درجة غليان الماء وخفض درجة تجمده، فإذا أُذيب منها ٣٠٠ غم في لترين من الماء المقطر، ثم أُضيف المحلول الناتج لمبرد السيارة. احسب تركيز هذا المحلول بالغرام/لتر.</b>
+    <div class="row" style="justify-content:flex-start;margin-top:6px">
+      <input id="gly" type="number" inputmode="decimal" placeholder="إجابتك" style="width:120px;font-size:17px;padding:6px;border-radius:10px;border:1px solid var(--line);text-align:center">
+      <span>غم/لتر</span>
+      <button class="btn" onclick="checkGly()">تحقق</button>
+      <button class="btn light" onclick="toggleAns(this)">الحل</button>
+      <div class="ans" style="width:100%">التركيز = <span class="frac"><span>٣٠٠ غم</span><span>٢ لتر</span></span> = <b>١٥٠ غم/لتر</b></div>
+    </div>
+    <div id="glyMsg" class="msg hidden"></div>
+  </div>
+</section>
+
+</main>
+<footer>تجارب الدرس السادس «تركيز المحاليل» – وفق الرزمة التعليمية للعلوم والحياة، الصف السابع</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ar=n=>String(n).replace(/\./g,'٫').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function show(id){$(id).classList.remove('hidden')}
+function hide(id){$(id).classList.add('hidden')}
+function bar(n){for(let i=1;i<=5;i++)$('sb'+i).classList.toggle('on',i<=n)}
+
+/* الخطوة 1 */
+let onScale=0, target=5, cup='A';
+function drawPile(){
+  const g=$('sugarPile');g.innerHTML='';
+  const n=Math.round(onScale*4);
+  for(let i=0;i<n;i++){
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    const row=Math.floor(i/14), col=i%14;
+    c.setAttribute('cx',200-26+col*4+(row%2)*2);c.setAttribute('cy',130-row*3.2);
+    c.setAttribute('r',2.4);c.setAttribute('fill','#fff');c.setAttribute('stroke','#bbb');c.setAttribute('stroke-width','.5');
+    g.appendChild(c);
+  }
+  $('scaleTxt').textContent=onScale.toFixed(1)+' g';
+}
+function addSugar(d){
+  onScale=Math.max(0,Math.min(15,onScale+d));drawPile();
+  const sp=$('spoon');sp.setAttribute('transform','translate(240,110) rotate(-20)');
+  setTimeout(()=>sp.setAttribute('transform','translate(300,60)'),250);
+  const m=$('m1');
+  if(onScale===target){m.className='msg ok';m.innerHTML='ممتاز! القراءة '+ar(target)+' غم. اضغط «ضعه في الكأس».'}
+  else{m.className='msg';m.innerHTML='المطلوب '+ar(target)+' غم للكأس ('+(cup==='A'?'أ':'ب')+')، الميزان يقرأ '+ar(onScale)+' غم.'}
+}
+function putInCup(){
+  const m=$('m1');
+  if(onScale!==target){m.className='msg bad';m.innerHTML='انتبه! يجب أن تكون القراءة '+ar(target)+' غم بالضبط.';return}
+  $('cup'+cup+'Sugar').setAttribute('height',target*1.2);
+  $('cup'+cup+'Sugar').setAttribute('y',54-target*1.2);
+  onScale=0;drawPile();
+  if(cup==='A'){cup='B';target=10;m.className='msg';m.innerHTML='الآن زِن ١٠ غم سكر من أجل <b>الكأس (ب)</b>.';}
+  else{m.className='msg ok';m.innerHTML='تم وزن السكر. الكأس (أ): ٥ غم، الكأس (ب): ١٠ غم.';
+    setTimeout(()=>{hide('step1');show('step2');bar(2)},1200);}
+}
+
+/* الخطوة 2 */
+function addWater(){
+  let h=0;const t=setInterval(()=>{h+=3;$('kWater').setAttribute('height',h);$('kWater').setAttribute('y',150-h);if(h>=60)clearInterval(t)},30);
+  $('waterBtn').disabled=true;$('bagBtn').disabled=false;$('m2').textContent='أضف كيس الشاي إلى الإبريق.';
+}
+function addBag(){show('teabag');$('bagBtn').disabled=true;$('fireBtn').disabled=false;$('m2').textContent='الآن أشعل لهب بنسن وسخّن حتى الغليان.'}
+function fire(){
+  show('flame');$('fireBtn').disabled=true;let T=25;const w=$('kWater');
+  const t=setInterval(()=>{T+=3;if(T>=100)T=100;$('tempTxt').textContent=T+'°س';
+    const k=(T-25)/75;
+    const r=Math.round(158+(168-158)*k), g=Math.round(201+(100-201)*k), b=Math.round(227+(42-227)*k);
+    w.setAttribute('fill',`rgb(${r},${g},${b})`);
+    if(T>=100){clearInterval(t);show('bubbles');show('steam');
+      $('m2').className='msg ok';$('m2').textContent='وصل الشاي إلى الغليان (١٠٠°س). محلول الشاي جاهز!';
+      setTimeout(()=>{hide('step2');show('step3');bar(3);
+        for(const c of['A','B'])drawCrystals(c,c==='A'?10:20)},1800)}
+  },80);
+}
+
+/* الخطوة 3 */
+const crys={A:[],B:[]};
+function drawCrystals(c,n){
+  const g=$('crys'+c);g.innerHTML='';crys[c]=[];
+  for(let i=0;i<n;i++){
+    const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x',22+Math.random()*64);r.setAttribute('y',108+Math.random()*9);
+    r.setAttribute('width',4);r.setAttribute('height',4);r.setAttribute('fill','#fff');r.setAttribute('stroke','#aaa');r.setAttribute('stroke-width','.5');
+    r.style.transition='opacity .4s';
+    g.appendChild(r);crys[c].push(r);
+  }
+}
+function pour(){
+  $('pourBtn').disabled=true;let h=0;
+  const t=setInterval(()=>{h+=2;for(const c of['A','B']){$('tea'+c).setAttribute('height',h);$('tea'+c).setAttribute('y',120-h)}
+    if(h>=90){clearInterval(t);show('eqLine');show('eqTxt');
+      $('stirA').disabled=false;$('stirB').disabled=false;
+      $('m3').textContent='صببنا كميتين متساويتين. لاحظ السكر في القاع… حرّك كل كأس حتى يذوب السكر.'}},25);
+}
+const stirred={A:0,B:0},done={A:false,B:false};
+function stir(c){
+  if(done[c])return;
+  const sp=$('spoon'+c);show('spoon'+c);
+  const x0=c==='A'?60:45;let k=0;
+  const t=setInterval(()=>{k++;sp.setAttribute('transform',`translate(${Math.sin(k/2)*25},0)`);
+    if(k>=16){clearInterval(t);sp.setAttribute('transform','')}},40);
+  stirred[c]++;
+  const list=crys[c];const per=Math.ceil(list.length/3);
+  list.slice((stirred[c]-1)*per,stirred[c]*per).forEach(r=>r.style.opacity=0);
+  if(stirred[c]>=3){done[c]=true;$('stir'+c).disabled=true;hide('spoon'+c);
+    $('tea'+c).setAttribute('fill',c==='A'?'#a8642a':'#93531c')}
+  const m=$('m3');
+  if(done.A&&done.B){m.className='msg ok';m.textContent='ذاب السكر كليًا في الكأسين. لا نرى السكر لكنه موجود في المحلول!';
+    setTimeout(()=>{show('step4');bar(4);$('step4').scrollIntoView({behavior:'smooth',block:'start'})},1000)}
+  else m.textContent='استمر في التحريك… ('+(c==='A'?'أ':'ب')+'): '+ar(Math.min(stirred[c],3))+' من ٣';
+}
+
+/* الخطوة 4 */
+const tasted={A:false,B:false};
+function taste(c){
+  tasted[c]=true;
+  $('sw'+c).style.width=c==='A'?'45%':'90%';
+  $('sw'+c+'t').textContent=c==='A'?'حلو':'أكثر حلاوة';
+  if(tasted.A&&tasted.B){bar(5);const m=$('m4');show('m4');
+    m.innerHTML='<b>الملاحظة:</b> الشاي في الكأس (ب) أكثر حلاوة من الكأس (أ)، لأن كمية السكر المذابة فيه أكبر (١٠ غم مقابل ٥ غم) في الكمية نفسها من الشاي، أي أن <b>تركيز</b> السكر فيه أكبر.'}
+}
+function resetLab(){location.hash='';location.reload()}
+const nt=$('notes');nt.value=localStorage.getItem('tarkeez_notes')||'';nt.oninput=()=>localStorage.setItem('tarkeez_notes',nt.value);
+
+/* الأسئلة */
+function toggleAns(b){const a=b.parentElement.querySelector('.ans');a.classList.toggle('show');
+  if(b.textContent.includes('أظهر')||b.textContent.includes('أخفِ'))b.textContent=a.classList.contains('show')?'أخفِ الإجابة':'أظهر الإجابة'}
+
+/* المثال */
+let ex=0;function exStep(){ex++;show('ex'+ex);if(ex>=4){$('exBtn').disabled=true}}
+
+/* الحاسبة */
+function calc(){
+  const m=parseFloat($('cm').value), v=parseFloat($('cv').value);
+  if(!(m>=0)||!(v>0)){$('cr').textContent='أدخل قيمًا صحيحة (الحجم أكبر من صفر)';return}
+  const c=m/v; const r=Math.round(c*100)/100;
+  $('cr').textContent='التركيز = '+ar(r)+' غم/لتر';
+  const h=Math.max(8,Math.min(117,v*60));
+  const L=$('calcLiquid');L.setAttribute('height',h);L.setAttribute('y',127-h);
+  const d=Math.min(1,c/100);const g=Math.round(215-d*170);
+  L.setAttribute('fill',`rgb(${g},${g+4},${g+10})`);
+  $('calcLbl').setAttribute('y',127-h/2+5);$('calcLbl').setAttribute('fill',d>.35?'#fff':'#222');
+}
+$('cm').oninput=calc;$('cv').oninput=calc;calc();
+
+/* اختبر نفسك */
+function checkGly(){const v=parseFloat($('gly').value),m=$('glyMsg');show('glyMsg');
+  if(v===150){m.className='msg ok';m.textContent='✔️ إجابة صحيحة: ١٥٠ غم/لتر'}
+  else{m.className='msg bad';m.textContent='✖️ ليست صحيحة. تذكّر: التركيز = كتلة المذاب ÷ حجم المحلول باللتر.'}}
+function pick(b,i){
+  const box=b.parentElement, right=+box.dataset.right;
+  box.querySelectorAll('.opt').forEach((o,k)=>{o.classList.remove('right','wrong');if(k===right)o.classList.add('right')});
+  if(i!==right)b.classList.add('wrong');
+  const a=box.parentElement.querySelector('.ans');a.classList.add('show');
+  a.innerHTML=(i===right?'✔️ إجابة صحيحة! ':'✖️ حاول مرة أخرى. ')+'التركيز = <span class="frac"><span>٥ غم</span><span>٠٫٥ لتر</span></span> = <b>١٠ غم/لتر</b>';
+}
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="solutions" data-lesson="الدرس السادس: تركيز المحاليل" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

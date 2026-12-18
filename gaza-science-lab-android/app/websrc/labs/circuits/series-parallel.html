@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر الدارات الكهربائية – التوصيل على التوالي والتوازي | علوم الصف السادس</title>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f6fb; --card:#fff; --ink:#1f2a44; --muted:#64708a; --line:#dfe5ef;
+    --pri:#2563eb; --pri2:#1d4ed8; --ok:#16a34a; --bad:#dc2626; --warn:#f59e0b;
+    --wire:#c2410c; --board:#fdfdf8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Tajawal',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#0ea5e9);color:#fff;padding:18px 24px 14px}
+  header h1{margin:0;font-size:1.6rem;font-weight:800}
+  header p{margin:4px 0 0;opacity:.9;font-size:.98rem}
+  nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  nav.tabs button{font:inherit;border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+  nav.tabs button.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+  nav.tabs button .done{color:var(--ok);font-weight:800}
+  nav.tabs button.active .done{color:#bbf7d0}
+  main{padding:16px 20px 40px;max-width:1400px;margin:auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(20,30,60,.05)}
+  .lab{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+  @media (max-width:980px){.lab{grid-template-columns:1fr}}
+  .task h2{margin:0 0 6px;font-size:1.25rem;color:var(--pri2)}
+  .task .goal{background:#eff6ff;border-right:4px solid var(--pri);padding:8px 12px;border-radius:8px;margin:8px 0}
+  .task ol{padding-right:20px;margin:6px 0}
+  .task li{margin:3px 0}
+  .tools-title{font-weight:700;margin:12px 0 6px;color:var(--muted);font-size:.9rem}
+  .btn{font:inherit;border:none;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700;transition:.15s}
+  .btn.pri{background:var(--pri);color:#fff}.btn.pri:hover{background:var(--pri2)}
+  .btn.ghost{background:#f1f5f9;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:#e2e8f0}
+  .btn.danger{background:#fee2e2;color:#b91c1c}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .palette{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .palette button{font:inherit;background:#fff;border:1.5px dashed #94a3b8;border-radius:12px;padding:6px 4px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:.9rem}
+  .palette button:hover{border-color:var(--pri);background:#eff6ff}
+  .palette svg{width:70px;height:44px}
+  .feedback{margin-top:10px;padding:10px 12px;border-radius:10px;display:none;font-weight:600}
+  .feedback.ok{display:block;background:#dcfce7;color:#14532d;border:1px solid #86efac}
+  .feedback.bad{display:block;background:#fef2f2;color:#7f1d1d;border:1px solid #fca5a5}
+  .hint{display:none;margin-top:8px;background:#fffbeb;border:1px solid #fde68a;padding:8px 12px;border-radius:10px;font-size:.95rem}
+  .boardwrap{position:relative}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;min-height:40px}
+  .toolbar .sel{color:var(--muted);font-weight:600;margin-left:auto}
+  .status{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .pill{padding:5px 12px;border-radius:999px;font-weight:700;font-size:.92rem;background:#f1f5f9;border:1px solid var(--line)}
+  .pill.on{background:#fef9c3;border-color:#facc15;color:#713f12}
+  .pill.off{background:#f1f5f9;color:#475569}
+  .pill.short{background:#fee2e2;border-color:#f87171;color:#991b1b;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.55}}
+  svg#board{width:100%;height:auto;aspect-ratio:1000/600;background:var(--board);border:2px solid var(--line);border-radius:14px;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;display:block;
+    background-image:radial-gradient(#d6dbe6 1.2px,transparent 1.2px);background-size:20px 20px}
+  .comp{cursor:grab}
+  .comp.selected .hit{stroke:#2563eb;stroke-width:2.5;stroke-dasharray:6 4}
+  .term{cursor:crosshair}
+  .term circle.t{fill:#fff;stroke:#334155;stroke-width:2.5}
+  .term:hover circle.t,.term.pending circle.t{fill:#fde047;stroke:#ca8a04}
+  .term.pending circle.t{animation:blink .8s infinite}
+  .wire{fill:none;stroke:var(--wire);stroke-width:5;stroke-linecap:round;cursor:pointer}
+  .wire.selected{stroke:#2563eb}
+  .wireflow{fill:none;stroke:#fde047;stroke-width:2.2;stroke-dasharray:4 14;stroke-linecap:round;pointer-events:none;animation:flow .6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-18}}
+  .questions{margin-top:16px}
+  .q{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;background:#fcfdff}
+  .q .qt{font-weight:700;margin-bottom:6px}
+  .q .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .q .opts button{font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:5px 12px;cursor:pointer}
+  .q .opts button:hover{border-color:var(--pri)}
+  .q .opts button.right{background:#dcfce7;border-color:#22c55e;font-weight:700}
+  .q .opts button.wrong{background:#fee2e2;border-color:#ef4444}
+  .q .exp{display:none;margin-top:6px;color:#14532d;background:#f0fdf4;padding:6px 10px;border-radius:8px;font-size:.95rem}
+  .locked{opacity:.5;pointer-events:none;position:relative}
+  .lockmsg{color:var(--muted);font-weight:600;margin-top:6px}
+  table.cmp{width:100%;border-collapse:collapse;margin-top:8px}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:10px;text-align:center;vertical-align:middle}
+  table.cmp th{background:#eff6ff}
+  table.cmp td:first-child{font-weight:700;background:#f8fafc}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:800px){.grid2{grid-template-columns:1fr}}
+  .score{font-size:1.3rem;font-weight:800;margin-top:10px}
+  .legend{color:var(--muted);font-size:.88rem;margin-top:8px}
+  .hidden{display:none!important}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+
+<header>
+  <h1>⚡ مختبر الدارات الكهربائية الافتراضي</h1>
+  <p>العلوم والحياة ٦ – الفصل الثاني – الوحدة المتمازجة الرابعة | الدرس الثاني: طرق التوصيل في الدارات الكهربائية</p>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <!-- ===== المختبر ===== -->
+  <section id="labView" class="lab">
+    <aside class="card task">
+      <h2 id="taskTitle"></h2>
+      <div class="goal" id="taskGoal"></div>
+      <div><b>خطوات العمل:</b></div>
+      <ol id="taskSteps"></ol>
+
+      <div class="tools-title">🧰 الأدوات (اضغط لإضافة عنصر إلى لوحة العمل)</div>
+      <div class="palette">
+        <button data-add="battery" title="بطارية">
+          <svg viewBox="-50 -25 100 50"><rect x="-30" y="-14" width="60" height="28" rx="4" fill="#1f2937"/><rect x="-30" y="-14" width="22" height="28" rx="4" fill="#f59e0b"/><rect x="30" y="-6" width="6" height="12" fill="#9ca3af"/></svg>بطارية</button>
+        <button data-add="bulb" title="مصباح">
+          <svg viewBox="-50 -48 100 62"><circle cx="0" cy="-22" r="18" fill="#fef9c3" stroke="#a16207" stroke-width="2"/><rect x="-9" y="-6" width="18" height="14" fill="#9ca3af"/></svg>مصباح</button>
+        <button data-add="switch" title="مفتاح كهربائي">
+          <svg viewBox="-50 -30 100 50"><rect x="-38" y="2" width="76" height="12" rx="3" fill="#a16207"/><line x1="-26" y1="0" x2="16" y2="-20" stroke="#475569" stroke-width="5" stroke-linecap="round"/><circle cx="-26" cy="0" r="5" fill="#334155"/><circle cx="26" cy="0" r="5" fill="#334155"/></svg>مفتاح</button>
+      </div>
+
+      <div class="tools-title">🔌 الأسلاك</div>
+      <div style="font-size:.93rem;color:var(--muted)">اسحب من طرف (نقطة بيضاء) إلى طرف آخر، أو اضغط على طرف ثم على طرف آخر.</div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn pri" id="checkBtn">✔ تحقّق من الدارة</button>
+        <button class="btn ghost" id="hintBtn">💡 تلميح</button>
+        <button class="btn danger" id="clearBtn">🗑 مسح اللوحة</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="hint" id="hint"></div>
+    </aside>
+
+    <div>
+      <div class="card boardwrap">
+        <div class="status" id="status"></div>
+        <div class="toolbar" id="toolbar">
+          <span class="sel" id="selLabel">اختر عنصرًا من اللوحة لتعديله</span>
+          <button class="btn ghost" id="rotBtn" disabled>⟳ تدوير</button>
+          <button class="btn ghost" id="screwBtn" disabled>🔧 فكّ المصباح</button>
+          <button class="btn ghost" id="toggleBtn" disabled>🔘 فتح/إغلاق المفتاح</button>
+          <button class="btn danger" id="delBtn" disabled>✖ حذف</button>
+        </div>
+        <svg id="board" viewBox="0 0 1000 600">
+          <defs>
+            <radialGradient id="glow"><stop offset="0" stop-color="#fde047" stop-opacity=".95"/><stop offset=".55" stop-color="#facc15" stop-opacity=".45"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/></radialGradient>
+          </defs>
+          <g id="gComps"></g>
+          <g id="gWires"></g>
+          <g id="gTemp"></g>
+          <g id="gTerms"></g>
+        </svg>
+        <div class="legend">نصائح: اسحب العنصر لتحريكه • اضغط على المفتاح مرتين لفتحه وإغلاقه • اضغط على سلك ثم «حذف» لإزالته • الخطوط الصفراء المتحركة تُظهر مرور التيار الكهربائي.</div>
+      </div>
+
+      <div class="card questions" id="questionsCard">
+        <h3 style="margin:0">📝 لاحظ وأجب</h3>
+        <div class="lockmsg" id="lockMsg">🔒 ركّب الدارة الصحيحة واضغط «تحقّق» لتظهر الأسئلة.</div>
+        <div id="questions"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== المقارنة ===== -->
+  <section id="compareView" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0;color:var(--pri2)">📊 المقارنة بين التوصيل على التوالي والتوصيل على التوازي</h2>
+      <div class="grid2">
+        <div style="text-align:center">
+          <b>التوصيل على التوالي</b>
+          <svg viewBox="0 0 320 190" style="width:100%;max-width:360px">
+            <g fill="none" stroke="#c2410c" stroke-width="4"><path d="M60 150 H260 V40 H60 Z"/></g>
+            <rect x="130" y="138" width="60" height="24" rx="4" fill="#1f2937"/><rect x="130" y="138" width="20" height="24" rx="4" fill="#f59e0b"/>
+            <g><circle cx="120" cy="40" r="18" fill="#fef9c3" stroke="#a16207" stroke-width="2"/><circle cx="200" cy="40" r="18" fill="#fef9c3" stroke="#a16207" stroke-width="2"/></g>
+            <text x="160" y="185" text-anchor="middle" font-size="14" fill="#475569">مسار واحد للتيار</text>
+          </svg>
+        </div>
+        <div style="text-align:center">
+          <b>التوصيل على التوازي</b>
+          <svg viewBox="0 0 320 190" style="width:100%;max-width:360px">
+            <g fill="none" stroke="#c2410c" stroke-width="4"><path d="M60 150 H260 V30 H60 Z"/><path d="M60 90 H260"/></g>
+            <rect x="130" y="138" width="60" height="24" rx="4" fill="#1f2937"/><rect x="130" y="138" width="20" height="24" rx="4" fill="#f59e0b"/>
+            <circle cx="160" cy="30" r="17" fill="#fef08a" stroke="#a16207" stroke-width="2"/><circle cx="160" cy="90" r="17" fill="#fef08a" stroke="#a16207" stroke-width="2"/>
+            <text x="160" y="185" text-anchor="middle" font-size="14" fill="#475569">أكثر من مسار للتيار</text>
+          </svg>
+        </div>
+      </div>
+      <table class="cmp">
+        <tr><th>وجه المقارنة</th><th>التوالي</th><th>التوازي</th></tr>
+        <tr><td>عدد مسارات التيار</td><td>مسار واحد</td><td>أكثر من مسار (فروع)</td></tr>
+        <tr><td>شدة إضاءة المصابيح</td><td>أضعف (تقلّ كلما زاد عدد المصابيح)</td><td>قوية (مثل إضاءة المصباح الواحد تقريبًا)</td></tr>
+        <tr><td>عند فكّ أو تلف أحد المصابيح</td><td>تنطفئ جميع المصابيح لأن الدارة تصبح مفتوحة</td><td>تبقى بقية المصابيح مضيئة</td></tr>
+        <tr><td>التحكّم بالمصابيح</td><td>مفتاح واحد يتحكم بالجميع</td><td>يمكن وضع مفتاح لكل مصباح</td></tr>
+        <tr><td>أمثلة من الحياة</td><td>بعض أضواء الزينة القديمة</td><td>توصيلات الكهرباء في المنازل</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== الاختبار ===== -->
+  <section id="quizView" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0;color:var(--pri2)">🎯 اختبر نفسك</h2>
+      <div id="quiz"></div>
+      <button class="btn pri" id="quizReset" style="margin-top:8px">↺ إعادة الاختبار</button>
+      <div class="score" id="quizScore"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* =========================================================
+   الثوابت الفيزيائية (مبسّطة)
+   ========================================================= */
+const V_BAT = 3, R_INT = 0.2, R_BULB = 10, R_SW = 0.01, T = 45;
+const P_REF = Math.pow(V_BAT / (R_BULB + R_INT), 2) * R_BULB; // إضاءة مصباح واحد مع بطارية واحدة
+const NAMES = {battery:'بطارية', bulb:'مصباح', switch:'مفتاح'};
+
+/* =========================================================
+   الأنشطة
+   ========================================================= */
+const TASKS = [
+  {
+    id:'simple', tab:'نشاط 1: الدارة البسيطة',
+    title:'نشاط (1): الدارة الكهربائية البسيطة',
+    goal:'أركّب دارة كهربائية بسيطة تتكوّن من بطارية ومصباح ومفتاح وأسلاك، وأتعرّف الدارة المغلقة والمفتوحة.',
+    steps:['أضف بطارية ومصباحًا ومفتاحًا إلى لوحة العمل.','صِل الأسلاك بحيث يخرج المسار من أحد قطبي البطارية ويمرّ بالمصباح والمفتاح ويعود إلى القطب الآخر.','أغلق المفتاح ولاحظ المصباح، ثم افتحه ولاحظ مرة أخرى.','اضغط «تحقّق من الدارة».'],
+    hint:'المسار يجب أن يكون حلقة مغلقة: البطارية (+) ← المصباح ← المفتاح ← البطارية (−). تأكد أن المفتاح مغلق.',
+    check(st){
+      const c = count(st);
+      if(c.battery<1||c.bulb<1||c.switch<1) return fail('تحتاج إلى بطارية ومصباح ومفتاح على الأقل.');
+      if(c.bulb!==1) return fail('استخدم مصباحًا واحدًا فقط في هذا النشاط.');
+      const sim = simulate(st);
+      if(sim.short) return fail('انتبه! يوجد «قِصَر» في الدارة: سلك يصل قطبي البطارية مباشرة.');
+      const bulb = st.comps.find(x=>x.type==='bulb');
+      if(bulb.out) return fail('المصباح مفكوك، اربطه أولًا.');
+      const sws = st.comps.filter(x=>x.type==='switch');
+      const allOn = simulate(st,{sw:Object.fromEntries(sws.map(s=>[s.id,true]))});
+      if(!(allOn.bright[bulb.id]>0.05)) return fail('المصباح لا يضيء حتى عند إغلاق المفتاح. تأكد أن الدارة مسار مغلق.');
+      const allOff = simulate(st,{sw:Object.fromEntries(sws.map(s=>[s.id,false]))});
+      if(allOff.bright[bulb.id]>0.05) return fail('المفتاح لا يتحكم بالمصباح! يجب أن يكون المفتاح جزءًا من مسار التيار.');
+      if(!(sim.bright[bulb.id]>0.05)) return fail('الدارة صحيحة لكن المفتاح مفتوح. أغلق المفتاح لترى المصباح يضيء.');
+      return pass('أحسنت! ركّبت دارة كهربائية بسيطة مغلقة، والمصباح يضيء.');
+    },
+    questions:[
+      {q:'ماذا يحدث للمصباح عند فتح المفتاح؟',o:['يزداد ضوؤه','ينطفئ','يبقى مضيئًا'],a:1,e:'عند فتح المفتاح ينقطع مسار التيار فتصبح الدارة مفتوحة وينطفئ المصباح.'},
+      {q:'الدارة التي يسري فيها التيار الكهربائي ويضيء فيها المصباح تسمّى:',o:['دارة مفتوحة','دارة مغلقة'],a:1,e:'الدارة المغلقة مسار متصل يسري فيه التيار من قطب البطارية إلى قطبها الآخر.'},
+      {q:'ما وظيفة المفتاح الكهربائي في الدارة؟',o:['مصدر للطاقة الكهربائية','فتح الدارة وإغلاقها','تحويل الكهرباء إلى ضوء'],a:1,e:'المفتاح يتحكم بفتح الدارة وإغلاقها. البطارية مصدر الطاقة، والمصباح يحوّل الطاقة الكهربائية إلى ضوء.'}
+    ]
+  },
+  {
+    id:'series', tab:'نشاط 2: التوصيل على التوالي',
+    title:'نشاط (2): توصيل المصابيح على التوالي',
+    goal:'أركّب دارة فيها مصباحان موصولان على التوالي (واحدًا تلو الآخر في مسار واحد)، وأستكشف خصائصها.',
+    steps:['أضف بطارية واحدة ومصباحين (ويمكنك إضافة مفتاح).','صِل المصباحين أحدهما بعد الآخر في مسار واحد مع البطارية.','قارن إضاءة المصباحين بإضاءة مصباح واحد (من النشاط 1).','اختر أحد المصباحين واضغط «فكّ المصباح»، ولاحظ ماذا يحدث للمصباح الآخر.','أعد ربط المصباح واضغط «تحقّق من الدارة».'],
+    hint:'التوالي = مسار واحد فقط: البطارية (+) ← المصباح الأول ← المصباح الثاني ← البطارية (−). لا يوجد أي تفرّع في الأسلاك.',
+    check(st){ return checkTwoBulbs(st,'series'); },
+    questions:[
+      {q:'كيف تكون إضاءة المصباحين الموصولين على التوالي مقارنة بإضاءة مصباح واحد؟',o:['أقوى','أضعف (أخفت)','متساوية'],a:1,e:'في التوالي تتقاسم المصابيح جهد البطارية وتقلّ شدة التيار، فتضعف إضاءتها.'},
+      {q:'عند فكّ أحد المصباحين الموصولين على التوالي، فإن المصباح الآخر:',o:['يبقى مضيئًا','يزداد ضوؤه','ينطفئ'],a:2,e:'فكّ المصباح يقطع المسار الوحيد للتيار، فتصبح الدارة مفتوحة وينطفئ المصباح الآخر.'},
+      {q:'كم مسارًا يسلكه التيار الكهربائي في التوصيل على التوالي؟',o:['مسار واحد','مساران','أكثر من مسارين'],a:0,e:'في التوصيل على التوالي يوجد مسار واحد فقط يمرّ عبر جميع المصابيح.'}
+    ]
+  },
+  {
+    id:'parallel', tab:'نشاط 3: التوصيل على التوازي',
+    title:'نشاط (3): توصيل المصابيح على التوازي',
+    goal:'أركّب دارة فيها مصباحان موصولان على التوازي (كل مصباح في فرع مستقل)، وأستكشف خصائصها.',
+    steps:['أضف بطارية واحدة ومصباحين.','صِل كل مصباح بقطبي البطارية في فرع خاص به (يتفرّع السلك ليصل إلى المصباحين).','قارن إضاءة المصباحين بإضاءتهما في التوصيل على التوالي.','فكّ أحد المصباحين ولاحظ المصباح الآخر.','أعد ربط المصباح واضغط «تحقّق من الدارة».'],
+    hint:'التوازي = فروع: صِل الطرف الأيسر لكلا المصباحين بالقطب (+)، والطرف الأيمن لكليهما بالقطب (−). يمكن توصيل أكثر من سلك بالطرف نفسه.',
+    check(st){ return checkTwoBulbs(st,'parallel'); },
+    questions:[
+      {q:'كيف تكون إضاءة المصابيح الموصولة على التوازي مقارنة بالتوصيل على التوالي؟',o:['أقوى','أضعف','لا تضيء'],a:0,e:'في التوازي يحصل كل مصباح على جهد البطارية كاملًا، فتكون إضاءته قوية (مثل المصباح الواحد تقريبًا).'},
+      {q:'عند فكّ أحد المصباحين الموصولين على التوازي، فإن المصباح الآخر:',o:['ينطفئ','يبقى مضيئًا','يحترق'],a:1,e:'لكل مصباح مسار مستقل، فإذا انقطع أحد الفروع يبقى التيار يسري في الفرع الآخر.'},
+      {q:'كم مسارًا يسلكه التيار في التوصيل على التوازي لمصباحين؟',o:['مسار واحد','أكثر من مسار'],a:1,e:'في التوازي يتفرّع التيار إلى أكثر من مسار (فرع لكل مصباح).'}
+    ]
+  },
+  {
+    id:'home', tab:'نشاط 4: كهرباء المنزل',
+    title:'نشاط (4): تطبيق – كيف توصل مصابيح المنزل؟',
+    goal:'أصمّم دارة لغرفتين: مصباحان على التوازي، ولكل مصباح مفتاح خاص يشعله ويطفئه دون التأثير في الآخر.',
+    steps:['أضف بطارية ومصباحين ومفتاحين.','صِل المصباحين على التوازي.','ضع كل مفتاح في فرع مصباحه (على التوالي مع مصباحه).','أغلق المفتاحين، ثم جرّب فتح كل مفتاح وحده.','اضغط «تحقّق من الدارة».'],
+    hint:'كل فرع = مفتاح + مصباح موصولان على التوالي. ثم صِل الفرعين معًا على التوازي مع البطارية.',
+    check(st){
+      const c = count(st);
+      if(c.battery!==1) return fail('استخدم بطارية واحدة فقط.');
+      if(c.bulb!==2||c.switch!==2) return fail('تحتاج إلى مصباحين ومفتاحين بالضبط.');
+      const bulbs = st.comps.filter(x=>x.type==='bulb'), sws = st.comps.filter(x=>x.type==='switch');
+      if(bulbs.some(b=>b.out)) return fail('اربط جميع المصابيح أولًا.');
+      const on = Object.fromEntries(sws.map(s=>[s.id,true]));
+      const all = simulate(st,{sw:on});
+      if(all.short) return fail('يوجد قِصَر في الدارة! راجع الأسلاك.');
+      if(!bulbs.every(b=>all.bright[b.id]>0.05)) return fail('عند إغلاق المفتاحين يجب أن يضيء المصباحان معًا.');
+      if(!bulbs.every(b=>all.bright[b.id]>0.6)) return fail('المصباحان خافتان، يبدو أنهما على التوالي. صِلهما على التوازي.');
+      for(const s of sws){
+        const r = simulate(st,{sw:{...on,[s.id]:false}});
+        const offCount = bulbs.filter(b=>!(r.bright[b.id]>0.05)).length;
+        if(offCount!==1) return fail('كل مفتاح يجب أن يطفئ مصباحه فقط. ضع كل مفتاح في فرع مصباحه.');
+      }
+      return pass('ممتاز! هكذا توصل المصابيح في منازلنا: على التوازي، ولكل مصباح مفتاح خاص.');
+    },
+    questions:[
+      {q:'لماذا توصل الأجهزة والمصابيح في المنازل على التوازي؟',o:['لتعمل جميعها بمفتاح واحد فقط','ليعمل كل جهاز بشكل مستقل ولا يتأثر بتعطّل غيره','لتكون إضاءتها أضعف'],a:1,e:'في التوازي يعمل كل جهاز بشكل مستقل وبجهد كامل، ولا يتوقف إذا تعطّل جهاز آخر.'},
+      {q:'عند فتح مفتاح أحد الفرعين في دارة التوازي:',o:['ينطفئ مصباح ذلك الفرع فقط','تنطفئ جميع المصابيح'],a:0,e:'المفتاح يتحكم في فرعه فقط، أما الفرع الآخر فيبقى مغلقًا ويسري فيه التيار.'}
+    ]
+  }
+];
+
+const QUIZ = [
+  {q:'وُصل ثلاثة مصابيح على التوالي، ثم تلف أحدها. ماذا يحدث؟',o:['تنطفئ المصابيح جميعها','يبقى مصباحان مضيئين','يزداد ضوء المصباحين الآخرين'],a:0,e:'في التوالي يوجد مسار واحد، فتلف أي مصباح يفتح الدارة.'},
+  {q:'أيّ التوصيلين تكون فيه إضاءة المصابيح أقوى (بالبطارية نفسها)؟',o:['التوالي','التوازي'],a:1,e:'في التوازي يحصل كل مصباح على الجهد الكامل للبطارية.'},
+  {q:'كلما زاد عدد المصابيح الموصولة على التوالي فإن إضاءتها:',o:['تزداد','تقلّ','لا تتغير'],a:1,e:'زيادة المصابيح على التوالي تقلّل شدة التيار المارّ فيها، فتضعف الإضاءة.'},
+  {q:'الدارة التي فيها أكثر من مسار للتيار الكهربائي هي دارة:',o:['التوالي','التوازي'],a:1,e:'التوازي يتفرّع فيه التيار إلى أكثر من مسار.'},
+  {q:'سلك يصل قطبي البطارية مباشرة دون مرور التيار بمصباح يسبّب:',o:['دارة قِصَر خطيرة تسخّن البطارية','إضاءة أقوى للمصباح','دارة توالٍ'],a:0,e:'هذا «قِصَر كهربائي»: يمرّ تيار كبير جدًا يسخّن الأسلاك والبطارية، وهو خطير.'},
+  {q:'في دارة توالٍ فيها مفتاح واحد ومصباحان، فتح المفتاح يؤدي إلى:',o:['انطفاء المصباحين','انطفاء مصباح واحد'],a:0,e:'المفتاح في المسار الوحيد للتيار، ففتحه يقطع التيار عن المصباحين.'},
+  {q:'أضواء الزينة التي إذا تلف مصباح منها انطفأت جميعها موصولة على:',o:['التوالي','التوازي'],a:0,e:'لأن جميع المصابيح في مسار واحد.'},
+  {q:'المكوّن الذي يزوّد الدارة بالطاقة الكهربائية هو:',o:['المصباح','البطارية','المفتاح'],a:1,e:'البطارية (الخلية الجافة) مصدر الطاقة الكهربائية في الدارة.'}
+];
+
+/* =========================================================
+   الحالة
+   ========================================================= */
+let cur = 0;
+const boards = TASKS.map(()=>({comps:[],wires:[]}));
+const progress = TASKS.map(()=>({solved:false, answered:{}}));
+let S = boards[0];
+let sel = null;           // {kind:'comp'|'wire', id}
+let pending = null;       // طرف بانتظار سلك
+let drag = null;
+let nextId = 1;
+
+const $ = id => document.getElementById(id);
+const svg = $('board');
+const count = st => st.comps.reduce((a,c)=>(a[c.type]=(a[c.type]||0)+1,a),{battery:0,bulb:0,switch:0});
+const fail = m => ({ok:false,msg:m});
+const pass = m => ({ok:true,msg:m});
+
+/* =========================================================
+   المحاكاة: تحليل العُقد (Nodal Analysis)
+   ========================================================= */
+function simulate(st, ov={}){
+  const outSet = ov.out || new Set();
+  const swOv = ov.sw || {};
+  const parent = {};
+  const key = (id,t)=>id+':'+t;
+  const find = k => { while(parent[k]!==k){ parent[k]=parent[parent[k]]; k=parent[k]; } return k; };
+  st.comps.forEach(c=>{ parent[key(c.id,0)]=key(c.id,0); parent[key(c.id,1)]=key(c.id,1); });
+  st.wires.forEach(w=>{ if(parent[w.a]!==undefined && parent[w.b]!==undefined){ const a=find(w.a), b=find(w.b); if(a!==b) parent[a]=b; }});
+  const roots = [...new Set(Object.keys(parent).map(find))];
+  const idx = Object.fromEntries(roots.map((r,i)=>[r,i]));
+  const n = roots.length;
+  const G = Array.from({length:n},()=>new Float64Array(n+1));
+  const addG=(a,b,g)=>{ if(a===b) return; G[a][a]+=g; G[b][b]+=g; G[a][b]-=g; G[b][a]-=g; };
+  const elems = [];
+  for(const c of st.comps){
+    const a = idx[find(key(c.id,0))], b = idx[find(key(c.id,1))];
+    if(c.type==='bulb'){ if(!c.out && !outSet.has(c.id)){ addG(a,b,1/R_BULB); elems.push({c,a,b,R:R_BULB}); } }
+    else if(c.type==='switch'){ const on = (c.id in swOv)? swOv[c.id] : c.on; if(on){ addG(a,b,1/R_SW); elems.push({c,a,b,R:R_SW}); } }
+    else if(c.type==='battery'){ // الطرف 1 = الموجب
+      addG(a,b,1/R_INT); G[b][n]+=V_BAT/R_INT; G[a][n]-=V_BAT/R_INT; elems.push({c,a,b,bat:true});
+    }
+  }
+  for(let i=0;i<n;i++) G[i][i]+=1e-7; // ربط ضعيف بالأرض لتجنب المصفوفة المنفردة
+  // حذف غاوس
+  for(let i=0;i<n;i++){
+    let p=i; for(let r=i+1;r<n;r++) if(Math.abs(G[r][i])>Math.abs(G[p][i])) p=r;
+    [G[i],G[p]]=[G[p],G[i]];
+    const d=G[i][i]; if(Math.abs(d)<1e-14) continue;
+    for(let r=0;r<n;r++){ if(r===i) continue; const f=G[r][i]/d; if(f) for(let k=i;k<=n;k++) G[r][k]-=f*G[i][k]; }
+  }
+  const v = G.map((row,i)=> Math.abs(row[i])<1e-14?0: row[n]/row[i]);
+  const bright={}, cur={}; let short=false, maxBat=0;
+  for(const e of elems){
+    if(e.bat){ const I=(V_BAT-(v[e.b]-v[e.a]))/R_INT; cur[e.c.id]=I; maxBat=Math.max(maxBat,Math.abs(I)); if(Math.abs(I)>3) short=true; }
+    else { const I=(v[e.a]-v[e.b])/e.R; cur[e.c.id]=I; if(e.c.type==='bulb') bright[e.c.id]=(I*I*e.R)/P_REF; }
+  }
+  return {bright,cur,short,maxBat};
+}
+
+/* فحص مصباحين: توالي أم توازي */
+function checkTwoBulbs(st, mode){
+  const c = count(st);
+  if(c.battery!==1) return fail('استخدم بطارية واحدة فقط في هذا النشاط.');
+  if(c.bulb!==2) return fail('تحتاج إلى مصباحين بالضبط.');
+  const bulbs = st.comps.filter(x=>x.type==='bulb');
+  if(bulbs.some(b=>b.out)) return fail('أحد المصابيح مفكوك. اربطه أولًا ثم تحقّق.');
+  const sim = simulate(st);
+  if(sim.short) return fail('يوجد قِصَر في الدارة! سلك يصل قطبي البطارية مباشرة أو يتجاوز مصباحًا.');
+  if(!bulbs.every(b=>sim.bright[b.id]>0.05)){
+    if(st.comps.some(x=>x.type==='switch'&&!x.on)) return fail('المصباحان لا يضيئان. هل المفتاح مغلق؟');
+    return fail('يجب أن يضيء المصباحان معًا. تأكّد أن كلّ مصباح جزء من مسار مغلق مع البطارية.');
+  }
+  const r0 = simulate(st,{out:new Set([bulbs[0].id])}).bright[bulbs[1].id]>0.05;
+  const r1 = simulate(st,{out:new Set([bulbs[1].id])}).bright[bulbs[0].id]>0.05;
+  const isSeries = !r0 && !r1, isParallel = r0 && r1;
+  if(mode==='series'){
+    if(isSeries) return pass('أحسنت! المصباحان موصولان على التوالي: مسار واحد للتيار، والإضاءة أضعف، وفكّ أحدهما يطفئ الآخر.');
+    if(isParallel) return fail('هذه الدارة على التوازي! في التوالي يجب أن يكون المصباحان في مسار واحد دون تفرّع.');
+    return fail('التوصيل غير صحيح. اجعل المصباحين متتاليين في مسار واحد.');
+  } else {
+    if(isParallel) return pass('أحسنت! المصباحان موصولان على التوازي: لكل مصباح فرع خاص، والإضاءة قوية، وفكّ أحدهما لا يطفئ الآخر.');
+    if(isSeries) return fail('هذه الدارة على التوالي! في التوازي يجب أن يكون لكل مصباح فرع مستقل متصل بقطبي البطارية.');
+    return fail('التوصيل غير صحيح. صِل كل مصباح بقطبي البطارية في فرع خاص.');
+  }
+}
+
+/* =========================================================
+   الرسم
+   ========================================================= */
+function termPos(c,t){
+  const a = c.rot*Math.PI/180, lx = t===0?-T:T;
+  return {x:c.x+lx*Math.cos(a), y:c.y+lx*Math.sin(a)};
+}
+function compSVG(c, sim){
+  const s = sel && sel.kind==='comp' && sel.id===c.id ? ' selected':'';
+  let body='';
+  if(c.type==='battery'){
+    body = `<rect class="hit" x="-50" y="-26" width="100" height="52" rx="8" fill="transparent"/>
+      <line x1="-45" y1="0" x2="-32" y2="0" stroke="#334155" stroke-width="4"/>
+      <line x1="38" y1="0" x2="45" y2="0" stroke="#334155" stroke-width="4"/>
+      <rect x="-32" y="-16" width="64" height="32" rx="5" fill="#1f2937"/>
+      <rect x="-32" y="-16" width="24" height="32" rx="5" fill="#f59e0b"/>
+      <rect x="32" y="-7" width="6" height="14" rx="1" fill="#9ca3af"/>
+      <g transform="rotate(${-c.rot})">
+        <text x="0" y="5" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">${V_BAT}V</text>
+      </g>
+      <text x="-40" y="-14" text-anchor="middle" font-size="18" font-weight="800" fill="#1d4ed8" transform="rotate(${-c.rot} -40 -18)">−</text>
+      <text x="42" y="-12" text-anchor="middle" font-size="18" font-weight="800" fill="#dc2626" transform="rotate(${-c.rot} 42 -18)">+</text>`;
+    if(sim.short) body += `<text x="0" y="40" text-anchor="middle" font-size="22" transform="rotate(${-c.rot} 0 34)">🔥</text>`;
+  } else if(c.type==='bulb'){
+    const b = c.out?0:Math.min(1.4, sim.bright[c.id]||0);
+    const lit = b>0.05;
+    const label = c.out?'مفكوك': !lit?'مطفأ': b>0.75?'إضاءة قوية': b>0.3?'إضاءة متوسطة':'إضاءة خافتة';
+    const dy = c.out? -14:0;
+    body = `<rect class="hit" x="-50" y="-58" width="100" height="78" rx="8" fill="transparent"/>
+      ${lit?`<circle cx="0" cy="-24" r="${30+26*Math.min(b,1)}" fill="url(#glow)" opacity="${Math.min(1,0.25+b)}"/>`:''}
+      <path d="M-45 0 H-14 V6 M45 0 H14 V6" fill="none" stroke="#334155" stroke-width="4"/>
+      <rect x="-14" y="2" width="28" height="12" rx="2" fill="#475569"/>
+      <g transform="translate(0,${dy})">
+        <rect x="-10" y="-8" width="20" height="12" fill="#9ca3af" stroke="#6b7280"/>
+        <line x1="-10" y1="-4" x2="10" y2="-2" stroke="#6b7280"/><line x1="-10" y1="0" x2="10" y2="2" stroke="#6b7280"/>
+        <circle cx="0" cy="-26" r="19" fill="${lit?`rgb(254,${Math.round(249-30*Math.min(b,1))},${Math.round(195-150*Math.min(b,1))})`:'#f1f5f9'}" stroke="${lit?'#ca8a04':'#94a3b8'}" stroke-width="2" opacity="${c.out?.7:1}"/>
+        <path d="M-5 -8 L-5 -24 Q0 -34 5 -24 L5 -8" fill="none" stroke="${lit?'#ea580c':'#64748b'}" stroke-width="${lit?2.5:1.5}"/>
+      </g>
+      <g transform="rotate(${-c.rot} 0 30)"><text x="0" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="${c.out?'#dc2626':lit?'#a16207':'#64748b'}">${label}</text></g>`;
+  } else if(c.type==='switch'){
+    const lever = c.on ? `<line x1="-26" y1="0" x2="26" y2="0" stroke="#475569" stroke-width="6" stroke-linecap="round"/>`
+                       : `<line x1="-26" y1="0" x2="16" y2="-24" stroke="#475569" stroke-width="6" stroke-linecap="round"/>`;
+    body = `<rect class="hit" x="-50" y="-34" width="100" height="58" rx="8" fill="transparent"/>
+      <line x1="-45" y1="0" x2="-26" y2="0" stroke="#334155" stroke-width="4"/>
+      <line x1="26" y1="0" x2="45" y2="0" stroke="#334155" stroke-width="4"/>
+      <rect x="-38" y="6" width="76" height="12" rx="3" fill="#a16207"/>
+      <circle cx="-26" cy="0" r="5" fill="#334155"/><circle cx="26" cy="0" r="5" fill="#334155"/>
+      ${lever}
+      <g transform="rotate(${-c.rot} 0 30)"><text x="0" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="${c.on?'#16a34a':'#dc2626'}">${c.on?'مغلق':'مفتوح'}</text></g>`;
+  }
+  return `<g class="comp${s}" data-comp="${c.id}" transform="translate(${c.x},${c.y}) rotate(${c.rot})">${body}</g>`;
+}
+function wirePath(a,b){
+  const mx=(a.x+b.x)/2, my=(a.y+b.y)/2 + Math.min(40, Math.hypot(a.x-b.x,a.y-b.y)*0.12);
+  return `M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`;
+}
+function posOfKey(k){ const [id,t]=k.split(':'); const c=S.comps.find(x=>x.id===id); return c?termPos(c,+t):null; }
+
+let BIG=false;function sizeTerms(){BIG=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<700;}sizeTerms();addEventListener("resize",()=>{const o=BIG;sizeTerms();if(o!==BIG)render();});
+function render(){
+  const sim = simulate(S);
+  $('gComps').innerHTML = S.comps.map(c=>compSVG(c,sim)).join('');
+  const flowing = id => Math.abs(sim.cur[id]||0) > 0.01;
+  $('gWires').innerHTML = S.wires.map(w=>{
+    const a=posOfKey(w.a), b=posOfKey(w.b); if(!a||!b) return '';
+    const d = wirePath(a,b), s = sel&&sel.kind==='wire'&&sel.id===w.id?' selected':'';
+    const fl = flowing(w.a.split(':')[0]) && flowing(w.b.split(':')[0]);
+    return `<path class="wire${s}" data-wire="${w.id}" d="${d}"/>${fl?`<path class="wireflow" d="${d}"/>`:''}`;
+  }).join('');
+  $('gTerms').innerHTML = S.comps.map(c=>[0,1].map(t=>{
+    const p=termPos(c,t), k=c.id+':'+t;
+    return `<g class="term${pending===k?' pending':''}" data-term="${k}"><circle cx="${p.x}" cy="${p.y}" r="${BIG?32:16}" fill="transparent"/><circle class="t" cx="${p.x}" cy="${p.y}" r="${BIG?12:7}"/></g>`;
+  }).join('')).join('');
+  renderStatus(sim);
+  renderToolbar();
+}
+
+function renderStatus(sim){
+  const c = count(S); const st=$('status');
+  const lit = S.comps.filter(x=>x.type==='bulb' && sim.bright[x.id]>0.05).length;
+  let html='';
+  if(!S.comps.length) html = `<span class="pill off">لوحة العمل فارغة – ابدأ بإضافة الأدوات</span>`;
+  else if(c.battery===0) html = `<span class="pill off">لا يوجد مصدر للطاقة – أضف بطارية</span>`;
+  else if(sim.short) html = `<span class="pill short">⚠️ دارة قِصَر! تيار كبير يسخّن البطارية – احذف السلك الخاطئ</span>`;
+  else if(lit>0 || sim.maxBat>0.01) html = `<span class="pill on">✅ الدارة مغلقة – التيار يسري</span>`;
+  else html = `<span class="pill off">⭕ الدارة مفتوحة – لا يسري تيار</span>`;
+  if(c.bulb) html += `<span class="pill">💡 المصابيح المضيئة: ${lit} من ${c.bulb}</span>`;
+  if(c.battery && !sim.short) html += `<span class="pill">🔋 شدة التيار من البطارية: ${(sim.maxBat).toFixed(2)} أمبير</span>`;
+  st.innerHTML = html;
+}
+
+function renderToolbar(){
+  const rot=$('rotBtn'), scr=$('screwBtn'), tog=$('toggleBtn'), del=$('delBtn'), lab=$('selLabel');
+  [rot,scr,tog,del].forEach(b=>{b.disabled=true;});
+  scr.classList.add('hidden'); tog.classList.add('hidden');
+  if(!sel){ lab.textContent = pending ? 'اضغط على طرف آخر لإكمال السلك…' : 'اختر عنصرًا من اللوحة لتعديله'; return; }
+  del.disabled=false;
+  if(sel.kind==='wire'){ lab.textContent='المحدد: سلك'; return; }
+  const c=S.comps.find(x=>x.id===sel.id); if(!c){sel=null;return renderToolbar();}
+  lab.textContent='المحدد: '+NAMES[c.type];
+  rot.disabled=false;
+  if(c.type==='bulb'){ scr.classList.remove('hidden'); scr.disabled=false; scr.textContent = c.out?'🔧 اربط المصباح':'🔧 فكّ المصباح'; }
+  if(c.type==='switch'){ tog.classList.remove('hidden'); tog.disabled=false; tog.textContent = c.on?'🔘 افتح المفتاح':'🔘 أغلق المفتاح'; }
+}
+
+/* =========================================================
+   التفاعل
+   ========================================================= */
+function svgPt(e){ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function addComp(type){
+  const spots=[{x:500,y:480},{x:300,y:180},{x:700,y:180},{x:180,y:380},{x:820,y:380},{x:500,y:300},{x:300,y:480},{x:700,y:480},{x:500,y:100}]; for(let y=100;y<=500;y+=130) for(let x=140;x<=880;x+=150) spots.push({x,y});
+  const free = spots.find(s=>!S.comps.some(c=>Math.hypot(c.x-s.x,c.y-s.y)<110)) || {x:500,y:300};
+  const c={id:'c'+(nextId++),type,x:free.x,y:free.y,rot:0,on:false,out:false};
+  S.comps.push(c); sel={kind:'comp',id:c.id}; render(); onChange();
+}
+function addWire(a,b){
+  if(a===b) return;
+  if(a.split(':')[0]===b.split(':')[0] ){ flash('لا يمكن توصيل طرفي العنصر نفسه بسلك.'); return; }
+  if(S.wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))) return;
+  S.wires.push({id:'w'+(nextId++),a,b}); onChange();
+}
+function flash(m){ const f=$('feedback'); f.className='feedback bad'; f.textContent=m; }
+
+svg.addEventListener('pointerdown',e=>{
+  const term=e.target.closest('[data-term]'), comp=e.target.closest('[data-comp]'), wire=e.target.closest('[data-wire]');
+  const p=svgPt(e);
+  if(term){
+    const k=term.dataset.term;
+    if(pending && pending!==k){ addWire(pending,k); pending=null; render(); return; }
+    drag={kind:'wire',from:k,sx:p.x,sy:p.y,moved:false}; e.preventDefault(); return;
+  }
+  pending=null;
+  if(comp){
+    const c=S.comps.find(x=>x.id===comp.dataset.comp);
+    drag={kind:'comp',c,ox:p.x-c.x,oy:p.y-c.y,sx:p.x,sy:p.y,moved:false};
+    sel={kind:'comp',id:c.id}; render(); e.preventDefault(); return;
+  }
+  if(wire){ sel={kind:'wire',id:wire.dataset.wire}; render(); return; }
+  sel=null; render();
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag) return; const p=svgPt(e);
+  if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>5) drag.moved=true;
+  if(drag.kind==='comp' && drag.moved){
+    drag.c.x=Math.max(50,Math.min(950,Math.round((p.x-drag.ox)/10)*10));
+    drag.c.y=Math.max(60,Math.min(560,Math.round((p.y-drag.oy)/10)*10));
+    render();
+  } else if(drag.kind==='wire'){
+    const a=posOfKey(drag.from);
+    $('gTemp').innerHTML=`<line x1="${a.x}" y1="${a.y}" x2="${p.x}" y2="${p.y}" stroke="#c2410c" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round" pointer-events="none"/>`;
+  }
+});
+window.addEventListener('pointerup',e=>{
+  if(!drag) return; const d=drag; drag=null; $('gTemp').innerHTML='';
+  if(d.kind==='wire'){
+    const el=document.elementFromPoint(e.clientX,e.clientY); const t=el&&el.closest&&el.closest('[data-term]');
+    if(t && t.dataset.term!==d.from){ addWire(d.from,t.dataset.term); pending=null; }
+    else if(!d.moved){ pending=d.from; sel=null; }
+    render();
+  }
+});
+svg.addEventListener('dblclick',e=>{
+  const comp=e.target.closest('[data-comp]'); if(!comp) return;
+  const c=S.comps.find(x=>x.id===comp.dataset.comp);
+  if(c.type==='switch'){ c.on=!c.on; render(); onChange(); }
+  else if(c.type==='bulb'){ c.out=!c.out; render(); onChange(); }
+});
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addComp(b.dataset.add));
+$('rotBtn').onclick=()=>{ const c=S.comps.find(x=>x.id===sel.id); c.rot=(c.rot+90)%360; render(); };
+$('screwBtn').onclick=()=>{ const c=S.comps.find(x=>x.id===sel.id); c.out=!c.out; render(); onChange(); };
+$('toggleBtn').onclick=()=>{ const c=S.comps.find(x=>x.id===sel.id); c.on=!c.on; render(); onChange(); };
+$('delBtn').onclick=deleteSel;
+function deleteSel(){
+  if(!sel) return;
+  if(sel.kind==='wire') S.wires=S.wires.filter(w=>w.id!==sel.id);
+  else { S.comps=S.comps.filter(c=>c.id!==sel.id); S.wires=S.wires.filter(w=>!w.a.startsWith(sel.id+':')&&!w.b.startsWith(sel.id+':')); }
+  sel=null; render(); onChange();
+}
+window.addEventListener('keydown',e=>{
+  if((e.key==='Delete'||e.key==='Backspace') && sel && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); deleteSel(); }
+  if(e.key==='Escape'){ pending=null; sel=null; render(); }
+});
+$('clearBtn').onclick=()=>{ if(!S.comps.length||confirm('هل تريد مسح جميع العناصر من لوحة العمل؟')){ S.comps=[];S.wires=[];sel=null;pending=null;render();onChange(); } };
+$('hintBtn').onclick=()=>{ const h=$('hint'); h.style.display=h.style.display==='block'?'none':'block'; };
+$('checkBtn').onclick=()=>{
+  const r=TASKS[cur].check(S); const f=$('feedback');
+  f.className='feedback '+(r.ok?'ok':'bad'); f.textContent=(r.ok?'🎉 ':'❌ ')+r.msg;
+  if(r.ok && !progress[cur].solved){ progress[cur].solved=true; renderTabs(); renderQuestions(); }
+};
+function onChange(){ const f=$('feedback'); if(f.classList.contains('ok')) f.className='feedback'; }
+
+/* =========================================================
+   الأسئلة
+   ========================================================= */
+function questionHTML(q,i,answered,prefix){
+  const a=answered[i];
+  return `<div class="q"><div class="qt">${i+1}. ${q.q}</div><div class="opts">${q.o.map((o,j)=>{
+    let cls=''; if(a!==undefined){ if(j===q.a) cls='right'; else if(j===a) cls='wrong'; }
+    return `<button class="${cls}" data-${prefix}="${i}:${j}" ${a!==undefined?'disabled':''}>${o}</button>`;}).join('')}</div>
+    <div class="exp" style="display:${a!==undefined?'block':'none'}">${a===q.a?'✔ إجابة صحيحة. ':'✘ الإجابة الصحيحة: «'+q.o[q.a]+'». '}${q.e}</div></div>`;
+}
+function renderQuestions(){
+  const t=TASKS[cur], pr=progress[cur], box=$('questions');
+  $('lockMsg').style.display = pr.solved?'none':'block';
+  box.className = pr.solved?'':'locked';
+  box.innerHTML = t.questions.map((q,i)=>questionHTML(q,i,pr.answered,'tq')).join('');
+  box.querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.tq.split(':').map(Number); pr.answered[i]=j; renderQuestions(); });
+}
+const quizAns={};
+function renderQuiz(){
+  $('quiz').innerHTML = QUIZ.map((q,i)=>questionHTML(q,i,quizAns,'qz')).join('');
+  $('quiz').querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.qz.split(':').map(Number); quizAns[i]=j; renderQuiz(); });
+  const n=Object.keys(quizAns).length, ok=QUIZ.filter((q,i)=>quizAns[i]===q.a).length;
+  $('quizScore').textContent = n===QUIZ.length ? `علامتك: ${ok} من ${QUIZ.length} ${ok===QUIZ.length?'🌟 ممتاز!':ok>=QUIZ.length*0.7?'👏 جيد جدًا':'💪 حاول مرة أخرى'}` : `أجبت عن ${n} من ${QUIZ.length}`;
+}
+$('quizReset').onclick=()=>{ for(const k in quizAns) delete quizAns[k]; renderQuiz(); };
+
+/* =========================================================
+   التبويبات
+   ========================================================= */
+const VIEWS=[...TASKS.map((t,i)=>({label:t.tab,task:i})),{label:'📊 المقارنة والاستنتاج',view:'compareView'},{label:'🎯 اختبر نفسك',view:'quizView'}];
+let activeView=0;
+function renderTabs(){
+  $('tabs').innerHTML = VIEWS.map((v,i)=>`<button class="${i===activeView?'active':''}" data-v="${i}">${v.task!==undefined&&progress[v.task].solved?'<span class="done">✔ </span>':''}${v.label}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openView(+b.dataset.v));
+}
+function openView(i){
+  activeView=i; const v=VIEWS[i];
+  ['labView','compareView','quizView'].forEach(id=>$(id).classList.add('hidden'));
+  if(v.task!==undefined){
+    $('labView').classList.remove('hidden');
+    cur=v.task; S=boards[cur]; sel=null; pending=null;
+    const t=TASKS[cur];
+    $('taskTitle').textContent=t.title; $('taskGoal').textContent='🎯 الهدف: '+t.goal;
+    $('taskSteps').innerHTML=t.steps.map(s=>`<li>${s}</li>`).join('');
+    $('hint').textContent='💡 '+t.hint; $('hint').style.display='none';
+    $('feedback').className='feedback';
+    render(); renderQuestions();
+  } else { $(v.view).classList.remove('hidden'); if(v.view==='quizView') renderQuiz(); }
+  renderTabs();
+}
+openView(0);
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="circuits" data-lesson="الدرس الثاني: طرق التوصيل في الدارات الكهربائية"></script>
+</body>
+</html>

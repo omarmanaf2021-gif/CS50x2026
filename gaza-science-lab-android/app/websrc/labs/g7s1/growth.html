@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5b800">
+<title>تجارب درس النمو</title>
+<style>
+  :root{
+    --y1:#fff9db; --y2:#ffec99; --y3:#ffd43b; --y4:#f5b800; --y5:#b8860b;
+    --ink:#3b2f00; --soft:#6d5c1d; --ok:#2b9348; --bad:#d64545; --card:#fffdf3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;background:var(--y1);color:var(--ink);line-height:1.85;font-size:17px;padding-bottom:env(safe-area-inset-bottom)}
+  header{background:linear-gradient(135deg,var(--y3),var(--y4));padding:14px 14px 18px;text-align:center;border-radius:0 0 24px 24px;box-shadow:0 4px 12px rgba(184,134,11,.3)}
+  header .tag{display:inline-block;background:#fff;color:var(--y5);font-weight:800;border-radius:20px;padding:0 14px;font-size:14px}
+  header h1{margin:4px 0 0;font-size:28px;color:#fff;text-shadow:0 2px 0 var(--y5)}
+  header p{margin:0;color:#fff;font-size:14px;opacity:.95}
+
+  /* top bar */
+  .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,249,219,.97);border-bottom:2px solid var(--y2);backdrop-filter:blur(4px)}
+  .bar .ttl{flex:1;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .menu{border:none;background:var(--y4);color:#fff;font:inherit;font-weight:800;border-radius:12px;padding:4px 12px;box-shadow:0 3px 0 var(--y5)}
+  .prog{height:6px;background:var(--y2);position:sticky;top:50px;z-index:19}
+  .prog i{display:block;height:100%;width:0;background:var(--y4);transition:width .4s}
+
+  /* menu overlay */
+  .ov{position:fixed;inset:0;background:rgba(59,47,0,.45);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:60px 12px 12px}
+  .ov.on{display:flex}
+  .ov .box{background:var(--card);border-radius:20px;padding:14px;width:100%;max-width:520px;border:3px solid var(--y3);animation:fade .25s}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid button{border:2px solid var(--y3);background:#fff;border-radius:16px;padding:12px 6px;font:inherit;font-weight:700;font-size:15px;color:var(--ink);line-height:1.5}
+  .grid button .e{display:block;font-size:28px}
+  .grid button.on{background:var(--y3)}
+
+  main{max-width:720px;margin:auto;padding:4px 12px 30px}
+  section{display:none;animation:fade .35s}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:2px solid var(--y3);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 0 var(--y3)}
+  h2{margin:2px 0 8px;font-size:21px;color:var(--y5)}
+  h3{margin:6px 0;font-size:18px}
+  p{margin:6px 0}
+  .def{background:var(--y2);border-right:6px solid var(--y4);border-radius:12px;padding:10px 12px;font-weight:600}
+  .btn{border:none;background:var(--y4);color:#fff;font:inherit;font-weight:800;padding:9px 18px;border-radius:14px;box-shadow:0 3px 0 var(--y5);margin:4px;cursor:pointer}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--y5)}
+  .btn.alt{background:#fff;color:var(--y5);border:2px solid var(--y4)}
+  .btn:disabled{opacity:.45}
+  .center{text-align:center}
+  .muted{color:var(--soft);font-size:15px}
+  .goal{background:#fff;border:2px dashed var(--y4);border-radius:14px;padding:8px 12px;font-size:15px}
+  .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .stat{background:#fff;border:2px solid var(--y3);border-radius:12px;padding:2px 12px;font-weight:700}
+  .stat b{color:var(--y5);font-size:20px}
+  .pager{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+  .pager .btn{flex:1}
+  .info{display:none;background:var(--y2);border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:600}
+  .info.show{display:block;animation:fade .3s}
+  svg{direction:ltr;display:block}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:6px 0}
+  .steps li{counter-increment:s;position:relative;padding:4px 40px 4px 4px;margin:4px 0}
+  .steps li::before{content:counter(s);position:absolute;right:4px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--y4);color:#fff;font-weight:800;text-align:center;line-height:26px;font-size:14px}
+
+  /* range */
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:4px 0}
+  input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--y2),var(--y4))}
+  input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--y2),var(--y4))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--y5);margin-top:-10px;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--y5)}
+
+  /* cells */
+  #cells{min-height:240px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;background:#fff;border-radius:14px;border:2px dashed var(--y3);padding:10px}
+  .cell{position:relative}
+  .cell .h{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe3d4,#f4a98a);border:2px solid #d9785a;transition:transform .7s ease-in-out}
+  .cell .h::after{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:#a84f36;opacity:.8}
+  .cell.split .h1{transform:translateX(-30%) scale(.78)}
+  .cell.split .h2{transform:translateX(30%) scale(.78)}
+  .cell.new{animation:pop .45s}
+  @keyframes pop{from{transform:scale(.6);opacity:.4}}
+  .mass{height:18px;background:#fff;border:2px solid var(--y3);border-radius:10px;overflow:hidden}
+  .mass i{display:block;height:100%;width:3%;background:linear-gradient(90deg,var(--y3),var(--y4));transition:width .6s}
+
+  /* plant */
+  .plantbox{background:linear-gradient(180deg,#e7f5ff 0 55%,#c49a6c 55% 100%);border-radius:14px;overflow:hidden;border:2px solid var(--y3)}
+  .tip{cursor:pointer}
+  .pulse{animation:pulse 1.3s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .zoom{display:flex;gap:10px;align-items:center;margin-top:10px;background:#fff;border:2px solid var(--y3);border-radius:14px;padding:8px}
+  .lens{flex:0 0 120px;height:120px;border-radius:50%;border:6px solid var(--y5);background:#eaffea;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;padding:14px;overflow:hidden}
+  .lens span{width:15px;height:15px;border-radius:4px;background:#8fd28a;border:1.5px solid #3f9a3a;animation:pop .4s}
+
+  /* chart */
+  .chartwrap{overflow-x:auto;background:#fff;border-radius:14px;border:2px solid var(--y3)}
+  .chartwrap svg{min-width:0}
+  .grp{cursor:pointer}
+  .stage{display:inline-block;padding:0 12px;border-radius:14px;font-weight:800;color:#fff}
+  .obs{margin-top:8px}
+  .q{background:#fff;border:2px solid var(--y2);border-radius:14px;padding:10px;margin:10px 0}
+  .q textarea{width:100%;min-height:64px;border:2px solid var(--y2);border-radius:10px;padding:6px 8px;font:inherit;font-size:16px;background:var(--y1);resize:vertical}
+  .ans{display:none;margin-top:6px;background:#eafbe9;border-right:5px solid var(--ok);padding:6px 10px;border-radius:8px}
+  .ans.show{display:block;animation:fade .3s}
+  .ans ul{margin:2px 0;padding-right:20px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .two > div{background:#fff;border-radius:12px;padding:6px 10px;border:2px solid var(--y2)}
+
+  /* timeline */
+  .tl{position:relative;height:74px;margin:22px 8px 0}
+  .tl .seg{position:absolute;top:24px;height:26px;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .tl .mark{position:absolute;top:6px;width:4px;height:60px;background:var(--ink);border-radius:2px;transform:translateX(50%)}
+  .tl .mark span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;font-size:13px;padding:0 8px;white-space:nowrap}
+  .tl .tk{position:absolute;top:54px;font-size:13px;color:var(--soft);transform:translateX(50%);font-weight:700}
+  .flips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .flip{border:2px solid var(--y4);background:#fff;border-radius:14px;padding:12px 8px;font:inherit;font-weight:800;color:var(--y5);min-height:86px}
+  .flip.open{background:var(--y3);color:var(--ink)}
+
+  /* games */
+  .order{list-style:none;padding:0;margin:0}
+  .order li{background:#fff;border:2px solid var(--y3);border-radius:12px;padding:8px 10px;margin:6px 0;display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600}
+  .order li.good{border-color:var(--ok);background:#eafbe9}
+  .order li .mv{display:flex;flex-direction:column;gap:3px}
+  .order li .mv button{border:none;background:var(--y3);border-radius:8px;width:38px;height:28px;font-size:15px}
+  .tf{background:#fff;border:2px solid var(--y2);border-radius:12px;padding:8px 10px;margin:8px 0}
+  .tf .row{display:flex;gap:8px;margin-top:4px}
+  .tf .row button{flex:1;border:2px solid var(--y3);background:#fff;border-radius:10px;font:inherit;font-weight:800;padding:4px}
+  .tf.ok{border-color:var(--ok);background:#eafbe9}
+  .tf.no{border-color:var(--bad);background:#fdeaea}
+  .tf .why{font-size:15px;color:var(--soft);display:none}
+  .tf.ok .why,.tf.no .why{display:block}
+  .opt{display:block;width:100%;text-align:right;border:2px solid var(--y3);background:#fff;border-radius:12px;padding:8px 12px;margin:7px 0;font:inherit;color:var(--ink)}
+  .opt.right{background:#d9f5df;border-color:var(--ok)}
+  .opt.wrong{background:#fde0e0;border-color:var(--bad)}
+  .fb{font-weight:800;min-height:1.6em}
+  .score{font-size:44px;font-weight:900;color:var(--y5)}
+  .src{display:inline-block;background:var(--y2);border-radius:8px;padding:0 8px;font-size:13px;font-weight:700;color:var(--y5)}
+  footer{text-align:center;color:var(--soft);font-size:13px;padding:10px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <span class="tag">الدّرس الثّالث</span>
+  <h1>🌱 النمـــو</h1>
+  <p>تجارب وأنشطة تفاعلية من الرزمة التعليمية — العلوم والحياة</p>
+</header>
+
+<div class="bar">
+  <span class="ttl" id="ttl"></span>
+  <button class="menu" id="openMenu">☰ الأقسام</button>
+</div>
+<div class="prog"><i id="prog"></i></div>
+
+<div class="ov" id="ov">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b style="font-size:18px">اختر القسم</b>
+      <button class="btn alt" id="closeMenu" style="padding:2px 12px">✕</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<main>
+
+<!-- 1 -->
+<section data-t="مفهوم النمو" data-e="📖">
+  <div class="card goal">🎯 <b>بعد هذا الدرس:</b> تستنتج أهمّ التغيرات التي تطرأ على المراهق بالاستعانة بالصور والرسومات، وتفسّر كيف يحدث النمو.</div>
+  <div class="card">
+    <h2>ما هو النمو؟</h2>
+    <div class="def">يُعرف <b>النمو</b> بأنه: الزيادة في كتلة جسم الكائن الحي وحجمه نتيجة لزيادة كمية المادة الحية فيه.</div>
+    <h3>🐾 في الحيوان</h3>
+    <p>يحدث الانقسام في معظم خلايا جسم الحيوان خلال فترة نموه؛ إذْ تمرّ الخلية بمجموعة من التغيرات تؤدي إلى إنتاج خليتين، وهذا ما يسمى <b>بالانقسام الخلوي</b>.</p>
+    <svg viewBox="0 0 300 175" width="100%" style="max-width:320px;margin:6px auto">
+      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#3b2f00"/></marker></defs>
+      <ellipse cx="150" cy="38" rx="58" ry="28" fill="#f6c3ae" stroke="#d9785a" stroke-width="2"/>
+      <text x="150" y="44" text-anchor="middle" font-size="16" fill="#7a3b25" font-weight="bold">خلية أم</text>
+      <line x1="118" y1="68" x2="82" y2="110" stroke="#3b2f00" stroke-width="2.5" marker-end="url(#ar)"/>
+      <line x1="182" y1="68" x2="218" y2="110" stroke="#3b2f00" stroke-width="2.5" marker-end="url(#ar)"/>
+      <ellipse cx="70" cy="140" rx="50" ry="25" fill="#f6c3ae" stroke="#d9785a" stroke-width="2"/>
+      <ellipse cx="230" cy="140" rx="50" ry="25" fill="#f6c3ae" stroke="#d9785a" stroke-width="2"/>
+      <text x="150" y="146" text-anchor="middle" font-size="15" fill="#7a3b25" font-weight="bold">خلايا ناتجة</text>
+    </svg>
+    <h3>🌿 في النبات</h3>
+    <p>هناك خلايا في <b>القمم النامية</b> في كل من الجذر والساق تدعى <b>الخلايا المولدة</b>، متخصصة بعملية الانقسام لنمو النبتة.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section data-t="تجربة الانقسام الخلوي" data-e="🔬">
+  <div class="card">
+    <h2>🔬 تجربة: الانقسام الخلوي والنمو</h2>
+    <ol class="steps">
+      <li>اضغط زر <b>«انقسام»</b> وراقب الخلية الأم.</li>
+      <li>لاحظ عدد الخلايا الناتجة بعد كل انقسام.</li>
+      <li>راقب شريط <b>كمية المادة الحية</b>.</li>
+    </ol>
+    <div id="cells"></div>
+    <div class="stats">
+      <div class="stat">مرات الانقسام: <b id="gen">٠</b></div>
+      <div class="stat">عدد الخلايا: <b id="cnt">١</b></div>
+    </div>
+    <div class="muted">كمية المادة الحية في الجسم:</div>
+    <div class="mass"><i id="mass"></i></div>
+    <div class="center" style="margin-top:8px">
+      <button class="btn" id="divide">✂️ انقسام</button>
+      <button class="btn alt" id="auto">▶️ تلقائي</button>
+      <button class="btn alt" id="reset">↺ من جديد</button>
+    </div>
+    <div class="info" id="divInfo"></div>
+  </div>
+  <div class="card">
+    <h3>📝 الاستنتاج</h3>
+    <button class="btn alt" id="showConc">اكشف الاستنتاج</button>
+    <div class="info" id="conc">كل <b>خلية أم</b> تمرّ بمجموعة من التغيرات تؤدي إلى إنتاج <b>خليتين</b> (الانقسام الخلوي)، فتزداد كمية المادة الحية، فتزداد <b>كتلة الجسم وحجمه</b>، وهذا هو <b>النمو</b>.</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section data-t="تجربة نمو النبتة" data-e="🌿">
+  <div class="card">
+    <h2>🌿 تجربة: من أين تنمو النبتة؟</h2>
+    <ol class="steps">
+      <li>حرّك مؤشر <b>الزمن</b> وراقب طول الساق والجذر.</li>
+      <li>اضغط على <b>النقطة الصفراء</b> في قمة الساق، ثم في قمة الجذر.</li>
+      <li>راقب الخلايا داخل <b>العدسة المكبرة</b>.</li>
+    </ol>
+    <div class="plantbox">
+      <svg id="plant" viewBox="0 0 300 330" width="100%">
+        <line x1="0" y1="180" x2="300" y2="180" stroke="#8a6640" stroke-width="3"/>
+        <g id="stemG"></g><g id="rootG"></g>
+        <circle id="tipS" class="tip pulse" r="12" fill="#ffd43b" stroke="#b8860b" stroke-width="3"/>
+        <circle id="tipR" class="tip pulse" r="12" fill="#ffd43b" stroke="#b8860b" stroke-width="3"/>
+        <text x="292" y="22" text-anchor="end" font-size="15" font-weight="bold" fill="#3b2f00">↑ الساق</text>
+        <text x="292" y="320" text-anchor="end" font-size="15" font-weight="bold" fill="#fff">↓ الجذر</text>
+      </svg>
+    </div>
+    <div class="muted">⏱️ الزمن: <b id="day"></b></div>
+    <input type="range" id="time" min="0" max="100" value="10">
+    <div class="zoom">
+      <div class="lens" id="lens"></div>
+      <div id="lensTxt" class="muted">🔍 اضغط على قمة الساق أو قمة الجذر لتكبيرها.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📝 الاستنتاج</h3>
+    <button class="btn alt" id="showConc2">اكشف الاستنتاج</button>
+    <div class="info" id="conc2">تنمو النبتة من <b>القمم النامية</b> في الجذر والساق، ففيها خلايا تدعى <b>الخلايا المولدة</b> متخصصة بعملية الانقسام لنمو النبتة.</div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section data-t="نشاط (١) جسمي يتغير" data-e="📏">
+  <div class="card">
+    <h2>📏 نشاط (١): جسمي يتغير</h2>
+    <p>تأمّل الشكل أدناه (الطول مقابل العمر). <b>اضغط على أي عمر</b> لتكبيره ومعرفة المرحلة.</p>
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 600 330" width="100%"></svg></div>
+    
+    <div class="center"><button class="btn alt" id="play">▶️ شاهد التغير عبر الأعمار</button></div>
+    <div class="info show obs" id="obs"></div>
+  </div>
+  <div class="card">
+    <h3>👀 قارن بين عمرين</h3>
+    <div class="two">
+      <div>من عمر: <select id="a1"></select></div>
+      <div>إلى عمر: <select id="a2"></select></div>
+    </div>
+    <div class="info show" id="cmp"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section data-t="أسئلة نشاط (١)" data-e="✍️">
+  <div class="card">
+    <h2>✍️ أجب عن أسئلة نشاط (١)</h2>
+    <p class="muted">اكتب إجابتك أولاً ثم اضغط «إجابة نموذجية» للمقارنة. إجاباتك تُحفظ على جوالك.</p>
+    <div id="qs"></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section data-t="مرحلة المراهقة" data-e="⏳">
+  <div class="card">
+    <h2>⏳ مرحلة المراهقة</h2>
+    <p>تعدّ مرحلة المراهقة إحدى مراحل النمو التي تقع بين مرحلتي <b>الطفولة</b> و<b>الرشد</b>، وتشمل السنوات التي تمتد من <b>١٢ سنة إلى سن ٢٠ تقريباً</b> من العمر.</p>
+    <p class="muted">حرّك المؤشر واعرف المرحلة:</p>
+    <div class="tl" id="tl"></div>
+    <input type="range" id="age" min="1" max="25" value="14" style="margin-top:14px">
+    <div class="def center" id="ageOut"></div>
+  </div>
+  <div class="card">
+    <h3>ماذا يحدث في مرحلة المراهقة؟</h3>
+    <p>يكون النمو في هذه المرحلة <b>سريعاً</b>، حيث تحدث التغيرات الجسمية في مظاهر النمو المختلفة بسرعة. اضغط على البطاقات:</p>
+    <div class="flips" id="flips"></div>
+  </div>
+  <div class="card">
+    <h3>💭 علّل <span class="src">من أسئلة الرزمة</span></h3>
+    <p><b>تحدث العديد من التغيرات النفسية على المراهق.</b></p>
+    <textarea id="why" style="width:100%;min-height:60px;border:2px solid var(--y2);border-radius:10px;padding:6px 8px;font:inherit;background:var(--y1)" placeholder="اكتب تعليلك..."></textarea>
+    <button class="btn alt" id="whyBtn">إجابة نموذجية</button>
+    <div class="ans" id="whyAns">لأن مرحلة المراهقة مرحلة نمو سريع، تحدث فيها تغيرات جسمية كثيرة وبسرعة (ازدياد الطول والوزن وظهور الصفات الجنسية الثانوية) نتيجة <b>النشاط الهرموني الزائد في الجسم</b>، فتصاحبها تغيرات نفسية.</div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section data-t="ألعاب: رتّب وصحّح" data-e="🧩">
+  <div class="card">
+    <h2>🧩 رتّب خطوات النمو</h2>
+    <p class="muted">استخدم الأسهم ▲▼ لترتيب العبارات من الأعلى إلى الأسفل.</p>
+    <ul class="order" id="order"></ul>
+    <div class="center"><button class="btn" id="chk">تحقّق</button><button class="btn alt" id="shuf">↺ خلط</button></div>
+    <div class="fb center" id="ordFb"></div>
+  </div>
+  <div class="card">
+    <h2>✔️✖️ صح أم خطأ؟</h2>
+    <div id="tfs"></div>
+    <div class="fb center" id="tfScore"></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section data-t="اختبر نفسك" data-e="✅">
+  <div class="card">
+    <h2>✅ اختبر نفسك</h2>
+    <div class="muted center" id="qn"></div>
+    <div class="mass" style="height:10px;margin-bottom:6px"><i id="qp"></i></div>
+    <h3 id="qt"></h3>
+    <div id="qo"></div>
+    <div class="fb" id="qf"></div>
+    <div class="center"><button class="btn" id="next" style="display:none">التالي ⬅️</button></div>
+  </div>
+</section>
+
+<div class="pager">
+  <button class="btn alt" id="prev">➡️ السابق</button>
+  <button class="btn" id="nextS">التالي ⬅️</button>
+</div>
+</main>
+<footer>الدرس الثالث: النمو — المحتوى من الرزمة التعليمية (العلوم والحياة)</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const yrs=a=>ar(a)+(a>=3&&a<=10?' سنوات':' سنة');
+const save=(k,v)=>{try{localStorage.setItem('growth_'+k,v)}catch(e){}};
+const load=k=>{try{return localStorage.getItem('growth_'+k)||''}catch(e){return ''}};
+
+/* ===== navigation ===== */
+const secs=$$('section'); let cur=0;
+secs.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<span class="e">${s.dataset.e}</span>${ar(i+1)}. ${s.dataset.t}`;b.onclick=()=>{go(i);closeM();};$('#grid').appendChild(b);});
+function go(i){
+  cur=Math.max(0,Math.min(secs.length-1,i));
+  secs.forEach((s,j)=>s.classList.toggle('on',j===cur));
+  $$('#grid button').forEach((b,j)=>b.classList.toggle('on',j===cur));
+  $('#ttl').textContent=secs[cur].dataset.e+' '+secs[cur].dataset.t+'  ('+ar(cur+1)+'/'+ar(secs.length)+')';
+  $('#prog').style.width=((cur+1)/secs.length*100)+'%';
+  $('#prev').disabled=cur===0; $('#nextS').disabled=cur===secs.length-1;
+  $('#nextS').textContent=cur<secs.length-1?('التالي: '+secs[cur+1].dataset.t+' ⬅️'):'انتهت الأقسام 🎉';
+  save('sec',cur);
+  window.scrollTo({top:cur?$('header').offsetHeight:0,behavior:'smooth'});
+}
+const closeM=()=>$('#ov').classList.remove('on');
+$('#openMenu').onclick=()=>$('#ov').classList.add('on');
+$('#closeMenu').onclick=closeM;
+$('#ov').onclick=e=>{if(e.target.id==='ov')closeM();};
+$('#prev').onclick=()=>go(cur-1); $('#nextS').onclick=()=>go(cur+1);
+
+/* ===== cell division ===== */
+let gen=0,busy=false,autoT=null; const MAX=5, SIZES=[120,88,64,48,36,27];
+function drawCells(fresh){
+  const n=2**gen, box=$('#cells'); box.innerHTML='';
+  for(let i=0;i<n;i++){const c=document.createElement('div');c.className='cell'+(fresh?' new':'');
+    c.style.width=c.style.height=SIZES[gen]+'px';c.innerHTML='<div class="h h1"></div><div class="h h2"></div>';box.appendChild(c);}
+  $('#gen').textContent=ar(gen);$('#cnt').textContent=ar(n);
+  $('#mass').style.width=Math.max(3,n/2**MAX*100)+'%';
+}
+function divide(){
+  if(busy)return; const info=$('#divInfo');
+  if(gen>=MAX){info.innerHTML='🎉 وصلنا إلى '+ar(2**MAX)+' خلية! كلما انقسمت الخلايا زادت كمية المادة الحية فزادت كتلة الجسم وحجمه — وهذا هو <b>النمو</b>.';info.classList.add('show');stopAuto();return;}
+  busy=true;$$('.cell').forEach(c=>c.classList.add('split'));
+  setTimeout(()=>{gen++;drawCells(true);busy=false;
+    info.innerHTML=gen===1?'✅ <b>الخلية الأم</b> مرّت بمجموعة من التغيرات أدّت إلى إنتاج <b>خليتين</b>. هذا هو <b>الانقسام الخلوي</b>.'
+      :`✅ كل خلية ناتجة انقسمت بدورها إلى خليتين ← أصبح العدد <b>${ar(2**gen)}</b> خلية، وازدادت كمية المادة الحية.`;
+    info.classList.add('show');},750);
+}
+function stopAuto(){clearInterval(autoT);autoT=null;$('#auto').textContent='▶️ تلقائي';}
+$('#divide').onclick=divide;
+$('#auto').onclick=()=>{if(autoT){stopAuto();return;}if(gen>=MAX){gen=0;drawCells(true);}$('#auto').textContent='⏸️ إيقاف';divide();autoT=setInterval(()=>{divide();if(gen>=MAX)setTimeout(stopAuto,800);},1400);};
+$('#reset').onclick=()=>{stopAuto();gen=0;drawCells(true);$('#divInfo').classList.remove('show');};
+$('#showConc').onclick=()=>$('#conc').classList.add('show');
+drawCells();
+
+/* ===== plant ===== */
+const G=180, X=150; let lensOn=null;
+function drawPlant(t){
+  const sh=28+t*1.3, rl=22+t*1.12, top=G-sh, bot=G+rl;
+  let s=`<path d="M${X},${G} L${X},${top}" stroke="#3f9a3a" stroke-width="7" stroke-linecap="round"/>`;
+  const leaves=Math.floor((sh-26)/32);
+  for(let i=1;i<=leaves;i++){const y=G-i*32,d=i%2?1:-1,L=Math.min(46,16+(leaves-i)*8+14);
+    s+=`<path d="M${X},${y} q${d*L*.6},${-L*.45} ${d*L},${-L*.12} q${-d*L*.5},${L*.38} ${-d*L},${L*.12}z" fill="#5cc44f" stroke="#3f9a3a"/>`;}
+  $('#stemG').innerHTML=s;
+  let r=`<path d="M${X},${G} L${X},${bot}" stroke="#f3e2c0" stroke-width="6" stroke-linecap="round"/>`;
+  const br=Math.floor((rl-14)/26);
+  for(let i=1;i<=br;i++){const y=G+i*26-10,d=i%2?1:-1,l=Math.min(12+(br-i)*7,48);
+    r+=`<path d="M${X},${y} q${d*l*.6},4 ${d*l},${l*.75}" stroke="#f3e2c0" stroke-width="3" fill="none" stroke-linecap="round"/>`;}
+  $('#rootG').innerHTML=r;
+  $('#tipS').setAttribute('cx',X);$('#tipS').setAttribute('cy',top);
+  $('#tipR').setAttribute('cx',X);$('#tipR').setAttribute('cy',bot);
+  $('#day').textContent='اليوم '+ar(1+Math.round(t/5));
+  if(lensOn) fillLens(t);
+}
+function fillLens(t){
+  const n=4+Math.round(t/100*24), L=$('#lens'); const old=L.children.length;
+  if(n<old){L.innerHTML='';}
+  for(let i=L.children.length;i<n;i++){const c=document.createElement('span');if(lensOn==='r'){c.style.background='#e9c98f';c.style.borderColor='#8a6640';}L.appendChild(c);}
+}
+function openLens(w){
+  lensOn=w;$('#lens').innerHTML='';
+  $('#lensTxt').innerHTML=(w==='s'?'🌱 <b>القمة النامية للساق</b>':'🥕 <b>القمة النامية للجذر</b>')+
+   ': فيها <b>خلايا مولدة</b> متخصصة بعملية الانقسام. حرّك مؤشر الزمن وشاهد عدد الخلايا يزداد، فيزداد طول '+(w==='s'?'الساق':'الجذر')+'.';
+  fillLens(+$('#time').value);
+}
+$('#time').oninput=e=>drawPlant(+e.target.value);
+$('#tipS').onclick=()=>openLens('s'); $('#tipR').onclick=()=>openLens('r');
+$('#showConc2').onclick=()=>$('#conc2').classList.add('show');
+drawPlant(10);
+
+/* ===== activity 1 chart ===== */
+const AGES=[6,9,12,15,21];
+// approximate heights (m) read from the textbook figure (girl, boy)
+const H={6:[1.05,1.08],9:[1.33,1.38],12:[1.52,1.5],15:[1.64,1.76],21:[1.66,1.84]};
+const RATIO={6:5.6,9:6,12:6.5,15:7,21:7.4};
+const GC={6:['#e8505b','#ff9fbf'],9:['#5b8def','#b06fe0'],12:['#e36f6f','#4caf50'],15:['#9bb83a','#7b7f2a'],21:['#9aa6a3','#66806e']};
+const BC={6:['#f6a12a','#3a7bd5'],9:['#9e9e9e','#f2c94c'],12:['#2a2a2a','#a26a3c'],15:['#8ecae6','#f0a33a'],21:['#6d7a63','#8c8c8c']};
+const PX=120, BASE=272, GX={6:65,9:180,12:295,15:410,21:525};
+let sel=12;
+function person(cx,h,girl,age){
+  const s=h*PX, top=BASE-s, hr=s/RATIO[age]/2, skin='#f7cfa8';
+  const neck=hr*.35, shY=top+2*hr+neck, torso=s*.30, hipY=shY+torso;
+  const sw=girl? s*.095 : s*(age>=15?.125:.105);
+  const armW=hr*.5, armL=s*.36, legW=hr*.55, shoe=hr*.3;
+  const [c1,c2]=(girl?GC:BC)[age];
+  let g='';
+  const hijab = girl && age>=15;
+  // arms
+  [-1,1].forEach(d=>{const ax=cx+d*(sw+armW*.1)-armW/2;
+    g+=`<rect x="${ax}" y="${shY+2}" width="${armW}" height="${armL}" rx="${armW/2}" fill="${hijab||age>=12&&!girl?c1:skin}"/>`;
+    g+=`<circle cx="${ax+armW/2}" cy="${shY+armL+1}" r="${armW*.55}" fill="${skin}"/>`;});
+  // legs
+  [-1,1].forEach(d=>{const lx=cx+d*legW*.75-legW/2;
+    g+=`<rect x="${lx}" y="${hipY-4}" width="${legW}" height="${BASE-hipY-shoe+4}" fill="${girl?(hijab?c2:skin):c2}"/>`;
+    g+=`<ellipse cx="${lx+legW/2+d*2}" cy="${BASE-shoe/2}" rx="${legW*.75}" ry="${shoe/2}" fill="#3b2f2f"/>`;});
+  // body
+  if(hijab){
+    g+=`<path d="M${cx-sw},${shY} L${cx+sw},${shY} L${cx+sw*1.35},${BASE-shoe*1.6} L${cx-sw*1.35},${BASE-shoe*1.6}z" fill="${c1}"/>`;
+  }else if(girl){
+    g+=`<path d="M${cx-sw},${shY} L${cx+sw},${shY} L${cx+sw*1.45},${hipY+s*.13} L${cx-sw*1.45},${hipY+s*.13}z" fill="${c1}"/>`;
+  }else{
+    g+=`<rect x="${cx-sw}" y="${shY}" width="${sw*2}" height="${torso+4}" rx="5" fill="${c1}"/>`;
+  }
+  // neck + head
+  g+=`<rect x="${cx-hr*.3}" y="${top+hr*1.8}" width="${hr*.6}" height="${neck+4}" fill="${skin}"/>`;
+  if(hijab){
+    g+=`<ellipse cx="${cx}" cy="${top+hr*1.05}" rx="${hr*1.28}" ry="${hr*1.35}" fill="${c2}"/>`;
+    g+=`<path d="M${cx-hr*1.25},${top+hr*1.4} Q${cx},${shY+hr*1.1} ${cx+hr*1.25},${top+hr*1.4}z" fill="${c2}"/>`;
+  }else if(girl){
+    g+=`<ellipse cx="${cx}" cy="${top+hr*1.5}" rx="${hr*1.18}" ry="${hr*1.65}" fill="#5a2e14"/>`;
+  }
+  g+=`<circle cx="${cx}" cy="${top+hr}" r="${hijab?hr*.85:hr}" fill="${skin}"/>`;
+  if(!girl) g+=`<path d="M${cx-hr},${top+hr*.85} Q${cx-hr},${top-hr*.15} ${cx},${top} Q${cx+hr},${top-hr*.15} ${cx+hr},${top+hr*.85} Q${cx},${top+hr*.35} ${cx-hr},${top+hr*.85}z" fill="#2b1a0e"/>`;
+  if(girl&&!hijab) g+=`<path d="M${cx-hr},${top+hr*.8} Q${cx},${top-hr*.35} ${cx+hr},${top+hr*.8} Q${cx},${top+hr*.25} ${cx-hr},${top+hr*.8}z" fill="#5a2e14"/>`;
+  // face
+  const ey=top+hr*1.0, ex=hr*.35, er=Math.max(1.2,hr*.1);
+  g+=`<circle cx="${cx-ex}" cy="${ey}" r="${er}" fill="#2b1a0e"/><circle cx="${cx+ex}" cy="${ey}" r="${er}" fill="#2b1a0e"/>`;
+  g+=`<path d="M${cx-hr*.3},${ey+hr*.38} Q${cx},${ey+hr*.6} ${cx+hr*.3},${ey+hr*.38}" stroke="#a0522d" stroke-width="${Math.max(1,hr*.1)}" fill="none" stroke-linecap="round"/>`;
+  if(!girl&&age>=21) g+=`<path d="M${cx-hr*.38},${ey+hr*.3} Q${cx},${ey+hr*.15} ${cx+hr*.38},${ey+hr*.3}" stroke="#2b1a0e" stroke-width="${hr*.14}" fill="none" stroke-linecap="round"/>`;
+  return g;
+}
+function drawChart(){
+  let s=`<rect x="0" y="0" width="600" height="330" fill="#fff"/>`;
+  AGES.forEach(a=>{const x=GX[a];
+    s+=`<g class="grp" data-a="${a}"><rect x="${x-56}" y="20" width="112" height="${BASE-20}" rx="10" fill="${a===sel?'#fff1b3':'transparent'}" stroke="${a===sel?'#f5b800':'none'}" stroke-width="2"/>`;
+    s+=person(x-22,H[a][0],true,a)+person(x+22,H[a][1],false,a);
+    s+=`<rect x="${x-46}" y="${BASE+12}" width="92" height="32" rx="16" fill="${a===sel?'#f5b800':'#fde2a0'}"/>`;
+    s+=`<text x="${x}" y="${BASE+35}" text-anchor="middle" font-size="21" font-weight="bold" fill="${a===sel?'#fff':'#3b2f00'}">${yrs(a)}</text></g>`;});
+  s+=`<line x1="12" y1="${BASE}" x2="595" y2="${BASE}" stroke="#3b2f00" stroke-width="3"/>`;
+  [1,2].forEach(m=>{const y=BASE-m*PX;s+=`<line x1="12" y1="${y}" x2="595" y2="${y}" stroke="#b8860b" stroke-dasharray="6 6" stroke-width="1.5" opacity=".7"/><text x="16" y="${y-4}" font-size="20" font-weight="bold" fill="#b8860b">${ar(m)} م</text>`;});
+  s+=`<text x="70" y="22" font-size="18" fill="#6d5c1d">↑ (الطول)</text><text x="590" y="${BASE+56}" text-anchor="end" font-size="18" fill="#6d5c1d">(العمر) →</text>`;
+  $('#chart').innerHTML=s;
+  $$('#chart .grp').forEach(g=>g.onclick=()=>{sel=+g.dataset.a;drawChart();});
+  const st=stageOf(sel);
+  const txt={6:'الجسم صغير، ولا تظهر فروق واضحة بين الفتاة والشاب.',9:'يستمر النمو ويزداد الطول تدريجياً.',
+    12:'بداية <b>مرحلة المراهقة</b>: يبدأ النمو السريع.',15:'النمو سريع: <b>ازدياد الطول والوزن</b>، وظهور <b>الصفات الجنسية الثانوية</b> الخاصة بكل جنس نتيجة <b>النشاط الهرموني الزائد</b>.',
+    21:'مرحلة <b>الرشد</b>: اكتملت التغيرات الجسمية لكلٍّ من الفتاة والشاب.'}[sel];
+  $('#obs').innerHTML=`👁️ عمر <b>${yrs(sel)}</b> — المرحلة: <span class="stage" style="background:${st[1]}">${st[0]}</span><br>${txt}`;
+}
+function stageOf(a){return a<12?['الطفولة','#5b9bd5']:a<=20?['المراهقة','#f5b800']:['الرشد','#2b9348'];}
+drawChart();
+$('#play').onclick=()=>{let i=0;const t=setInterval(()=>{sel=AGES[i++];drawChart();if(i>=AGES.length)clearInterval(t);},1200);};
+AGES.forEach(a=>{['#a1','#a2'].forEach(id=>{const o=document.createElement('option');o.value=a;o.textContent=yrs(a);$(id).appendChild(o);});});
+$('#a1').value=9;$('#a2').value=15;
+function compare(){const a=+$('#a1').value,b=+$('#a2').value;
+  if(a===b){$('#cmp').textContent='اختر عمرين مختلفين.';return;}
+  const [x,y]=a<b?[a,b]:[b,a];
+  const g=H[y][0]-H[x][0], bo=H[y][1]-H[x][1];
+  const bar=(v,c)=>`<span style="display:inline-block;height:12px;width:${Math.round(v*300)}px;max-width:60%;background:${c};border-radius:6px;vertical-align:middle"></span>`;
+  $('#cmp').innerHTML=`من ${yrs(x)} (${stageOf(x)[0]}) إلى ${yrs(y)} (${stageOf(y)[0]}):<br>الزيادة في طول الفتاة ${bar(g,'#e86aa6')}<br>الزيادة في طول الشاب ${bar(bo,'#3d8be0')}<br><span class="muted">كلما كان الشريط أطول كانت الزيادة في الطول أكبر.</span>`;}
+$('#a1').onchange=$('#a2').onchange=compare;compare();
+
+/* ===== activity questions ===== */
+const QS=[
+  ['ما التغيرات الجسمية الظاهرة على كلٍّ من الفتاة والشاب؟',
+   '<ul><li><b>ازدياد الطول.</b></li><li><b>ازدياد الوزن.</b></li><li><b>ظهور الصفات الجنسية الثانوية</b> الخاصة بكل جنس.</li></ul>وذلك نتيجة النشاط الهرموني الزائد في الجسم.'],
+  ['ما الصفات الجنسية الثانوية المميزة لكلٍّ منهما؟',
+   '<div class="two"><div><b>👧 الفتاة:</b><ul><li>نمو الثديين.</li><li>اتساع الحوض (الوركين).</li><li>نعومة الصوت.</li></ul></div><div><b>👦 الشاب:</b><ul><li>ظهور شعر الوجه (الشارب واللحية).</li><li>خشونة الصوت.</li><li>اتساع الكتفين ونمو العضلات.</li></ul></div></div>'],
+  ['في أي الجنسين تبدأ الصفات الجنسية الثانوية بالظهور قبل الجنس الآخر؟',
+   'تبدأ بالظهور عند <b>الإناث</b> قبل الذكور، لذلك قد تكون الفتاة في بداية المراهقة (حوالي ١٢ سنة) أطول من الشاب في العمر نفسه أو مساوية له، ثم يتفوق عليها الشاب لاحقاً (لاحظ ذلك في الشكل).'],
+  ['ما قواعد النظافة الواجب اتباعها في مرحلة المراهقة؟',
+   '<ul><li>الاستحمام بانتظام، خاصة بعد التعرق والرياضة.</li><li>تغيير الملابس الداخلية والجوارب يومياً.</li><li>تنظيف الأسنان بالفرشاة والمعجون.</li><li>العناية بنظافة الشعر والبشرة والأظافر.</li><li>استخدام مزيل العرق.</li></ul>']
+];
+QS.forEach((q,i)=>{
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML=`<b>${ar(i+1)}- ${q[0]}</b><textarea placeholder="اكتب إجابتك هنا..."></textarea>
+  <button class="btn alt">💡 إجابة نموذجية</button><div class="ans">${q[1]}</div>`;
+  const ta=d.querySelector('textarea');ta.value=load('q'+i);ta.oninput=()=>save('q'+i,ta.value);
+  const b=d.querySelector('button'),an=d.querySelector('.ans');
+  b.onclick=()=>{an.classList.toggle('show');b.textContent=an.classList.contains('show')?'🙈 إخفاء الإجابة':'💡 إجابة نموذجية';};
+  $('#qs').appendChild(d);
+});
+
+/* ===== adolescence ===== */
+(function(){
+  const tl=$('#tl'),P=a=>a/25*100;
+  [[0,12,'الطفولة','#5b9bd5'],[12,20,'المراهقة','#f5b800'],[20,25,'الرشد','#2b9348']].forEach(([a,b,t,c],i)=>{
+    tl.insertAdjacentHTML('beforeend',`<div class="seg" style="right:${P(a)}%;width:${P(b)-P(a)}%;background:${c};border-radius:${i==0?'0 8px 8px 0':i==2?'8px 0 0 8px':'0'}">${t}</div>`);});
+  [0,12,20,25].forEach(a=>tl.insertAdjacentHTML('beforeend',`<span class="tk" style="right:${P(a)}%">${ar(a)}</span>`));
+  tl.insertAdjacentHTML('beforeend','<div class="mark" id="mark"><span id="markT"></span></div>');
+})();
+function setAge(a){
+  $('#mark').style.right=(a/25*100)+'%'; $('#markT').textContent=yrs(a);
+  const st=stageOf(a);
+  $('#ageOut').innerHTML=`عمر ${yrs(a)} يقع في مرحلة <span class="stage" style="background:${st[1]}">${st[0]}</span>`+(st[0]==='المراهقة'?' — النمو سريع ⚡':'');
+}
+$('#age').oninput=e=>setAge(+e.target.value);setAge(14);
+[['📏','ازدياد الطول'],['⚖️','ازدياد الوزن'],['✨','ظهور الصفات الجنسية الثانوية الخاصة بكل جنس'],['🧪','السبب: النشاط الهرموني الزائد في الجسم']].forEach((f,i)=>{
+  const b=document.createElement('button');b.className='flip';b.innerHTML=`<div style="font-size:28px">${f[0]}</div>${i<3?'تغيّر رقم '+ar(i+1):'ما السبب؟'}`;
+  b.onclick=()=>{b.classList.add('open');b.innerHTML=`<div style="font-size:28px">${f[0]}</div>${f[1]}`;};$('#flips').appendChild(b);});
+$('#why').value=load('why');$('#why').oninput=e=>save('why',e.target.value);
+$('#whyBtn').onclick=()=>$('#whyAns').classList.toggle('show');
+
+/* ===== ordering ===== */
+const STEPS=['الخلية الأم تمرّ بمجموعة من التغيرات','تنقسم الخلية إلى خليتين (انقسام خلوي)','تزداد كمية المادة الحية في الجسم','تزداد كتلة جسم الكائن الحي وحجمه = النمو'];
+let ord=[2,0,3,1];
+function drawOrder(mark){
+  const ul=$('#order');ul.innerHTML='';
+  ord.forEach((s,i)=>{const li=document.createElement('li');if(mark&&s===i)li.className='good';
+    li.innerHTML=`<span>${STEPS[s]}</span><span class="mv"><button ${i==0?'disabled':''}>▲</button><button ${i==ord.length-1?'disabled':''}>▼</button></span>`;
+    const [u,d]=li.querySelectorAll('button');
+    u.onclick=()=>{[ord[i-1],ord[i]]=[ord[i],ord[i-1]];drawOrder();$('#ordFb').textContent='';};
+    d.onclick=()=>{[ord[i+1],ord[i]]=[ord[i],ord[i+1]];drawOrder();$('#ordFb').textContent='';};
+    ul.appendChild(li);});
+}
+drawOrder();
+$('#chk').onclick=()=>{const ok=ord.every((v,i)=>v===i);drawOrder(true);const f=$('#ordFb');
+  f.textContent=ok?'🎉 أحسنت! ترتيب صحيح.':'❌ العبارات الخضراء في مكانها الصحيح، رتّب الباقي.';f.style.color=ok?'var(--ok)':'var(--bad)';};
+$('#shuf').onclick=()=>{do{ord.sort(()=>Math.random()-.5);}while(ord.every((v,i)=>v===i));drawOrder();$('#ordFb').textContent='';};
+
+/* ===== true / false ===== */
+const TF=[
+  ['النمو هو الزيادة في كتلة جسم الكائن الحي وحجمه نتيجة زيادة كمية المادة الحية فيه.',1,'هذا هو تعريف النمو كما ورد في الدرس.'],
+  ['ينتج عن الانقسام الخلوي ثلاث خلايا.',0,'تنتج الخلية الأم خليتين.'],
+  ['توجد الخلايا المولدة في الأوراق.',0,'توجد في القمم النامية في الجذر والساق.'],
+  ['تقع مرحلة المراهقة بين مرحلتي الطفولة والرشد.',1,'تمتد من ١٢ سنة إلى ٢٠ تقريباً.'],
+  ['يكون النمو في مرحلة المراهقة بطيئاً.',0,'يكون النمو في هذه المرحلة سريعاً.'],
+  ['تظهر الصفات الجنسية الثانوية نتيجة النشاط الهرموني الزائد في الجسم.',1,'صحيح، كما ورد في الدرس.']
+];
+let tfDone=0,tfOk=0;
+TF.forEach((t,i)=>{const d=document.createElement('div');d.className='tf';
+  d.innerHTML=`<b>${ar(i+1)}. ${t[0]}</b><div class="row"><button>✔️ صح</button><button>✖️ خطأ</button></div><div class="why">${t[2]}</div>`;
+  d.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;tfDone++;
+    const ok=(j===0)===(t[1]===1);if(ok)tfOk++;d.classList.add(ok?'ok':'no');
+    d.querySelector('.why').innerHTML=(ok?'✅ ':'❌ الإجابة: '+(t[1]?'صح':'خطأ')+' — ')+t[2];
+    if(tfDone===TF.length)$('#tfScore').textContent=`نتيجتك: ${ar(tfOk)} من ${ar(TF.length)} ${tfOk===TF.length?'🌟':''}`;});
+  $('#tfs').appendChild(d);});
+
+/* ===== quiz ===== */
+const QZ=[
+  ['ما اسم المرحلة العمرية للإنسان الواقعة بين ١٢ - ٢٠ سنة؟ (من أسئلة الرزمة)',['الرشد','الطفولة','النضج','المراهقة'],3],
+  ['يُعرف النمو بأنه الزيادة في كتلة جسم الكائن الحي وحجمه نتيجة:',['زيادة كمية المادة الحية فيه','زيادة كمية الماء فقط','نقص عدد الخلايا','حركة الكائن الحي'],0],
+  ['عند الانقسام الخلوي تنتج الخلية الأم:',['خلية واحدة','خليتين','ثلاث خلايا','أربع خلايا'],1],
+  ['يحدث الانقسام في معظم خلايا جسم الحيوان:',['بعد توقف النمو','خلال فترة نموه','في الجذر فقط','لا يحدث أبداً'],1],
+  ['تسمى الخلايا المتخصصة بعملية الانقسام لنمو النبتة:',['الخلايا الناتجة','الخلايا المولدة','الخلايا الأم','خلايا الأوراق'],1],
+  ['توجد الخلايا المولدة في النبات في:',['الأوراق فقط','الأزهار','القمم النامية في الجذر والساق','الثمار'],2],
+  ['تقع مرحلة المراهقة بين مرحلتي:',['الطفولة والرشد','الرشد والشيخوخة','الولادة والطفولة','الطفولة والولادة'],0],
+  ['النمو في مرحلة المراهقة يكون:',['بطيئاً','متوقفاً','سريعاً','معدوماً'],2],
+  ['تظهر الصفات الجنسية الثانوية في المراهقة نتيجة:',['قلة الحركة','النشاط الهرموني الزائد في الجسم','كثرة النوم','الانقسام في النبات'],1],
+  ['أيّ مما يلي ليس من التغيرات الجسمية في مرحلة المراهقة؟',['ازدياد الطول','ازدياد الوزن','ظهور الصفات الجنسية الثانوية','نقص الطول'],3],
+  ['في الشكل (نشاط ١)، في أي الأعمار الآتية يكون الشخص في مرحلة الطفولة؟',['٦ سنوات','١٥ سنة','٢١ سنة','١٨ سنة'],0]
+];
+let qi=0,score=0,order=[];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function startQuiz(){qi=0;score=0;order=QZ.map((q,i)=>i);showQ();}
+function showQ(){
+  $('#qp').style.width=(qi/QZ.length*100)+'%';
+  if(qi>=QZ.length){
+    $('#qn').textContent='';$('#qt').innerHTML='';$('#qf').innerHTML='';$('#next').style.display='none';
+    const best=Math.max(score,+load('best')||0);save('best',best);
+    $('#qo').innerHTML=`<div class="center"><div class="score">${ar(score)} / ${ar(QZ.length)}</div><p>${score>=9?'🌟 ممتاز! أنت تفهم درس النمو جيداً':score>=6?'👍 جيد، راجع الأجزاء التي أخطأت فيها':'📖 راجع الدرس وحاول من جديد'}</p><p class="muted">أفضل نتيجة لك: ${ar(best)}</p><button class="btn" id="again">أعد الاختبار</button></div>`;
+    $('#again').onclick=startQuiz;return;}
+  const [t,o,a]=QZ[order[qi]];
+  $('#qn').textContent=`سؤال ${ar(qi+1)} من ${ar(QZ.length)} — النتيجة: ${ar(score)}`;$('#qt').textContent=t;$('#qf').textContent='';$('#next').style.display='none';
+  const box=$('#qo');box.innerHTML='';box.dataset.done='0';
+  shuffle(o.map((x,i)=>[x,i])).forEach(([x,i])=>{const b=document.createElement('button');b.className='opt';b.textContent=x;b.dataset.i=i;
+    b.onclick=()=>{if(box.dataset.done==='1')return;box.dataset.done='1';
+      box.querySelector(`[data-i="${a}"]`).classList.add('right');
+      if(i===a){score++;$('#qf').textContent='✅ إجابة صحيحة';$('#qf').style.color='var(--ok)';}
+      else{b.classList.add('wrong');$('#qf').textContent='❌ الإجابة الصحيحة: '+o[a];$('#qf').style.color='var(--bad)';}
+      $('#next').style.display='inline-block';$('#next').textContent=qi===QZ.length-1?'النتيجة 🏁':'التالي ⬅️';};
+    box.appendChild(b);});
+}
+$('#next').onclick=()=>{qi++;showQ();};
+startQuiz();
+
+go(+load('sec')||0);
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="living" data-lesson="الدرس الثالث: النمو" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

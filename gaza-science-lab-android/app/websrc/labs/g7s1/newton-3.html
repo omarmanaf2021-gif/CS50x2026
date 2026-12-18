@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القانون الثالث لنيوتن – تجارب الدرس الخامس</title>
+<style>
+:root{--p1:#4a148c;--p2:#6a1b9a;--p3:#8e24aa;--p4:#ce93d8;--p5:#f3e5f5;--acc:#ffb300;--ok:#2e7d32;--bad:#c62828}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:linear-gradient(160deg,#2a0845,#4a148c 45%,#6a1b9a);color:#222;min-height:100vh;padding-bottom:40px}
+header{text-align:center;color:#fff;padding:26px 14px 18px}
+header .badge{display:inline-block;background:var(--acc);color:#3a0a5c;font-weight:bold;padding:4px 14px;border-radius:20px;font-size:14px}
+header h1{font-size:30px;margin:10px 0 4px;text-shadow:0 3px 8px rgba(0,0,0,.4)}
+header p{opacity:.85;font-size:14px}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:rgba(42,8,69,.92);backdrop-filter:blur(6px)}
+nav a{flex:0 0 auto;color:#fff;text-decoration:none;background:var(--p3);padding:7px 12px;border-radius:18px;font-size:13px;white-space:nowrap}
+main{max-width:760px;margin:auto;padding:0 12px}
+.card{background:#fff;border-radius:18px;margin:16px 0;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.card h2{background:linear-gradient(90deg,var(--p2),var(--p3));color:#fff;padding:12px 16px;font-size:19px}
+.card .in{padding:14px 16px}
+.law{background:linear-gradient(135deg,#fff,var(--p5));border:3px solid var(--p3);border-radius:16px;padding:16px;text-align:center;font-size:20px;line-height:1.9;color:var(--p1);font-weight:bold}
+.law small{display:block;font-size:14px;color:#555;font-weight:normal;margin-top:6px}
+.para{line-height:1.9;font-size:15.5px;margin-top:12px}
+h3{color:var(--p2);font-size:16px;margin:12px 0 6px}
+ul.tools{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+ul.tools li{background:var(--p5);color:var(--p1);border:1px solid var(--p4);padding:5px 11px;border-radius:14px;font-size:14px}
+ol.steps{padding-right:22px;line-height:1.8;font-size:15px}
+ol.steps li{padding:2px 6px;border-radius:8px;transition:.3s}
+ol.steps li.now{background:#fff3c4;font-weight:bold;color:var(--p1)}
+ol.steps li.done{color:#888;text-decoration:line-through}
+.stage{background:linear-gradient(#ede7f6,#f8f4fc);border-radius:14px;border:2px solid var(--p4);margin:10px 0;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font-family:inherit;font-size:15px;border:none;border-radius:12px;padding:10px 16px;background:var(--p2);color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 var(--p1);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:none}
+button.alt{background:#fff;color:var(--p2);border:2px solid var(--p3);box-shadow:none}
+button.go{background:var(--acc);color:#3a0a5c;box-shadow:0 3px 0 #c68400}
+button:disabled{opacity:.4}
+.msg{background:var(--p5);border-right:5px solid var(--p3);padding:10px 12px;border-radius:8px;font-size:15px;line-height:1.7;min-height:44px}
+.q{margin:10px 0;border:1px solid var(--p4);border-radius:12px;padding:10px 12px}
+.q b{color:var(--p1)}
+.ans{display:none;margin-top:8px;background:#e8f5e9;border-radius:8px;padding:8px 10px;line-height:1.8;color:#1b5e20}
+.ans.show{display:block;animation:fd .4s}
+@keyframes fd{from{opacity:0;transform:translateY(-5px)}}
+.opt{display:block;width:100%;text-align:right;margin:6px 0;background:#fff;color:#333;border:2px solid var(--p4);box-shadow:none;font-weight:normal}
+.opt.right{background:#c8e6c9;border-color:var(--ok)}
+.opt.wrong{background:#ffcdd2;border-color:var(--bad)}
+.meter{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.meter .bar{flex:1;height:12px;background:#eee;border-radius:6px;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p4),var(--p2));transition:width .1s}
+.calc{direction:rtl;background:#fafafa;border:1px dashed var(--p3);border-radius:10px;padding:10px;line-height:2;font-size:15px}
+footer{text-align:center;color:#e1bee7;font-size:13px;margin-top:20px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <span class="badge">الدرس الخامس</span>
+  <h1>القانون الثالث لنيوتن</h1>
+  <p>تجارب تفاعلية من الرزمة التعليمية</p>
+</header>
+<nav>
+  <a href="#law">📜 نص القانون</a>
+  <a href="#a1">🎈 نشاط (١) الصاروخ</a>
+  <a href="#rocket">🚀 فسّر</a>
+  <a href="#elephant">🐘 الرجل والفيل</a>
+  <a href="#crash">🚚 التصادم</a>
+</nav>
+<main>
+
+<!-- ============ LAW ============ -->
+<section class="card" id="law">
+  <h2>📜 نص القانون الثالث لنيوتن</h2>
+  <div class="in">
+    <div class="law">« لكلّ قوة فعل قوة ردّ فعل مساويةٍ لها في المقدار ومعاكسة لها في الاتجاه »</div>
+    <p class="para">عندما يؤثر جسم بقوة في جسم آخر، فإن الجسم الآخر لا بدّ أن يؤثر فيه بقوة أخرى مساوية لقوة الجسم الأول في المقدار ومعاكسة لها في الاتجاه، وتؤثر كل قوة في جسم يختلف عن الجسم الذي تؤثر فيه القوة الأخرى، بحيث <b>لا تلغي</b> أيٌّ من القوتين تأثير القوة الأخرى.</p>
+  </div>
+</section>
+
+<!-- ============ ACTIVITY 1 ============ -->
+<section class="card" id="a1">
+  <h2>🎈 نشاط (١): الصاروخ</h2>
+  <div class="in">
+    <h3>المواد والأدوات:</h3>
+    <ul class="tools"><li>خيط</li><li>شريط لاصق</li><li>مشبك معدني</li><li>بالون</li><li>ماصّة</li><li>قطعة سلك رفيع</li></ul>
+    <h3>خطوات العمل:</h3>
+    <ol class="steps" id="steps">
+      <li>أدخل الخيط بوساطة السلك داخل الماصّة، ثم ثبّتها جيدًا بالبالون بوساطة الشريط اللاصق.</li>
+      <li>ثبّت أحد طرفي الخيط في نقطة تعليق ثابتة.</li>
+      <li>أمسك الطرف الآخر للخيط.</li>
+      <li>انفخ البالون، ثم أحكم إغلاق فوهته جيدًا بوساطة المشبك.</li>
+      <li>انزع المشبك بسرعة.</li>
+      <li>سجّل ملاحظاتك، ثم أجب عن الأسئلة.</li>
+    </ol>
+    <div class="stage">
+      <svg id="bs" viewBox="0 0 400 230">
+        <defs>
+          <radialGradient id="bg1" cx="40%" cy="35%"><stop offset="0" stop-color="#ffcc80"/><stop offset="1" stop-color="#f4511e"/></radialGradient>
+          <marker id="ahp" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4z" fill="#8e24aa"/></marker><marker id="aho" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4z" fill="#ef6c00"/></marker><marker id="ahy" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4z" fill="#ffb300"/></marker><marker id="ahl" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4z" fill="#ce93d8"/></marker>
+        </defs>
+        <!-- wall -->
+        <rect x="0" y="20" width="16" height="200" fill="#8d6e63"/>
+        <g id="hook" opacity=".2"><circle cx="22" cy="80" r="6" fill="none" stroke="#555" stroke-width="3"/></g>
+        <!-- hand -->
+        <g id="hand" opacity=".2"><ellipse cx="385" cy="80" rx="14" ry="10" fill="#ffcc99" stroke="#a1887f"/><rect x="384" y="86" width="16" height="40" fill="#7e57c2"/></g>
+        <!-- string -->
+        <line id="str" x1="22" y1="80" x2="380" y2="80" stroke="#555" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <g id="air"></g>
+        <g id="bal" transform="translate(110,0)">
+          <path id="nozzle" d="M-40,92 l-10,-5 l0,10z" fill="#e64a19"/>
+          <ellipse id="bbody" cx="0" cy="92" rx="22" ry="16" fill="url(#bg1)"/>
+          <rect id="straw" x="-22" y="76" width="44" height="6" rx="3" fill="#4fc3f7" stroke="#0288d1"/>
+          <rect id="tape" x="-4" y="74" width="8" height="12" fill="#fff9c4" opacity=".85"/>
+          <rect id="clip" x="-58" y="84" width="8" height="16" rx="2" fill="#90a4ae" stroke="#455a64" style="display:none"/>
+        </g>
+        <!-- arrows -->
+        <g id="arrows" style="display:none" font-size="12" font-weight="bold">
+          <line id="aAct" x1="0" y1="160" x2="0" y2="160" stroke="#8e24aa" stroke-width="7" marker-end="url(#ahp)"/>
+          <text id="tAct" fill="#6a1b9a" text-anchor="middle">الفعل: دفع الهواء للخلف</text>
+          <line id="aRe" x1="0" y1="195" x2="0" y2="195" stroke="#ef6c00" stroke-width="7" marker-end="url(#aho)"/>
+          <text id="tRe" fill="#e65100" text-anchor="middle">ردّ الفعل: اندفاع البالون للأمام</text>
+        </g>
+      </svg>
+    </div>
+    <div class="meter" id="meterBox" style="display:none">حجم الهواء: <div class="bar"><i id="meter"></i></div></div>
+    <div class="msg" id="bmsg">اضغط «ابدأ» لتنفيذ الخطوة الأولى.</div>
+    <div class="btns">
+      <button id="bNext" class="go">ابدأ ▶</button>
+      <button id="bPump" style="display:none">🫁 انفخ (اضغط مطوّلاً)</button>
+      <button id="bReset" class="alt">↺ إعادة</button>
+    </div>
+
+    <h3>أسئلة النشاط:</h3>
+    <div class="q"><b>• ما اتجاه اندفاع الهواء من البالون؟ فسّر ذلك.</b>
+      <div class="btns"><button class="alt" onclick="this.parentNode.nextElementSibling.classList.toggle('show')">إظهار الإجابة</button></div>
+      <div class="ans">يندفع الهواء من فوهة البالون <b>إلى الخلف</b> (عكس اتجاه حركة البالون)؛ لأن البالون المنفوخ يضغط على الهواء بداخله فيدفعه بقوة خارج الفوهة، وهذه هي <b>قوة الفعل</b>.</div>
+    </div>
+    <div class="q"><b>• ما اتجاه حركة البالون؟ ولماذا؟</b>
+      <div class="btns"><button class="alt" onclick="this.parentNode.nextElementSibling.classList.toggle('show')">إظهار الإجابة</button></div>
+      <div class="ans">يتحرك البالون <b>إلى الأمام</b> على امتداد الخيط، بعكس اتجاه اندفاع الهواء؛ لأن الهواء المندفع يؤثر في البالون بقوة <b>ردّ فعل</b> مساوية لقوة الفعل في المقدار ومعاكسة لها في الاتجاه.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROCKET ============ -->
+<section class="card" id="rocket">
+  <h2>🚀 فسّر: ارتفاع الصاروخ إلى أعلى في الهواء</h2>
+  <div class="in">
+    <div class="stage">
+      <svg id="rs" viewBox="0 0 400 320">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0033"/><stop offset="1" stop-color="#b39ddb"/></linearGradient></defs>
+        <rect width="400" height="320" fill="url(#sky)"/>
+        <g fill="#fff" opacity=".7"><circle cx="40" cy="30" r="1.5"/><circle cx="330" cy="50" r="1.2"/><circle cx="260" cy="20" r="1"/><circle cx="90" cy="90" r="1"/><circle cx="360" cy="120" r="1.4"/></g>
+        <rect y="290" width="400" height="30" fill="#5d4037"/>
+        <rect x="185" y="270" width="30" height="20" fill="#616161"/>
+        <g id="gas"></g>
+        <g id="rk" transform="translate(200,200)">
+          <path d="M0,-60 C14,-40 14,-20 12,40 L-12,40 C-14,-20 -14,-40 0,-60z" fill="#eceff1" stroke="#455a64"/>
+          <path d="M0,-60 C8,-49 10,-42 10,-38 L-10,-38 C-10,-42 -8,-49 0,-60z" fill="#8e24aa"/>
+          <circle cx="0" cy="-15" r="6" fill="#4fc3f7" stroke="#455a64"/>
+          <path d="M-12,20 L-24,48 L-12,40z M12,20 L24,48 L12,40z" fill="#8e24aa"/>
+          <path id="flame" d="M-9,40 Q0,80 9,40z" fill="#ffb300" opacity="0"/>
+        </g>
+        <g id="rArrows" style="display:none" font-size="12" font-weight="bold">
+          <line id="rUp" x1="300" y1="0" x2="300" y2="0" stroke="#ffb300" stroke-width="7" marker-end="url(#ahy)"/>
+          <text id="rUpT" x="300" fill="#ffe082" text-anchor="middle">ردّ الفعل</text>
+          <line id="rDn" x1="100" y1="0" x2="100" y2="0" stroke="#ce93d8" stroke-width="7" marker-end="url(#ahl)"/>
+          <text id="rDnT" x="100" fill="#f3e5f5" text-anchor="middle">الفعل</text>
+        </g>
+      </svg>
+    </div>
+    <div class="msg" id="rmsg">اضغط «إطلاق» وراقب اتجاه الغازات واتجاه حركة الصاروخ.</div>
+    <div class="btns"><button id="rGo" class="go">🚀 إطلاق</button><button id="rReset" class="alt">↺ إعادة</button></div>
+    <div class="q"><b>التفسير:</b>
+      <div class="btns"><button class="alt" onclick="this.parentNode.nextElementSibling.classList.toggle('show')">إظهار التفسير</button></div>
+      <div class="ans">يدفع الصاروخ الغازات الناتجة عن احتراق الوقود بقوة كبيرة <b>إلى أسفل</b> (قوة الفعل)، فتدفع الغازات الصاروخ بقوة مساوية لها في المقدار ومعاكسة لها في الاتجاه <b>إلى أعلى</b> (قوة ردّ الفعل)، فيرتفع الصاروخ في الهواء — تمامًا كالبالون في نشاط (١).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ELEPHANT ============ -->
+<section class="card" id="elephant">
+  <h2>🐘 تطبيق من «أختبر نفسي»: الرجل والفيل</h2>
+  <div class="in">
+    <p class="para" style="margin-top:0">رجل وفيل يقفان على مزلاجتين في حالة سكون، قام الرجل بدفع الفيل بقوة مقدارها (ق). كتلة الفيل = ١٠ أضعاف كتلة الرجل، وتسارع الرجل = ١٠ م/ث².</p>
+    <div class="stage">
+      <svg id="es" viewBox="0 0 400 210">
+        <rect y="170" width="400" height="40" fill="#e1f5fe"/>
+        <line x1="0" y1="170" x2="400" y2="170" stroke="#81d4fa" stroke-width="2"/>
+        <g id="man" transform="translate(180,0)">
+          <rect x="-22" y="160" width="40" height="6" rx="3" fill="#6d4c41"/><path d="M-26,166 h48" stroke="#455a64" stroke-width="3"/>
+          <circle cx="-2" cy="95" r="10" fill="#ffcc99"/>
+          <line x1="-2" y1="105" x2="-2" y2="135" stroke="#6a1b9a" stroke-width="8" stroke-linecap="round"/>
+          <line x1="-2" y1="112" x2="18" y2="115" stroke="#6a1b9a" stroke-width="5" stroke-linecap="round"/>
+          <line x1="-2" y1="135" x2="-10" y2="158" stroke="#37474f" stroke-width="5"/><line x1="-2" y1="135" x2="6" y2="158" stroke="#37474f" stroke-width="5"/>
+        </g>
+        <g id="ele" transform="translate(200,0)">
+          <rect x="0" y="160" width="130" height="6" rx="3" fill="#6d4c41"/><path d="M-4,166 h138" stroke="#455a64" stroke-width="3"/>
+          <ellipse cx="70" cy="110" rx="55" ry="35" fill="#90a4ae"/>
+          <rect x="35" y="130" width="14" height="30" fill="#90a4ae"/><rect x="90" y="130" width="14" height="30" fill="#90a4ae"/>
+          <circle cx="20" cy="95" r="22" fill="#90a4ae"/>
+          <path d="M5,105 Q-6,130 4,150" stroke="#90a4ae" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <ellipse cx="30" cy="92" rx="12" ry="16" fill="#78909c"/><circle cx="12" cy="88" r="2.5"/>
+        </g>
+        <g id="eArrows" style="display:none" font-size="11" font-weight="bold">
+          <line id="eM" y1="60" y2="60" stroke="#ef6c00" stroke-width="7" marker-end="url(#aho)"/>
+          <text id="eMT" y="42" fill="#e65100" text-anchor="middle">ق على الرجل</text>
+          <line id="eE" y1="60" y2="60" stroke="#8e24aa" stroke-width="7" marker-end="url(#ahp)"/>
+          <text id="eET" y="42" fill="#6a1b9a" text-anchor="middle">ق على الفيل</text>
+        </g>
+      </svg>
+    </div>
+    <div class="msg" id="emsg">اضغط «ادفع» لترى ما يحدث للرجل وللفيل.</div>
+    <div class="btns"><button id="eGo" class="go">👐 ادفع</button><button id="eReset" class="alt">↺ إعادة</button></div>
+    <div class="q"><b>١. قارن بين القوة المؤثرة على الرجل والقوة المؤثرة على الفيل من حيث المقدار والاتجاه.</b>
+      <div class="btns"><button class="alt" onclick="this.parentNode.nextElementSibling.classList.toggle('show')">إظهار الإجابة</button></div>
+      <div class="ans">القوتان <b>متساويتان في المقدار</b> (ق)، و<b>متعاكستان في الاتجاه</b>: القوة على الفيل باتجاه الأمام (بعيدًا عن الرجل)، والقوة على الرجل باتجاه الخلف (بعيدًا عن الفيل).</div>
+    </div>
+    <div class="q"><b>٢. احسب مقدار تسارع الفيل.</b>
+      <div class="btns"><button class="alt" onclick="this.parentNode.nextElementSibling.classList.toggle('show')">إظهار الحل</button></div>
+      <div class="ans"><div class="calc">
+        القوة على الرجل = القوة على الفيل (القانون الثالث)<br>
+        ق = ك<sub>رجل</sub> × ت<sub>رجل</sub> = ك<sub>رجل</sub> × ١٠<br>
+        ق = ك<sub>فيل</sub> × ت<sub>فيل</sub> = (١٠ × ك<sub>رجل</sub>) × ت<sub>فيل</sub><br>
+        ∴ ١٠ × ك<sub>رجل</sub> × ت<sub>فيل</sub> = ك<sub>رجل</sub> × ١٠<br>
+        <b>ت<sub>فيل</sub> = ١ م/ث²</b>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CRASH ============ -->
+<section class="card" id="crash">
+  <h2>🚚 تطبيق من «أختبر نفسي»: اصطدام شاحنة بسيارة</h2>
+  <div class="in">
+    <div class="stage">
+      <svg id="cs" viewBox="0 0 400 170">
+        <rect y="120" width="400" height="50" fill="#616161"/><line x1="0" y1="145" x2="400" y2="145" stroke="#fff" stroke-dasharray="20 14" stroke-width="3"/>
+        <g id="truck" transform="translate(20,0)">
+          <rect x="0" y="50" width="110" height="60" fill="#6a1b9a" rx="4"/><rect x="110" y="70" width="40" height="40" fill="#8e24aa" rx="4"/>
+          <rect x="120" y="76" width="22" height="16" fill="#b3e5fc"/>
+          <circle cx="30" cy="112" r="12" fill="#212121"/><circle cx="125" cy="112" r="12" fill="#212121"/>
+        </g>
+        <g id="car" transform="translate(300,0)">
+          <path d="M0,112 v-24 l14,-16 h36 l14,16 v24z" fill="#ffb300"/><rect x="18" y="76" width="28" height="12" fill="#b3e5fc"/>
+          <circle cx="14" cy="114" r="8" fill="#212121"/><circle cx="52" cy="114" r="8" fill="#212121"/>
+        </g>
+        <g id="cArrows" style="display:none" font-size="11" font-weight="bold">
+          <line id="cT" y1="35" y2="35" stroke="#ef6c00" stroke-width="7" marker-end="url(#aho)"/>
+          <line id="cC" y1="35" y2="35" stroke="#8e24aa" stroke-width="7" marker-end="url(#ahp)"/>
+          <text id="cTT" y="22" fill="#6a1b9a" text-anchor="middle">ق على الشاحنة</text>
+          <text id="cCT" y="22" fill="#e65100" text-anchor="middle">ق على السيارة</text>
+        </g>
+      </svg>
+    </div>
+    <div class="btns"><button id="cGo" class="go">💥 تشغيل التصادم</button><button id="cReset" class="alt">↺ إعادة</button></div>
+    <div class="q"><b>أيّ العبارات الآتية صحيحة في حال اصطدام شاحنة كبيرة بسيارة صغيرة؟</b>
+      <div id="mcq">
+        <button class="opt" data-ok="0">أ- مقدار القوة التي أثرت بها الشاحنة على السيارة أكبر.</button>
+        <button class="opt" data-ok="1">ب- مقدار القوة المؤثرة على كل من المركبتين متساوٍ.</button>
+        <button class="opt" data-ok="0">ج- يكون أثر التصادم على الشاحنة أكبر.</button>
+        <button class="opt" data-ok="0">د- يكون أثر التصادم على المركبتين متساويًا.</button>
+      </div>
+      <div class="ans" id="mcqAns">✔ الإجابة الصحيحة <b>(ب)</b>: حسب القانون الثالث لنيوتن، القوة التي تؤثر بها الشاحنة على السيارة تساوي القوة التي تؤثر بها السيارة على الشاحنة في المقدار وتعاكسها في الاتجاه، لكن <b>أثر</b> التصادم على السيارة الصغيرة أكبر لأن كتلتها أصغر.</div>
+    </div>
+  </div>
+</section>
+
+<footer>العلوم والحياة • الدرس الخامس: القانون الثالث لنيوتن</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const setA=(el,o)=>{for(const k in o)el.setAttribute(k,o[k])};
+
+/* ===== Balloon activity ===== */
+const B={step:-1,size:0,x:110,v:0,flying:false,parts:[]};
+const msgs=[
+ "✔ أُدخل الخيط في الماصّة بوساطة السلك، وثُبّتت الماصّة بالبالون بالشريط اللاصق.",
+ "✔ ثُبّت أحد طرفي الخيط في نقطة تعليق ثابتة (الجدار).",
+ "✔ أُمسك الطرف الآخر للخيط وشُدّ أفقيًا.",
+ "🫁 اضغط مطوّلًا على زر «انفخ» لنفخ البالون، ثم اضغط «التالي» لإغلاق فوهته بالمشبك.",
+ "اضغط «انزع المشبك» وراقب حركة البالون واتجاه الهواء!",
+ "📝 لاحظ: الهواء اندفع إلى الخلف (الفعل)، والبالون اندفع إلى الأمام (ردّ الفعل). أجب عن الأسئلة بالأسفل."
+];
+function drawBalloon(){
+  const s=B.size; const rx=22+s*30, ry=16+s*18;
+  setA($('bbody'),{rx,ry,cx:0});
+  $('nozzle').setAttribute('d',`M${-rx+2},92 l-10,-5 l0,10z`);
+  $('clip').setAttribute('x',-rx-16);
+  $('bal').setAttribute('transform',`translate(${B.x},0)`);
+  $('meter').style.width=(s*100)+'%';
+}
+function updSteps(){
+  [...$('steps').children].forEach((li,i)=>{li.className=i<B.step?'done':(i===B.step?'now':'')});
+}
+function bNext(){
+  if(B.step>=5) return;
+  if(B.step===3 && B.size<0.25){ $('bmsg').textContent="⚠️ انفخ البالون أولًا (اضغط مطوّلًا على زر «انفخ»)."; return;}
+  B.step++;
+  updSteps();
+  $('bmsg').textContent=msgs[B.step];
+  const s=B.step;
+  if(s===0){$('straw').style.opacity=1;}
+  if(s===1){$('hook').setAttribute('opacity',1);}
+  if(s===2){$('hand').setAttribute('opacity',1);$('str').removeAttribute('stroke-dasharray');}
+  if(s===3){$('bPump').style.display='';$('meterBox').style.display='';$('bNext').textContent='أغلق الفوهة بالمشبك 📎';}
+  if(s===4){$('clip').style.display='';$('bPump').style.display='none';$('bNext').textContent='انزع المشبك ⚡';$('bmsg').textContent="✔ أُغلقت الفوهة بالمشبك. "+msgs[4];B.step=4;return;}
+  if(s===5){ // release
+    $('clip').style.display='none';B.flying=true;B.v=0;$('bNext').disabled=true;$('bNext').textContent='تمّت التجربة ✔';
+    $('bmsg').textContent="💨 انطلق البالون! راقب الأسهم...";
+  }
+}
+// step indexes: 0..3 normal, step 4 shown as clip, step 5 release -> messages
+function bReset(){
+  Object.assign(B,{step:-1,size:0,x:110,v:0,flying:false});
+  $('air').innerHTML='';$('arrows').style.display='none';$('clip').style.display='none';
+  $('hook').setAttribute('opacity',.2);$('hand').setAttribute('opacity',.2);$('str').setAttribute('stroke-dasharray','4 3');
+  $('bPump').style.display='none';$('meterBox').style.display='none';
+  $('bNext').disabled=false;$('bNext').textContent='التالي ▶';$('bNext').textContent='ابدأ ▶';
+  $('bmsg').textContent='اضغط «ابدأ» لتنفيذ الخطوة الأولى.';updSteps();drawBalloon();
+}
+let pumping=false;
+const pb=$('bPump');
+['pointerdown'].forEach(e=>pb.addEventListener(e,ev=>{ev.preventDefault();pumping=true}));
+['pointerup','pointerleave','pointercancel'].forEach(e=>pb.addEventListener(e,()=>pumping=false));
+pb.addEventListener('contextmenu',e=>e.preventDefault());
+$('bNext').onclick=()=>{bNext(); if(B.step>=0 && B.step<3) $('bNext').textContent='التالي ▶';};
+$('bReset').onclick=bReset;
+
+function balloonLoop(){
+  if(pumping && B.step===3 && B.size<1){B.size=Math.min(1,B.size+0.012); if(B.size>=1) $('bmsg').textContent="🎈 البالون ممتلئ! اضغط «أغلق الفوهة بالمشبك».";}
+  if(B.flying){
+    if(B.size>0.02){
+      const thrust=0.12*B.size+0.05;
+      B.v+=thrust; B.size-=0.006;
+      // emit air
+      const rx=22+B.size*30;
+      for(let i=0;i<2;i++) B.parts.push({x:B.x-rx-10,y:92+(Math.random()-.5)*6,vx:-(2+Math.random()*3)-B.v*0.3,vy:(Math.random()-.5)*1.5,life:1});
+      // arrows
+      const L=30+thrust*250;
+      $('arrows').style.display='';
+      setA($('aAct'),{x1:B.x-rx-8,x2:B.x-rx-8-L,y1:160,y2:160});
+      setA($('tAct'),{x:Math.max(80,B.x-rx-8-L/2),y:150});
+      setA($('aRe'),{x1:B.x-10,x2:B.x-10+L,y1:200,y2:200});
+      setA($('tRe'),{x:Math.min(320,B.x-10+L/2),y:190});
+    } else { B.size=0; if(B.v<0.05&&B.flying){B.flying=false;$('bmsg').textContent=msgs[5];} }
+    B.v*=0.93; B.x+=B.v;
+    if(B.x>350){B.x=350;B.v=0;}
+  }
+  // particles
+  const g=$('air'); let h='';
+  B.parts=B.parts.filter(p=>p.life>0);
+  for(const p of B.parts){p.x+=p.vx;p.y+=p.vy;p.life-=0.03;h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(2+(1-p.life)*4).toFixed(1)}" fill="#90caf9" opacity="${(p.life*.8).toFixed(2)}"/>`;}
+  g.innerHTML=h;
+  drawBalloon();
+  requestAnimationFrame(balloonLoop);
+}
+$('straw').style.opacity=.25;
+bReset();balloonLoop();
+
+/* ===== Rocket ===== */
+const R={y:200,v:0,on:false,parts:[],t:0};
+function rReset(){Object.assign(R,{y:200,v:0,on:false,parts:[],t:0});$('rArrows').style.display='none';$('flame').setAttribute('opacity',0);$('rmsg').textContent='اضغط «إطلاق» وراقب اتجاه الغازات واتجاه حركة الصاروخ.';$('rGo').disabled=false;}
+$('rGo').onclick=()=>{R.on=true;$('rGo').disabled=true;$('rmsg').innerHTML='🔥 الصاروخ يدفع الغازات <b>إلى أسفل</b> (فعل)، والغازات تدفع الصاروخ <b>إلى أعلى</b> (ردّ فعل).';};
+$('rReset').onclick=rReset;
+function rLoop(){
+  if(R.on){
+    R.t++;
+    R.v+=0.04; R.y-=R.v;
+    $('flame').setAttribute('opacity',1);
+    $('flame').setAttribute('d',`M-9,40 Q0,${70+Math.random()*25} 9,40z`);
+    for(let i=0;i<3;i++) R.parts.push({x:200+(Math.random()-.5)*14,y:R.y+45,vx:(Math.random()-.5)*2,vy:3+Math.random()*3,life:1});
+    $('rArrows').style.display='';
+    const yy=Math.max(90,Math.min(250,R.y));
+    setA($('rUp'),{y1:yy+30,y2:yy-40});setA($('rUpT'),{y:yy+50});
+    setA($('rDn'),{y1:yy-30,y2:yy+40});setA($('rDnT'),{y:yy-40});
+    if(R.y<-120){R.on=false;$('rmsg').innerHTML='✔ ارتفع الصاروخ! الغازات اندفعت للأسفل والصاروخ اندفع للأعلى بقوة مساوية ومعاكسة.';$('flame').setAttribute('opacity',0);}
+  }
+  $('rk').setAttribute('transform',`translate(200,${R.y})`);
+  R.parts=R.parts.filter(p=>p.life>0);let h='';
+  for(const p of R.parts){p.x+=p.vx;p.y+=p.vy;if(p.y>288){p.y=288;p.vx*=2.5;p.vy=0;}p.life-=0.02;
+    h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(3+(1-p.life)*8).toFixed(1)}" fill="${p.life>.7?'#ffcc80':'#bdbdbd'}" opacity="${(p.life*.7).toFixed(2)}"/>`;}
+  $('gas').innerHTML=h;
+  requestAnimationFrame(rLoop);
+}
+rReset();rLoop();
+
+/* ===== Man & Elephant ===== */
+const E={on:false,t:0,mx:180,ex:200};
+function eDraw(){$('man').setAttribute('transform',`translate(${E.mx},0)`);$('ele').setAttribute('transform',`translate(${E.ex},0)`);}
+function eReset(){Object.assign(E,{on:false,t:0,mx:180,ex:200});$('eArrows').style.display='none';$('eGo').disabled=false;$('emsg').textContent='اضغط «ادفع» لترى ما يحدث للرجل وللفيل.';eDraw();}
+$('eGo').onclick=()=>{E.on=true;$('eGo').disabled=true;};
+$('eReset').onclick=eReset;
+function eLoop(){
+  if(E.on){
+    E.t++;
+    const push=E.t<25;
+    // a_man = 10, a_ele = 1 (scaled)
+    const tt=Math.min(E.t,25)/60;
+    const sm=0.5*10*tt*tt*60, se=0.5*1*tt*tt*60;
+    const vm=10*tt, ve=1*tt;
+    const extra=Math.max(0,E.t-25)/60;
+    E.mx=180-(sm+vm*extra*60*0.15); E.ex=200+(se+ve*extra*60*0.15);
+    if(push){
+      $('eArrows').style.display='';
+      setA($('eM'),{x1:E.mx+10,x2:E.mx-50});setA($('eMT'),{x:E.mx-20});
+      setA($('eE'),{x1:E.ex+10,x2:E.ex+70});setA($('eET'),{x:E.ex+45});
+      $('emsg').innerHTML='👐 أثناء الدفع: القوتان <b>متساويتان مقدارًا ومتعاكستان اتجاهًا</b>.';
+    } else {
+      $('eArrows').style.display='none';
+      $('emsg').innerHTML='📌 بعد الدفع: الرجل (كتلته أصغر) يتحرك بتسارع أكبر (١٠ م/ث²)، والفيل (كتلته أكبر بـ١٠ أضعاف) يتحرك بتسارع أصغر (١ م/ث²).';
+    }
+    if(E.mx<-40||E.t>240) E.on=false;
+    eDraw();
+  }
+  requestAnimationFrame(eLoop);
+}
+eReset();eLoop();
+
+/* ===== Crash ===== */
+const C={on:false,tx:20,cx:300,tv:3,cv:0,hit:false,t:0};
+function cDraw(){$('truck').setAttribute('transform',`translate(${C.tx},0)`);$('car').setAttribute('transform',`translate(${C.cx},0)`);}
+function cReset(){Object.assign(C,{on:false,tx:20,cx:300,tv:3,cv:0,hit:false,t:0});$('cArrows').style.display='none';$('cGo').disabled=false;cDraw();}
+$('cGo').onclick=()=>{C.on=true;$('cGo').disabled=true;};
+$('cReset').onclick=cReset;
+function cLoop(){
+  if(C.on){
+    if(!C.hit){C.tx+=C.tv; if(C.tx+150>=C.cx){C.hit=true;C.t=0;C.cv=C.tv*1.4;C.tv*=0.5;}}
+    else{
+      C.t++; C.tx+=C.tv; C.cx+=C.cv; C.tv*=0.93; C.cv*=0.95; if(C.cx>330){C.cx=330;C.cv=0;}
+      if(C.t<30){$('cArrows').style.display='';const x=C.cx;
+        setA($('cC'),{x1:x+2,x2:x+52});setA($('cCT'),{x:x+30});
+        setA($('cT'),{x1:x-2,x2:x-52});setA($('cTT'),{x:x-35});}
+      else $('cArrows').style.display='none';
+      if(C.t>120) C.on=false;
+    }
+    cDraw();
+  }
+  requestAnimationFrame(cLoop);
+}
+cReset();cLoop();
+document.querySelectorAll('#mcq .opt').forEach(b=>b.onclick=()=>{
+  if(b.dataset.ok==='1'){b.classList.add('right');$('mcqAns').classList.add('show');}
+  else b.classList.add('wrong');
+});
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="motion" data-lesson="الدرس الخامس: القانون الثالث لنيوتن" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

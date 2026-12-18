@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b21b6">
+<title>القانون الأول لنيوتن – تجارب تفاعلية</title>
+<style>
+  :root{
+    --p900:#2e1065; --p800:#4c1d95; --p700:#5b21b6; --p600:#7c3aed; --p500:#8b5cf6;
+    --p300:#c4b5fd; --p200:#ddd6fe; --p100:#ede9fe; --p50:#f5f3ff;
+    --gold:#fbbf24; --ok:#16a34a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    background:linear-gradient(180deg,var(--p900),var(--p700) 260px,var(--p50) 260px);
+    color:#1e1b2e;line-height:1.75}
+  header{color:#fff;text-align:center;padding:22px 16px 8px}
+  header .tag{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+    border-radius:999px;padding:2px 14px;font-size:.85rem}
+  header h1{margin:8px 0 4px;font-size:1.7rem}
+  header p{margin:0;opacity:.85;font-size:.95rem}
+  nav{display:flex;gap:8px;justify-content:center;padding:12px 10px 0;flex-wrap:wrap}
+  nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:999px;font-size:.9rem}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(76,29,149,.15);padding:16px;margin:16px 0;
+    border-top:5px solid var(--p600)}
+  .card h2{margin:0 0 6px;color:var(--p800);font-size:1.3rem;display:flex;align-items:center;gap:8px}
+  .badge{background:var(--p600);color:#fff;border-radius:10px;padding:1px 10px;font-size:.9rem}
+  h3{color:var(--p700);margin:12px 0 4px;font-size:1.05rem}
+  ul,ol{margin:4px 0;padding-inline-start:22px}
+  canvas{width:100%;display:block;border-radius:14px;background:var(--p50);border:2px solid var(--p200);touch-action:manipulation}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  button{font-family:inherit;font-size:.95rem;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;
+    background:var(--p600);color:#fff;box-shadow:0 3px 0 var(--p800);transition:transform .08s}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p800)}
+  button.alt{background:var(--p100);color:var(--p800);box-shadow:0 3px 0 var(--p300)}
+  button.gold{background:var(--gold);color:#3b2a00;box-shadow:0 3px 0 #b45309}
+  button:disabled{opacity:.45}
+  .obs{background:var(--p50);border-inline-start:5px solid var(--p500);border-radius:10px;padding:10px 12px;margin:8px 0;min-height:48px}
+  .obs b{color:var(--p800)}
+  .readout{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;margin-top:6px}
+  .readout span{background:var(--p100);color:var(--p800);border-radius:8px;padding:2px 10px}
+  details{background:var(--p50);border:1px solid var(--p200);border-radius:12px;margin:8px 0;padding:6px 12px}
+  summary{cursor:pointer;font-weight:bold;color:var(--p800)}
+  details .ans{margin-top:6px;color:#14532d;background:#ecfdf5;border-radius:8px;padding:6px 10px}
+  .law{background:linear-gradient(135deg,var(--p800),var(--p600));color:#fff;border-radius:18px;padding:18px;margin:16px 0;
+    box-shadow:0 8px 28px rgba(76,29,149,.35);border:0}
+  .law h2{color:#fff}
+  .law blockquote{margin:10px 0;background:rgba(255,255,255,.14);border-inline-start:5px solid var(--gold);
+    padding:12px 14px;border-radius:10px;font-size:1.15rem;font-weight:bold}
+  .law p{margin:6px 0}
+  .law .hl{color:var(--gold);font-weight:bold}
+  .mat{display:flex;flex-wrap:wrap;gap:6px}
+  .mat span{background:var(--p100);color:var(--p800);border-radius:999px;padding:1px 12px;font-size:.9rem}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem}
+  footer{text-align:center;color:var(--p700);font-size:.8rem;padding:10px 0 30px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <span class="tag">الوحدة الثانية • الدرس الثالث</span>
+  <h1>القانون الأوّل لنيوتن</h1>
+  <p>تجارب تفاعلية من الرزمة التعليمية – العلوم والحياة</p>
+  <nav>
+    <a href="#a1">نشاط (١)</a>
+    <a href="#a2">نشاط (٢)</a>
+    <a href="#law">نص القانون</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ نشاط 1 ============ -->
+<section class="card" id="a1">
+  <h2><span class="badge">نشاط (١)</span> حالتي الحركية تتغيّر</h2>
+  <h3>المواد والأدوات:</h3>
+  <div class="mat"><span>كتاب</span><span>كرة</span><span>طاولة خشبية ملساء</span></div>
+  <p style="font-size:.85rem;color:#555;margin:8px 0 4px">المنظر من أعلى سطح الطاولة 👇</p>
+  <canvas id="c1"></canvas>
+  <div class="readout"><span id="r1t">الزمن: 0.0 ث</span><span id="r1b">سرعة الكرة: 0</span><span id="r1k">سرعة الكتاب: 0</span></div>
+
+  <h3>خطوات العمل:</h3>
+  <ol>
+    <li>ضع الكرة والكتاب على سطح الطاولة واتركهما لفترة من الزمن، هل يتحرك أيٌّ منهما من تلقاء نفسه؟</li>
+  </ol>
+  <div class="btns"><button id="b-wait">⏳ اتركهما فترة من الزمن</button></div>
+
+  <ol start="2">
+    <li>أثّر بقوة <b>دفع</b> على الكتاب. ماذا تلاحظ؟</li>
+    <li>أثّر بقوة <b>سحب</b> على الكتاب. ماذا تلاحظ؟</li>
+    <li>ما الذي يجب أن تفعله حتى تتحرك الكرة؟ راقب حركة الكرة.</li>
+  </ol>
+  <div class="btns">
+    <button id="b-push">👋 ادفع الكتاب</button>
+    <button id="b-pull">🪢 اسحب الكتاب</button>
+    <button id="b-ball">⚽ أثّر بقوة على الكرة</button>
+  </div>
+
+  <ol start="5"><li>فكّر ونفّذ (الكرة تتحرك على سطح الطاولة):</li></ol>
+  <ul>
+    <li>كيف يمكن زيادة سرعة كرة متحركة على سطح الطاولة؟</li>
+    <li>كيف يمكنك إنقاص سرعة الكرة أثناء تحركها على سطح الطاولة؟</li>
+    <li>ما الذي تفعله حتى تغيّر اتجاه حركة الكرة أثناء تحركها؟</li>
+  </ul>
+  <div class="btns">
+    <button class="gold" id="b-inc">⏩ زِد السرعة</button>
+    <button class="gold" id="b-dec">⏪ أنقِص السرعة</button>
+    <button class="gold" id="b-dir">↪️ غيّر الاتجاه</button>
+    <button class="alt" id="b-reset1">🔄 إعادة</button>
+  </div>
+
+  <div class="obs" id="obs1">اضغط على أحد الأزرار لتبدأ التجربة وتشاهد ما يحدث.</div>
+
+  <h3>أسئلة النشاط:</h3>
+  <details><summary>١- هل يتحرك أيٌّ من الكرة أو الكتاب من تلقاء نفسه؟</summary>
+    <div class="ans">لا، يبقى كلٌّ منهما ساكناً في مكانه؛ فالجسم الساكن لا يتحرك من تلقاء نفسه.</div></details>
+  <details><summary>٢- أثّر بقوة دفع على الكتاب، ماذا تلاحظ؟</summary>
+    <div class="ans">يتحرك الكتاب في اتجاه قوة الدفع، أي تتغيّر حالته من السكون إلى الحركة.</div></details>
+  <details><summary>٣- أثّر بقوة سحب على الكتاب، ماذا تلاحظ؟</summary>
+    <div class="ans">يتحرك الكتاب في اتجاه قوة السحب، أي تتغيّر حالته الحركية.</div></details>
+  <details><summary>٤- ما الذي يجب أن تفعله حتى تتحرك الكرة؟</summary>
+    <div class="ans">يجب التأثير عليها بقوة (دفع أو سحب) حتى تتحرك.</div></details>
+  <details><summary>٥- كيف يمكن زيادة سرعة كرة متحركة؟</summary>
+    <div class="ans">بالتأثير عليها بقوة في نفس اتجاه حركتها.</div></details>
+  <details><summary>٦- كيف يمكن إنقاص سرعة الكرة أثناء تحركها؟</summary>
+    <div class="ans">بالتأثير عليها بقوة بعكس اتجاه حركتها.</div></details>
+  <details><summary>٧- ما الذي تفعله حتى يتغيّر اتجاه حركة الكرة؟</summary>
+    <div class="ans">نؤثر عليها بقوة في اتجاه مختلف عن اتجاه حركتها (من الجانب).</div></details>
+</section>
+
+<!-- ============ نشاط 2 ============ -->
+<section class="card" id="a2">
+  <h2><span class="badge">نشاط (٢)</span> القصور الذاتي للأجسام</h2>
+  <h3>المواد والأدوات:</h3>
+  <div class="mat"><span>سيارة لعبة أطفال</span><span>حجر صغير</span><span>كتاب</span></div>
+  <h3>خطوات العمل:</h3>
+  <ol>
+    <li>ضع الحجر على سطح السيارة.</li>
+    <li>اجعل السيارة تسير مسافة ما حتى تصطدم بالكتاب الموضوع أمامها، فسّر مشاهداتك.</li>
+  </ol>
+  <canvas id="c2"></canvas>
+  <div class="readout"><span id="r2c">سرعة السيارة: 0</span><span id="r2s">سرعة الحجر: 0</span></div>
+  <div class="btns">
+    <button id="b-go">🚗 شغّل السيارة</button>
+    <button class="alt" id="b-slow">🐢 حركة بطيئة: لا</button>
+    <button class="alt" id="b-reset2">🔄 إعادة</button>
+  </div>
+  <div class="obs" id="obs2">الحجر موضوع على سطح السيارة، والكتاب أمامها. اضغط «شغّل السيارة».</div>
+
+  <h3>سؤال النشاط:</h3>
+  <details><summary>فسّر مشاهداتك.</summary>
+    <div class="ans">عندما اصطدمت السيارة بالكتاب توقفت فجأة، أما الحجر فاستمر في حركته إلى الأمام وسقط أمام السيارة؛
+    لأن الحجر كان متحركاً مع السيارة، والقوة التي أوقفت السيارة لم تؤثر عليه، فبقي محافظاً على حالته الحركية
+    بسبب عجزه عن تغيير حالته الحركية من تلقاء نفسه، وهذا هو <b>القصور الذاتي</b>.</div></details>
+</section>
+
+<!-- ============ نص القانون ============ -->
+<section class="law" id="law">
+  <h2>📜 نص القانون الأوّل لنيوتن</h2>
+  <p>ينصّ القانون الأوّل (لنيوتن) على:</p>
+  <blockquote>«يبقى الجسم على حالته من حيث السكون أو الحركة ما لم تؤثر فيه قوة محصلة تغيّر من مقدار سرعته أو اتجاهها أو كليهما».</blockquote>
+  <p>وبسبب <span class="hl">عجز الجسم عن تغيير حالته الحركية من تلقاء نفسه</span> وممانعته لأي مؤثر خارجي، سُمّي
+    <span class="hl">بقانون القصور الذاتي</span>.</p>
+</section>
+
+</main>
+<footer>الرزمة التعليمية – العلوم والحياة – الصف السابع</footer>
+
+<script>
+/* ---------- أدوات الرسم ---------- */
+function setupCanvas(cv, W, H){
+  const dpr = Math.min(window.devicePixelRatio||1, 3);
+  cv.width = W*dpr; cv.height = H*dpr;
+  cv.style.aspectRatio = W + " / " + H;
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+function arrow(ctx,x1,y1,x2,y2,color,label){
+  const a=Math.atan2(y2-y1,x2-x1), L=10;
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=4; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-L*Math.cos(a-0.5),y2-L*Math.sin(a-0.5));
+  ctx.lineTo(x2-L*Math.cos(a+0.5),y2-L*Math.sin(a+0.5)); ctx.closePath(); ctx.fill();
+  if(label){ ctx.font="bold 12px Tahoma"; ctx.textAlign="center";
+    ctx.fillText(label,(x1+x2)/2,(y1+y2)/2-9); }
+}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+/* =========================================================
+   نشاط 1 : طاولة (منظر علوي) + كرة + كتاب
+   ========================================================= */
+(function(){
+  const W=360,H=250, cv=document.getElementById("c1"), ctx=setupCanvas(cv,W,H);
+  const T={x:14,y:14,w:W-28,h:H-28};               // سطح الطاولة
+  const obs=document.getElementById("obs1");
+  let ball, book, time, waiting, forces, trail;
+  function reset(){
+    ball={x:110,y:150,vx:0,vy:0,r:15,fr:6};          // الكرة: احتكاك قليل جداً
+    book={x:250,y:95,vx:0,vy:0,w:62,h:44,fr:260};    // الكتاب: احتكاك أكبر
+    time=0; waiting=0; forces=[]; trail=[];
+    obs.innerHTML="اضغط على أحد الأزرار لتبدأ التجربة وتشاهد ما يحدث.";
+  }
+  reset();
+  const sp=o=>Math.hypot(o.vx,o.vy);
+  // قوة تُطبَّق لمدة قصيرة: obj, ax, ay, مدة, نوع
+  function applyForce(obj,ax,ay,dur,kind){ forces.push({obj,ax,ay,t:dur,kind}); }
+
+  function step(dt){
+    time+=dt;
+    if(waiting>0){ waiting-=dt; if(waiting<=0){
+      obs.innerHTML="<b>الملاحظة:</b> مرّ وقت ولم يتحرك الكتاب ولا الكرة من تلقاء نفسيهما؛ الجسم الساكن يبقى ساكناً ما لم تؤثر فيه قوة.";}}
+    for(const f of forces){ f.obj.vx+=f.ax*dt; f.obj.vy+=f.ay*dt; f.t-=dt; }
+    forces=forces.filter(f=>f.t>0);
+    for(const o of [ball,book]){
+      const s=sp(o);
+      const pushed=forces.some(f=>f.obj===o);
+      if(s>0 && !pushed){ const ns=Math.max(0,s-o.fr*dt); o.vx*=ns/s; o.vy*=ns/s; }
+      o.x+=o.vx*dt; o.y+=o.vy*dt;
+    }
+    // حدود الطاولة
+    const b=ball;
+    if(b.x-b.r<T.x){b.x=T.x+b.r;b.vx=Math.abs(b.vx)*0.6;}
+    if(b.x+b.r>T.x+T.w){b.x=T.x+T.w-b.r;b.vx=-Math.abs(b.vx)*0.6;}
+    if(b.y-b.r<T.y){b.y=T.y+b.r;b.vy=Math.abs(b.vy)*0.6;}
+    if(b.y+b.r>T.y+T.h){b.y=T.y+T.h-b.r;b.vy=-Math.abs(b.vy)*0.6;}
+    const k=book;
+    if(k.x-k.w/2<T.x){k.x=T.x+k.w/2;k.vx=0;}
+    if(k.x+k.w/2>T.x+T.w){k.x=T.x+T.w-k.w/2;k.vx=0;}
+    if(k.y-k.h/2<T.y){k.y=T.y+k.h/2;k.vy=0;}
+    if(k.y+k.h/2>T.y+T.h){k.y=T.y+T.h-k.h/2;k.vy=0;}
+    if(sp(ball)>1){ trail.push([ball.x,ball.y]); if(trail.length>90) trail.shift(); }
+  }
+
+  function drawTable(){
+    ctx.fillStyle="#7c4a1e"; rrect(ctx,4,4,W-8,H-8,14); ctx.fill();
+    const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,"#e7b877"); g.addColorStop(1,"#cf9450");
+    ctx.fillStyle=g; rrect(ctx,T.x,T.y,T.w,T.h,8); ctx.fill();
+    ctx.strokeStyle="rgba(120,70,20,.18)"; ctx.lineWidth=1;
+    for(let y=T.y+12;y<T.y+T.h;y+=16){ctx.beginPath();ctx.moveTo(T.x+4,y);
+      ctx.bezierCurveTo(W*.3,y+4,W*.6,y-4,T.x+T.w-4,y);ctx.stroke();}
+  }
+  function drawBook(){
+    const k=book; ctx.save(); ctx.translate(k.x,k.y);
+    ctx.fillStyle="rgba(0,0,0,.18)"; ctx.fillRect(-k.w/2+4,-k.h/2+4,k.w,k.h);
+    ctx.fillStyle="#dc2626"; rrect(ctx,-k.w/2,-k.h/2,k.w,k.h,4); ctx.fill();
+    ctx.fillStyle="#991b1b"; ctx.fillRect(-k.w/2,-k.h/2,8,k.h);
+    ctx.fillStyle="#fde68a"; ctx.font="bold 11px Tahoma"; ctx.textAlign="center"; ctx.fillText("كتاب",4,4);
+    ctx.restore();
+  }
+  let rot=0;
+  function drawBall(dt){
+    const b=ball; rot+=sp(b)*dt/b.r;
+    ctx.strokeStyle="rgba(124,58,237,.35)"; ctx.lineWidth=3; ctx.beginPath();
+    trail.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();
+    ctx.save(); ctx.translate(b.x,b.y);
+    ctx.fillStyle="rgba(0,0,0,.2)"; ctx.beginPath(); ctx.arc(3,3,b.r,0,7); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(0,0,b.r,0,7); ctx.fill();
+    ctx.strokeStyle="#222"; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.rotate(rot); ctx.fillStyle="#222";
+    ctx.beginPath(); for(let i=0;i<5;i++){const a=i*1.2566-1.57;ctx.lineTo(5*Math.cos(a),5*Math.sin(a));} ctx.fill();
+    for(let i=0;i<5;i++){const a=i*1.2566+0.63;ctx.beginPath();ctx.arc(12*Math.cos(a),12*Math.sin(a),3,0,7);ctx.fill();}
+    ctx.restore();
+  }
+  function drawForces(){
+    for(const f of forces){
+      const o=f.obj, m=Math.hypot(f.ax,f.ay), ux=f.ax/m, uy=f.ay/m;
+      const R=o===ball?o.r+6:Math.max(o.w,o.h)/2+6;
+      if(f.kind==="pull"){ // حبل يسحب من الأمام
+        const sx=o.x+ux*(o.w/2), sy=o.y+uy*(o.w/2);
+        ctx.strokeStyle="#78350f"; ctx.lineWidth=2; ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+ux*40,sy+uy*40); ctx.stroke(); ctx.setLineDash([]);
+        arrow(ctx,sx+ux*10,sy+uy*10-18,sx+ux*50,sy+uy*50-18,"#7c3aed","سحب");
+      }else{
+        const ex=o.x-ux*R, ey=o.y-uy*R;
+        ctx.font="20px serif"; ctx.textAlign="center"; ctx.fillText("✋",ex-ux*14,ey-uy*14+7);
+        const col=f.kind==="dec"?"#dc2626":f.kind==="dir"?"#0891b2":f.kind==="inc"?"#16a34a":"#7c3aed";
+        arrow(ctx,ex-ux*48,ey-uy*48-18,ex-ux*8,ey-uy*8-18,col,f.kind==="push"?"دفع":"قوة");
+      }
+    }
+    // سهم السرعة للكرة
+    if(sp(ball)>3){const s=sp(ball),L=Math.min(55,10+s*.25);
+      arrow(ctx,ball.x,ball.y,ball.x+ball.vx/s*(ball.r+L),ball.y+ball.vy/s*(ball.r+L),"rgba(30,64,175,.75)","");}
+  }
+  function draw(dt){
+    ctx.clearRect(0,0,W,H); drawTable(); drawBook(); drawBall(dt); drawForces();
+    if(waiting>0){ctx.fillStyle="rgba(46,16,101,.8)";rrect(ctx,W/2-70,H-48,140,30,10);ctx.fill();
+      ctx.fillStyle="#fff";ctx.font="bold 13px Tahoma";ctx.textAlign="center";
+      ctx.fillText("ننتظر... "+waiting.toFixed(1)+" ث",W/2,H-28);}
+    document.getElementById("r1t").textContent="الزمن: "+time.toFixed(1)+" ث";
+    document.getElementById("r1b").textContent="سرعة الكرة: "+(sp(ball)/10).toFixed(1)+" سم/ث";
+    document.getElementById("r1k").textContent="سرعة الكتاب: "+(sp(book)/10).toFixed(1)+" سم/ث";
+  }
+  let last=performance.now();
+  (function loop(now){const dt=Math.min(.05,(now-last)/1000); last=now; step(dt); draw(dt); requestAnimationFrame(loop);})(last);
+
+  const moving=()=>sp(ball)>8;
+  document.getElementById("b-wait").onclick=()=>{
+    if(sp(ball)>1||sp(book)>1){reset();}
+    waiting=4; obs.innerHTML="⏳ تُرِك الجسمان على سطح الطاولة دون التأثير عليهما بأي قوة... راقب!";
+  };
+  document.getElementById("b-push").onclick=()=>{
+    if(book.x>T.x+T.w-60) book.x=150;
+    applyForce(book,900,0,.35,"push");
+    obs.innerHTML="<b>الملاحظة:</b> عند التأثير بقوة دفع على الكتاب تحرّك في اتجاه القوة؛ تغيّرت حالته من السكون إلى الحركة.";
+  };
+  document.getElementById("b-pull").onclick=()=>{
+    if(book.x<T.x+100) book.x=250;
+    applyForce(book,-900,0,.35,"pull");
+    obs.innerHTML="<b>الملاحظة:</b> عند التأثير بقوة سحب على الكتاب تحرّك في اتجاه قوة السحب؛ تغيّرت حالته الحركية.";
+  };
+  document.getElementById("b-ball").onclick=()=>{
+    if(moving()){obs.innerHTML="الكرة تتحرك الآن! جرّب أزرار «فكّر ونفّذ»، أو اضغط «إعادة».";return;}
+    ball.x=60; ball.y=170; trail=[];
+    applyForce(ball,500,-130,.3,"push");
+    obs.innerHTML="<b>الملاحظة:</b> لم تتحرك الكرة إلا بعد التأثير عليها بقوة، ثم أخذت تتدحرج على سطح الطاولة الملساء.";
+  };
+  function needMove(){ if(!moving()){obs.innerHTML="⚠️ الكرة ساكنة! اضغط أولاً «أثّر بقوة على الكرة» لتتحرك، ثم جرّب.";return true;} return false; }
+  document.getElementById("b-inc").onclick=()=>{ if(needMove())return;
+    const s=sp(ball); applyForce(ball,ball.vx/s*600,ball.vy/s*600,.25,"inc");
+    obs.innerHTML="<b>زيادة السرعة:</b> أثّرنا على الكرة بقوة <b>في نفس اتجاه حركتها</b> فزادت سرعتها (لاحظ قراءة السرعة).";};
+  document.getElementById("b-dec").onclick=()=>{ if(needMove())return;
+    const s=sp(ball), a=Math.min(600, s/.25*0.6); applyForce(ball,-ball.vx/s*a,-ball.vy/s*a,.25,"dec");
+    obs.innerHTML="<b>إنقاص السرعة:</b> أثّرنا على الكرة بقوة <b>بعكس اتجاه حركتها</b> فقلّت سرعتها.";};
+  document.getElementById("b-dir").onclick=()=>{ if(needMove())return;
+    const s=sp(ball); const px=-ball.vy/s, py=ball.vx/s;
+    const sign=(ball.y+py*60>T.y+T.h||ball.y+py*60<T.y)?-1:1;
+    applyForce(ball,px*sign*s/.25,py*sign*s/.25,.25,"dir");
+    obs.innerHTML="<b>تغيير الاتجاه:</b> أثّرنا على الكرة بقوة <b>من الجانب</b> فتغيّر اتجاه حركتها (لاحظ أثر المسار).";};
+  document.getElementById("b-reset1").onclick=reset;
+})();
+
+/* =========================================================
+   نشاط 2 : سيارة + حجر + كتاب (منظر جانبي)
+   ========================================================= */
+(function(){
+  const W=360,H=210, cv=document.getElementById("c2"), ctx=setupCanvas(cv,W,H);
+  const G=170;          // مستوى الأرض
+  const BOOKX=270;      // الوجه الأيسر للكتاب
+  const obs=document.getElementById("obs2");
+  let car, stone, state, slow=false, flash=0;
+  function reset(){
+    car={x:20,v:0,w:96};
+    stone={x:car.x+56,y:0,vx:0,vy:0,onCar:true,r:7,ang:0};
+    state="idle"; flash=0;
+    obs.innerHTML="الحجر موضوع على سطح السيارة، والكتاب أمامها. اضغط «شغّل السيارة».";
+    document.getElementById("b-go").disabled=false;
+  }
+  const roofY=()=>G-52;
+  reset();
+  function step(dt){
+    if(state==="run"){
+      car.v=Math.min(150,car.v+120*dt);           // تتسارع بلطف ثم سرعة ثابتة
+      car.x+=car.v*dt;
+      if(car.x+car.w>=BOOKX){                      // تصادم
+        car.x=BOOKX-car.w; car.v=0; state="crash"; flash=.25;
+        stone.onCar=false; stone.vx=150; stone.vy=0;  // الحجر يحتفظ بسرعته
+        obs.innerHTML="💥 اصطدمت السيارة بالكتاب وتوقفت فجأة... راقب الحجر!";
+      }
+    }
+    if(stone.onCar){ stone.x=car.x+56; stone.y=roofY()-stone.r; stone.vx=car.v; }
+    else if(state==="crash"){
+      stone.vy+=600*dt; stone.x+=stone.vx*dt; stone.y+=stone.vy*dt; stone.ang+=stone.vx*dt/stone.r;
+      // اصطدام بالكتاب (أعلى الكتاب عند G-34)
+      const topBook=G-34;
+      if(stone.x>BOOKX-4 && stone.x<BOOKX+70 && stone.y+stone.r>topBook && stone.vy>0 && stone.y<topBook+6){
+        stone.y=topBook-stone.r; stone.vy*=-0.25;
+      }
+      if(stone.y+stone.r>G){ stone.y=G-stone.r; stone.vy*=-0.3; stone.vx*=0.6; if(Math.abs(stone.vy)<20) stone.vy=0; }
+      if(stone.y+stone.r>=G-0.5 || (stone.y+stone.r>=topBook-0.5 && stone.x<BOOKX+70)){
+        const onSurf=stone.vy===0||Math.abs(stone.vy)<1;
+        if(onSurf){ stone.vx=Math.max(0,stone.vx-200*dt); }
+      }
+      if(stone.x>W-stone.r){stone.x=W-stone.r;stone.vx=0;}
+      if(stone.vx<1 && Math.abs(stone.vy)<1 && stone.y+stone.r>=G-1){ stone.vx=0; state="done";
+        obs.innerHTML="<b>المشاهدة:</b> توقفت السيارة عند اصطدامها بالكتاب، لكن الحجر <b>استمر في حركته إلى الأمام</b> وسقط أمام السيارة. "+
+        "فالحجر كان متحركاً مع السيارة، والقوة التي أوقفت السيارة لم تؤثر فيه، فحافظ على حالته الحركية بسبب <b>القصور الذاتي</b>.";
+        document.getElementById("b-go").disabled=true; }
+    }
+    if(flash>0) flash-=dt;
+  }
+  function drawCar(){
+    const x=car.x, y=G;
+    ctx.fillStyle="rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(x+48,y+2,50,5,0,0,7); ctx.fill();
+    ctx.fillStyle="#7c3aed"; rrect(ctx,x,y-36,96,24,8); ctx.fill();                 // جسم
+    ctx.beginPath(); ctx.moveTo(x+20,y-36); ctx.lineTo(x+32,y-52); ctx.lineTo(x+72,y-52);
+    ctx.lineTo(x+86,y-36); ctx.closePath(); ctx.fill();                               // سقف
+    ctx.fillStyle="#c4b5fd"; ctx.beginPath(); ctx.moveTo(x+28,y-37); ctx.lineTo(x+35,y-48);
+    ctx.lineTo(x+50,y-48); ctx.lineTo(x+50,y-37); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x+54,y-37); ctx.lineTo(x+54,y-48); ctx.lineTo(x+70,y-48); ctx.lineTo(x+80,y-37); ctx.fill();
+    ctx.fillStyle="#fde047"; ctx.fillRect(x+90,y-30,6,6);
+    for(const wx of [x+22,x+74]){ ctx.fillStyle="#1f2937"; ctx.beginPath(); ctx.arc(wx,y-10,10,0,7); ctx.fill();
+      ctx.fillStyle="#9ca3af"; ctx.beginPath(); ctx.arc(wx,y-10,4,0,7); ctx.fill(); }
+  }
+  function drawBook(){
+    ctx.fillStyle="#dc2626"; rrect(ctx,BOOKX,G-34,70,34,4); ctx.fill();
+    ctx.fillStyle="#fef3c7"; ctx.fillRect(BOOKX+3,G-31,64,4); ctx.fillRect(BOOKX+3,G-9,64,4);
+    ctx.fillStyle="#fff"; ctx.font="bold 12px Tahoma"; ctx.textAlign="center"; ctx.fillText("كتاب",BOOKX+35,G-13);
+  }
+  function drawStone(){
+    ctx.save(); ctx.translate(stone.x,stone.y); ctx.rotate(stone.ang);
+    ctx.fillStyle="#6b7280"; ctx.beginPath(); ctx.ellipse(0,0,stone.r+2,stone.r,0,0,7); ctx.fill();
+    ctx.fillStyle="#9ca3af"; ctx.beginPath(); ctx.arc(-2,-2,3,0,7); ctx.fill(); ctx.restore();
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const sky=ctx.createLinearGradient(0,0,0,G); sky.addColorStop(0,"#ede9fe"); sky.addColorStop(1,"#faf5ff");
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,G);
+    ctx.fillStyle="#d6b48a"; ctx.fillRect(0,G,W,H-G);
+    ctx.strokeStyle="#a47b4f"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,G); ctx.lineTo(W,G); ctx.stroke();
+    drawBook(); drawCar(); drawStone();
+    if(state==="run" && car.v>5) arrow(ctx,car.x+20,G-80,car.x+80,G-80,"#2563eb","اتجاه الحركة");
+    if(state==="crash"||state==="done"){
+      if(state==="crash" && stone.vx>5) arrow(ctx,stone.x+12,stone.y-12,stone.x+46,stone.y-12,"#16a34a","يستمر");
+      ctx.fillStyle="#4c1d95"; ctx.font="bold 12px Tahoma"; ctx.textAlign="center";
+      ctx.fillText("السيارة توقفت",car.x+48,G-62);
+    }
+    if(flash>0){ ctx.font="28px serif"; ctx.textAlign="center"; ctx.fillText("💥",BOOKX-2,G-24); }
+    document.getElementById("r2c").textContent="سرعة السيارة: "+(car.v/10).toFixed(1)+" سم/ث";
+    document.getElementById("r2s").textContent="سرعة الحجر: "+(Math.abs(stone.vx)/10).toFixed(1)+" سم/ث";
+  }
+  let last=performance.now();
+  (function loop(now){let dt=Math.min(.05,(now-last)/1000); last=now; if(slow) dt*=0.3; step(dt); draw(); requestAnimationFrame(loop);})(last);
+  document.getElementById("b-go").onclick=()=>{ if(state!=="idle") reset(); state="run";
+    obs.innerHTML="🚗 السيارة تسير والحجر يتحرك معها بنفس السرعة..."; };
+  document.getElementById("b-reset2").onclick=reset;
+  document.getElementById("b-slow").onclick=e=>{ slow=!slow; e.target.textContent="🐢 حركة بطيئة: "+(slow?"نعم":"لا"); };
+})();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="motion" data-lesson="الدرس الثالث: القانون الأول لنيوتن" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

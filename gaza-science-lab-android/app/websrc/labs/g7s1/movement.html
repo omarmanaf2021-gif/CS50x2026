@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5B700">
+<title>تجارب الحركة — العلوم والحياة ٧</title>
+<style>
+:root{
+  --y1:#FFF9E0; --y2:#FFEFA8; --y3:#FFD84D; --y4:#F5B700; --y5:#C98F00;
+  --ink:#3B2F00; --ink2:#6B5A1E; --ok:#2E8B57; --bad:#C0392B; --card:#FFFFFF;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Tahoma","Segoe UI","Noto Sans Arabic","Arial",sans-serif;background:var(--y1);color:var(--ink);line-height:1.75;font-size:16px}
+header{background:linear-gradient(135deg,var(--y3),var(--y4));padding:18px 14px 14px;text-align:center;box-shadow:0 3px 10px rgba(150,110,0,.25)}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;font-size:.9rem;color:var(--ink2)}
+nav{position:sticky;top:0;z-index:20;background:var(--y4);display:flex;gap:6px;overflow-x:auto;padding:8px;scrollbar-width:none;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:0;border-radius:20px;padding:7px 13px;background:var(--y2);color:var(--ink);font:inherit;font-size:.85rem;font-weight:bold;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--y3)}
+main{max-width:760px;margin:0 auto;padding:12px}
+section{display:none}
+section.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:0 0 14px;box-shadow:0 2px 8px rgba(160,120,0,.15);border-top:5px solid var(--y4)}
+.lesson{display:inline-block;background:var(--ink);color:var(--y3);border-radius:8px;padding:2px 10px;font-size:.8rem;font-weight:bold}
+h2{margin:6px 0 4px;font-size:1.3rem}
+h3{margin:10px 0 6px;font-size:1.08rem;color:var(--y5)}
+.act{display:inline-block;background:var(--y3);border-radius:8px;padding:0 8px;font-weight:bold;margin-left:6px}
+ol,ul{margin:4px 0;padding-right:22px}
+.box{background:var(--y2);border-radius:12px;padding:10px 12px;margin:10px 0;border-right:5px solid var(--y4)}
+.law{background:#FFF3C4;border:2px dashed var(--y5);border-radius:12px;padding:10px;font-weight:bold;margin:10px 0}
+canvas{display:block;width:100%;border-radius:12px;background:#fff;border:2px solid var(--y3);touch-action:manipulation}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:bold;background:var(--y4);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--y5)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--y5)}
+.btn.alt{background:var(--y2);box-shadow:0 3px 0 #e2c86a}
+.btn.dark{background:var(--ink);color:var(--y3);box-shadow:0 3px 0 #000}
+.btn.sel{outline:3px solid var(--ink)}
+.read{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.read div{flex:1 1 120px;background:var(--y1);border:2px solid var(--y3);border-radius:10px;padding:6px 8px;text-align:center;font-size:.9rem}
+.read b{display:block;font-size:1.15rem}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.92rem}
+th,td{border:1.5px solid var(--y3);padding:6px;text-align:center}
+th{background:var(--y2)}
+input[type=number],select{font:inherit;width:100%;max-width:120px;padding:5px;border:2px solid var(--y3);border-radius:8px;text-align:center;background:#fffdf3}
+input[type=range]{width:100%;accent-color:var(--y5)}
+details{background:var(--y1);border:1.5px solid var(--y3);border-radius:10px;padding:6px 10px;margin:6px 0}
+details summary{cursor:pointer;font-weight:bold}
+details[open] summary{color:var(--y5)}
+.ans{color:var(--ok);font-weight:bold}
+.right{background:#DFF5E6!important}
+.wrong{background:#FADBD8!important}
+.note{font-size:.82rem;color:var(--ink2)}
+.obs{min-height:2em;background:#FFFBEA;border-radius:10px;padding:6px 10px;margin-top:6px;font-weight:bold}
+.q{margin:12px 0;padding:10px;border-radius:12px;background:var(--y1);border:1.5px solid var(--y3)}
+.q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.q .opts button{text-align:right;border:2px solid var(--y3);background:#fff;border-radius:10px;padding:7px 10px;font:inherit;cursor:pointer;color:var(--ink)}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.home-grid button{border:0;border-radius:14px;background:var(--y2);padding:14px 8px;font:inherit;font-weight:bold;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--y3)}
+.home-grid button span{display:block;font-size:1.8rem}
+footer{text-align:center;font-size:.78rem;color:var(--ink2);padding:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{font-weight:bold}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <h1>⚡ تجارب الحركة ⚡</h1>
+  <p>العلوم والحياة — الرزمة التعليمية ٢٠٢٤ — الصف السابع</p>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<!-- ===================== الرئيسية ===================== -->
+<section id="home" data-t="🏠 الرئيسية">
+  <div class="card">
+    <h2>مرحباً بك في مختبر الحركة 👋</h2>
+    <p>هذا الموقع يحوّل أنشطة وأمثلة <b>الحركة</b> في الرزمة التعليمية إلى تجارب تفاعلية تنفذها بنفسك. اختر تجربة:</p>
+    <div class="home-grid" id="homeGrid"></div>
+    <p class="note">جميع المحتوى مأخوذ من الرزمة التعليمية فقط: الوحدة الأولى (الدرس الرابع: الحركة) والوحدة الثانية (الحركة الانتقالية، التسارع الثابت، قوانين نيوتن الثلاثة).</p>
+  </div>
+</section>
+
+<!-- ===================== الكائنات الدقيقة ===================== -->
+<section id="micro" data-t="🦠 الكائنات الدقيقة" data-i="🦠">
+  <div class="card">
+    <span class="lesson">الوحدة الأولى — الدرس الرابع: الحركة</span>
+    <h2><span class="act">نشاط (١)</span>الكائنات الدقيقة</h2>
+    <p>تمتلك الكائنات الحية الدقيقة وسائل مختلفة للحركة؛ بهدف تمكينها من القيام بالعمليات الحيوية. بعضها يمتلك زوائد قصيرة (<b>أهداب</b>)، وبعضها يمتلك زوائد طويلة (<b>أسواط</b>)، ومنها ما لا يمتلك زوائد، ولكن يتغير شكله باستمرار خلال حركته نتيجة حدوث انبعاجات في السيتوبلازم تسمى <b>أقداماً كاذبة</b>.</p>
+    <h3>🔬 المجهر الافتراضي — اختر الكائن وراقب حركته:</h3>
+    <div class="ctrl" id="microBtns"></div>
+    <canvas id="cvMicro"></canvas>
+    <div class="obs" id="microObs"></div>
+    <h3>✍️ اختبر ملاحظتك: ما وسيلة الحركة لكل كائن؟</h3>
+    <table id="microQuiz"><tr><th>الكائن</th><th>وسيلة الحركة</th></tr></table>
+    <button class="btn" id="microCheck">تحقق ✔</button> <span id="microRes" class="ans"></span>
+  </div>
+</section>
+
+<!-- ===================== سلوكات حركية ===================== -->
+<section id="behav" data-t="🐾 سلوكات حركية" data-i="🐾">
+  <div class="card">
+    <span class="lesson">الوحدة الأولى — الدرس الرابع: الحركة</span>
+    <h2><span class="act">نشاط (٢)</span>سلوكات حركية</h2>
+    <p>يهوى سامي التقاط صور للحياة البرية في فلسطين ورصد منها: <b>ضبع</b>، <b>نخيل</b>، <b>نيص</b>. شغّل المشهد وراقب:</p>
+    <canvas id="cvBehav"></canvas>
+    <div class="ctrl"><button class="btn" id="behavPlay">▶ تشغيل / إيقاف المشهد</button></div>
+    <details><summary>١- أيّ الكائنات الحية تغير موضعها من وقت لآخر كما لاحظ سامي؟</summary><p class="ans">الضبع والنيص.</p></details>
+    <details><summary>٢- ماذا يُسمّى التغير في الموضع؟</summary><p class="ans">حركة انتقالية.</p></details>
+    <details><summary>٣- هل يتغير موضع النبتة مع حركة أغصانها؟</summary><p class="ans">لا، تتحرك أغصانها فقط وتبقى في مكانها (حركة موضعية).</p></details>
+    <div class="law">استنتج أن من أنواع الحركة: حركة موضعية وحركة انتقالية.</div>
+    <h3>٤- أكمل الجدول:</h3>
+    <div style="overflow-x:auto"><table id="behavTbl"></table></div>
+    <button class="btn" id="behavCheck">تحقق من النوع ✔</button> <span id="behavRes" class="ans"></span>
+  </div>
+</section>
+
+<!-- ===================== الحركة الانتقالية ===================== -->
+<section id="trans" data-t="🏃 الحركة الانتقالية" data-i="🏃">
+  <div class="card">
+    <span class="lesson">الوحدة الثانية — الدرس الأول</span>
+    <h2>الحركة الانتقالية: المسافة والإزاحة</h2>
+    <p><b>مثال (١):</b> اعتاد أسعد أن يركض صباحاً من بيته إلى البقالة، والعودة إلى منزله حسب المسار المبين. شغّل التجربة وراقب العدّادين:</p>
+    <div class="ctrl">
+      <button class="btn sel" data-route="0">مسار المثال (العودة للبيت)</button>
+      <button class="btn alt" data-route="1">مسار السؤال (ينتهي بالبقالة)</button>
+    </div>
+    <canvas id="cvMap"></canvas>
+    <div class="read">
+      <div>المسافة المقطوعة<b id="mDist">٠ م</b></div>
+      <div>الإزاحة (خط مستقيم من البيت)<b id="mDisp">٠ م</b></div>
+    </div>
+    <div class="ctrl"><button class="btn dark" id="mapGo">▶ انطلق</button><button class="btn alt" id="mapReset">↺ إعادة</button></div>
+    <div class="box">
+      <b>المسافة</b> تمثل طول المسار الفعلي الذي سلكه أسعد. <br>
+      <b>الإزاحة</b> تمثل بخط مستقيم ينطلق من نقطة البداية إلى نقطة النهاية (السهم الأحمر).
+    </div>
+    <details><summary>حل المثال (١)</summary>
+      <p>١- المسافة = مجموع أطوال المسار = ٦٠٠ + ٤٠٠ + ٣٠٠ + ٥٠٠ = <span class="ans">١٨٠٠ م</span> (حسب الأطوال المكتوبة على الشكل).</p>
+      <p class="note">ملاحظة: في حل الرزمة كُتب طول المقطع الأول ٨٠٠ م فأصبح المجموع ٢٠٠٠ م، بينما الشكل يُظهر ٦٠٠ م.</p>
+      <p>٢- بما أن نقطة النهاية انطبقت على نقطة البداية فإن <span class="ans">الإزاحة تساوي صفراً</span>.</p>
+    </details>
+    <details><summary>حل السؤال: من البيت ← النادي ← المسجد ← البقالة</summary>
+      <p>١- المسافة = ٦٠٠ + ٤٠٠ + ٣٠٠ = <span class="ans">١٣٠٠ م</span></p>
+      <p>٢- الإزاحة = الخط المستقيم من البيت إلى البقالة = <span class="ans">٥٠٠ م</span></p>
+      <p>نوع الحركة: <span class="ans">حركة انتقالية</span>.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>⏱️ السرعة الثابتة والسرعة المتوسطة</h2>
+    <div class="law">السرعة المتوسطة = الإزاحة ÷ الزمن</div>
+    <p>اختر مثالاً من الرزمة وشاهد كيف يقطع الجسم <b>إزاحات متساوية في أزمنة متساوية</b> (العلامات الصفراء توضع كل فترة زمنية متساوية):</p>
+    <div class="ctrl" id="cvPresets"></div>
+    <canvas id="cvConst"></canvas>
+    <div class="read">
+      <div>الزمن<b id="cTime">٠</b></div>
+      <div>الإزاحة<b id="cDisp">٠</b></div>
+      <div>السرعة<b id="cVel">٠</b></div>
+    </div>
+    <div class="box" id="cSol"></div>
+    <div class="law">عندما يقطع الجسم المتحرك في خط مستقيم إزاحات متساوية خلال أزمنة متساوية فإن سرعته تكون ثابتة.</div>
+  </div>
+</section>
+
+<!-- ===================== التسارع ===================== -->
+<section id="accel" data-t="🚗 التسارع الثابت" data-i="🚗">
+  <div class="card">
+    <span class="lesson">الوحدة الثانية — الدرس الثاني</span>
+    <h2><span class="act">نشاط (١)</span>رحلة إلى الساحل</h2>
+    <p>ركب إياد بجوار والده في رحلة إلى الساحل الفلسطيني، وصوّر عداد السرعة ونقل البيانات إلى لوحة. شغّل الرحلة وسجّل القراءات:</p>
+    <canvas id="cvRoad"></canvas>
+    <div class="ctrl"><button class="btn dark" id="roadGo">▶ ابدأ الرحلة</button><button class="btn alt" id="roadReset">↺ إعادة</button></div>
+    <table id="roadTbl"><tr><th>الزمن (ث)</th><th>السرعة (م/ث)</th><th>التغير في السرعة كل ثانية</th></tr></table>
+    <details><summary>١- ما مقدار التغير في السرعة خلال الفترة (ز١ = صفر، ز٢ = ١ ثانية)؟</summary><p class="ans">٣ − ٠ = ٣ م/ث</p></details>
+    <details><summary>٢- ما النسبة بين التغير في السرعة إلى التغير في الزمن؟</summary><p class="ans">٣ ÷ ١ = ٣ م/ث²</p></details>
+    <details><summary>٣- ما مقدار التغير في السرعة خلال الفترة (ز١ = صفر، ز٢ = ٤ ثوانٍ)؟</summary><p class="ans">١٢ − ٠ = ١٢ م/ث، والنسبة = ١٢ ÷ ٤ = ٣ م/ث²</p></details>
+    <details><summary>٥- هل كانت سرعة السيارة ثابتة؟</summary><p class="ans">لا، كانت سرعتها تتزايد.</p></details>
+    <details><summary>٦- ما العلاقة بين النسبتين؟</summary><p class="ans">متساويتان، أي أن السيارة تتحرك بتسارع ثابت.</p></details>
+    <p class="note">قيم السرعة مأخوذة من لوحة إياد في شكل الرزمة.</p>
+    <div class="law">التسارع: هو الكمية الفيزيائية الناتجة عن حساب النسبة بين التغير في السرعة إلى التغير في الزمن، ووحدة قياسه م/ث²<br><br>
+      التسارع (ت) = (السرعة النهائية ع٢ − السرعة الابتدائية ع١) ÷ Δز</div>
+  </div>
+
+  <div class="card">
+    <h2>🧮 حاسبة التسارع</h2>
+    <p>اترك خانة واحدة فارغة واضغط «احسب» لإيجادها:</p>
+    <div class="row"><label>ع١ (م/ث)</label><input type="number" id="a_v1"><label>ع٢ (م/ث)</label><input type="number" id="a_v2"></div>
+    <div class="row" style="margin-top:6px"><label>Δز (ث)</label><input type="number" id="a_t"><label>ت (م/ث²)</label><input type="number" id="a_a"></div>
+    <div class="ctrl">
+      <button class="btn" id="aCalc">احسب</button>
+      <button class="btn alt" id="aEx1">مثال سيارة السباق</button>
+      <button class="btn alt" id="aEx2">مثال الكرة على السطح المائل</button>
+    </div>
+    <div class="obs" id="aOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>❓ سؤال: سيارة نور</h2>
+    <p>راقبت نور عداد السرعة من لحظة انطلاق السيارة من السكون في خط أفقي مستقيم. أكمل الصف الثاني (للتحويل: اقسم على ٣٫٦):</p>
+    <div style="overflow-x:auto"><table id="nourTbl"></table></div>
+    <button class="btn" id="nourCheck">تحقق ✔</button> <span id="nourRes" class="ans"></span>
+    <canvas id="cvNour" style="margin-top:10px"></canvas>
+    <div class="ctrl"><button class="btn dark" id="nourGo">▶ شغّل حركة السيارة</button></div>
+    <details><summary>٢- تسارع السيارة خلال الثانيتين الابتدائيتين؟</summary><p class="ans">ت = (١٠ − ٠) ÷ ٢ = ٥ م/ث²</p></details>
+    <details><summary>٣- تسارع السيارة خلال الثانيتين الأخيرتين؟</summary><p class="ans">ت = (٠ − ٢٠) ÷ ٢ = −١٠ م/ث² (تباطؤ)</p></details>
+    <details><summary>٤- في أي الفترات كان السائق يدوس على الفرامل؟</summary><p class="ans">من الثانية ٤ إلى الثانية ٦.</p></details>
+    <details><summary>٥- صف حركة السيارة.</summary><p class="ans">تسارعت بانتظام من السكون حتى ٢٠ م/ث خلال ٤ ثوانٍ، ثم تباطأت حتى توقفت خلال ثانيتين.</p></details>
+  </div>
+
+  <div class="card">
+    <h2>❓ في أي الحالات تكون السرعة متزايدة؟</h2>
+    <div id="incQ"></div>
+  </div>
+</section>
+
+<!-- ===================== نيوتن الأول (١) ===================== -->
+<section id="n1a" data-t="⚽ حالتي الحركية تتغير" data-i="⚽">
+  <div class="card">
+    <span class="lesson">الوحدة الثانية — الدرس الثالث: القانون الأول لنيوتن</span>
+    <h2><span class="act">نشاط (١)</span>حالتي الحركية تتغير</h2>
+    <p><b>المواد والأدوات:</b> كتاب، وكرة، وطاولة خشبية ملساء.</p>
+    <p><b>خطوات العمل:</b> نفّذ كل خطوة بالأزرار تحت الطاولة:</p>
+    <canvas id="cvTable"></canvas>
+    <div class="obs" id="tblObs">١- الكرة والكتاب على الطاولة... انتظر قليلاً: هل يتحرك أي منهما من تلقاء نفسه؟</div>
+    <h3>الكتاب 📕</h3>
+    <div class="ctrl"><button class="btn" id="bPush">٢- أثّر بقوة دفع على الكتاب</button><button class="btn" id="bPull">٣- أثّر بقوة سحب على الكتاب</button></div>
+    <h3>الكرة ⚽</h3>
+    <div class="ctrl">
+      <button class="btn" id="kStart">٤- حرّك الكرة</button>
+      <button class="btn alt" id="kFast">زِد سرعتها</button>
+      <button class="btn alt" id="kSlow">أنقص سرعتها</button>
+      <button class="btn alt" id="kTurn">غيّر اتجاهها</button>
+      <button class="btn dark" id="tReset">↺ إعادة</button>
+    </div>
+    <details><summary>٥- فكّر ونفّذ: كيف يمكن زيادة سرعة كرة متحركة؟</summary><p class="ans">بالتأثير عليها بقوة في نفس اتجاه حركتها.</p></details>
+    <details><summary>كيف يمكنك إنقاص سرعة الكرة أثناء تحركها؟</summary><p class="ans">بالتأثير عليها بقوة عكس اتجاه حركتها.</p></details>
+    <details><summary>ما الذي تفعله حتى تغيّر اتجاه حركة الكرة؟</summary><p class="ans">أؤثر عليها بقوة في اتجاه مختلف عن اتجاه حركتها (جانبية).</p></details>
+  </div>
+</section>
+
+<!-- ===================== القصور الذاتي ===================== -->
+<section id="n1b" data-t="🪨 القصور الذاتي" data-i="🪨">
+  <div class="card">
+    <span class="lesson">الوحدة الثانية — الدرس الثالث: القانون الأول لنيوتن</span>
+    <h2><span class="act">نشاط (٢)</span>القصور الذاتي للأجسام</h2>
+    <p><b>المواد والأدوات:</b> سيارة لعبة أطفال، وحجر صغير، وكتاب.</p>
+    <ol><li>ضع الحجر على سطح السيارة.</li><li>اجعل السيارة تسير مسافة ما حتى تصطدم بالكتاب الموضوع أمامها، فسّر مشاهداتك.</li></ol>
+    <canvas id="cvInert"></canvas>
+    <div class="row" style="margin:8px 0"><label>سرعة السيارة:</label><input type="range" id="inSpd" min="1" max="3" step="1" value="2"><span id="inSpdL"></span></div>
+    <div class="ctrl"><button class="btn dark" id="inGo">▶ أطلق السيارة</button><button class="btn alt" id="inReset">↺ إعادة</button></div>
+    <div class="obs" id="inObs"></div>
+    <details><summary>فسّر مشاهداتك</summary><p class="ans">عندما اصطدمت السيارة بالكتاب توقفت لأن الكتاب أثّر عليها بقوة، أما الحجر فلم تؤثر عليه قوة توقفه فاستمر في حركته للأمام بسبب القصور الذاتي (ممانعته لتغيير حالته الحركية).</p></details>
+    <div class="law">ينصّ القانون الأول (لنيوتن) على: (يبقى الجسم على حالته من حيث السكون أو الحركة ما لم تؤثر فيه قوة محصلة تغيّر من مقدار سرعته أو اتجاهها أو كليهما)، وبسبب عجز الجسم عن تغيير حالته الحركية من تلقاء نفسه وممانعته لأي مؤثر خارجي، سُمّي بقانون القصور الذاتي.</div>
+  </div>
+</section>
+
+<!-- ===================== نيوتن الثاني ===================== -->
+<section id="n2" data-t="🎳 القانون الثاني لنيوتن" data-i="🎳">
+  <div class="card">
+    <span class="lesson">الوحدة الثانية — الدرس الرابع: القانون الثاني لنيوتن</span>
+    <h2 id="n2Title"></h2>
+    <div class="ctrl"><button class="btn sel" data-n2="1">نشاط (١): القوة والكتلة</button><button class="btn alt" data-n2="2">نشاط (٢): القوة والتسارع</button></div>
+    <p id="n2Mat"></p>
+    <div id="n2Steps"></div>
+    <canvas id="cvRamp"></canvas>
+    <div class="ctrl" id="n2Choice"></div>
+    <div class="ctrl"><button class="btn dark" id="rampGo">▶ اترك الكرة تنزلق</button><button class="btn alt" id="rampClr">🗑 مسح الجدول</button></div>
+    <div class="obs" id="rampObs"></div>
+    <table id="rampTbl"></table>
+    <div id="n2Qs"></div>
+  </div>
+  <div class="card">
+    <div class="law">نص القانون الثاني لنيوتن: ((إذا أثرت قوة محصلة في جسم ما، فإنها تكسبه تسارعاً يتناسب طردياً مع مقدارها ويكون باتجاهها)).<br><br>ق محصلة = ك × ت</div>
+    <table><tr><th>الكمية الفيزيائية</th><th>الكتلة</th><th>التسارع</th><th>القوة</th></tr><tr><td>وحدة قياسها</td><td>كغم</td><td>م/ث²</td><td>كغم.م/ث² = نيوتن</td></tr></table>
+    <p class="note">النيوتن: القوة اللازمة لإكساب جسم كتلته ١ كغم تسارعاً مقداره ١ م/ث².</p>
+    <h3>🧮 حاسبة ق = ك × ت (اترك خانة فارغة)</h3>
+    <div class="row"><label>ق (نيوتن)</label><input type="number" id="f_f"><label>ك (كغم)</label><input type="number" id="f_m"><label>ت (م/ث²)</label><input type="number" id="f_a"></div>
+    <div class="ctrl"><button class="btn" id="fCalc">احسب</button><button class="btn alt" id="fEx1">مثال (١)</button><button class="btn alt" id="fEx2">مثال (٢) سوسن</button></div>
+    <div class="obs" id="fOut"></div>
+  </div>
+</section>
+
+<!-- ===================== الصاروخ ===================== -->
+<section id="n3" data-t="🎈 الصاروخ (نيوتن الثالث)" data-i="🎈">
+  <div class="card">
+    <span class="lesson">الوحدة الثانية — الدرس الخامس: القانون الثالث لنيوتن</span>
+    <h2><span class="act">نشاط (١)</span>الصاروخ</h2>
+    <p><b>المواد والأدوات:</b> خيط، وشريط لاصق، ومشبك معدني، وبالون، وماصّة، وقطعة سلك رفيع.</p>
+    <ol>
+      <li>أدخل الخيط بوساطة السلك داخل الماصّة، ثم ثبتها جيداً بالبالون بوساطة الشريط اللاصق.</li>
+      <li>ثبّت أحد طرفي الخيط في نقطة تعليق ثابتة، وأمسك الطرف الآخر.</li>
+      <li>انفخ البالون، ثم أحكم إغلاق فوهته جيداً بوساطة المشبك.</li>
+      <li>انزع المشبك بسرعة، وسجّل ملاحظاتك.</li>
+    </ol>
+    <canvas id="cvRocket"></canvas>
+    <div class="read"><div>حجم النفخ<b id="rSize">٠٪</b></div><div>المسافة التي قطعها البالون<b id="rDist">٠ سم</b></div></div>
+    <div class="ctrl"><button class="btn" id="rBlow">💨 انفخ البالون</button><button class="btn dark" id="rGo">✂️ انزع المشبك</button><button class="btn alt" id="rReset">↺ إعادة</button></div>
+    <details><summary>ما اتجاه اندفاع الهواء من البالون؟ فسّر ذلك.</summary><p class="ans">يندفع الهواء إلى الخلف (عكس اتجاه حركة البالون)، لأن البالون المطاطي يدفع الهواء بقوة إلى الخارج عبر الفوهة (قوة الفعل).</p></details>
+    <details><summary>ما اتجاه حركة البالون؟ ولماذا؟</summary><p class="ans">يتحرك البالون إلى الأمام عكس اتجاه اندفاع الهواء، لأن الهواء يؤثر على البالون بقوة رد فعل مساوية في المقدار ومعاكسة في الاتجاه.</p></details>
+    <div class="law">القانون الثالث (لنيوتن): لكلّ قوة فعل قوة ردّ فعل مساوية لها في المقدار ومعاكسة لها في الاتجاه. وتؤثر كل قوة في جسم يختلف عن الجسم الذي تؤثر فيه القوة الأخرى.</div>
+    <details><summary>🚀 فسّر: ارتفاع الصاروخ إلى أعلى في الهواء.</summary><p class="ans">يدفع الصاروخ الغازات الناتجة عن احتراق الوقود بقوة إلى الأسفل (فعل)، فتدفع الغازات الصاروخ بقوة مساوية إلى الأعلى (رد فعل) فيرتفع.</p></details>
+  </div>
+</section>
+
+<!-- ===================== أختبر نفسي ===================== -->
+<section id="quiz" data-t="📝 أختبر نفسي" data-i="📝">
+  <div class="card">
+    <h2>📝 أختبر نفسي</h2>
+    <p>من أسئلة الرزمة — اختر الإجابة الصحيحة:</p>
+    <div id="quizBox"></div>
+    <div class="obs" id="quizScore"></div>
+    <button class="btn alt" id="quizReset">↺ أعد الاختبار</button>
+  </div>
+</section>
+
+</main>
+<footer>تجارب تفاعلية مبنية على الرزمة التعليمية — العلوم والحياة ٢٠٢٤ ✨</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const AR='٠١٢٣٤٥٦٧٨٩';
+function ar(n,dec){ if(typeof n==='number'){ n = dec===undefined ? (Math.round(n*100)/100) : n.toFixed(dec); } return String(n).replace(/\d/g,d=>AR[d]).replace('.', '٫'); }
+function canvasFit(c,ratio){
+  const w=c.clientWidth||c.parentElement.clientWidth-4, h=Math.round(w*ratio), dpr=window.devicePixelRatio||1;
+  if(c._w!==w){ c.width=w*dpr; c.height=h*dpr; c.style.height=h+'px'; c._w=w; }
+  const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); return {x,w,h};
+}
+function arrow(x,x1,y1,x2,y2,col,lw){
+  x.strokeStyle=col; x.fillStyle=col; x.lineWidth=lw||3;
+  x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2,y2); x.stroke();
+  const a=Math.atan2(y2-y1,x2-x1), s=8+(lw||3);
+  x.beginPath(); x.moveTo(x2,y2); x.lineTo(x2-s*Math.cos(a-0.45),y2-s*Math.sin(a-0.45)); x.lineTo(x2-s*Math.cos(a+0.45),y2-s*Math.sin(a+0.45)); x.closePath(); x.fill();
+}
+function txt(x,s,px,py,size,col,align){ x.font=`bold ${size||14}px Tahoma, sans-serif`; x.fillStyle=col||'#3B2F00'; x.textAlign=align||'center'; x.textBaseline='middle'; x.fillText(s,px,py); }
+function rr(x,X,Y,W,H,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+W,Y,X+W,Y+H,r); x.arcTo(X+W,Y+H,X,Y+H,r); x.arcTo(X,Y+H,X,Y,r); x.arcTo(X,Y,X+W,Y,r); x.closePath(); }
+
+/* ---------- navigation ---------- */
+const secs=[...document.querySelectorAll('section')];
+const nav=$('nav'), sims={};
+secs.forEach(s=>{
+  const b=document.createElement('button'); b.textContent=s.dataset.t; b.onclick=()=>show(s.id); b.dataset.id=s.id; nav.appendChild(b);
+  if(s.dataset.i){ const h=document.createElement('button'); h.innerHTML=`<span>${s.dataset.i}</span>${s.dataset.t.replace(/^\S+\s/,'')}`; h.onclick=()=>show(s.id); $('homeGrid').appendChild(h); }
+});
+let cur='home';
+function show(id){
+  cur=id; secs.forEach(s=>s.classList.toggle('on',s.id===id));
+  nav.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.id===id); if(b.dataset.id===id) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+show('home');
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(0.05,(t-last)/1000); last=t;
+  const s=sims[cur]; if(s) s.forEach(f=>f(dt,t/1000));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function reg(id,f){ (sims[id]=sims[id]||[]).push(f); }
+
+/* =========================================================
+   1) الكائنات الدقيقة
+   ========================================================= */
+(function(){
+  const orgs=[
+    {k:'amoeba',n:'أميبا',m:'أقدام كاذبة',d:'الأميبا لا تمتلك زوائد، يتغير شكلها باستمرار بانبعاجات في السيتوبلازم تسمى أقداماً كاذبة.'},
+    {k:'euglena',n:'ايوغلينا',m:'أسواط',d:'الايوغلينا تتحرك بزائدة طويلة (سوط) تتموج في مقدمتها.'},
+    {k:'chlamy',n:'كلاميدوموناس',m:'أسواط',d:'الكلاميدوموناس تتحرك بسوطين طويلين يضربان الماء كحركة السباحة.'},
+    {k:'para',n:'براميسيوم',m:'أهداب',d:'البراميسيوم يتحرك بزوائد قصيرة كثيرة (أهداب) تغطي سطحه وتتحرك بشكل متموج.'}
+  ];
+  let sel=0, px=0;
+  const bx=$('microBtns');
+  orgs.forEach((o,i)=>{ const b=document.createElement('button'); b.className='btn'+(i?' alt':' sel'); b.textContent=o.n; b.onclick=()=>{sel=i;px=0;[...bx.children].forEach((c,j)=>{c.className='btn'+(j===i?' sel':' alt')}); $('microObs').textContent='👁 '+o.d;}; bx.appendChild(b); });
+  $('microObs').textContent='👁 '+orgs[0].d;
+  const q=$('microQuiz'), opts=['أهداب','أسواط','أقدام كاذبة'];
+  [...orgs].sort(()=>Math.random()-.5).forEach(o=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${o.n}</td><td><select data-a="${o.m}"><option value="">اختر</option>${opts.map(p=>`<option>${p}</option>`).join('')}</select></td>`; q.appendChild(tr); });
+  $('microCheck').onclick=()=>{ let c=0; q.querySelectorAll('select').forEach(s=>{ const ok=s.value===s.dataset.a; c+=ok; s.parentElement.className=ok?'right':'wrong'; }); $('microRes').textContent=`${ar(c)} من ${ar(4)} صحيحة`+(c===4?' 🎉':''); };
+  const c=$('cvMicro');
+  reg('micro',(dt,t)=>{
+    const {x,w,h}=canvasFit(c,0.6);
+    const g=x.createRadialGradient(w/2,h/2,10,w/2,h/2,w*0.6); g.addColorStop(0,'#F4FBFF'); g.addColorStop(1,'#CFE8F5'); x.fillStyle=g; x.fillRect(0,0,w,h);
+    x.strokeStyle='rgba(0,0,0,.15)'; x.lineWidth=8; x.beginPath(); x.arc(w/2,h/2,Math.min(w,h)/2-6,0,7); x.stroke();
+    const o=orgs[sel].k, sc=w/400;
+    const spd={amoeba:8,euglena:30,chlamy:38,para:45}[o]*sc;
+    px+=spd*dt; const cx=((px+w*0.25)%(w+160*sc))-80*sc, cy=h/2+Math.sin(t*0.7)*10*sc;
+    x.save(); x.translate(cx,cy); x.scale(sc,sc);
+    if(o==='amoeba'){
+      x.beginPath();
+      for(let i=0;i<=60;i++){ const a=i/60*Math.PI*2; let r=48*(1+0.18*Math.sin(3*a+t*1.3)+0.12*Math.sin(5*a-t*1.7)); r+=40*Math.pow(Math.max(0,Math.cos(a-0.3*Math.sin(t*0.5))),6)*(0.7+0.3*Math.sin(t*1.5)); r+=22*Math.pow(Math.max(0,Math.cos(a-2.2)),8)*(0.5+0.5*Math.sin(t+1)); const X=r*Math.cos(a),Y=r*Math.sin(a)*0.8; i?x.lineTo(X,Y):x.moveTo(X,Y);}
+      x.closePath(); x.fillStyle='rgba(170,190,205,.75)'; x.fill(); x.strokeStyle='#6E8597'; x.lineWidth=2.5; x.stroke();
+      x.fillStyle='rgba(120,110,90,.6)'; for(let i=0;i<14;i++){ x.beginPath(); x.arc(Math.cos(i*2.4+t*0.3)*25,Math.sin(i*1.7)*18,3,0,7); x.fill(); }
+      x.fillStyle='#8B6F4E'; x.beginPath(); x.ellipse(-8,4,12,9,0,0,7); x.fill();
+      txt(x,'قدم كاذبة ←',95,-55,13,'#B03A2E');
+    } else if(o==='euglena'){
+      x.fillStyle='#8BC34A'; x.strokeStyle='#4E7A1E'; x.lineWidth=2.5;
+      x.beginPath(); x.ellipse(0,0,62,18+2*Math.sin(t*3),0,0,7); x.fill(); x.stroke();
+      x.fillStyle='#4CAF50'; for(let i=-4;i<=4;i++){ x.beginPath(); x.ellipse(i*11,(i%2)*6-3,6,3,0.4,0,7); x.fill(); }
+      x.fillStyle='#E53935'; x.beginPath(); x.arc(48,-5,4,0,7); x.fill();
+      x.strokeStyle='#2E5E10'; x.lineWidth=2.5; x.beginPath(); x.moveTo(60,0);
+      for(let i=0;i<=40;i++){ const s=i*2.6; x.lineTo(60+s, Math.sin(s*0.09-t*10)*(4+s*0.18)); } x.stroke();
+      txt(x,'سوط',150,-34,14,'#B03A2E');
+    } else if(o==='chlamy'){
+      x.fillStyle='#7CB342'; x.strokeStyle='#33691E'; x.lineWidth=2.5;
+      x.beginPath(); x.ellipse(0,0,34,28,0,0,7); x.fill(); x.stroke();
+      x.fillStyle='#558B2F'; x.beginPath(); x.ellipse(-6,0,24,20,0,0.6,5.7); x.fill();
+      x.fillStyle='#E53935'; x.beginPath(); x.arc(20,-12,4,0,7); x.fill();
+      const sw=Math.sin(t*7);
+      [-1,1].forEach(sd=>{ x.strokeStyle='#33691E'; x.lineWidth=2.5; x.beginPath(); x.moveTo(32,sd*5);
+        for(let i=1;i<=30;i++){ const s=i*2.6, ang=sd*(0.25+0.9*(0.5+0.5*sw))*(s/78); x.lineTo(32+s*Math.cos(ang),sd*5+s*Math.sin(ang)+Math.sin(s*0.12-t*7)*3); } x.stroke(); });
+      txt(x,'سوطان',120,-70,14,'#B03A2E');
+    } else {
+      x.fillStyle='#C5A572'; x.strokeStyle='#7A5C2E'; x.lineWidth=2.5;
+      x.beginPath(); x.ellipse(0,0,72,30,0,0,7); x.fill(); x.stroke();
+      x.fillStyle='#A07E4A'; x.beginPath(); x.ellipse(-5,4,18,11,0,0,7); x.fill();
+      x.fillStyle='#E8D6B0'; x.beginPath(); x.ellipse(30,8,8,6,0,0,7); x.fill();
+      x.strokeStyle='#5D4320'; x.lineWidth=1.4;
+      for(let i=0;i<70;i++){ const a=i/70*Math.PI*2, X=72*Math.cos(a), Y=30*Math.sin(a); const nx=Math.cos(a)/72, ny=Math.sin(a)/30, nl=Math.hypot(nx,ny); const ux=nx/nl, uy=ny/nl; const bend=0.8*Math.sin(t*9-i*0.5); const L=9; x.beginPath(); x.moveTo(X,Y); x.lineTo(X+L*(ux*Math.cos(bend)-uy*Math.sin(bend)),Y+L*(uy*Math.cos(bend)+ux*Math.sin(bend))); x.stroke(); }
+      txt(x,'أهداب',0,-55,14,'#B03A2E');
+    }
+    x.restore();
+    txt(x,orgs[sel].n+' — وسيلة الحركة: '+orgs[sel].m,w/2,22,15,'#3B2F00');
+  });
+})();
+
+/* =========================================================
+   2) سلوكات حركية
+   ========================================================= */
+(function(){
+  let play=true, t0=0;
+  $('behavPlay').onclick=()=>play=!play;
+  const c=$('cvBehav');
+  reg('behav',(dt,t)=>{
+    if(play) t0+=dt;
+    const {x,w,h}=canvasFit(c,0.55);
+    const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#BDE3FF'); g.addColorStop(0.6,'#FFF4C2'); g.addColorStop(0.61,'#E6C27A'); g.addColorStop(1,'#C9A25A'); x.fillStyle=g; x.fillRect(0,0,w,h);
+    const gy=h*0.78;
+    // palm (sways in place)
+    const px=w*0.5, sway=Math.sin(t0*1.6)*0.18;
+    x.strokeStyle='#7B5229'; x.lineWidth=w*0.025; x.beginPath(); x.moveTo(px,gy); x.quadraticCurveTo(px,gy-h*0.3,px+Math.sin(sway)*h*0.45,gy-h*0.5); x.stroke();
+    const tx=px+Math.sin(sway)*h*0.45, ty=gy-h*0.5;
+    x.strokeStyle='#2E7D32'; x.lineWidth=w*0.012;
+    for(let i=0;i<7;i++){ const a=-Math.PI/2+(i-3)*0.5+sway*1.5; x.beginPath(); x.moveTo(tx,ty); x.quadraticCurveTo(tx+Math.cos(a)*h*0.15,ty+Math.sin(a)*h*0.15-10,tx+Math.cos(a)*h*0.25,ty+Math.sin(a)*h*0.25+h*0.08); x.stroke(); }
+    txt(x,'🌴 نخيل: تتحرك أغصانه في مكانه',px,h*0.93,Math.max(11,w*0.03),'#1B5E20');
+    // hyena & porcupine moving
+    const fs=w*0.09;
+    x.font=`${fs}px serif`; x.textAlign='center'; x.textBaseline='bottom';
+    const hx=((t0*w*0.12)%(w*0.6+fs*2))-fs;
+    x.save(); x.translate(w-hx,gy); x.scale(1,1); x.fillText('🐺',0,Math.abs(Math.sin(t0*8))*-4); x.restore();
+    const nx=((t0*w*0.05)%(w*0.45+fs*2))-fs;
+    x.save(); x.translate(nx,gy); x.scale(-1,1); x.fillText('🦔',0,0); x.restore();
+    txt(x,'ضبع ← ينتقل',w*0.85,h*0.12,Math.max(11,w*0.03),'#B03A2E');
+    txt(x,'نيص ← ينتقل',w*0.15,h*0.12,Math.max(11,w*0.03),'#B03A2E');
+  });
+  const rows=[
+    {i:'🦌🐆',n:'غزال يهرب من مفترس',t:'انتقالية',g:'الهروب من الخطر / الحصول على الغذاء'},
+    {i:'❤️',n:'نبض القلب',t:'موضعية',g:'ضخ الدم إلى أجزاء الجسم'},
+    {i:'🐃🐃🐃',n:'قطيع يهاجر',t:'انتقالية',g:'الهجرة بحثاً عن الغذاء والماء'},
+    {i:'🐦🪺',n:'طائر يبني عشه',t:'موضعية',g:'بناء العش للتكاثر'}
+  ];
+  const tb=$('behavTbl');
+  tb.innerHTML=`<tr><th>السلوك الحركي</th><th>النوع</th><th>الهدف</th></tr>`+rows.map((r,i)=>`<tr><td><span style="font-size:1.6rem">${r.i}</span><br>${r.n}</td><td><select data-a="${r.t}"><option value="">اختر</option><option>انتقالية</option><option>موضعية</option></select></td><td><details><summary>اقتراح</summary>${r.g}</details></td></tr>`).join('');
+  $('behavCheck').onclick=()=>{ let c=0; tb.querySelectorAll('select').forEach(s=>{const ok=s.value===s.dataset.a; c+=ok; s.parentElement.className=ok?'right':'wrong';}); $('behavRes').textContent=`${ar(c)} من ${ar(4)}`+(c===4?' 🎉':''); };
+})();
+
+/* =========================================================
+   3) خريطة أسعد
+   ========================================================= */
+(function(){
+  const P={home:[0,0],club:[600,0],school:[600,180],mosque:[600,400],groc:[300,400]};
+  const routes=[[P.home,P.club,P.mosque,P.groc,P.home],[P.home,P.club,P.mosque,P.groc]];
+  let r=0,s=0,run=false;
+  const len=rt=>{let L=0;for(let i=1;i<rt.length;i++)L+=Math.hypot(rt[i][0]-rt[i-1][0],rt[i][1]-rt[i-1][1]);return L;};
+  function pos(rt,d){ for(let i=1;i<rt.length;i++){ const a=rt[i-1],b=rt[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]); if(d<=l){const f=d/l;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,i];} d-=l;} const e=rt[rt.length-1]; return [e[0],e[1],rt.length]; }
+  document.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{ r=+b.dataset.route; s=0; run=false; document.querySelectorAll('[data-route]').forEach(o=>o.className='btn'+(o===b?' sel':' alt')); });
+  $('mapGo').onclick=()=>{ if(s>=len(routes[r])) s=0; run=true; };
+  $('mapReset').onclick=()=>{ s=0; run=false; };
+  const c=$('cvMap');
+  reg('trans',(dt,t)=>{
+    const {x,w,h}=canvasFit(c,0.72), rt=routes[r], L=len(rt);
+    if(run){ s+=dt*180; if(s>=L){s=L;run=false;} }
+    const m=w*0.13, sc=(w-2*m)/600, top=h*0.16, X=p=>w-m-p[0]*sc, Y=p=>top+p[1]*sc*(h*0.7/(400*sc)); // RTL: home on the left as in figure? keep figure: home left
+    const XX=p=>m+p[0]*sc, YY=p=>top+p[1]*(h*0.66/400);
+    x.fillStyle='#F3FBEA'; x.fillRect(0,0,w,h);
+    // full path
+    x.setLineDash([6,6]); x.strokeStyle='#999'; x.lineWidth=3; x.beginPath(); routes[0].forEach((p,i)=>i?x.lineTo(XX(p),YY(p)):x.moveTo(XX(p),YY(p))); x.stroke(); x.setLineDash([]);
+    const labels=[[P.home,P.club,'٦٠٠ م'],[P.club,P.mosque,'٤٠٠ م'],[P.mosque,P.groc,'٣٠٠ م'],[P.groc,P.home,'٥٠٠ م']];
+    labels.forEach(([a,b,l])=>{ const mx=(XX(a)+XX(b))/2, my=(YY(a)+YY(b))/2; txt(x,l,mx+(a[1]===b[1]?0:(a[0]===b[0]?-26:-24)),my+(a[1]===b[1]?-12:0),12,'#555'); });
+    // traveled
+    const cp=pos(rt,s);
+    x.strokeStyle='#F5B700'; x.lineWidth=6; x.lineCap='round'; x.beginPath(); x.moveTo(XX(rt[0]),YY(rt[0]));
+    for(let i=1;i<cp[2]&&i<rt.length;i++) x.lineTo(XX(rt[i]),YY(rt[i])); x.lineTo(XX(cp),YY(cp)); x.stroke();
+    // buildings
+    const ic=Math.max(18,w*0.06);
+    [[P.home,'🏠','بيت أسعد'],[P.club,'🏟️','النادي الرياضي'],[P.school,'🏫','المدرسة'],[P.mosque,'🕌','المسجد'],[P.groc,'🏪','البقالة']].forEach(([p,e,n])=>{
+      const ox=p===P.school?ic*0.9:0; x.font=`${ic}px serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(e,XX(p)+ox,YY(p)); txt(x,n,XX(p)+ox,YY(p)+ic*0.85,11,'#333'); });
+    // displacement arrow
+    const d=Math.hypot(cp[0],cp[1]);
+    if(d>5) arrow(x,XX(P.home),YY(P.home),XX(cp),YY(cp),'#D32F2F',3);
+    // runner
+    x.font=`${ic*0.9}px serif`; x.fillText('🏃',XX(cp),YY(cp)-ic*0.5);
+    $('mDist').textContent=ar(Math.round(s))+' م'; $('mDisp').textContent=ar(Math.round(d))+' م';
+    txt(x,r?'مسار السؤال':'مسار المثال',w/2,h-10,13,'#3B2F00');
+  });
+
+  /* constant speed presets */
+  const pres=[
+    {n:'مثال (٢) ليلى',d:600,v:1,unitT:'ث',sol:'غادرت ليلى منزلها بمسار مستقيم نحو المدرسة التي تبعد ٦٠٠ م بسرعة ثابتة ١ م/ث.<br>السرعة المتوسطة = الإزاحة ÷ الزمن ← ١ = ٦٠٠ ÷ الزمن<br>الزمن = ٦٠٠ ث = ٦٠٠ ÷ ٦٠ = <span class="ans">١٠ دقائق</span>'},
+    {n:'سؤال ١: عودة ليلى',d:600,v:5,unitT:'ث',sol:'ركضت ليلى من المدرسة إلى منزلها (٦٠٠ م) خلال دقيقتين = ١٢٠ ث.<br>السرعة المتوسطة = ٦٠٠ ÷ ١٢٠ = <span class="ans">٥ م/ث</span>'},
+    {n:'سؤال ٢: عبد الله في حيفا',d:300,v:2.5,unitT:'ث',sol:'سبح عبد الله دقيقتين (١٢٠ ث) بسرعة ٢٫٥ م/ث في خط مستقيم.<br>الإزاحة = السرعة × الزمن = ٢٫٥ × ١٢٠ = <span class="ans">٣٠٠ م</span>'},
+    {n:'مثال (٣) سيارة ليث',d:4,v:0.5,unitT:'ث',sol:'قطعت السيارة ١ م خلال ٢ ث، فسرعتها = ١ ÷ ٢ = ٠٫٥ م/ث (ثابتة).<br>١ ÷ ٢ = ٤ ÷ الزمن٢ ← الزمن٢ = <span class="ans">٨ ثوانٍ</span>'}
+  ];
+  let pi=0, ct=0, crun=false;
+  const pb=$('cvPresets');
+  pres.forEach((p,i)=>{ const b=document.createElement('button'); b.className='btn'+(i?' alt':' sel'); b.textContent=p.n; b.onclick=()=>{pi=i;ct=0;crun=true;[...pb.children].forEach((o,j)=>o.className='btn'+(j===i?' sel':' alt'));$('cSol').innerHTML=p.sol;}; pb.appendChild(b); });
+  $('cSol').innerHTML=pres[0].sol;
+  const c2=$('cvConst'); let started=false;
+  reg('trans',(dt)=>{
+    const {x,w,h}=canvasFit(c2,0.32), p=pres[pi], T=p.d/p.v;
+    if(!started){started=true;crun=true;}
+    if(crun){ ct+=dt*T/5; if(ct>=T){ct=T;crun=false;} }
+    x.fillStyle='#FFFDF0'; x.fillRect(0,0,w,h);
+    const m=26, y=h*0.62, L=w-2*m;
+    x.strokeStyle='#888'; x.lineWidth=3; x.beginPath(); x.moveTo(m,y); x.lineTo(w-m,y); x.stroke();
+    const N=8;
+    for(let i=0;i<=N;i++){ const tt=T*i/N; if(tt<=ct+1e-9){ const px=w-m-L*(i/N); x.fillStyle='#F5B700'; x.beginPath(); x.arc(px,y,6,0,7); x.fill(); txt(x,ar(Math.round(tt*10)/10),px,y+18,10,'#6B5A1E'); } }
+    txt(x,'البداية',w-m,y-26,11,'#555'); txt(x,'النهاية',m,y-26,11,'#555');
+    const px=w-m-L*(ct/T);
+    x.font='26px serif'; x.textAlign='center'; x.textBaseline='bottom';
+    x.save(); x.translate(px,y-4); x.scale(-1,1); x.fillText(pi===3?'🚗':(pi===2?'🏊':'🏃‍♀️'),0,0); x.restore();
+    txt(x,'الأرقام تحت العلامات: الزمن (ث) — المسافات بين العلامات متساوية',w/2,h-8,10,'#6B5A1E');
+    $('cTime').textContent=ar(Math.round(ct*10)/10)+' ث'; $('cDisp').textContent=ar(Math.round(ct*p.v*10)/10)+' م'; $('cVel').textContent=ar(p.v)+' م/ث';
+  });
+})();
+
+/* =========================================================
+   4) التسارع
+   ========================================================= */
+(function(){
+  const c=$('cvRoad'); let t=0,run=false,rec=-1; const A=3;
+  const tbl=$('roadTbl');
+  function clearT(){ while(tbl.rows.length>1) tbl.deleteRow(1); rec=-1; }
+  $('roadGo').onclick=()=>{ if(t>=4){t=0;clearT();} run=true; };
+  $('roadReset').onclick=()=>{ t=0; run=false; clearT(); };
+  reg('accel',(dt)=>{
+    if(run){ t+=dt*0.8; if(t>=4){t=4;run=false;} }
+    const sec=Math.floor(t+1e-6);
+    while(rec<sec){ rec++; const r=tbl.insertRow(); r.innerHTML=`<td>${ar(rec)}</td><td>${ar(rec*A)}</td><td>${rec?ar(A)+' م/ث':'—'}</td>`; }
+    const {x,w,h}=canvasFit(c,0.5);
+    const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#BDE3FF'); g.addColorStop(.55,'#E8F7FF'); x.fillStyle=g; x.fillRect(0,0,w,h);
+    x.fillStyle='#7CB342'; x.fillRect(0,h*0.62,w,h*0.38);
+    x.fillStyle='#555'; x.fillRect(0,h*0.7,w,h*0.18);
+    const dist=0.5*A*t*t, maxd=24, m=30, L=w-2*m;
+    x.strokeStyle='#fff'; x.lineWidth=2; x.setLineDash([12,10]); x.beginPath(); x.moveTo(0,h*0.79); x.lineTo(w,h*0.79); x.stroke(); x.setLineDash([]);
+    for(let i=0;i<=4;i++){ const px=w-m-L*(0.5*A*i*i/maxd); x.fillStyle='#FFD84D'; x.fillRect(px-1,h*0.6,3,h*0.12); txt(x,`${ar(i)} ث`,px,h*0.56,10,'#333'); }
+    const px=w-m-L*(dist/maxd);
+    x.font=`${w*0.08}px serif`; x.textAlign='center'; x.textBaseline='bottom'; x.fillText('🚗',px,h*0.8);
+    // speedometer
+    const cx=w*0.2, cy=h*0.38, R=Math.min(w,h)*0.22, v=A*t;
+    x.fillStyle='#222'; x.beginPath(); x.arc(cx,cy,R,Math.PI,0); x.lineTo(cx+R,cy+8); x.lineTo(cx-R,cy+8); x.fill();
+    for(let i=0;i<=15;i+=3){ const a=Math.PI+Math.PI*i/15; x.strokeStyle='#FFD84D'; x.lineWidth=2; x.beginPath(); x.moveTo(cx+Math.cos(a)*R*0.8,cy+Math.sin(a)*R*0.8); x.lineTo(cx+Math.cos(a)*R*0.95,cy+Math.sin(a)*R*0.95); x.stroke(); txt(x,ar(i),cx+Math.cos(a)*R*0.62,cy+Math.sin(a)*R*0.62,10,'#fff'); }
+    const a=Math.PI+Math.PI*v/15; x.strokeStyle='#F44336'; x.lineWidth=3; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx+Math.cos(a)*R*0.85,cy+Math.sin(a)*R*0.85); x.stroke();
+    txt(x,`${ar(v,1)} م/ث`,cx,cy-R*0.25,12,'#FFD84D');
+    txt(x,`الزمن: ${ar(t,1)} ث`,w*0.7,h*0.12,14,'#3B2F00');
+  });
+
+  // calculator
+  const f=id=>$(id).value===''?null:+$(id).value;
+  $('aCalc').onclick=()=>{
+    const v1=f('a_v1'),v2=f('a_v2'),t=f('a_t'),a=f('a_a'); const out=$('aOut'); let r='';
+    if(a===null&&v1!==null&&v2!==null&&t){ const A=(v2-v1)/t; $('a_a').value=+A.toFixed(3); r=`ت = (${ar(v2)} − ${ar(v1)}) ÷ ${ar(t)} = ${ar(A)} م/ث²`; }
+    else if(t===null&&v1!==null&&v2!==null&&a){ const T=(v2-v1)/a; $('a_t').value=+T.toFixed(3); r=`${ar(a)} = (${ar(v2)} − ${ar(v1)}) ÷ Δز ← Δز = ${ar(v2-v1)} ÷ ${ar(a)} = ${ar(T)} ث`; }
+    else if(v2===null&&v1!==null&&t!==null&&a!==null){ const V=v1+a*t; $('a_v2').value=+V.toFixed(3); r=`ع٢ = ع١ + ت × Δز = ${ar(v1)} + ${ar(a)} × ${ar(t)} = ${ar(V)} م/ث`; }
+    else if(v1===null&&v2!==null&&t!==null&&a!==null){ const V=v2-a*t; $('a_v1').value=+V.toFixed(3); r=`ع١ = ع٢ − ت × Δز = ${ar(V)} م/ث`; }
+    else r='⚠️ اكتب ثلاث قيم واترك خانة واحدة فارغة.';
+    out.textContent=r;
+  };
+  const set=(a,b,c,d)=>{$('a_v1').value=a;$('a_v2').value=b;$('a_t').value=c;$('a_a').value=d;};
+  $('aEx1').onclick=()=>{set(4,36,4,'');$('aCalc').click();$('aOut').textContent='سيارة سباق تتزايد سرعتها من ٤ إلى ٣٦ م/ث خلال ٤ ثوانٍ: '+$('aOut').textContent;};
+  $('aEx2').onclick=()=>{set(5,20,'',3);$('aCalc').click();$('aOut').textContent='كرة سرعتها الابتدائية ٥ م/ث وتسارعها ٣ م/ث² حتى تصبح ٢٠ م/ث: '+$('aOut').textContent;};
+
+  // Nour
+  const kmh=[0,18,36,54,72,36,0], ms=[0,5,10,15,20,10,0], given=[1,1,1,1,0,0,1];
+  const nt=$('nourTbl');
+  nt.innerHTML=`<tr><th>السرعة (كم/س)</th>${kmh.map(v=>`<td>${ar(v)}</td>`).join('')}</tr><tr><th>السرعة (م/ث)</th>${ms.map((v,i)=>`<td>${given[i]?ar(v):`<input type="number" data-a="${v}" style="max-width:60px">`}</td>`).join('')}</tr><tr><th>الزمن (ث)</th>${ms.map((v,i)=>`<td>${ar(i)}</td>`).join('')}</tr>`;
+  $('nourCheck').onclick=()=>{ let c=0; nt.querySelectorAll('input').forEach(i=>{const ok=i.value!==''&&+i.value===+i.dataset.a; c+=ok; i.parentElement.className=ok?'right':'wrong';}); $('nourRes').textContent=c===2?'ممتاز! ٧٢ ÷ ٣٫٦ = ٢٠ ، ٣٦ ÷ ٣٫٦ = ١٠ 🎉':`${ar(c)} من ${ar(2)} — تذكّر: اقسم على ٣٫٦`; };
+  const c3=$('cvNour'); let nt0=0, nrun=false;
+  $('nourGo').onclick=()=>{nt0=0;nrun=true;};
+  const vAt=t=>t<=4?5*t:Math.max(0,20-10*(t-4));
+  const xAt=t=>t<=4?2.5*t*t:40+20*(t-4)-5*(t-4)*(t-4);
+  reg('accel',(dt)=>{
+    if(nrun){nt0+=dt*0.8; if(nt0>=6){nt0=6;nrun=false;}}
+    const {x,w,h}=canvasFit(c3,0.6);
+    x.fillStyle='#FFFDF0'; x.fillRect(0,0,w,h);
+    // graph
+    const gx=w-30, gy=h*0.62, gw=w-60, gh=h*0.48;
+    x.strokeStyle='#3B2F00'; x.lineWidth=1.5; x.beginPath(); x.moveTo(gx,gy-gh); x.lineTo(gx,gy); x.lineTo(gx-gw,gy); x.stroke();
+    for(let i=0;i<=6;i++){ txt(x,ar(i),gx-gw*i/6,gy+12,10,'#555'); }
+    for(let v=0;v<=20;v+=5){ txt(x,ar(v),gx+14,gy-gh*v/20,10,'#555'); x.strokeStyle='#eee'; x.beginPath(); x.moveTo(gx,gy-gh*v/20); x.lineTo(gx-gw,gy-gh*v/20); x.stroke(); }
+    txt(x,'السرعة (م/ث)',gx-10,gy-gh-12,11,'#6B5A1E','right'); txt(x,'الزمن (ث)',gx-gw+10,gy+26,11,'#6B5A1E','left');
+    x.strokeStyle='#F5B700'; x.lineWidth=3; x.beginPath();
+    for(let tt=0;tt<=nt0;tt+=0.05){ const X=gx-gw*tt/6, Y=gy-gh*vAt(tt)/20; tt?x.lineTo(X,Y):x.moveTo(X,Y);} x.stroke();
+    x.fillStyle='#C98F00'; for(let i=0;i<=Math.floor(nt0);i++){x.beginPath();x.arc(gx-gw*i/6,gy-gh*ms[i]/20,4,0,7);x.fill();}
+    // track
+    const ty=h*0.9; x.fillStyle='#666'; x.fillRect(10,ty,w-20,6);
+    const px=w-30-(w-60)*xAt(nt0)/60;
+    x.font=`${w*0.06}px serif`; x.textAlign='center'; x.textBaseline='bottom'; x.fillText('🚙',px,ty+4);
+    const st=nt0>4&&nt0<6?'🛑 فرامل':(nt0>0&&nt0<4?'⛽ تسارع':'');
+    txt(x,st+`  ${ar(vAt(nt0),1)} م/ث`,w/2,h*0.75,13,nt0>4?'#C0392B':'#2E8B57');
+  });
+
+  // increasing speed question
+  const inc=[['أ- الضغط على دواسة البنزين في السيارة المتحركة.',1,'تزداد السرعة لأن قوة المحرك تؤثر باتجاه الحركة.'],['ب- سقوط جسم من قمة برج نحو الأرض.',1,'تزداد سرعته بسبب جذب الأرض له (تسارع السقوط الحر).'],['ج- تدحرج كرة على أرض الغرفة ثم توقفها.',0,'سرعتها تتناقص حتى تتوقف.'],['د- مشاركة عدّاء في سباق المائة متر.',0,'لا يمكن الحكم؛ تتغير سرعته (تزداد في البداية ثم قد تثبت أو تقل).'],['هـ- ركض عداء في بداية سباق المئة متر.',1,'في البداية تزداد سرعته من السكون.']];
+  $('incQ').innerHTML=inc.map((q,i)=>`<div class="q"><div>${q[0]}</div><div class="ctrl"><button class="btn alt" data-i="${i}" data-v="1">متزايدة</button><button class="btn alt" data-i="${i}" data-v="0">ليست متزايدة</button></div><div class="note" id="incA${i}"></div></div>`).join('');
+  $('incQ').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const q=inc[b.dataset.i], ok=+b.dataset.v===q[1]; b.closest('.q').className='q '+(ok?'right':'wrong'); $('incA'+b.dataset.i).textContent=(ok?'✔ صحيح: ':'✘ خطأ: ')+q[2]; });
+})();
+
+/* =========================================================
+   5) نيوتن الأول: الطاولة
+   ========================================================= */
+(function(){
+  const c=$('cvTable'); let W=0,H=0;
+  const S={ball:{x:.3,y:.55,vx:0,vy:0},book:{x:.7,y:.45,vx:0},force:null,idle:0};
+  function reset(){ Object.assign(S.ball,{x:.3,y:.55,vx:0,vy:0}); Object.assign(S.book,{x:.7,y:.45,vx:0}); S.force=null; S.idle=0; $('tblObs').textContent='١- الكرة والكتاب على الطاولة... انتظر قليلاً: هل يتحرك أي منهما من تلقاء نفسه؟'; }
+  const obs=s=>$('tblObs').textContent=s;
+  const F=(ox,oy,dx,dy,col)=>S.force={ox,oy,dx,dy,col,t:0.8};
+  $('bPush').onclick=()=>{ S.book.vx=-0.55; F('book',0,-1,0,'#D32F2F'); obs('📕 تحرك الكتاب باتجاه قوة الدفع، ثم توقف بعد مسافة قصيرة.'); S.idle=0; };
+  $('bPull').onclick=()=>{ S.book.vx=0.55; F('book',0,1,0,'#1565C0'); obs('📕 تحرك الكتاب باتجاه قوة السحب. القوة غيّرت حالته من السكون إلى الحركة.'); S.idle=0; };
+  $('kStart').onclick=()=>{ const b=S.ball; if(Math.hypot(b.vx,b.vy)<0.01){ b.vx=0.18; b.vy=0; F('ball',0,1,0,'#D32F2F'); obs('⚽ يجب أن نؤثر على الكرة بقوة حتى تتحرك. لاحظ: تستمر الكرة في الحركة على السطح الأملس.'); } else obs('⚽ الكرة تتحرك بالفعل! جرّب الأزرار الأخرى.'); S.idle=0; };
+  $('kFast').onclick=()=>{ const b=S.ball, s=Math.hypot(b.vx,b.vy); if(s<0.01) return obs('⚽ حرّك الكرة أولاً.'); b.vx*=1.7; b.vy*=1.7; F('ball',0,b.vx/s,b.vy/s,'#2E7D32'); obs('⏩ أثّرنا بقوة في نفس اتجاه الحركة ← زادت سرعة الكرة.'); };
+  $('kSlow').onclick=()=>{ const b=S.ball, s=Math.hypot(b.vx,b.vy); if(s<0.01) return obs('⚽ حرّك الكرة أولاً.'); b.vx*=0.45; b.vy*=0.45; F('ball',0,-b.vx/s,-b.vy/s,'#C62828'); obs('⏪ أثّرنا بقوة عكس اتجاه الحركة ← نقصت سرعة الكرة.'); };
+  $('kTurn').onclick=()=>{ const b=S.ball, s=Math.hypot(b.vx,b.vy); if(s<0.01) return obs('⚽ حرّك الكرة أولاً.'); const nx=-b.vy/s, ny=b.vx/s, sg=(b.y>0.5?-1:1)*(ny>=0?1:-1); b.vx+=nx*s*sg; b.vy+=ny*s*sg; const k=s/Math.hypot(b.vx,b.vy); b.vx*=k; b.vy*=k; F('ball',0,nx*sg,ny*sg,'#6A1B9A'); obs('↪️ أثّرنا بقوة جانبية ← تغيّر اتجاه حركة الكرة.'); };
+  $('tReset').onclick=reset;
+  reg('n1a',(dt)=>{
+    const {x,w,h}=canvasFit(c,0.62); W=w;H=h;
+    const b=S.ball,k=S.book;
+    S.idle+=dt; if(S.idle>3&&S.idle<3+dt*1.5&&Math.hypot(b.vx,b.vy)<0.001&&k.vx===0) obs('١- لم يتحرك أيّ منهما من تلقاء نفسه ← الجسم الساكن يبقى ساكناً ما لم تؤثر فيه قوة.');
+    // physics in fractions of table
+    const fr=0.012; const s=Math.hypot(b.vx,b.vy); if(s>0){ const ns=Math.max(0,s-fr*dt); b.vx*=ns/s; b.vy*=ns/s; }
+    b.x+=b.vx*dt*(h/w); b.y+=b.vy*dt;
+    const rb=0.06*h/w, rbY=0.06;
+    if(b.x<0.06+rb){b.x=0.06+rb;b.vx=Math.abs(b.vx)*0.8;} if(b.x>0.94-rb){b.x=0.94-rb;b.vx=-Math.abs(b.vx)*0.8;}
+    if(b.y<0.1+rbY){b.y=0.1+rbY;b.vy=Math.abs(b.vy)*0.8;} if(b.y>0.9-rbY){b.y=0.9-rbY;b.vy=-Math.abs(b.vy)*0.8;}
+    if(k.vx){ const sg=Math.sign(k.vx); k.vx-=sg*1.6*dt; if(Math.sign(k.vx)!==sg) k.vx=0; k.x+=k.vx*dt*(h/w); k.x=Math.min(0.85,Math.max(0.15,k.x)); }
+    // draw
+    x.fillStyle='#FFF9E0'; x.fillRect(0,0,w,h);
+    const tg=x.createLinearGradient(0,0,w,h); tg.addColorStop(0,'#D9A35B'); tg.addColorStop(1,'#B97A35'); x.fillStyle=tg; rr(x,w*0.04,h*0.06,w*0.92,h*0.88,14); x.fill();
+    x.strokeStyle='rgba(120,70,20,.25)'; x.lineWidth=2; for(let i=1;i<9;i++){ x.beginPath(); x.moveTo(w*0.04,h*(0.06+i*0.098)); x.bezierCurveTo(w*0.3,h*(0.08+i*0.098),w*0.6,h*(0.04+i*0.098),w*0.96,h*(0.06+i*0.098)); x.stroke(); }
+    // book
+    const bw=w*0.16, bh=h*0.22, bxp=w*k.x, byp=h*k.y;
+    x.fillStyle='#C62828'; rr(x,bxp-bw/2,byp-bh/2,bw,bh,5); x.fill(); x.fillStyle='#FFF'; x.fillRect(bxp-bw/2+4,byp-bh/2+4,6,bh-8); txt(x,'كتاب',bxp+4,byp,12,'#fff');
+    // ball
+    const R=h*0.06, X=w*b.x, Y=h*b.y; x.fillStyle='#fff'; x.beginPath(); x.arc(X,Y,R,0,7); x.fill(); x.strokeStyle='#222'; x.lineWidth=2; x.stroke();
+    b.rot=(b.rot||0)+(b.vx*dt*h/R); x.fillStyle='#222'; for(let i=0;i<5;i++){ const a=b.rot+i*1.2566; x.beginPath(); x.arc(X+Math.cos(a)*R*0.55,Y+Math.sin(a)*R*0.55,R*0.2,0,7); x.fill(); }
+    x.beginPath(); x.arc(X,Y,R*0.25,0,7); x.fill();
+    // velocity arrow (dashed)
+    if(s>0.005){ x.setLineDash([4,4]); arrow(x,X,Y,X+b.vx/s*R*2.4,Y+b.vy/s*R*2.4,'rgba(0,0,0,.45)',2); x.setLineDash([]); }
+    if(S.force){ S.force.t-=dt; const f=S.force; const ox=f.ox==='book'?bxp:X, oy=f.ox==='book'?byp:Y, L=w*0.12; arrow(x,ox-f.dx*L*1.6,oy-f.dy*L*1.6,ox-f.dx*L*0.55,oy-f.dy*L*0.55,f.col,5); txt(x,'قوة',ox-f.dx*L*1.8,oy-f.dy*L*1.8-12,12,f.col); if(f.t<=0) S.force=null; }
+  });
+})();
+
+/* =========================================================
+   6) القصور الذاتي
+   ========================================================= */
+(function(){
+  const c=$('cvInert'); let st;
+  const spN=['بطيئة','متوسطة','سريعة'];
+  function reset(){ st={car:0.1,v:0,phase:0,sx:0,sy:0,svx:0,svy:0,rot:0}; $('inObs').textContent='ضع الحجر على السيارة ثم أطلقها نحو الكتاب.'; }
+  reset();
+  const sp=$('inSpd'); const upd=()=>$('inSpdL').textContent=spN[sp.value-1]; sp.oninput=upd; upd();
+  $('inGo').onclick=()=>{ if(st.phase) reset(); st.phase=1; st.v=0.12+0.1*sp.value; };
+  $('inReset').onclick=reset;
+  reg('n1b',(dt)=>{
+    const {x,w,h}=canvasFit(c,0.5), gy=h*0.8, bookX=0.78;
+    const carW=w*0.2, carH=h*0.16;
+    if(st.phase===1){ st.car+=st.v*dt; if(st.car+carW/w>=bookX){ st.car=bookX-carW/w; st.phase=2; st.sx=st.car+carW/w*0.5; st.sy=0; st.svx=st.v; st.svy=0; $('inObs').textContent='💥 توقفت السيارة عند اصطدامها بالكتاب، لكن الحجر استمر في حركته للأمام!'; } }
+    if(st.phase===2){ st.sx+=st.svx*dt; st.svy+=1.2*dt; st.sy+=st.svy*dt; st.rot+=st.svx*dt*30;
+      const groundRel=(gy-h*0.035)/h - (gy-carH-h*0.04)/h; if(st.sy>=groundRel+0.0){ st.sy=groundRel; st.svy=0; st.svx*=Math.pow(0.05,dt); if(st.svx<0.005){st.svx=0;st.phase=3;} } }
+    x.fillStyle='#FFFBEA'; x.fillRect(0,0,w,h);
+    x.fillStyle='#D7B98E'; x.fillRect(0,gy,w,h-gy);
+    // book standing
+    x.fillStyle='#B71C1C'; rr(x,w*bookX,gy-h*0.15,w*0.05,h*0.15,3); x.fill(); x.fillStyle='#fff'; x.fillRect(w*bookX+w*0.008,gy-h*0.14,3,h*0.12);
+    txt(x,'كتاب',w*(bookX+0.025),gy+14,11,'#5D4037');
+    // car
+    const cx=w*st.car;
+    x.fillStyle='#E53935'; rr(x,cx,gy-carH-h*0.04,carW,carH,10); x.fill();
+    x.fillStyle='#BBDEFB'; rr(x,cx+carW*0.2,gy-carH-h*0.04+4,carW*0.25,carH*0.4,4); x.fill(); rr(x,cx+carW*0.52,gy-carH-h*0.04+4,carW*0.3,carH*0.4,4); x.fill();
+    x.fillStyle='#212121'; [0.22,0.78].forEach(f=>{ x.beginPath(); x.arc(cx+carW*f,gy-h*0.04,h*0.045,0,7); x.fill(); });
+    // stone
+    const roof=gy-carH-h*0.04, sr=h*0.035;
+    let sx, sy;
+    if(st.phase<2){ sx=cx+carW*0.5; sy=roof-sr; } else { sx=w*st.sx; sy=roof-sr+h*st.sy; }
+    x.save(); x.translate(sx,sy); x.rotate(st.rot); x.fillStyle='#8D8D8D'; x.beginPath(); x.ellipse(0,0,sr*1.3,sr,0,0,7); x.fill(); x.fillStyle='#BDBDBD'; x.beginPath(); x.arc(-sr*0.4,-sr*0.3,sr*0.35,0,7); x.fill(); x.restore();
+    txt(x,'حجر',sx,sy-sr-10,11,'#424242');
+    if(st.phase===1) arrow(x,cx-30,gy-carH*0.6,cx-6,gy-carH*0.6,'#2E7D32',3);
+  });
+})();
+
+/* =========================================================
+   7) القانون الثاني لنيوتن — السطح المائل
+   ========================================================= */
+(function(){
+  const balls=[{n:'كرة (١) الأخف',m:0.05,r:7,col:'#FDD835'},{n:'كرة (٢)',m:0.1,r:9,col:'#E53935'},{n:'كرة (٣) الأثقل',m:0.2,r:11,col:'#1E88E5'}];
+  const slopes=[{n:'ميل (أ) صغير',deg:10},{n:'ميل (ب) متوسط',deg:15},{n:'ميل (ج) كبير',deg:25}];
+  const M=0.1, g=9.8, mu=0.5, Lr=0.5;
+  let act=1, bi=0, si=1, S=null, results={};
+  const info={
+    1:{t:'<span class="act">نشاط (١)</span>العلاقة بين القوة المؤثرة في جسم ما وكتلته',
+       mat:'<b>المواد والأدوات:</b> ثلاث كرات مختلفة في كتلها، ومسطرتان في وسطهما مجرى، ومكعب خشب، ومكعبات مختلفة الارتفاع لاستخدام المسطرة كسطح مائل.',
+       steps:'<ol><li>صنّف الكرات الثلاث حسب كتلها تصاعدياً (١، ٢، ٣).</li><li>استخدم المسطرة الأولى كسطح مائل، وضع المكعب الخشبي عند نهاية طرفها السفلي.</li><li>ضع كل كرة على حدة في أعلى المستوى المائل واتركها تنزلق حتى تصطدم بمكعب الخشب.</li><li>قِس المسافة التي يتحركها مكعب الخشب في كل حالة مستخدماً المسطرة الثانية، ورتّب النتائج في الجدول.</li></ol>',
+       head:['رقم الكرة','المسافة التي تحركها مكعب الخشب'],
+       qs:[['٧- ما الذي غيّر الحالة الحركية للمكعب من السكون إلى الحركة؟','القوة التي أثرت بها الكرة على المكعب عند التصادم.'],['٨- كيف يمكنك زيادة المسافة التي يتحركها مكعب الخشب؟','باستخدام كرة كتلتها أكبر (أو بزيادة ميل المسطرة).'],['ما العلاقة بين مقدار القوة التي تأثر بها المكعب والمسافة التي تحركها؟','علاقة طردية: كلما زادت القوة زادت المسافة.'],['ما العلاقة بين القوة المؤثرة في الكرة وكتلتها؟','علاقة طردية: بزيادة كتلة الكرة زادت القوة المؤثرة فيها (لأن تسارعها ثابت بثبات ميل المستوى)، فزادت الإزاحة الحاصلة للمكعب.']]},
+    2:{t:'<span class="act">نشاط (٢)</span>العلاقة بين القوة المؤثرة في جسم ما وتسارعه',
+       mat:'<b>المواد والأدوات:</b> الكرة رقم (٢) من النشاط السابق، ومسطرتان في وسطهما مجرى، ومكعب خشب، ومكعبات مختلفة الارتفاع.',
+       steps:'<ol><li>ضع الكرة (٢) في أعلى المستوى المائل واتركها تنزلق حتى تصطدم بمكعب الخشب، وقِس المسافة التي يتحركها.</li><li>زِد من مقدار ميل المسطرة وكرّر الخطوة وقِس المسافة.</li><li>كرّر المحاولة مع تغيير ميل المسطرة، ورتّب النتائج في الجدول.</li></ol>',
+       head:['ميل المستوى','المسافة التي تحركها مكعب الخشب'],
+       qs:[['ما علاقة زيادة ميل المسطرة بتسارع الكرة؟','كلما زاد الميل زاد تسارع الكرة.'],['٥- ما العلاقة بين المسافة التي تحركها المكعب والقوة المؤثرة فيه؟','علاقة طردية.'],['٦- ما العلاقة بين مقدار ميل المستوى المائل وتسارع الكرة؟','طردية: زيادة الميل تزيد التسارع.'],['٧- ما العلاقة بين القوة المؤثرة على الكرة وتسارعها؟','طردية: زيادة القوة المؤثرة في اتجاه الحركة تزيد التسارع.'],['٨- ما العوامل التي تعتمد عليها القوة المؤثرة في جسم ما؟','كتلة الجسم وتسارعه (ق = ك × ت).']]}
+  };
+  function render(){
+    const I=info[act]; $('n2Title').innerHTML=I.t; $('n2Mat').innerHTML=I.mat; $('n2Steps').innerHTML=I.steps;
+    const ch=$('n2Choice'); ch.innerHTML='';
+    const list=act===1?balls:slopes;
+    list.forEach((o,i)=>{ const b=document.createElement('button'); const on=act===1?bi===i:si===i; b.className='btn'+(on?' sel':' alt'); b.textContent=o.n; b.onclick=()=>{ if(act===1)bi=i; else si=i; S=null; render(); }; ch.appendChild(b); });
+    const tb=$('rampTbl'); tb.innerHTML=`<tr><th>${I.head[0]}</th><th>${I.head[1]}</th></tr>`+list.map((o,i)=>`<tr><td>${act===1?ar(i+1):['أ','ب','ج'][i]}</td><td>${results[act+'-'+i]!==undefined?ar(results[act+'-'+i],1)+' سم':'—'}</td></tr>`).join('');
+    $('n2Qs').innerHTML=I.qs.map(q=>`<details><summary>${q[0]}</summary><p class="ans">${q[1]}</p></details>`).join('');
+    $('rampObs').textContent='';
+  }
+  document.querySelectorAll('[data-n2]').forEach(b=>b.onclick=()=>{ act=+b.dataset.n2; if(act===2){bi=1;} else {si=1;} S=null; document.querySelectorAll('[data-n2]').forEach(o=>o.className='btn'+(o===b?' sel':' alt')); render(); });
+  $('rampGo').onclick=()=>{ const B=balls[act===1?bi:1], th=slopes[act===1?1:si].deg*Math.PI/180; S={phase:1,s:0,v:0,a:0.7*g*Math.sin(th),th,B,bx:0,bv:0,cb:0,cbv:0}; $('rampObs').textContent='⬇️ الكرة تتسارع على السطح المائل...'; };
+  $('rampClr').onclick=()=>{ results={}; render(); };
+  render();
+  const c=$('cvRamp');
+  reg('n2',(dt)=>{
+    const {x,w,h}=canvasFit(c,0.55);
+    const th=(S?S.th:slopes[act===1?1:si].deg*Math.PI/180), B=S?S.B:balls[act===1?bi:1];
+    const gy=h*0.78, rampW=w*0.34, scale=rampW/(Lr*Math.cos(25*Math.PI/180)); // px per m
+    const rx1=w-20, ry1=gy - Lr*Math.sin(th)*scale, rx2=w-20-Lr*Math.cos(th)*scale, ry2=gy;
+    const blockX0=rx2-20, cmPx=(blockX0-30)/45;
+    const k=0.55;
+    if(S){
+      const d=dt*k;
+      if(S.phase===1){ S.v+=S.a*d; S.s+=S.v*d; if(S.s>=Lr){ S.s=Lr; S.phase=2; S.bx=0; } }
+      else if(S.phase===2){ S.bx+=S.v*d; if(S.bx*scale>=(rx2-blockX0)-S.B.r-18*0+2){ const m=S.B.m; S.cbv=2*m*S.v/(m+M); S.bv=(m-M)/(m+M)*S.v; S.phase=3; $('rampObs').textContent='💥 اصطدمت الكرة بالمكعب فأثرت عليه بقوة غيّرت حالته من السكون إلى الحركة.'; } }
+      else if(S.phase===3){ S.cbv=Math.max(0,S.cbv-mu*g*d); S.cb+=S.cbv*d; const sg=Math.sign(S.bv); S.bv-=sg*0.6*d; if(Math.sign(S.bv)!==sg) S.bv=0; S.bx+=S.bv*d; if(S.bx<0){S.bx=0;S.bv=0;}
+        if(S.cbv===0&&S.bv===0){ S.phase=4; const cm=S.cb*100; const key=act+'-'+(act===1?bi:si); results[key]=Math.round(cm*10)/10; render(); $('rampObs').textContent=`📏 تحرك مكعب الخشب مسافة ${ar(cm,1)} سم. سُجّلت في الجدول.`; } }
+    }
+    x.fillStyle='#FFFDF0'; x.fillRect(0,0,w,h);
+    x.fillStyle='#E0C9A6'; x.fillRect(0,gy,w,h-gy);
+    // ruler on floor (measure)
+    x.fillStyle='#FFE082'; x.fillRect(20,gy+4,blockX0-20+6,16); x.strokeStyle='#8D6E00'; x.lineWidth=1;
+    for(let cm=0;cm<=45;cm++){ const X=blockX0-cm*cmPx; if(X<22)break; x.beginPath(); x.moveTo(X,gy+4); x.lineTo(X,gy+4+(cm%5?5:10)); x.stroke(); if(cm%10===0) txt(x,ar(cm),X,gy+30,10,'#6B5A1E'); }
+    txt(x,'المسطرة الثانية (سم)',w*0.3,gy+46,11,'#6B5A1E');
+    // supports
+    x.fillStyle='#A1887F'; const supH=gy-ry1; x.fillRect(rx1-22,ry1+4,22,supH-4);
+    // ramp ruler
+    x.strokeStyle='#1565C0'; x.lineWidth=8; x.lineCap='round'; x.beginPath(); x.moveTo(rx1,ry1); x.lineTo(rx2,ry2-2); x.stroke(); x.lineCap='butt';
+    txt(x,`${ar(Math.round(th*180/Math.PI))}°`,rx2+40,gy-10,12,'#1565C0');
+    // block
+    const bw=26, bh=22, bX=blockX0-(S?S.cb*scale*0:0);
+    const blockPx=blockX0-(S?S.cb*100*cmPx:0);
+    x.fillStyle='#8D6E63'; rr(x,blockPx-bw,gy-bh,bw,bh,3); x.fill(); x.strokeStyle='#5D4037'; x.lineWidth=2; x.stroke();
+    // ball
+    let BX,BY; const r=B.r;
+    if(!S||S.phase===0){ BX=rx1-r*Math.sin(th)-4; BY=ry1-r*Math.cos(th); }
+    else if(S.phase===1){ const p=S.s/Lr; BX=rx1+(rx2-rx1)*p - r*Math.sin(th); BY=ry1+(ry2-ry1)*p - r*Math.cos(th); }
+    else { BX=rx2-S.bx*scale; BY=gy-r; }
+    if(S&&S.phase===4&&S.bx===0){}
+    x.fillStyle=B.col; x.beginPath(); x.arc(BX,BY,r,0,7); x.fill(); x.strokeStyle='rgba(0,0,0,.4)'; x.lineWidth=1.5; x.stroke();
+    if(S&&S.phase===3&&S.cbv>0) arrow(x,blockPx+10,gy-bh-10,blockPx-30,gy-bh-10,'#D32F2F',3);
+    txt(x,B.n,w*0.7,18,13,'#3B2F00');
+  });
+  // F = m a calculator
+  const g2=id=>$(id).value===''?null:+$(id).value;
+  $('fCalc').onclick=()=>{ const F=g2('f_f'),m=g2('f_m'),a=g2('f_a'); let r='';
+    if(F===null&&m!==null&&a!==null){ $('f_f').value=+(m*a).toFixed(3); r=`ق = ك × ت = ${ar(m)} × ${ar(a)} = ${ar(m*a)} نيوتن`; }
+    else if(m===null&&F!==null&&a){ $('f_m').value=+(F/a).toFixed(3); r=`${ar(F)} = ك × ${ar(a)} ← ك = ${ar(F)} ÷ ${ar(a)} = ${ar(F/a)} كغم`; }
+    else if(a===null&&F!==null&&m){ $('f_a').value=+(F/m).toFixed(3); r=`${ar(F)} = ${ar(m)} × ت ← ت = ${ar(F)} ÷ ${ar(m)} = ${ar(F/m)} م/ث²`; }
+    else r='⚠️ اكتب قيمتين واترك خانة واحدة فارغة.';
+    $('fOut').textContent=r; };
+  $('fEx1').onclick=()=>{ $('f_f').value=20;$('f_m').value='';$('f_a').value=10;$('fCalc').click(); $('fOut').textContent='مثال (١): قوة ٢٠ نيوتن أكسبت جسماً تسارعاً ١٠ م/ث² ← '+$('fOut').textContent; };
+  $('fEx2').onclick=()=>{ $('f_f').value='';$('f_m').value=30;$('f_a').value=0.8;$('fCalc').click(); $('fOut').textContent='مثال (٢): سوسن كتلتها ٣٠ كغم وتسارعها ٠٫٨ م/ث² ← '+$('fOut').textContent; };
+})();
+
+/* =========================================================
+   8) الصاروخ — البالون
+   ========================================================= */
+(function(){
+  const c=$('cvRocket'); let S;
+  function reset(){ S={size:0,clip:true,x:0,v:0,parts:[],thrust:false}; upd(); }
+  function upd(){ $('rSize').textContent=ar(Math.round(S.size*100))+'٪'; $('rDist').textContent=ar(Math.round(S.x*100))+' سم'; }
+  reset();
+  $('rBlow').onclick=()=>{ if(!S.clip||S.x>0) reset(); S.size=Math.min(1,S.size+0.25); upd(); };
+  $('rGo').onclick=()=>{ if(S.size<=0) return; S.clip=false; S.thrust=true; };
+  $('rReset').onclick=reset;
+  reg('n3',(dt)=>{
+    const {x,w,h}=canvasFit(c,0.65);
+    const track=w*0.85/2.5; // px per m
+    if(!S.clip){
+      if(S.size>0){ S.v+=3.2*S.size*dt; S.size=Math.max(0,S.size-0.35*dt); for(let i=0;i<3;i++) S.parts.push({x:S.x,y:(Math.random()-.5)*0.2,vx:-(0.8+Math.random()*0.8),vy:(Math.random()-.5)*0.6,life:0.8}); }
+      else S.thrust=false;
+      S.v=Math.max(0,S.v-0.35*dt); S.x+=S.v*dt; if(S.x>2.4){S.x=2.4;S.v=0;}
+      upd();
+    }
+    S.parts.forEach(p=>{p.x+=p.vx*dt*0.5;p.y+=p.vy*dt*0.5;p.life-=dt;}); S.parts=S.parts.filter(p=>p.life>0);
+    x.fillStyle='#FFFDF0'; x.fillRect(0,0,w,h);
+    const sy=h*0.25, left=w*0.05, right=w*0.95;
+    x.fillStyle='#795548'; x.fillRect(right,sy-20,8,40); x.fillRect(left-8,sy-20,8,40);
+    txt(x,'نقطة تعليق',right-4,sy+34,10,'#5D4037'); txt(x,'✋',left-4,sy+30,16);
+    x.strokeStyle='#555'; x.lineWidth=1.5; x.beginPath(); x.moveTo(left,sy); x.lineTo(right,sy); x.stroke();
+    // RTL? balloon moves right-to-left visually from right? keep: start left, move right
+    const bx=left+30+S.x*track;
+    const R=12+S.size*34;
+    // straw
+    x.fillStyle='#4FC3F7'; x.fillRect(bx-25,sy-4,50,8);
+    // balloon below the straw
+    const by=sy+R+6;
+    x.fillStyle='#FF7043'; x.beginPath(); x.ellipse(bx+R*0.3,by,R*1.4,R,0,0,7); x.fill();
+    x.fillStyle='rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(bx+R*0.7,by-R*0.4,R*0.35,R*0.18,-0.4,0,7); x.fill();
+    const nx=bx+R*0.3-R*1.4; x.fillStyle='#E64A19'; x.beginPath(); x.moveTo(nx+2,by-5); x.lineTo(nx-8,by-4); x.lineTo(nx-8,by+4); x.lineTo(nx+2,by+5); x.fill();
+    x.fillStyle='#fff'; x.fillRect(bx-10,sy+4,20,6);
+    if(S.clip&&S.size>0){ x.fillStyle='#9E9E9E'; x.fillRect(nx-14,by-7,7,14); txt(x,'مشبك',nx-12,by+20,10,'#616161'); }
+    S.parts.forEach(p=>{ x.fillStyle=`rgba(120,170,220,${p.life})`; x.beginPath(); x.arc(nx-8+p.x*track-S.x*track+0,by+p.y*R*2,3,0,7); x.fill(); });
+    if(S.thrust&&S.size>0){
+      arrow(x,nx-12,by+R+18,nx-12-w*0.18,by+R+18,'#1565C0',4); txt(x,'الفعل: خروج الهواء',nx-12-w*0.09,by+R+34,11,'#1565C0');
+      arrow(x,bx+R*1.6,by+R+18,bx+R*1.6+w*0.18,by+R+18,'#C62828',4); txt(x,'ردّ الفعل: اندفاع البالون',bx+R*1.6+w*0.09,by+R+34,11,'#C62828');
+    }
+    for(let i=0;i<=2.4;i+=0.5){ const X=left+30+i*track; x.fillStyle='#bbb'; x.fillRect(X,sy-8,1,6); }
+  });
+})();
+
+/* =========================================================
+   9) أختبر نفسي
+   ========================================================= */
+(function(){
+  const Q=[
+    ['ما وحدة قياس القوة؟',['كغم.م.ث²','كغم/(م.ث²)','(كغم.م)/ث²','(كغم.م)/ث'],2,'القوة = ك × ت ← كغم × م/ث² = نيوتن'],
+    ['ما كتلة العربة التي إذا أثرت عليها قوة مقدارها ٢٠ نيوتن أكسبتها تسارعاً مقداره ٥ م/ث²؟',['٤ كغم','٥ كغم','٢ كغم','١٠٠ كغم'],0,'ك = ق ÷ ت = ٢٠ ÷ ٥ = ٤ كغم'],
+    ['ما مقدار تسارع سيارة تحركت من السكون فوصلت سرعتها بعد ٣ ثوانٍ إلى ١٢ م/ث؟',['٠٫٢٥ م/ث²','٣٦ م/ث²','٤ م/ث²','١٢ م/ث²'],2,'ت = (١٢ − ٠) ÷ ٣ = ٤ م/ث²'],
+    ['ما المفهوم الذي يعبّر عن التغير في السرعة في وحدة الزمن؟',['السرعة المتوسطة','المسافة','الإزاحة','التسارع'],3,''],
+    ['ما إزاحة سيارة قطعت مسافة ١٠٠ م باتجاه الشرق، ثم رجعت إلى نفس نقطة انطلاقها؟',['صفر','١٠٠ م','٢٠٠ م','٣٠٠ م'],0,'نقطة النهاية = نقطة البداية'],
+    ['ما مقدار القوة (ق) التي تجعل عربة كتلتها ٢ كغم تتحرك بتسارع مقداره ٢ م/ث²؟',['١ نيوتن','٢ نيوتن','٤ نيوتن','٨ نيوتن'],2,'ق = ٢ × ٢ = ٤ نيوتن'],
+    ['يتحرك جسم بسرعة ٢٠ م/ث، أثرت عليه قوة فتوقف خلال ٤ ثوانٍ، ما تسارعه بوحدة م/ث²؟',['٥','−٥','٨٠','−٨٠'],1,'ت = (٠ − ٢٠) ÷ ٤ = −٥ م/ث²'],
+    ['تتحرك سيارة بسرعة ٢٠ م/ث، فما دلالة ذلك؟',['تقطع مسافة مقدارها ٢٠ م في كل ثانية','تتزايد المسافة التي تقطعها بمقدار ٢٠ م في كل ثانية','تتزايد سرعتها بمقدار ٢٠ م في كل ثانية','تتناقص سرعتها بمقدار ٢٠ م في كل ثانية'],0,''],
+    ['أيّ العبارات صحيحة في حال اصطدام شاحنة كبيرة بسيارة صغيرة؟',['مقدار القوة التي أثرت بها الشاحنة على السيارة أكبر','مقدار القوة المؤثرة على كل من المركبتين متساوٍ','يكون أثر التصادم على الشاحنة أكبر','يكون أثر التصادم على المركبتين متساوياً'],1,'القانون الثالث لنيوتن: الفعل يساوي رد الفعل في المقدار.'],
+    ['(السؤال الرابع) جسم كتلته ٠٫٥ كغم أثرت عليه قوة ١٠ نيوتن، ما مقدار تسارعه؟',['٥ م/ث²','٢٠ م/ث²','١٠٫٥ م/ث²','٠٫٠٥ م/ث²'],1,'ت = ق ÷ ك = ١٠ ÷ ٠٫٥ = ٢٠ م/ث²'],
+    ['(السؤال الثاني) رجل وفيل على مزلاجتين، دفع الرجلُ الفيلَ بقوة (ق). كيف تقارن القوة المؤثرة على الرجل بالقوة المؤثرة على الفيل؟',['متساويتان في المقدار ومتعاكستان في الاتجاه','القوة على الفيل أكبر','القوة على الرجل أكبر','متساويتان وفي نفس الاتجاه'],0,'القانون الثالث لنيوتن.'],
+    ['(السؤال الثاني) كتلة الفيل ١٠ أضعاف كتلة الرجل، وتسارع الرجل ١٠ م/ث². ما تسارع الفيل؟',['١٠٠ م/ث²','١٠ م/ث²','١ م/ث²','٠٫١ م/ث²'],2,'القوتان متساويتان: ك × ١٠ = ١٠ك × ت ← ت = ١ م/ث²']
+  ];
+  let score=0, done=0;
+  function build(){
+    score=0; done=0; $('quizScore').textContent='';
+    $('quizBox').innerHTML=Q.map((q,i)=>`<div class="q" id="qq${i}"><b>${ar(i+1)}- ${q[0]}</b><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}">${'أبجد'[j]}. ${o}</button>`).join('')}</div><div class="note" id="qx${i}"></div></div>`).join('');
+    $('quizBox').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.q, o=+b.dataset.o, box=$('qq'+i); if(box.dataset.done) return; box.dataset.done=1; done++;
+      const ok=o===Q[i][2]; if(ok) score++;
+      box.querySelectorAll('button').forEach((bb,j)=>{ if(j===Q[i][2]) bb.classList.add('right'); else if(j===o) bb.classList.add('wrong'); });
+      $('qx'+i).innerHTML=(ok?'<span class="ans">✔ إجابة صحيحة</span> ':'✘ ')+(Q[i][3]||'');
+      $('quizScore').textContent=`النتيجة: ${ar(score)} من ${ar(done)}`+(done===Q.length?(score===Q.length?' — ممتاز! 🏆':' — أحسنت المحاولة 👍'):'');
+    });
+  }
+  build(); $('quizReset').onclick=build;
+})();
+
+window.addEventListener('resize',()=>document.querySelectorAll('canvas').forEach(c=>c._w=0));
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="living" data-lesson="الدرس الرابع: الحركة" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d9488">
+<title>تجارب درس الضغط</title>
+<style>
+:root{
+  --t900:#134e4a; --t800:#115e59; --t700:#0f766e; --t600:#0d9488; --t500:#14b8a6;
+  --t400:#2dd4bf; --t300:#5eead4; --t200:#99f6e4; --t100:#ccfbf1; --t50:#f0fdfa;
+  --cyan:#06b6d4; --ink:#0b2b2a; --muted:#4b6b69; --sponge:#f6dc6b; --sponge2:#e9c64a;
+  --ok:#16a34a; --bad:#dc2626;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Tahoma","Segoe UI","Noto Naskh Arabic","Arial",sans-serif;background:var(--t50);color:var(--ink);line-height:1.8;font-size:16px}
+header.hero{background:linear-gradient(135deg,var(--t700),var(--t500) 60%,var(--cyan));color:#fff;padding:28px 18px 46px;text-align:center;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;inset:auto -10% -40px -10%;height:80px;background:var(--t50);border-radius:50% 50% 0 0}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 14px;border-radius:30px;font-size:13px}
+.hero h1{margin:10px 0 4px;font-size:34px;letter-spacing:1px}
+.hero p{margin:0;opacity:.95;font-size:15px}
+.hero .formula{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#fff;color:var(--t800);padding:6px 16px;border-radius:14px;font-weight:bold;font-size:20px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(240,253,250,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--t200);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;text-decoration:none;color:var(--t800);background:#fff;border:1px solid var(--t200);padding:6px 12px;border-radius:20px;font-size:14px;white-space:nowrap}
+nav.tabs a.active{background:var(--t600);color:#fff;border-color:var(--t600)}
+main{max-width:760px;margin:0 auto;padding:6px 12px 40px}
+section.card{background:#fff;border-radius:20px;box-shadow:0 4px 18px rgba(13,148,136,.10);margin:18px 0;padding:18px 16px;border-top:5px solid var(--t500);scroll-margin-top:60px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head .num{background:var(--t600);color:#fff;font-weight:bold;border-radius:12px;padding:2px 12px;font-size:14px;white-space:nowrap}
+.sec-head h2{margin:0;font-size:21px;color:var(--t800)}
+h3{color:var(--t700);font-size:17px;margin:14px 0 6px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tools span{background:var(--t100);color:var(--t800);border-radius:10px;padding:2px 10px;font-size:14px}
+.stage{background:linear-gradient(#e6fffb,#fff);border:2px solid var(--t200);border-radius:16px;margin:10px 0;position:relative;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.step-box{background:var(--t50);border-right:5px solid var(--t500);border-radius:12px;padding:10px 12px;margin:10px 0;min-height:70px}
+.step-box .sn{color:var(--t600);font-weight:bold}
+.calc{background:#fff;border:1px dashed var(--t400);border-radius:10px;padding:6px 10px;margin-top:6px;font-weight:bold;color:var(--t800);direction:rtl}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+button{font-family:inherit;font-size:15px;border:none;border-radius:14px;padding:10px 16px;cursor:pointer;background:var(--t600);color:#fff;box-shadow:0 3px 0 var(--t800);transition:transform .08s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--t800)}
+button.ghost{background:#fff;color:var(--t700);border:2px solid var(--t400);box-shadow:none}
+button.sel{background:var(--t800)}
+button:disabled{opacity:.45;cursor:default}
+.dots{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--t200);display:block}
+.dots i.on{background:var(--t600);width:22px;border-radius:6px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+th{background:var(--t600);color:#fff;padding:7px 4px;font-weight:normal}
+td{border-bottom:1px solid var(--t100);padding:7px 4px;text-align:center}
+tr:nth-child(even) td{background:var(--t50)}
+td.hl{color:var(--t700);font-weight:bold}
+.concl{background:linear-gradient(135deg,var(--t600),var(--t500));color:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;display:none}
+.concl.show{display:block;animation:pop .35s ease}
+.concl b{color:#fff9c4}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.q{background:#fffbea;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin:8px 0}
+.law{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}
+.frac span{padding:0 6px}
+.big-law{font-size:22px;font-weight:bold;color:var(--t800);background:var(--t100);border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.slider{margin:12px 0}
+.slider label{display:flex;justify-content:space-between;font-size:15px}
+.slider label b{color:var(--t700)}
+input[type=range]{width:100%;accent-color:var(--t600);height:28px}
+.meter{height:18px;background:var(--t100);border-radius:10px;overflow:hidden;margin:6px 0}
+.meter div{height:100%;width:0;background:linear-gradient(90deg,var(--t400),var(--t700));transition:width .3s}
+.result{text-align:center;font-size:22px;font-weight:bold;color:var(--t800);margin:6px 0}
+.reveal{display:none}
+.reveal.show{display:block;animation:pop .3s ease}
+.sol-line{background:var(--t50);border-radius:10px;padding:6px 10px;margin:6px 0;border-right:4px solid var(--t400)}
+.ans-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ans-row input{font-family:inherit;font-size:16px;width:90px;padding:7px 10px;border:2px solid var(--t200);border-radius:10px;text-align:center}
+.ans-row button{padding:7px 12px}
+.ans-row input.good{border-color:var(--ok);background:#ecfdf5}
+.ans-row input.wrong{border-color:var(--bad);background:#fef2f2}
+.fb{font-size:14px}
+.mcq{border:1px solid var(--t200);border-radius:14px;padding:10px 12px;margin:10px 0}
+.mcq p{margin:0 0 6px;font-weight:bold}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts button{background:#fff;color:var(--ink);border:2px solid var(--t200);box-shadow:none;font-size:14px;padding:8px}
+.opts button.right{background:#dcfce7;border-color:var(--ok)}
+.opts button.wrongc{background:#fee2e2;border-color:var(--bad)}
+.why{font-size:14px;color:var(--muted);margin-top:6px;display:none}
+.score{text-align:center;font-weight:bold;font-size:18px;color:var(--t800);background:var(--t100);border-radius:14px;padding:8px}
+.note{font-size:13px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 30px}
+.seg{display:flex;background:var(--t100);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;background:transparent;color:var(--t800);box-shadow:none;padding:8px 4px;font-size:14px}
+.seg button.sel{background:var(--t600);color:#fff}
+@media (max-width:420px){.hero h1{font-size:28px}.opts{grid-template-columns:1fr}}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="hero">
+  <span class="badge">الوحدة الثالثة • الدرس الثاني</span>
+  <h1>الضغط</h1>
+  <p>مختبر تفاعلي لتجارب الدرس من الرزمة التعليمية</p>
+  <div class="formula">الضغط (ض) = <span class="frac"><span>القوة (ق)</span><span>المساحة (م)</span></span></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <a href="#act1" class="active">نشاط ١</a>
+  <a href="#act2">نشاط ٢</a>
+  <a href="#law">قانون الضغط</a>
+  <a href="#lab">مختبر حر</a>
+  <a href="#example">مثال</a>
+  <a href="#question">سؤال</a>
+  <a href="#quiz">اختبر نفسي</a>
+</nav>
+
+<main>
+
+<!-- ================= ACTIVITY 1 ================= -->
+<section class="card" id="act1">
+  <div class="sec-head"><span class="num">نشاط (١)</span><h2>مساحة وضغط</h2></div>
+  <h3>المواد والأدوات:</h3>
+  <div class="tools"><span>قطعة رخام على شكل متوازي مستطيلات</span><span>قطعة إسفنج منتظمة</span><span>ميزان إلكتروني حساس</span></div>
+
+  <div class="stage"><svg id="svg1" viewBox="0 0 320 230"></svg></div>
+  <div class="dots" id="dots1"></div>
+  <div class="step-box" id="step1"></div>
+  <div class="btns">
+    <button class="ghost" id="prev1">→ السابق</button>
+    <button id="next1">التالي ←</button>
+  </div>
+
+  <h3>جدول النتائج:</h3>
+  <table>
+    <tr><th>الشكل</th><th>الوزن (نيوتن)</th><th>المساحة (م²)</th><th>الوزن ÷ المساحة</th><th>الانضغاط</th></tr>
+    <tr><td>(أ) القاعدة الكبيرة</td><td id="r1w1">—</td><td id="r1a1">—</td><td id="r1p1" class="hl">—</td><td id="r1d1">—</td></tr>
+    <tr><td>(ب) القاعدة الصغيرة</td><td id="r1w2">—</td><td id="r1a2">—</td><td id="r1p2" class="hl">—</td><td id="r1d2">—</td></tr>
+  </table>
+  <p class="note">* أبعاد قطعة الرخام وكتلتها في المحاكاة قيم افتراضية للتوضيح.</p>
+  <div class="concl" id="concl1">
+    <b>نستنتج:</b> عندما تكون القوة (وزن قطعة الرخام) ثابتة، فإن الضغط <b>يقل بزيادة مساحة السطح</b> الذي تؤثر فيه القوة، <b>ويزداد بنقصان المساحة</b>؛ لذلك انضغطت الإسفنجة أكثر في الشكل (ب).
+  </div>
+</section>
+
+<!-- ================= ACTIVITY 2 ================= -->
+<section class="card" id="act2">
+  <div class="sec-head"><span class="num">نشاط (٢)</span><h2>قوة وضغط</h2></div>
+  <h3>المواد والأدوات:</h3>
+  <div class="tools"><span>قطعة إسفنج منتظمة سميكة</span><span>ثلاث قطع رخام على شكل متوازي مستطيلات</span></div>
+
+  <div class="stage"><svg id="svg2" viewBox="0 0 320 230"></svg></div>
+  <div class="dots" id="dots2"></div>
+  <div class="step-box" id="step2"></div>
+  <div class="btns">
+    <button class="ghost" id="prev2">→ السابق</button>
+    <button id="next2">التالي ←</button>
+  </div>
+
+  <h3>جدول النتائج:</h3>
+  <table>
+    <tr><th>الشكل</th><th>عدد القطع</th><th>القوة (نيوتن)</th><th>المساحة (م²)</th><th>الضغط (باسكال)</th></tr>
+    <tr><td>أ</td><td>١</td><td id="r2f1">—</td><td id="r2a1">—</td><td id="r2p1" class="hl">—</td></tr>
+    <tr><td>ب</td><td>٢</td><td id="r2f2">—</td><td id="r2a2">—</td><td id="r2p2" class="hl">—</td></tr>
+    <tr><td>ج</td><td>٣</td><td id="r2f3">—</td><td id="r2a3">—</td><td id="r2p3" class="hl">—</td></tr>
+  </table>
+  <div class="concl" id="concl2">
+    <b>نستنتج:</b> عند ثبات مساحة السطح، <b>يزداد الضغط بزيادة القوة المؤثرة</b> على السطح، <b>وينقص بنقصانها</b>؛ لذلك ازداد انضغاط الإسفنجة كلما أضفنا قطعة رخام.
+  </div>
+</section>
+
+<!-- ================= LAW ================= -->
+<section class="card" id="law">
+  <div class="sec-head"><span class="num">المفهوم</span><h2>قانون الضغط</h2></div>
+  <p>يُطلق على <b>النسبة بين القوة العمودية المؤثرة على سطح ما ومساحة ذلك السطح</b> بالضغط، حيث يزداد الضغط بزيادة القوة المؤثرة على سطح معين وينقص بنقصانها، بينما يقل الضغط بزيادة مساحة السطح الذي تؤثر فيه قوة عمودية معينة، ويزداد بنقصان المساحة.</p>
+  <div class="law">
+    <div class="big-law">الضغط = <span class="frac"><span>القوة العمودية المؤثرة</span><span>مساحة السطح</span></span></div>
+    <div class="big-law">ض = <span class="frac"><span>ق</span><span>م</span></span></div>
+  </div>
+  <h3>وحدات القياس:</h3>
+  <table>
+    <tr><th>الكمية الفيزيائية</th><th>القوة</th><th>المساحة</th><th>الضغط</th></tr>
+    <tr><td>وحدة قياسها</td><td>نيوتن = كغم.م/ث²</td><td>م²</td><td class="hl">نيوتن/م² = باسكال</td></tr>
+  </table>
+</section>
+
+<!-- ================= FREE LAB ================= -->
+<section class="card" id="lab">
+  <div class="sec-head"><span class="num">مختبر حر</span><h2>جرّب بنفسك: القوة والمساحة</h2></div>
+  <p>غيّر القوة العمودية ومساحة السطح ولاحظ مقدار الضغط وانضغاط الإسفنجة.</p>
+  <div class="stage"><svg id="svg3" viewBox="0 0 320 200"></svg></div>
+  <div class="slider">
+    <label>القوة العمودية (ق): <b id="fVal"></b></label>
+    <input type="range" id="fR" min="10" max="200" step="10" value="60">
+  </div>
+  <div class="slider">
+    <label>مساحة السطح (م): <b id="aVal"></b></label>
+    <input type="range" id="aR" min="1" max="10" step="1" value="4">
+  </div>
+  <div class="calc" id="labCalc" style="text-align:center"></div>
+  <div class="meter"><div id="meter"></div></div>
+  <div class="result" id="labRes"></div>
+</section>
+
+<!-- ================= EXAMPLE ================= -->
+<section class="card" id="example">
+  <div class="sec-head"><span class="num">مثال</span><h2>مثال محلول</h2></div>
+  <div class="q">أثّر جسم بقوة مقدارها <b>٢٠٠ نيوتن</b> في سطح أفقي مساحته <b>٠,٠١ م²</b>. احسب مقدار الضغط الواقع على ذلك السطح.</div>
+  <div class="reveal" id="ex1"><div class="sol-line"><b>المعطيات:</b> ق = ٢٠٠ نيوتن ، م = ٠,٠١ م²</div></div>
+  <div class="reveal" id="ex2"><div class="sol-line"><b>القانون:</b> الضغط (ض) = <span class="frac"><span>القوة</span><span>المساحة</span></span> = <span class="frac"><span>ق</span><span>م</span></span></div></div>
+  <div class="reveal" id="ex3"><div class="sol-line"><b>التعويض:</b> ض = <span class="frac"><span>٢٠٠</span><span>٠,٠١</span></span> = <b style="color:var(--t700)">٢٠٠٠٠ باسكال</b></div></div>
+  <div class="btns"><button id="exBtn">اعرض الخطوة التالية من الحل</button></div>
+</section>
+
+<!-- ================= QUESTION ================= -->
+<section class="card" id="question">
+  <div class="sec-head"><span class="num">سؤال</span><h2>قطعة النحاس المكعبة</h2></div>
+  <div class="q">قطعة من النحاس مكعبة الشكل حجمها <b>٠,٠٠٨ م³</b>، كثافتها <b>٨٦٠٠ كغم/م³</b>، وُضعت على سطح طاولة على أحد أوجهها، إذا علمت أن تسارع الجاذبية الأرضية <b>١٠ م/ث²</b>. جد ما يلي:</div>
+
+  <div class="stage"><svg id="svg4" viewBox="0 0 320 170"></svg></div>
+
+  <div class="ans-row"><span>١- كتلة قطعة النحاس =</span><input id="q1" inputmode="decimal" placeholder="؟"><span>كغم</span><button class="ghost" data-q="1">تحقق</button></div>
+  <div class="fb" id="fb1"></div>
+  <div class="ans-row"><span>٢- وزن قطعة النحاس =</span><input id="q2" inputmode="decimal" placeholder="؟"><span>نيوتن</span><button class="ghost" data-q="2">تحقق</button></div>
+  <div class="fb" id="fb2"></div>
+  <div class="ans-row"><span>٣- الضغط على سطح الطاولة =</span><input id="q3" inputmode="decimal" placeholder="؟"><span>باسكال</span><button class="ghost" data-q="3">تحقق</button></div>
+  <div class="fb" id="fb3"></div>
+
+  <div class="btns"><button id="solBtn">اعرض الحل كاملاً</button></div>
+  <div class="reveal" id="sol">
+    <div class="sol-line">١- الكتلة = الكثافة × الحجم = ٨٦٠٠ × ٠,٠٠٨ = <b>٦٨,٨ كغم</b></div>
+    <div class="sol-line">٢- الوزن = الكتلة × تسارع الجاذبية = ٦٨,٨ × ١٠ = <b>٦٨٨ نيوتن</b></div>
+    <div class="sol-line">٣- طول ضلع المكعب: ٠,٢ × ٠,٢ × ٠,٢ = ٠,٠٠٨ ← الضلع = ٠,٢ م<br>مساحة الوجه = ٠,٢ × ٠,٢ = ٠,٠٤ م²<br>الضغط = <span class="frac"><span>٦٨٨</span><span>٠,٠٤</span></span> = <b>١٧٢٠٠ باسكال</b></div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="card" id="quiz">
+  <div class="sec-head"><span class="num">تقويم</span><h2>اختبر نفسي</h2></div>
+  <div id="quizBox"></div>
+  <div class="score" id="score">أجب عن الأسئلة لترى نتيجتك</div>
+  <div class="btns"><button class="ghost" id="resetQuiz">إعادة الاختبار</button></div>
+</section>
+
+<footer>تجارب درس الضغط • مستندة إلى الرزمة التعليمية فقط</footer>
+</main>
+
+<script>
+/* ---------- helpers ---------- */
+const AR='٠١٢٣٤٥٦٧٨٩';
+function ar(n){return String(n).replace(/\./g,',').replace(/\d/g,d=>AR[d]);}
+function fmt(n,dp){let s=(dp!=null?Number(n.toFixed(dp)):n).toString();return ar(s);}
+function $(id){return document.getElementById(id);}
+function tween(from,to,ms,cb){const t0=performance.now();function f(t){let k=Math.min(1,(t-t0)/ms);k=1-Math.pow(1-k,3);cb(from+(to-from)*k);if(k<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
+
+/* ---------- SVG drawing ---------- */
+const SP={x0:30,x1:290,top:150,bot:205};
+function spongePath(bx,bw,d){
+  const {x0,x1,top,bot}=SP;
+  if(bw<=0||d<=0.1) return `M${x0},${top} L${x1},${top} L${x1},${bot} L${x0},${bot} Z`;
+  const r=8+d*.6;
+  return `M${x0},${top} L${bx-r},${top} Q${bx-1},${top} ${bx},${top+d} L${bx+bw},${top+d} Q${bx+bw+1},${top} ${bx+bw+r},${top} L${x1},${top} L${x1},${bot} L${x0},${bot} Z`;
+}
+function pores(){
+  const pts=[[50,180],[80,192],[110,175],[140,190],[170,182],[200,195],[230,178],[260,190],[95,198],[215,186],[65,170],[250,172],[125,170],[185,172]];
+  return pts.map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="4" ry="2.5" fill="${'#e2bd3a'}" opacity=".7"/>`).join('');
+}
+function defs(){
+  return `<defs>
+  <linearGradient id="marble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dfe6e9"/><stop offset="1" stop-color="#b2bec3"/></linearGradient>
+  <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6b980"/><stop offset=".5" stop-color="#d7834a"/><stop offset="1" stop-color="#a0522d"/></linearGradient>
+  <linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe58a"/><stop offset="1" stop-color="#e9c64a"/></linearGradient>
+  <marker id="arw" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+  </defs>`;
+}
+function ground(){return `<rect x="0" y="205" width="320" height="25" fill="#a7d8d2"/><line x1="0" y1="205" x2="320" y2="205" stroke="#0f766e" stroke-width="2"/>`;}
+function block(x,y,w,h,fill='url(#marble)',label=''){
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill}" stroke="#7f8c8d" stroke-width="1.5"/>
+  <path d="M${x+4},${y+h*.3} q${w*.3},${h*.15} ${w*.6},${-h*.05}" stroke="#b2bec3" fill="none" stroke-width="1"/>
+  ${label?`<text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" font-size="12" fill="#2d3436">${label}</text>`:''}</g>`;
+}
+function weightArrow(x,y,txt){return `<line x1="${x}" y1="${y-34}" x2="${x}" y2="${y-4}" stroke="#dc2626" stroke-width="3" marker-end="url(#arw)"/><text x="${x+8}" y="${y-22}" text-anchor="end" font-size="12" fill="#dc2626" font-weight="bold">${txt}</text>`;}
+function sponge(bx,bw,d){return `<path d="${spongePath(bx,bw,d)}" fill="url(#spg)" stroke="#c9a227" stroke-width="2"/>${pores()}`;}
+function depthMark(bx,bw,d){
+  if(d<1) return '';
+  const x=bx-14;
+  return `<line x1="${x-6}" y1="${SP.top}" x2="${x+6}" y2="${SP.top}" stroke="#0f766e" stroke-dasharray="3 2"/>
+  <line x1="${x}" y1="${SP.top}" x2="${x}" y2="${SP.top+d}" stroke="#0f766e" stroke-width="2"/>
+  <line x1="${x-6}" y1="${SP.top+d}" x2="${x+6}" y2="${SP.top+d}" stroke="#0f766e" stroke-width="2"/>
+  <text x="${x-8}" y="${SP.top+d/2+4}" font-size="11" fill="#0f766e">انضغاط</text>`;
+}
+
+/* ---------- Activity 1 ---------- */
+// assumed marble: 20 cm × 10 cm × 5 cm, mass 2.7 kg, g = 10
+const M1=2.7, W1=27, A_BIG=0.02, A_SMALL=0.005;
+const K=30/5400; // px per pascal
+const steps1=[
+  {t:'نتعرف على المواد: قطعة رخام على شكل متوازي مستطيلات، وقطعة إسفنج منتظمة، وميزان إلكتروني حساس.',scene:'tools'},
+  {t:'<span class="sn">١.</span> ضعْ قطعةَ الإسفنج على سطح أفقي.',scene:'sponge'},
+  {t:'<span class="sn">٢.</span> استخدم الميزان لقياس كتلة قطعة الرخام، ثم احسب وزنها.<div class="calc">الكتلة = ٢,٧ كغم ← الوزن = الكتلة × تسارع الجاذبية = ٢,٧ × ١٠ = ٢٧ نيوتن</div>',scene:'scale'},
+  {t:'<span class="sn">٣.</span> ضعْ قطعة الرخام على قاعدتها <b>الكبيرة</b> فوق قطعة الإسفنج كما في الشكل (أ)، ولاحظ مقدار انضغاط الإسفنج.<div class="calc">مساحة القاعدة الكبيرة = ٠,٢ × ٠,١ = ٠,٠٢ م²<br>وزن قطعة الرخام ÷ مساحة القاعدة الكبيرة = ٢٧ ÷ ٠,٠٢ = ١٣٥٠ نيوتن/م²</div>',scene:'big'},
+  {t:'<span class="sn">٤.</span> ضعْ قطعة الرخام على قاعدتها <b>الصغيرة</b> فوق قطعة الإسفنج كما في الشكل (ب)، ولاحظ مقدار انضغاط الإسفنج.<div class="calc">مساحة القاعدة الصغيرة = ٠,١ × ٠,٠٥ = ٠,٠٠٥ م²<br>وزن قطعة الرخام ÷ مساحة القاعدة الصغيرة = ٢٧ ÷ ٠,٠٠٥ = ٥٤٠٠ نيوتن/م²</div>',scene:'small'},
+  {t:'<span class="sn">٥.</span> قارن بين نسبة وزن قطعة الرخام إلى مساحة السطح الملامس لقطعة الإسفنج، ومقدار انضغاط الإسفنج في الخطوتين ٣ و٤. ماذا تستنتج؟<div class="btns"><button onclick="$(\'concl1\').classList.add(\'show\')">اعرض الاستنتاج</button></div>',scene:'compare'}
+];
+let s1=0, d1=0;
+function scene1(sc,d,drop){
+  let h=defs()+ground();
+  if(sc==='tools'){
+    h=defs()+ground()+`<g transform="translate(-10,20) scale(.55)">${sponge(0,0,0)}</g>
+      <text x="62" y="195" font-size="12" text-anchor="middle" fill="#134e4a">إسفنج</text>
+      ${block(130,140,80,20)}<text x="170" y="195" font-size="12" text-anchor="middle" fill="#134e4a">رخام</text>
+      <rect x="230" y="160" width="70" height="20" rx="4" fill="#2d3436"/><rect x="225" y="152" width="80" height="9" rx="3" fill="#b2bec3"/><rect x="246" y="164" width="38" height="12" rx="2" fill="#a3e635"/><text x="265" y="174" font-size="9" text-anchor="middle">0.00</text>
+      <text x="265" y="195" font-size="12" text-anchor="middle" fill="#134e4a">ميزان</text>`;
+    return h;
+  }
+  if(sc==='scale'){
+    return defs()+ground()+`<rect x="100" y="180" width="120" height="25" rx="5" fill="#2d3436"/><rect x="90" y="170" width="140" height="11" rx="4" fill="#b2bec3"/>
+      <rect x="135" y="185" width="50" height="15" rx="2" fill="#a3e635"/><text x="160" y="197" font-size="11" text-anchor="middle" font-family="monospace" id="scaleTxt">${drop<1?'0.00':'2.70'} kg</text>
+      ${block(80,130-40*(1-drop),160,40)}`;
+  }
+  if(sc==='sponge') return h+sponge(0,0,0);
+  if(sc==='big'){const bx=80,bw=160,bh=40;const y=SP.top+d-bh-60*(1-drop);return h+sponge(bx,bw,d)+block(bx,y,bw,bh)+weightArrow(160,y,'الوزن ٢٧ نيوتن')+depthMark(bx,bw,d)+`<text x="160" y="222" text-anchor="middle" font-size="13" fill="#134e4a">(أ)</text>`;}
+  if(sc==='small'){const bx=140,bw=40,bh=160*0.75;const y=SP.top+d-bh-40*(1-drop);return h+sponge(bx,bw,d)+block(bx,y,bw,bh)+weightArrow(160,y,'')+depthMark(bx,bw,d)+`<text x="160" y="222" text-anchor="middle" font-size="13" fill="#134e4a">(ب)</text>`;}
+  if(sc==='compare'){
+    // two mini sponges side by side
+    const dA=1350*K, dB=5400*K;
+    const mini=(ox,bx,bw,bh,dd,lab)=>{
+      const x0=ox, x1=ox+140, top=SP.top, bot=SP.bot, r=6+dd*.5;
+      const p=`M${x0},${top} L${bx-r},${top} Q${bx-1},${top} ${bx},${top+dd} L${bx+bw},${top+dd} Q${bx+bw+1},${top} ${bx+bw+r},${top} L${x1},${top} L${x1},${bot} L${x0},${bot} Z`;
+      return `<path d="${p}" fill="url(#spg)" stroke="#c9a227" stroke-width="2"/>${block(bx,top+dd-bh,bw,bh)}<text x="${ox+70}" y="222" text-anchor="middle" font-size="13" fill="#134e4a">${lab}</text>`;
+    };
+    return h+mini(170,190,100,25,dA,'(أ) انضغاط قليل')+mini(10,68,25,100,dB,'(ب) انضغاط كبير');
+  }
+  return h;
+}
+function render1(anim){
+  const st=steps1[s1];
+  $('step1').innerHTML=st.t;
+  $('dots1').innerHTML=steps1.map((_,i)=>`<i class="${i===s1?'on':''}"></i>`).join('');
+  $('prev1').disabled=s1===0; $('next1').disabled=s1===steps1.length-1;
+  const target=st.scene==='big'?1350*K:st.scene==='small'?5400*K:0;
+  if(st.scene==='big'||st.scene==='small'||st.scene==='scale'){
+    tween(0,1,700,k=>{
+      const drop=Math.min(1,k*1.6); const dd=target*Math.max(0,(k-0.45)/0.55);
+      $('svg1').innerHTML=scene1(st.scene,dd,drop);
+    });
+  } else $('svg1').innerHTML=scene1(st.scene,0,1);
+  // table
+  if(s1>=2){$('r1w1').textContent=ar(27);$('r1w2').textContent=ar(27);}
+  if(s1>=3){$('r1a1').textContent=ar('0.02');$('r1p1').textContent=ar(1350);$('r1d1').textContent='قليل';}
+  if(s1>=4){$('r1a2').textContent=ar('0.005');$('r1p2').textContent=ar(5400);$('r1d2').textContent='كبير';}
+}
+$('next1').onclick=()=>{if(s1<steps1.length-1){s1++;render1();}};
+$('prev1').onclick=()=>{if(s1>0){s1--;render1();}};
+render1();
+
+/* ---------- Activity 2 ---------- */
+const W_SLAB=27, A2=0.02;
+const steps2=[
+  {t:'<span class="sn">١.</span> ضع قطعة الإسفنج على سطح أفقي.',n:0},
+  {t:'<span class="sn">٢.</span> ضعْ إحدى قطع الرخام على قاعدتها العريضة فوق قطعة الإسفنج كما في الشكل (أ)، ولاحظ مقدار انضغاط قطعة الإسفنج.<div class="calc">القوة = ٢٧ نيوتن ، الضغط = ٢٧ ÷ ٠,٠٢ = ١٣٥٠ باسكال</div>',n:1},
+  {t:'<span class="sn">٣.</span> ضع قطعة الرخام الثانية فوق قطعة الرخام الأولى كما في الشكل (ب)، وقارن مقدار الانضغاط الذي تتعرض له قطعة الإسفنج مع مقدار انضغاطها في الخطوة السابقة.<div class="calc">القوة = ٥٤ نيوتن ، الضغط = ٥٤ ÷ ٠,٠٢ = ٢٧٠٠ باسكال</div>',n:2},
+  {t:'<span class="sn">٤.</span> ضع قطعة الرخام الثالثة فوق قطعة الرخام الثانية كما في الشكل (ج)، وقارن مقدار انضغاط قطعة الإسفنج مع مقدار انضغاطها في كل من الخطوتين السابقتين.<div class="calc">القوة = ٨١ نيوتن ، الضغط = ٨١ ÷ ٠,٠٢ = ٤٠٥٠ باسكال</div>',n:3},
+  {t:'<span class="sn">٥.</span> استنتج العلاقة بين الضغط الذي تتعرض له قطعة الإسفنج والقوى المؤثرة فيها.<div class="btns"><button onclick="$(\'concl2\').classList.add(\'show\')">اعرض الاستنتاج</button></div>',n:3}
+];
+let s2=0, prevN=0;
+const K2=36/4050;
+function scene2(n,d,dropTop){
+  const bx=60,bw=200,bh=22;
+  let h=defs()+ground()+sponge(n?bx:0,n?bw:0,d);
+  for(let i=0;i<n;i++){
+    let y=SP.top+d-bh*(i+1);
+    if(i===n-1) y-=70*(1-dropTop);
+    h+=block(bx,y,bw,bh);
+  }
+  if(n){const yTop=SP.top+d-bh*n; h+=weightArrow(160,yTop,ar(27*n)+' نيوتن')+depthMark(bx,bw,d); h+=`<text x="160" y="222" text-anchor="middle" font-size="13" fill="#134e4a">${['','أ','ب','ج'][n]}</text>`;}
+  return h;
+}
+function render2(){
+  const st=steps2[s2];
+  $('step2').innerHTML=st.t;
+  $('dots2').innerHTML=steps2.map((_,i)=>`<i class="${i===s2?'on':''}"></i>`).join('');
+  $('prev2').disabled=s2===0; $('next2').disabled=s2===steps2.length-1;
+  const n=st.n, from=prevN*1350*K2, to=n*1350*K2;
+  if(n!==prevN&&n>prevN){
+    tween(0,1,700,k=>{const drop=Math.min(1,k*1.6);const dd=from+(to-from)*Math.max(0,(k-0.45)/0.55);$('svg2').innerHTML=scene2(n,dd,drop);});
+  } else $('svg2').innerHTML=scene2(n,to,1);
+  prevN=n;
+  for(let i=1;i<=3;i++){
+    if(s2>=i){$('r2f'+i).textContent=ar(27*i);$('r2a'+i).textContent=ar('0.02');$('r2p'+i).textContent=ar(1350*i);}
+    else{['f','a','p'].forEach(c=>$('r2'+c+i).textContent='—');}
+  }
+}
+$('next2').onclick=()=>{if(s2<steps2.length-1){s2++;render2();}};
+$('prev2').onclick=()=>{if(s2>0){s2--;render2();}};
+render2();
+
+/* ---------- Free lab ---------- */
+function renderLab(){
+  const F=+$('fR').value, Ai=+$('aR').value, A=Ai*0.01; // 0.01 .. 0.10 m²
+  const P=F/A;
+  $('fVal').textContent=ar(F)+' نيوتن';
+  $('aVal').textContent=ar(Number(A.toFixed(2)))+' م²';
+  $('labCalc').innerHTML=`ض = ق ÷ م = ${ar(F)} ÷ ${ar(Number(A.toFixed(2)))}`;
+  $('labRes').textContent='الضغط = '+ar(Math.round(P))+' باسكال';
+  const maxP=200/0.01;
+  $('meter').style.width=Math.min(100,P/maxP*100)+'%';
+  const d=Math.min(40,4+P/maxP*36);
+  const bw=20+Ai*22, bx=160-bw/2, bh=Math.max(14,30-Ai);
+  // reuse sponge with shifted coordinates (viewBox height 200)
+  const top=130,bot=185, x0=20,x1=300, r=6+d*.5;
+  const p=`M${x0},${top} L${bx-r},${top} Q${bx-1},${top} ${bx},${top+d} L${bx+bw},${top+d} Q${bx+bw+1},${top} ${bx+bw+r},${top} L${x1},${top} L${x1},${bot} L${x0},${bot} Z`;
+  const y=top+d-bh;
+  const arrowW=1.5+F/40;
+  $('svg3').innerHTML=defs()+`<rect x="0" y="185" width="320" height="15" fill="#a7d8d2"/>
+   <path d="${p}" fill="url(#spg)" stroke="#c9a227" stroke-width="2"/>
+   ${block(bx,y,bw,bh)}
+   <line x1="160" y1="${y-50}" x2="160" y2="${y-4}" stroke="#dc2626" stroke-width="${arrowW}" marker-end="url(#arw)"/>
+   <text x="170" y="${y-30}" text-anchor="end" font-size="12" fill="#dc2626" font-weight="bold">ق = ${ar(F)} نيوتن</text>
+   <line x1="${bx}" y1="${y+bh}" x2="${bx+bw}" y2="${y+bh}" stroke="#0f766e" stroke-width="3"/>
+   <text x="160" y="198" text-anchor="middle" font-size="11" fill="#0f766e">م = ${ar(Number(A.toFixed(2)))} م²</text>`;
+}
+$('fR').oninput=renderLab; $('aR').oninput=renderLab; renderLab();
+
+/* ---------- Example ---------- */
+let exStep=0;
+// simpler reset handler
+(function(){const b=$('exBtn');function step(){if(exStep<3){exStep++;$('ex'+exStep).classList.add('show');if(exStep===3)b.textContent='إخفاء الحل';}else{exStep=0;[1,2,3].forEach(i=>$('ex'+i).classList.remove('show'));b.textContent='اعرض الخطوة التالية من الحل';}}b.onclick=step;})();
+
+/* ---------- Copper question ---------- */
+$('svg4').innerHTML=defs()+`<rect x="20" y="120" width="280" height="12" rx="3" fill="#8d6e63"/><rect x="40" y="132" width="12" height="38" fill="#6d4c41"/><rect x="268" y="132" width="12" height="38" fill="#6d4c41"/>
+  <rect x="120" y="40" width="80" height="80" fill="url(#copper)" stroke="#8b4513" stroke-width="2"/>
+  <polygon points="120,40 140,22 220,22 200,40" fill="#f3a86b" stroke="#8b4513" stroke-width="2"/>
+  <polygon points="200,40 220,22 220,102 200,120" fill="#b8643a" stroke="#8b4513" stroke-width="2"/>
+  <text x="160" y="85" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold">نحاس</text>
+  <line x1="120" y1="128" x2="200" y2="128" stroke="#0f766e" stroke-width="3"/>
+  <text x="228" y="70" text-anchor="end" font-size="12" fill="#134e4a">ح = ${ar('0.008')} م³</text>`;
+function parseNum(s){s=s.replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[,،٫]/g,'.').trim();return parseFloat(s);}
+const ansQ={1:[68.8,'تلميح: الكتلة = الكثافة × الحجم'],2:[688,'تلميح: الوزن = الكتلة × تسارع الجاذبية'],3:[17200,'تلميح: جد طول ضلع المكعب ثم مساحة وجهه، والضغط = الوزن ÷ المساحة']};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+  const q=b.dataset.q, inp=$('q'+q), v=parseNum(inp.value), [c,hint]=ansQ[q];
+  const ok=Math.abs(v-c)<=Math.abs(c)*0.005;
+  inp.classList.toggle('good',ok); inp.classList.toggle('wrong',!ok);
+  $('fb'+q).innerHTML=ok?'<span style="color:var(--ok)">✔ إجابة صحيحة، أحسنت!</span>':`<span style="color:var(--bad)">✘ حاول مرة أخرى.</span> <span class="note">${hint}</span>`;
+});
+$('solBtn').onclick=()=>$('sol').classList.toggle('show');
+
+/* ---------- Quiz ---------- */
+const quiz=[
+ {q:'إذا كان الضغط الناشئ على سطح الأرض عند وقوفك على قدميك الاثنتين يساوي ٥,٤ × ١٠⁴ باسكال، كم يصبح الضغط إذا وقفت على قدم واحدة؟',
+  o:['٥,٤ × ١٠⁴ باسكال','٢,٧ × ١٠⁴ باسكال','١٠,٨ × ١٠⁴ باسكال','٢١,٦ × ١٠⁴ باسكال'],a:2,
+  w:'القوة (وزنك) ثابتة والمساحة قلّت إلى النصف، فيتضاعف الضغط: ٥,٤ × ٢ = ١٠,٨ × ١٠⁴ باسكال.'},
+ {q:'يجلس فتى وزنه ٤٠٠ نيوتن على كرسي وزنه ٤٠ نيوتن وله أربعة أرجل مساحة كل منها ٠,٠٠٢ م²، ما الضغط الذي يؤثر فيه الفتى والكرسي معاً على سطح الأرض؟',
+  o:['٥٠٠٠٠ باسكال','٥٥٠٠٠ باسكال','٢٢٠٠٠٠ باسكال','١٣٧٥٠ باسكال'],a:1,
+  w:'القوة = ٤٠٠ + ٤٠ = ٤٤٠ نيوتن ، المساحة = ٤ × ٠,٠٠٢ = ٠,٠٠٨ م² ، الضغط = ٤٤٠ ÷ ٠,٠٠٨ = ٥٥٠٠٠ باسكال.'},
+ {q:'وحدة قياس الضغط هي:',o:['نيوتن','نيوتن/م² (باسكال)','كغم.م/ث²','م²'],a:1,w:'الضغط = القوة ÷ المساحة، فوحدته نيوتن/م² = باسكال.'},
+ {q:'الضغط هو النسبة بين:',o:['الكتلة والحجم','القوة العمودية المؤثرة ومساحة السطح','الوزن والكتلة','المساحة والقوة'],a:1,w:'ض = ق ÷ م'},
+ {q:'في النشاط (١)، كان انضغاط الإسفنجة أكبر عند وضع قطعة الرخام على قاعدتها:',o:['الكبيرة','الصغيرة','لا فرق بينهما','لا تنضغط'],a:1,w:'نفس الوزن على مساحة أصغر ← ضغط أكبر ← انضغاط أكبر.'},
+ {q:'عند ثبات مساحة السطح، إذا ازدادت القوة المؤثرة فإن الضغط:',o:['يقل','يبقى ثابتاً','يزداد','ينعدم'],a:2,w:'كما في النشاط (٢): كلما أضفنا قطعة رخام زادت القوة فزاد الضغط.'},
+ {q:'عند ثبات القوة العمودية المؤثرة، إذا ازدادت مساحة السطح فإن الضغط:',o:['يزداد','يقل','يبقى ثابتاً','يتضاعف'],a:1,w:'يقل الضغط بزيادة مساحة السطح الذي تؤثر فيه قوة عمودية معينة.'},
+ {q:'أثّر جسم بقوة ٢٠٠ نيوتن في سطح أفقي مساحته ٠,٠١ م². مقدار الضغط:',o:['٢ باسكال','٢٠٠٠ باسكال','٢٠٠٠٠ باسكال','٢٠٠ باسكال'],a:2,w:'ض = ٢٠٠ ÷ ٠,٠١ = ٢٠٠٠٠ باسكال.'}
+];
+let answered={}, correct=0;
+function buildQuiz(){
+  answered={};correct=0;
+  $('quizBox').innerHTML=quiz.map((it,i)=>`<div class="mcq"><p>${ar(i+1)}- ${it.q}</p><div class="opts">${it.o.map((o,j)=>`<button data-i="${i}" data-j="${j}">${['أ','ب','ج','د'][j]}- ${o}</button>`).join('')}</div><div class="why" id="why${i}">${it.w}</div></div>`).join('');
+  $('score').textContent='أجب عن الأسئلة لترى نتيجتك';
+  document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,j=+b.dataset.j; if(answered[i]!=null)return; answered[i]=j;
+    const btns=b.parentNode.querySelectorAll('button');
+    btns[quiz[i].a].classList.add('right'); if(j!==quiz[i].a)b.classList.add('wrongc'); else correct++;
+    $('why'+i).style.display='block';
+    const n=Object.keys(answered).length;
+    $('score').textContent=n===quiz.length?`نتيجتك النهائية: ${ar(correct)} من ${ar(quiz.length)} ${correct===quiz.length?'🌟 ممتاز!':correct>=quiz.length*0.6?'👍 جيد جداً':'💪 راجع الدرس وحاول مجدداً'}`:`أجبت عن ${ar(n)} من ${ar(quiz.length)} • الصحيحة: ${ar(correct)}`;
+  });
+}
+buildQuiz(); $('resetQuiz').onclick=buildQuiz;
+
+/* ---------- nav highlight ---------- */
+const links=[...document.querySelectorAll('#tabs a')];
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id)); const a=links.find(l=>l.classList.contains('active')); a&&a.scrollIntoView({inline:'center',block:'nearest'});}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section.card').forEach(s=>obs.observe(s));
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="density" data-lesson="الدرس الثاني: الضغط" data-crumb="الصف السابع • العلوم • الفصل الثاني" data-back="grade-7-s2.html" data-book="العلوم والحياة ٧ – الفصل الثاني"></script>
+</body>
+</html>

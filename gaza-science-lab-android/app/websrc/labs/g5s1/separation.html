@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2350">
+<title>مختبر طرائق فصل المواد – العلوم والحياة ٥</title>
+<style>
+:root{--b9:#0a2350;--b8:#0f3374;--b7:#1450a3;--b6:#1e66d0;--b5:#2f80ed;--b4:#5aa2f7;--b3:#9cc9ff;--b2:#cfe5ff;--b1:#eaf4ff;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--txt:#0f1f3d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro",Arial,sans-serif;background:linear-gradient(180deg,#e3f0ff,#f6faff 30%,#eaf4ff);color:var(--txt);line-height:1.85;-webkit-tap-highlight-color:transparent;min-height:100vh}
+header{background:radial-gradient(circle at 15% 0,rgba(90,162,247,.7),transparent 55%),radial-gradient(circle at 90% 100%,rgba(47,128,237,.6),transparent 50%),linear-gradient(135deg,#071a3d,#1450a3);color:#fff;padding:22px 16px 26px;text-align:center;position:relative;overflow:hidden}
+header h1{margin:4px 0 2px;font-size:clamp(24px,6vw,40px);letter-spacing:.5px;text-shadow:0 3px 12px rgba(0,0,0,.3)}
+header p{margin:0;opacity:.9;font-size:clamp(13px,3.4vw,17px)}
+.bubbles span{position:absolute;bottom:-30px;border-radius:50%;background:rgba(255,255,255,.15);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-260px);opacity:0}}
+.prog{max-width:520px;margin:14px auto 0;background:rgba(255,255,255,.18);border-radius:99px;height:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9cc9ff,#fff);border-radius:99px;transition:width .6s}
+.progt{font-size:13px;margin-top:6px;opacity:.9}
+nav{position:sticky;top:0;z-index:30;background:rgba(7,26,61,.96);backdrop-filter:blur(8px);display:flex;gap:8px;overflow-x:auto;padding:10px 10px;scrollbar-width:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:7px 14px;background:rgba(255,255,255,.08);color:#dbeaff;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;transition:.2s}
+nav button.active{background:#fff;color:var(--b7);font-weight:700;border-color:#fff}
+nav button.done::after{content:" ✓";color:#22c55e;font-weight:900}
+main{max-width:1120px;margin:0 auto;padding:16px 12px 40px}
+section{display:none}
+section.show{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:20px;box-shadow:0 8px 26px rgba(20,80,163,.12);padding:18px;margin-bottom:16px;border:1px solid var(--b2)}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.badge{background:linear-gradient(135deg,var(--b5),var(--b7));color:#fff;border-radius:12px;padding:3px 12px;font-size:14px;font-weight:700;box-shadow:0 3px 8px rgba(20,80,163,.3)}
+h2{margin:0;color:var(--b8);font-size:clamp(20px,5vw,28px)}
+h3{color:var(--b7);margin:6px 0 8px;font-size:clamp(17px,4.2vw,21px)}
+.grid2{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:900px){.grid2{grid-template-columns:1.2fr 1fr}}
+.lab{background:linear-gradient(180deg,#f5f9ff,#dcebff);border-radius:16px;border:2px solid var(--b2);overflow:hidden;position:relative}
+.lab svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.labtag{position:absolute;top:8px;right:8px;background:rgba(15,51,116,.85);color:#fff;font-size:12px;border-radius:8px;padding:2px 8px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:10px 15px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--b6);color:#fff;box-shadow:0 4px 0 var(--b8);transition:transform .1s,box-shadow .1s,background .2s;touch-action:manipulation;user-select:none;-webkit-user-select:none;line-height:1.4}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--b8)}
+.btn:disabled{background:#a9bddb;box-shadow:0 4px 0 #8aa1c4;cursor:not-allowed;opacity:.75}
+.btn.ghost{background:var(--b1);color:var(--b7);box-shadow:0 4px 0 var(--b3)}
+.btn.hot{background:linear-gradient(135deg,#2f80ed,#1450a3);animation:pulse 1.6s infinite}
+.btn.on{background:#0ea5e9;box-shadow:0 4px 0 #0369a1}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 var(--b8),0 0 0 0 rgba(47,128,237,.55)}50%{box-shadow:0 4px 0 var(--b8),0 0 0 9px rgba(47,128,237,0)}}
+.msg{margin-top:12px;border-radius:12px;padding:10px 14px;background:var(--b1);border-right:5px solid var(--b5);min-height:46px;transition:.3s;font-size:15.5px}
+.msg.ok{background:#e8fbef;border-color:var(--ok)}
+.msg.bad{background:#fff0f0;border-color:var(--bad)}
+.msg.warn{background:#fff8e6;border-color:var(--warn)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{position:relative;padding:8px 44px 8px 10px;border-radius:10px;margin:4px 0;color:#5c6f8f;counter-increment:s;transition:.3s;font-size:15px}
+.steps li::before{content:counter(s);position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:#dfe9f7;color:#5c6f8f;display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps li.cur{background:var(--b1);color:var(--b9);font-weight:700}
+.steps li.cur::before{background:var(--b5);color:#fff}
+.steps li.ok{color:#14532d}
+.steps li.ok::before{content:"✓";background:var(--ok);color:#fff}
+.story{background:linear-gradient(135deg,#eef6ff,#dbeaff);border-radius:14px;padding:12px 14px;border:1px dashed var(--b4)}
+.info{background:linear-gradient(135deg,#fff9e8,#fff3cc);border-radius:14px;padding:10px 14px;border-right:5px solid #f5b400;margin:12px 0}
+.conclude{display:none;background:linear-gradient(135deg,#0f3374,#1e66d0);color:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:0 8px 20px rgba(20,80,163,.35)}
+.conclude.show{display:block;animation:fade .5s}
+.conclude b{color:#bfe0ff}
+.q{border:1px solid var(--b2);border-radius:14px;padding:12px;margin:10px 0;background:#fbfdff}
+.qt{font-weight:700;color:var(--b9);margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:560px){.opts{grid-template-columns:1fr 1fr}}
+.opt{text-align:right;border:2px solid var(--b2);background:#fff;border-radius:12px;padding:9px 12px;font:inherit;font-size:15px;cursor:pointer;color:var(--txt);transition:.15s}
+.opt:hover{border-color:var(--b4)}
+.opt.right{background:#dcfce7;border-color:var(--ok);font-weight:700}
+.opt.wrong{background:#fee2e2;border-color:var(--bad);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{margin-top:6px;font-size:14.5px;min-height:1em}
+textarea{width:100%;min-height:62px;border:2px solid var(--b2);border-radius:12px;padding:8px 10px;font:inherit;font-size:15px;resize:vertical;background:#fff}
+textarea:focus,select:focus{outline:none;border-color:var(--b5)}
+.model{display:none;background:var(--b1);border-right:4px solid var(--b5);padding:8px 12px;border-radius:10px;margin-top:8px}
+.model.show{display:block;animation:fade .4s}
+.small{font-size:13.5px;color:#4b5f80}
+select{font:inherit;font-size:14.5px;border:2px solid var(--b2);border-radius:10px;padding:6px 8px;background:#fff;width:100%;color:var(--txt)}
+select.right{border-color:var(--ok);background:#ecfdf3}
+select.wrong{border-color:var(--bad);background:#fff1f1}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;border:1px solid var(--b2)}
+.tbl th{background:linear-gradient(135deg,var(--b6),var(--b8));color:#fff;padding:8px;font-size:14.5px}
+.tbl td{padding:7px;border-top:1px solid var(--b2);background:#fff;vertical-align:middle}
+.tbl td:first-child{background:var(--b1);font-weight:700;color:var(--b8);width:26%}
+.scroll{overflow-x:auto}
+.hero{display:grid;grid-template-columns:1fr;gap:16px;align-items:center}
+@media(min-width:820px){.hero{grid-template-columns:1.2fr 1fr}}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.act{border:0;text-align:right;font:inherit;background:linear-gradient(135deg,#fff,#eef6ff);border:2px solid var(--b2);border-radius:16px;padding:14px;cursor:pointer;transition:.2s;color:var(--txt)}
+.act:hover{transform:translateY(-3px);border-color:var(--b4);box-shadow:0 8px 20px rgba(20,80,163,.15)}
+.act .ic{font-size:30px}
+.act b{display:block;color:var(--b8);font-size:16.5px}
+.act.done{border-color:#86efac;background:linear-gradient(135deg,#fff,#ecfdf3)}
+.act.done b::after{content:" ✓";color:var(--ok)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:0;list-style:none;margin:0}
+.rules li{background:var(--b1);border-radius:12px;padding:8px 12px;font-size:15px}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mcard{border:2px solid var(--b2);border-radius:16px;padding:12px;background:linear-gradient(180deg,#fff,#f3f8ff)}
+.mcard h4{margin:0 0 6px;color:var(--b8);font-size:17px;display:flex;align-items:center;gap:6px}
+.mcard label{font-size:13px;color:#4b5f80;display:block;margin-top:6px}
+.mcard.ok{border-color:var(--ok);background:linear-gradient(180deg,#fff,#ecfdf3)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border-radius:14px;border:2px dashed var(--b3);background:#f8fbff}
+.chip{border:0;font:inherit;font-size:14.5px;background:#fff;border:2px solid var(--b3);border-radius:12px;padding:7px 11px;cursor:pointer;color:var(--txt);text-align:right}
+.chip.inseq{background:var(--b6);color:#fff;border-color:var(--b6)}
+.seq{counter-reset:k;display:flex;flex-direction:column;gap:6px;min-height:60px;padding:8px;border-radius:14px;border:2px solid var(--b2);background:#fff}
+.seq .chip{width:100%;counter-increment:k}
+.seq .chip::before{content:counter(k) " ← ";font-weight:900}
+.seq .chip.right{background:var(--ok);border-color:var(--ok)}
+.seq .chip.wrong{background:var(--bad);border-color:var(--bad)}
+.game{text-align:center}
+.scen{font-size:clamp(18px,4.6vw,22px);font-weight:700;color:var(--b9);background:var(--b1);border-radius:16px;padding:18px 12px;margin:10px 0;min-height:90px;display:grid;place-items:center}
+.mbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:620px){.mbtns{grid-template-columns:repeat(4,1fr)}}
+.mbtns .opt{text-align:center}
+.score{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-weight:700;color:var(--b8)}
+.score span{background:var(--b1);border-radius:99px;padding:4px 14px}
+.result{display:none;text-align:center;font-size:20px;font-weight:700;padding:16px;border-radius:16px;background:linear-gradient(135deg,#0f3374,#2f80ed);color:#fff;margin-top:12px}
+.result.show{display:block;animation:fade .5s}
+.partsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.partsgrid label{font-size:13.5px;font-weight:700;color:var(--b8)}
+.testrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.steam{animation:steam 2.2s ease-in infinite;opacity:0}
+@keyframes steam{0%{transform:translateY(0) scale(.8);opacity:0}25%{opacity:.75}100%{transform:translateY(-55px) scale(1.4);opacity:0}}
+.flick{animation:flick .15s infinite alternate;transform-origin:center bottom;transform-box:fill-box}
+@keyframes flick{to{transform:scaleY(1.08) scaleX(.94)}}
+.flow{stroke-dasharray:6 6;animation:flow .5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.hint{animation:hint 1.4s ease-in-out infinite}
+@keyframes hint{50%{transform:translate(-14px,10px)}}
+footer{text-align:center;color:#5c6f8f;font-size:13px;padding:10px 10px 30px}
+.toolbar{position:fixed;left:12px;bottom:12px;z-index:40;display:flex;gap:6px}
+.toolbar button{width:44px;height:44px;border-radius:50%;border:0;background:var(--b7);color:#fff;font-size:18px;box-shadow:0 6px 16px rgba(10,35,80,.35);cursor:pointer}
+.kbd{display:inline-block;background:var(--b1);border-radius:6px;padding:0 6px;color:var(--b8);font-weight:700}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:99}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<header>
+  <div class="bubbles" id="bub"></div>
+  <div style="font-size:14px;opacity:.85">العلوم والحياة • الصف الخامس • الوحدة الأولى</div>
+  <h1>🧪 مختبر طرائق فصل المواد</h1>
+  <p>الدرس الثالث – جرّب بنفسك، لاحظ، واستنتج كالعلماء</p>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="progt" id="progTxt">إنجازك: ٠ من ٨</div>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<!-- ================= HOME ================= -->
+<section id="home">
+  <div class="card">
+    <div class="hero">
+      <div>
+        <h2>مرحباً أيها العالِم الصغير 👋</h2>
+        <p>في حياتنا نجد كثيراً من <b>المخاليط</b>: تراب في الماء، ملح في ماء البحر، زيت مع ماء… في هذا المختبر الافتراضي ستجرّب بيدك <b>طرائق فصل المواد</b> وتكتشف <b>الخاصية</b> التي تعتمد عليها كل طريقة.</p>
+        <div class="info">💡 <b>القاعدة الذهبية:</b> نختار طريقة الفصل حسب <b>الخاصية التي تختلف فيها مكوّنات المخلوط</b> (الانجذاب للمغناطيس، حجم الدقائق، الترسّب، التبخّر، الامتزاج…).</div>
+        <button class="btn hot" onclick="go('a1')">ابدأ التجارب 🚀</button>
+      </div>
+      <div class="lab" style="max-width:420px;margin:auto;width:100%">
+        <svg viewBox="0 0 400 260" aria-hidden="true">
+          <rect width="400" height="260" fill="#e9f3ff"/>
+          <rect y="210" width="400" height="50" fill="#c6dbf5"/>
+          <g transform="translate(40,90)"><path d="M0 0h70v110a10 10 0 0 1-10 10H10A10 10 0 0 1 0 110z" fill="#bfe3ff" stroke="#4d79b0" stroke-width="3" opacity=".9"/><rect x="3" y="80" width="64" height="37" fill="#8b5a2b" opacity=".7"/><text x="35" y="-8" text-anchor="middle" font-size="13" fill="#0f3374" font-weight="700">ترويق</text></g>
+          <g transform="translate(160,60)"><path d="M0 0h80L45 60v40h-10V60z" fill="#fff" stroke="#4d79b0" stroke-width="3"/><circle cx="40" cy="118" r="4" fill="#5aa2f7"><animate attributeName="cy" values="104;150" dur="1s" repeatCount="indefinite"/></circle><text x="40" y="-8" text-anchor="middle" font-size="13" fill="#0f3374" font-weight="700">ترشيح</text></g>
+          <g transform="translate(290,70)"><path d="M40 0 C5 15 5 60 40 120 C75 60 75 15 40 0z" fill="#fff" stroke="#4d79b0" stroke-width="3"/><path d="M14 50 Q40 46 66 50 L61 72 Q40 70 19 72z" fill="#f2c94c"/><path d="M19 72 Q40 70 61 72 L40 118z" fill="#5aa2f7"/><text x="40" y="-8" text-anchor="middle" font-size="13" fill="#0f3374" font-weight="700">قمع الفصل</text></g>
+          <g transform="translate(200,215)"><path d="M-60 0 v-22 a30 30 0 0 1 60 0 v22h-18v-22a12 12 0 0 0-24 0v22z" fill="#e53935" transform="rotate(180 -30 0)"/><text x="-30" y="38" text-anchor="middle" font-size="13" fill="#0f3374" font-weight="700">مغناطيس</text></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🗺️ محطات المختبر</h3>
+    <div class="acts" id="acts"></div>
+  </div>
+  <div class="card">
+    <h3>🦺 قواعد السلامة في المختبر</h3>
+    <ul class="rules">
+      <li>👨‍🏫 أعمل بإشراف معلّمي دائماً.</li>
+      <li>🥼 أرتدي المريول والنظارات الواقية.</li>
+      <li>🔥 أبتعد عن اللهب ولا أترك الموقد مشتعلاً.</li>
+      <li>👅 لا أتذوّق أي مادة في المختبر.</li>
+      <li>🧤 أمسك الأواني الساخنة بالماسك.</li>
+      <li>🧹 أنظّف مكاني بعد انتهاء التجربة.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= A1 MAGNET ================= -->
+<section id="a1">
+  <div class="card">
+    <div class="head"><span class="badge">نشاط (١)</span><h2>أُريدُ حَلّاً 🧲</h2></div>
+    <div class="story">📖 أثناء إجراء طلبة الصف الخامس إحدى التجارب في مختبر العلوم <b>اختلطت برادة الألومنيوم مع برادة الحديد</b>. ساعد معلّمك في فصل المخلوط الناتج!</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="lab"><span class="labtag">مختبر افتراضي</span>
+        <svg id="svgA1" viewBox="0 0 400 300" style="touch-action:none"></svg>
+      </div>
+      <div class="controls">
+        <button class="btn ghost" id="a1reset">↺ اخلط من جديد</button>
+        <span class="score"><span>🧲 حديد مجموع: <b id="a1count">٠</b></span></span>
+      </div>
+      <div class="msg" id="a1msg">👆 <b>اسحب المغناطيس</b> بإصبعك أو بالفأرة فوق الخليط، ثم ضع ما يجمعه في <b>وعاء الحديد</b>.</div>
+    </div>
+    <div class="card">
+      <h3>🔍 أتوقّع أولاً</h3>
+      <div id="qs-a1pre"></div>
+      <h3>📝 أجيب بعد التجربة</h3>
+      <div id="qs-a1"></div>
+      <div class="conclude" id="a1con">🎯 <b>أستنتج أن:</b> طريقة الفصل المستخدمة هي <b>الفصل بالمغناطيس</b>، وتعتمد على خاصية <b>انجذاب الحديد للمغناطيس</b> بينما الألومنيوم لا ينجذب.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= A2 DECANT + FILTER ================= -->
+<section id="a2">
+  <div class="card">
+    <div class="head"><span class="badge">نشاط (٢)</span><h2>فصل الشوائب من الماء 💧</h2></div>
+    <div class="story">نريد الحصول على ماء صافٍ من ماء اختلط بالتراب. سنجرّب طريقتين: <b>أولاً: الترويق (الترسيب)</b> ثم <b>ثانياً: الترشيح</b>، ثم نقارن بينهما.</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>أولاً: الترويق (الترسيب)</h3>
+      <div class="lab"><span class="labtag">الترويق</span><svg id="svgA2" viewBox="0 0 400 300"></svg></div>
+      <div class="controls" id="a2ctl">
+        <button class="btn hot" data-s="0">🟤 أضع التراب</button>
+        <button class="btn" data-s="1" disabled>💧 أضيف الماء</button>
+        <button class="btn" data-s="2" disabled>🥄 أحرّك</button>
+        <button class="btn" data-s="3" disabled>⏳ أتركه يروق</button>
+        <button class="btn" data-s="4" disabled>🫗 أسكب الماء بهدوء</button>
+        <button class="btn ghost" id="a2reset">↺</button>
+      </div>
+      <div class="msg" id="a2msg">ابدأ بوضع كمية من التراب في الكأس الزجاجية.</div>
+    </div>
+    <div class="card">
+      <h3>📝 أسئلة الترويق</h3>
+      <div id="qs-a2"></div>
+      <div class="conclude" id="a2con">🎯 <b>أستنتج أن:</b> طريقة الفصل المستخدمة هي <b>الترويق (الترسيب)</b>: ترك المخلوط فترة من الزمن حتى <b>تترسّب الدقائق الثقيلة</b> في القاع، ثم سكب السائل بهدوء.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>ثانياً: الترشيح 🧻</h3>
+    <p>❓ هل يمكن الحصول على ماء <b>أكثر صفاءً</b> باستخدام طريقة أُخرى؟ هيّا ننفّذ النشاط الآتي:</p>
+    <div class="grid2">
+      <div>
+        <h3 style="font-size:17px">١) نجرّب قطعة قماش بيضاء</h3>
+        <div class="lab"><svg id="svgCloth" viewBox="0 0 320 230"></svg></div>
+        <div class="controls"><button class="btn" id="clothBtn">🫗 أسكب الخليط على القماش</button></div>
+        <div class="msg" id="clothMsg">ضع قطعة القماش على فوهة الكأس واسكب خليط الماء الذي حصلت عليه من الترويق.</div>
+      </div>
+      <div>
+        <h3 style="font-size:17px">٢) أطوي ورقة الترشيح</h3>
+        <div class="lab"><svg id="svgFold" viewBox="0 0 400 130"></svg></div>
+        <div class="controls"><button class="btn" id="foldBtn">📄 الخطوة التالية في الطيّ</button></div>
+        <div class="msg" id="foldMsg">ورقة ترشيح دائرية… اضغط لنطويها معاً.</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="font-size:17px">٣) أسكب المخلوط في القمع <u>بالتدريج</u></h3>
+      <div class="lab"><span class="labtag">الترشيح</span><svg id="svgFilter" viewBox="0 0 400 330"></svg></div>
+      <div class="controls"><button class="btn" id="filterBtn" disabled>🫗 أسكب دفعة صغيرة</button><button class="btn ghost" id="filterReset">↺</button></div>
+      <div class="msg" id="filterMsg">اطوِ ورقة الترشيح أولاً لتثبيتها داخل القمع.</div>
+    </div>
+    <div class="card">
+      <h3>📝 أسئلة الترشيح</h3>
+      <div id="qs-a2b"></div>
+      <div class="conclude" id="a2bcon">🎯 <b>أستنتج أن:</b> طريقة الفصل المستخدمة هي <b>الترشيح</b>: تمرير المخلوط عبر ورقة ترشيح فيها ثقوب صغيرة جداً تسمح بمرور الماء و<b>تحجز الدقائق الأكبر حجماً</b>.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>⚖️ أقارن بين طريقتي: الترويق والترشيح</h3>
+    <div class="scroll"><table class="tbl" id="cmpTbl"><thead><tr><th>أوجه المقارنة</th><th>الفصل بالترويق</th><th>الفصل بالترشيح</th></tr></thead><tbody></tbody></table></div>
+    <div class="controls"><button class="btn" id="cmpCheck">✔️ تحقّق من المقارنة</button></div>
+    <div class="msg" id="cmpMsg">اختر الإجابة المناسبة في كل خانة.</div>
+  </div>
+</section>
+
+<!-- ================= A3 EVAPORATION ================= -->
+<section id="a3">
+  <div class="card">
+    <div class="head"><span class="badge">نشاط (٣)</span><h2>الكنز الملحيّ 🧂</h2></div>
+    <div class="grid2">
+      <div class="story">🚗 خرجت إحدى العائلات في رحلة إلى <b>مدينة أريحا والبحر الميت</b>، وبعد السباحة في مياه البحر الدافئة، وبعد الاستراحة قليلاً في الهواء النقي والشمس المشرقة، لاحظ أفراد العائلة <b>ظهور طبقة بيضاء على أجسامهم</b>.</div>
+      <svg viewBox="0 0 400 150" style="width:100%;border-radius:14px" aria-hidden="true">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ff"/><stop offset="1" stop-color="#d9ecff"/></linearGradient></defs>
+        <rect width="400" height="150" fill="url(#sky)"/>
+        <circle cx="330" cy="38" r="22" fill="#ffd54a"><animate attributeName="r" values="20;24;20" dur="3s" repeatCount="indefinite"/></circle>
+        <path d="M0 95 L60 60 L120 88 L190 50 L260 92 L330 70 L400 90 V110 H0z" fill="#c9a77c"/>
+        <rect y="100" width="400" height="50" fill="#3d8be0"/>
+        <path d="M0 108 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#bfe0ff" stroke-width="2" fill="none"/>
+        <g fill="#fff" opacity=".9"><circle cx="70" cy="128" r="2"/><circle cx="90" cy="134" r="2"/><circle cx="250" cy="125" r="2"/><circle cx="300" cy="138" r="2"/><circle cx="180" cy="140" r="2"/></g>
+        <text x="200" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f3374">البحر الميت ☀️</text>
+      </svg>
+    </div>
+    <div id="qs-a3pre"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>هيّا نجرّب معاً: التبخير 🔥</h3>
+      <div class="lab"><span class="labtag">التبخير</span><svg id="svgA3" viewBox="0 0 400 330"></svg></div>
+      <div class="controls">
+        <button class="btn hot" id="a3fire">🔥 أشعل الموقد</button>
+        <button class="btn ghost" id="a3fast">⏩ تسريع الزمن</button>
+        <button class="btn ghost" id="a3reset">↺</button>
+      </div>
+      <div class="msg" id="a3msg">وضعنا مخلوط الماء والملح (عيّنة من ماء البحر) في الوعاء فوق اللهب. أشعل الموقد وسخّن حتى يتبخّر جميع الماء.</div>
+    </div>
+    <div class="card">
+      <h3>📝 أسئلة التبخير</h3>
+      <div id="qs-a3"></div>
+      <div class="conclude" id="a3con">🎯 <b>أستنتج أن:</b> طريقة الفصل المستخدمة هي <b>التبخير</b>: تسخين المخلوط حتى <b>يتبخّر السائل</b> وتبقى المادة الصلبة الذائبة فيه (الملح). وهذا ما فعلته الشمس على أجسام أفراد العائلة!</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= A4 DISTILLATION ================= -->
+<section id="a4">
+  <div class="card">
+    <div class="head"><span class="badge">نشاط (٤)</span><h2>التقطير ⚗️</h2></div>
+    <div class="story">في التبخير حصلنا على الملح، لكن <b>الماء ضاع في الهواء!</b> فكيف نحصل على <b>الماء النقي</b> أيضاً؟ نركّب مع المعلّم <b>جهاز التقطير الحديث</b>.</div>
+  </div>
+  <div class="card">
+    <div class="lab"><span class="labtag">جهاز التقطير</span><svg id="svgA4" viewBox="0 0 520 345"></svg></div>
+    <div class="controls">
+      <button class="btn hot" id="a4fire">🔥 تشغيل الموقد</button>
+      <button class="btn" id="a4cool">❄️ فتح ماء التبريد</button>
+      <button class="btn ghost" id="a4names">🏷️ إظهار أسماء الأجزاء</button>
+      <button class="btn ghost" id="a4reset">↺</button>
+    </div>
+    <div class="score" style="margin-top:10px"><span>🌡️ <b id="a4temp">٢٥</b>°س</span><span>💧 الماء المقطّر: <b id="a4col">٠</b> مل</span></div>
+    <div class="msg" id="a4msg">جرّب: شغّل الموقد <b>قبل</b> فتح ماء التبريد ولاحظ ماذا يحدث للبخار… ثم افتح ماء التبريد.</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>🏷️ أكتب أسماء أجزاء جهاز التقطير الرئيسة</h3>
+      <p class="small">اختر اسم كل جزء حسب الرقم المكتوب عليه في الرسم.</p>
+      <div class="partsgrid" id="parts"></div>
+      <div class="controls"><button class="btn" id="partsCheck">✔️ تحقّق</button></div>
+      <div class="msg" id="partsMsg">أنتظر إجاباتك…</div>
+    </div>
+    <div class="card">
+      <h3>🧪 أقارن بين السائل في دورق التقطير والسائل في دورق التجميع</h3>
+      <div class="info">⚠️ لا نتذوّق المواد في المختبر! بدلاً من ذلك نضع قطرات من كل سائل في جفنة صغيرة ونبخّرها.</div>
+      <div class="testrow">
+        <div class="lab"><svg id="t1" viewBox="0 0 160 110"></svg><div class="small" style="text-align:center">من دورق التقطير</div></div>
+        <div class="lab"><svg id="t2" viewBox="0 0 160 110"></svg><div class="small" style="text-align:center">من دورق التجميع</div></div>
+      </div>
+      <div class="controls"><button class="btn" id="testBtn" disabled>🔥 بخّر القطرات</button></div>
+      <div class="msg" id="testMsg">اجمع ١٥ مل على الأقل من الماء المقطّر لتفعيل الاختبار.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📝 أسئلة التقطير</h3>
+    <div id="qs-a4"></div>
+    <div class="conclude" id="a4con">🎯 <b>أستنتج أن:</b> طريقة الفصل المستخدمة هي <b>التقطير</b>: تسخين المخلوط حتى <b>يتبخّر</b> السائل، ثم <b>تكثيف</b> بخاره في المكثّف وتجميعه سائلاً نقياً في دورق التجميع، فنحصل على الماء النقي والملح معاً.</div>
+  </div>
+</section>
+
+<!-- ================= A5 SEP FUNNEL ================= -->
+<section id="a5">
+  <div class="card">
+    <div class="head"><span class="badge">نشاط (٥)</span><h2>فصل الماء عن الزيت 🫒</h2></div>
+    <div class="story">أُحضر بمساعدة معلّمي: <b>زيت زيتون 🫒، ماء 💧، دورق مخروطي ⚗️، قُمع الفصل</b>.</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="lab"><span class="labtag">قمع الفصل</span><svg id="svgA5" viewBox="0 0 360 370"></svg></div>
+      <div class="controls" id="a5ctl">
+        <button class="btn hot" data-s="0">🫗 أسكب الزيت والماء</button>
+        <button class="btn" data-s="1" disabled>🤝 أرجّ القمع</button>
+        <button class="btn" data-s="2" disabled>⏳ أتركه فترة</button>
+        <button class="btn" id="a5tap" disabled>👇 اضغط مطوّلاً لفتح الصمّام</button>
+        <button class="btn ghost" id="a5reset">↺</button>
+      </div>
+      <div class="msg" id="a5msg">اسكب كلاً من الزيت والماء داخل قمع الفصل.</div>
+    </div>
+    <div class="card">
+      <h3>📝 أسئلة قمع الفصل</h3>
+      <div id="qs-a5"></div>
+      <div class="info">💡 <b>معلومة مفيدة:</b> قُمع الفصل أداة تشبه القمع المخروطي، تُستخدم في فصل المواد السائلة <b>غير الممتزجة</b> فيما بينها مثل الزيت والماء.</div>
+      <div class="conclude" id="a5con">🎯 <b>أستنتج أن:</b> طريقة الفصل المستخدمة هي <b>الفصل بقُمع الفصل</b>، وتعتمد على أن السائلين <b>لا يمتزجان</b>، فيستقر السائل الأثقل (الماء) في الأسفل وينزل أولاً عند فتح الصمّام.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MAP ================= -->
+<section id="map">
+  <div class="card">
+    <div class="head"><span class="badge">مهمة تعليمية</span><h2>أُكمل المخطّط: طرائق وأدوات الفصل 🗂️</h2></div>
+    <p>لكل طريقة: اختر <b>الخاصية المعتمدة</b> و<b>مثالاً</b> مناسباً من حياتنا.</p>
+    <div class="mapgrid" id="mapGrid"></div>
+    <div class="controls"><button class="btn" id="mapCheck">✔️ تحقّق من المخطّط</button></div>
+    <div class="msg" id="mapMsg">أكمل جميع البطاقات ثم اضغط تحقّق.</div>
+  </div>
+</section>
+
+<!-- ================= CHALLENGE ================= -->
+<section id="challenge">
+  <div class="card">
+    <div class="head"><span class="badge">تحدٍّ</span><h2>ساعد زيد في استعادة الملح 🚲</h2></div>
+    <div class="story">خلال عودة <b>زيد</b> إلى بيته سقط عن درّاجته وانتشر كيس الملح الذي كان يحمله. فحاول جمع الملح عن الأرض لكنه كان مخلوطاً <b>بالرمل وقطع صغيرة من الحديد وأوراق الأشجار</b>، فوضع الخليط في كيس من البلاستيك. رتّب خطوات فصل مكوّنات الخليط للحصول على <b>الملح نقياً</b> من جديد.</div>
+    <h3>🧩 الخطوات المتاحة (اضغط لإضافتها بالترتيب)</h3>
+    <div class="chips" id="pool"></div>
+    <h3>📋 ترتيبي</h3>
+    <div class="seq" id="seq"></div>
+    <div class="controls"><button class="btn" id="seqCheck">✔️ تحقّق من الترتيب</button><button class="btn ghost" id="seqReset">↺</button></div>
+    <div class="msg" id="seqMsg">اضغط على خطوة لإضافتها، واضغط عليها في ترتيبك لإزالتها.</div>
+  </div>
+  <div class="card game">
+    <div class="head" style="justify-content:center"><span class="badge">لعبة</span><h2>أيّ طريقة أستخدم؟ ⚡</h2></div>
+    <div class="score"><span>السؤال <b id="gN">١</b> / <b id="gT">١٠</b></span><span>⭐ النقاط: <b id="gS">٠</b></span><span>🔥 متتالية: <b id="gK">٠</b></span></div>
+    <div class="scen" id="gQ"></div>
+    <div class="mbtns" id="gB"></div>
+    <div class="fb" id="gF"></div>
+    <div class="result" id="gR"></div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz">
+  <div class="card">
+    <div class="head"><span class="badge">اختبار ذاتي</span><h2>أختبر نفسي 🎓</h2></div>
+    <p class="small">تُحسب الإجابة الصحيحة من المحاولة الأولى فقط.</p>
+    <div id="qs-quiz"></div>
+    <div class="controls"><button class="btn hot" id="quizDone">🏁 احسب نتيجتي</button></div>
+    <div class="result" id="quizRes"></div>
+  </div>
+</section>
+
+<div class="navbtns" style="max-width:1120px;margin:0 auto;padding:0 12px">
+  <button class="btn ghost" id="prevBtn">→ السابق</button>
+  <button class="btn" id="nextBtn">التالي ←</button>
+</div>
+</main>
+<footer>مختبر افتراضي مبني على الرزمة التعليمية – العلوم والحياة للصف الخامس الأساسي (٢٠٢٤)</footer>
+<div class="toolbar"><button id="snd" title="الصوت">🔊</button><button onclick="scrollTo({top:0})" title="للأعلى">⬆</button></div>
+
+<script>
+/* ====================== UTILITIES ====================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function tween(ms,fn,ez=ease){return new Promise(res=>{const t0=performance.now();function f(now){const t=Math.min(1,(now-t0)/ms);fn(ez(t),t);t<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function hex(c){c=c.replace('#','');return[0,2,4].map(i=>parseInt(c.substr(i,2),16));}
+function mix(a,b,t){const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('');}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function say(id,html,type=''){const m=$('#'+id);m.innerHTML=html;m.className='msg'+(type?' '+type:'');}
+function rotP(p,c,deg){const r=deg*Math.PI/180,dx=p[0]-c[0],dy=p[1]-c[1];return[c[0]+dx*Math.cos(r)-dy*Math.sin(r),c[1]+dx*Math.sin(r)+dy*Math.cos(r)];}
+function clipBelow(poly,s){const o=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ai=a[1]>=s,bi=b[1]>=s;if(ai)o.push(a);if(ai!==bi){const t=(s-a[1])/(b[1]-a[1]);o.push([a[0]+t*(b[0]-a[0]),s]);}}return o;}
+const pts=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+const WATER='#9fd3ff', MUD='#8a5a2e';
+function beakerPath(x,y,w,h){return `M${x-5} ${y} L${x} ${y+5} L${x} ${y+h-8} Q${x} ${y+h} ${x+8} ${y+h} L${x+w-8} ${y+h} Q${x+w} ${y+h} ${x+w} ${y+h-8} L${x+w} ${y+5} L${x+w+5} ${y}`;}
+function glass(x,y,w,h,parent,marks=true){const g=S('g',{},parent);S('path',{d:beakerPath(x,y,w,h),fill:'rgba(255,255,255,.18)',stroke:'#4d79b0','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'},g);if(marks)for(let i=1;i<=4;i++)S('line',{x1:x+3,x2:x+(i%2?14:9),y1:y+h-i*h/5,y2:y+h-i*h/5,stroke:'#4d79b0','stroke-width':1.5,opacity:.7},g);S('rect',{x:x+w-14,y:y+12,width:5,height:h-30,rx:2.5,fill:'#fff',opacity:.5},g);return g;}
+
+/* ---------- sound ---------- */
+let AC=null,sound=true;
+function beep(ok){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type=ok?'sine':'square';const t=AC.currentTime;if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.09);}else{o.frequency.setValueAtTime(220,t);}g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+(ok?.25:.2));o.start(t);o.stop(t+.3);}catch(e){}}
+$('#snd').onclick=()=>{sound=!sound;$('#snd').textContent=sound?'🔊':'🔇';};
+
+/* ---------- confetti ---------- */
+const fx=$('#fx'),fctx=fx.getContext('2d');let conf=[];
+function confetti(){fx.width=innerWidth;fx.height=innerHeight;const cols=['#2f80ed','#9cc9ff','#0f3374','#ffd54a','#ffffff','#5aa2f7'];for(let i=0;i<120;i++)conf.push({x:innerWidth/2+rnd(-60,60),y:innerHeight/3,vx:rnd(-7,7),vy:rnd(-11,-3),r:rnd(4,8),c:cols[i%cols.length],a:rnd(0,6),l:120});if(conf.length<=120)requestAnimationFrame(cf);}
+function cf(){fctx.clearRect(0,0,fx.width,fx.height);conf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.a+=.2;p.l--;fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.a);fctx.fillStyle=p.c;fctx.globalAlpha=Math.max(0,p.l/120);fctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fctx.restore();});conf=conf.filter(p=>p.l>0);if(conf.length)requestAnimationFrame(cf);else fctx.clearRect(0,0,fx.width,fx.height);}
+
+/* ---------- bubbles header ---------- */
+for(let i=0;i<14;i++){const s=document.createElement('span');const z=rnd(8,26);Object.assign(s.style,{left:rnd(0,100)+'%',width:z+'px',height:z+'px',animationDuration:rnd(5,11)+'s',animationDelay:rnd(0,6)+'s'});$('#bub').appendChild(s);}
+
+/* ====================== NAVIGATION & PROGRESS ====================== */
+const SECT=[['home','🏠 البداية'],['a1','🧲 المغناطيس'],['a2','💧 الترويق والترشيح'],['a3','🧂 التبخير'],['a4','⚗️ التقطير'],['a5','🫒 قمع الفصل'],['map','🗂️ المخطّط'],['challenge','🧩 التحدّي'],['quiz','🎓 الاختبار']];
+const ACTS={a1:['🧲','نشاط ١: أريد حلّاً','فصل برادة الحديد عن الألومنيوم'],a2:['💧','نشاط ٢: فصل الشوائب من الماء','الترويق والترشيح والمقارنة'],a3:['🧂','نشاط ٣: الكنز الملحي','التبخير'],a4:['⚗️','نشاط ٤: التقطير','جهاز التقطير الحديث'],a5:['🫒','نشاط ٥: فصل الماء عن الزيت','قمع الفصل'],map:['🗂️','مهمة تعليمية','أكمل مخطّط طرائق الفصل'],challenge:['🧩','تحدّي زيد + لعبة','رتّب الخطوات واختر الطريقة'],quiz:['🎓','اختبار ذاتي','قيّم تعلّمك']};
+let done={};try{done=JSON.parse(localStorage.getItem('sepDone5')||'{}');}catch(e){}
+let current='home';
+function buildNav(){const n=$('#nav');n.innerHTML='';SECT.forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.id=id;if(done[id])b.classList.add('done');if(id===current)b.classList.add('active');b.onclick=()=>go(id);n.appendChild(b);});
+ const a=$('#acts');a.innerHTML='';Object.entries(ACTS).forEach(([id,[ic,t,d]])=>{const b=document.createElement('button');b.className='act'+(done[id]?' done':'');b.innerHTML=`<div class="ic">${ic}</div><b>${t}</b><span class="small">${d}</span>`;b.onclick=()=>go(id);a.appendChild(b);});
+ const k=Object.keys(ACTS).filter(x=>done[x]).length;$('#progBar').style.width=(k/8*100)+'%';$('#progTxt').textContent=`إنجازك: ${ar(k)} من ٨ ${k===8?'🏆 أحسنت يا عالِم!':''}`;}
+function markDone(id){if(done[id])return;done[id]=1;try{localStorage.setItem('sepDone5',JSON.stringify(done));}catch(e){}buildNav();confetti();beep(true);}
+const inited={};
+function go(id){current=id;$$('section').forEach(s=>s.classList.toggle('show',s.id===id));$$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));const ab=$(`#nav button[data-id="${id}"]`);ab&&ab.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+ if(!inited[id]&&INIT[id]){INIT[id]();inited[id]=1;}
+ const i=SECT.findIndex(s=>s[0]===id);$('#prevBtn').style.visibility=i>0?'visible':'hidden';$('#nextBtn').style.visibility=i<SECT.length-1?'visible':'hidden';
+ window.scrollTo({top:$('nav').offsetTop,behavior:'smooth'});}
+$('#prevBtn').onclick=()=>{const i=SECT.findIndex(s=>s[0]===current);if(i>0)go(SECT[i-1][0]);};
+$('#nextBtn').onclick=()=>{const i=SECT.findIndex(s=>s[0]===current);if(i<SECT.length-1)go(SECT[i+1][0]);};
+
+/* ====================== QUESTIONS ENGINE ====================== */
+const QS={
+ a1pre:[{t:'mcq',q:'أقترح مع زملائي طريقة الفصل المناسبة لفصل برادة الحديد عن برادة الألومنيوم:',o:['استخدام المغناطيس','إضافة الماء ثم التبخير','الالتقاط باليد','الغربال'],a:0,e:'توقّع ممتاز! الدقائق صغيرة جداً ومتشابهة في الحجم، لكن الحديد ينجذب للمغناطيس. هيّا نجرّب لنتأكد 👇'}],
+ a1:[
+  {t:'mcq',q:'٢. ما الأداة التي استخدمتها لفصل المخلوط؟',o:['المغناطيس','ورقة الترشيح','قمع الفصل','الغربال'],a:0},
+  {t:'mcq',q:'٣. ما الخاصية التي اعتمدت عليها طريقة فصل برادة الحديد عن برادة الألومنيوم؟',o:['انجذاب الحديد للمغناطيس','اختلاف حجم الدقائق','اختلاف اللون','ذوبان الحديد في الماء'],a:0,e:'صحيح ✔️ الحديد ينجذب للمغناطيس، أما الألومنيوم فلا ينجذب.'},
+  {t:'mcq',q:'🤔 فكّر أكثر: لو اختلطت برادة <u>النحاس</u> مع برادة الألومنيوم، هل ينفع المغناطيس في فصلهما؟',o:['لا، لأن كليهما لا ينجذب للمغناطيس','نعم، لأنهما فلزّان','نعم، ينجذب النحاس فقط','نعم، ينجذب الألومنيوم فقط'],a:0,e:'أحسنت! نختار طريقة الفصل حسب الخاصية التي تختلف فيها المكوّنات.'},
+  {t:'open',q:'✍️ أكتب بلغتي تعريفاً لطريقة الفصل بالمغناطيس:',m:'طريقة لفصل المواد التي تنجذب للمغناطيس (مثل الحديد) عن مواد لا تنجذب له، بتقريب المغناطيس من المخلوط.'}],
+ a2:[
+  {t:'mcq',q:'٢. هل المخلوط الناتج (ماء + تراب بعد التحريك) متجانس أم غير متجانس؟',o:['غير متجانس؛ لأننا نميّز دقائق التراب عن الماء','متجانس؛ لأنه يظهر كمادة واحدة','متجانس؛ لأن الماء شفاف','لا يُعدّ مخلوطاً'],a:0},
+  {t:'open',q:'٣. أترك المخلوط يهدأ "يروق" لفترة من الزمن وأسجّل ملاحظاتي:',m:'تترسّب دقائق التراب الثقيلة تدريجياً في قاع الكأس، ويصبح الماء في الأعلى أكثر صفاءً.'},
+  {t:'mcq',q:'٤. أسكب الماء من الكأس بهدوء، ماذا بقي في الكأس؟ ولماذا؟',o:['بقي التراب في القاع لأنه ترسّب','لم يبقَ شيء لأن التراب ذاب','بقي الماء لأنه أثقل','بقي الماء والتراب معاً'],a:0},
+  {t:'mcq',q:'٥. ما الخاصية التي اعتمدت عليها طريقة الفصل؟',o:['ترسّب الدقائق الثقيلة في القاع','الانجذاب للمغناطيس','التبخّر','اختلاف اللون'],a:0},
+  {t:'open',q:'✍️ أكتب بلغتي تعريفاً لطريقة الفصل بالترويق:',m:'ترك المخلوط (صلب غير ذائب في سائل) فترة من الزمن حتى تترسّب الدقائق الصلبة في القاع، ثم سكب السائل بهدوء.'},
+  {t:'open',q:'🏠 أكتب أمثلة أخرى من بيئتي أستخدم فيها طريقة الفصل بالترويق:',m:'سكب الماء عن الأرز أو العدس بعد غسله ونقعه، ترويق الماء العكر في الآبار وخزانات المياه، فصل القهوة المغلية (التفل يترسّب) قبل سكبها في الفنجان.'}],
+ a2b:[
+  {t:'mcq',q:'١ و٢. عند استخدام قطعة القماش: هل حصلت على ماء صافٍ تماماً؟',o:['لا، أصبح أصفى لكن بقيت فيه بعض الشوائب الدقيقة؛ لأن ثقوب القماش واسعة','نعم، صافٍ تماماً','لا، لم يتغيّر أبداً','نعم، لأن القماش يمتص التراب كله'],a:0},
+  {t:'open',q:'٣. أسكب مخلوط الماء إلى القمع بالتدريج وأسجّل ملاحظاتي:',m:'ينزل الماء صافياً إلى الكأس، وتبقى دقائق التراب على ورقة الترشيح.'},
+  {t:'mcq',q:'٤. ما الخاصية التي اعتمدت عليها طريقة الفصل بالترشيح؟',o:['اختلاف حجم الدقائق؛ فدقائق التراب أكبر من ثقوب ورقة الترشيح','الانجذاب للمغناطيس','اختلاف درجة الغليان','عدم امتزاج السوائل'],a:0},
+  {t:'mcq',q:'لماذا نسكب المخلوط في القمع <b>بالتدريج</b>؟',o:['حتى لا يفيض المخلوط من فوق ورقة الترشيح فيمرّ التراب','حتى يتبخّر الماء','حتى يذوب التراب','حتى يسخن المخلوط'],a:0},
+  {t:'open',q:'✍️ أكتب بلغتي تعريفاً لطريقة الفصل بالترشيح:',m:'تمرير المخلوط عبر ورقة ترشيح موضوعة في قمع، فيمرّ السائل (الراشح) عبر ثقوبها الصغيرة وتبقى الدقائق الصلبة الأكبر حجماً على الورقة.'}],
+ a3pre:[{t:'mcq',q:'ماذا تتوقّع أن تكون هذه الطبقة البيضاء؟',o:['ملح','رمل','صابون','ثلج'],a:0,e:'صحيح! ماء البحر الميت مالح جداً، وعندما تبخّر الماء بحرارة الشمس بقي الملح على الجسم.'}],
+ a3:[
+  {t:'open',q:'٢. أسخّن المخلوط حتى يتبخّر جميع الماء، وأسجّل ملاحظاتي:',m:'يغلي الماء ويتصاعد بخاره ويقلّ تدريجياً حتى يختفي، وتبقى في قاع الوعاء بلّورات بيضاء من الملح.'},
+  {t:'mcq',q:'ماذا بقي في الوعاء بعد تبخّر جميع الماء؟',o:['بلورات الملح','لا شيء','ماء نقي','رمل'],a:0},
+  {t:'mcq',q:'٣. ما الخاصية التي اعتمدت عليها طريقة الفصل؟',o:['الماء يتبخّر بالتسخين بينما الملح لا يتبخّر','الملح ينجذب للمغناطيس','الملح يترسّب دون تسخين','الملح أكبر من ثقوب ورقة الترشيح'],a:0},
+  {t:'mcq',q:'هل يمكن فصل الملح عن الماء بالترشيح؟',o:['لا؛ لأن الملح ذائب في الماء ودقائقه تمرّ مع الماء','نعم؛ يبقى الملح على الورقة','نعم؛ إذا سكبناه بسرعة','نعم؛ إذا استخدمنا قماشاً'],a:0},
+  {t:'open',q:'✍️ أكتب بلغتي تعريفاً لطريقة الفصل بالتبخير:',m:'تسخين مخلوط مادة صلبة ذائبة في سائل حتى يتبخّر السائل كلّه وتبقى المادة الصلبة في الوعاء.'}],
+ a4:[
+  {t:'open',q:'١. أصف أداة الفصل بالتبخير (في نشاط ٣) وأقارنها بجهاز التقطير الحديث:',m:'في التبخير نسخّن المخلوط في وعاء مفتوح فيتبخّر الماء ويضيع في الهواء ونحصل على الملح فقط. أما جهاز التقطير فيه مكثّف يحوّل البخار إلى ماء نقي نجمعه في دورق التجميع، فنحصل على الماء والملح معاً.'},
+  {t:'mcq',q:'٤ و٥. ماذا يحدث لمخلوط الماء والملح في دورق التقطير؟ وماذا نسمّي العملية؟',o:['يغلي الماء ويتحوّل إلى بخار: التبخّر','يتحوّل الماء إلى جليد: التجمّد','يترسّب الملح: الترويق','يتحوّل البخار إلى سائل: التكاثف'],a:0},
+  {t:'mcq',q:'٦ و٧. ماذا يحدث لبخار الماء في المكثّف؟ وماذا نسمّي العملية؟',o:['يبرد ويتحوّل إلى قطرات ماء: التكاثف','يسخن أكثر: الغليان','يتحوّل إلى ملح: التبلور','يتجمّد: التجمّد'],a:0},
+  {t:'mcq',q:'لماذا يدخل الماء البارد إلى المكثّف؟',o:['لتبريد البخار حتى يتكاثف','لتسخين البخار','ليختلط بالماء المقطّر','لإطفاء الموقد'],a:0,e:'صحيح! جرّب إغلاق ماء التبريد في المحاكاة ولاحظ تسرّب البخار.'},
+  {t:'mcq',q:'٨. أقارن بين السائل في دورق التقطير والسائل في دورق التجميع:',o:['في دورق التقطير ماء مالح يزداد ملوحة، وفي دورق التجميع ماء نقي','كلاهما ماء مالح','كلاهما ماء نقي','في دورق التجميع ملح فقط'],a:0},
+  {t:'mcq',q:'٩. ما الخاصية التي اعتمدت عليها طريقة الفصل؟',o:['الماء يتبخّر عند الغليان ثم يتكاثف، أما الملح فلا يتبخّر','اختلاف حجم الدقائق','الانجذاب للمغناطيس','عدم امتزاج السوائل'],a:0},
+  {t:'open',q:'✍️ أكتب بلغتي تعريفاً لعملية الفصل بالتقطير:',m:'تسخين المخلوط حتى يتبخّر السائل، ثم تبريد البخار في المكثّف ليتكاثف ويتجمّع سائلاً نقياً في دورق التجميع، وتبقى المادة الصلبة في دورق التقطير.'}],
+ a5:[
+  {t:'mcq',q:'١. أصبّ الزيت والماء داخل قمع الفصل وأرجّه، هل امتزج الزيت مع الماء؟',o:['لا، انفصلا إلى طبقتين بعد تركهما فترة','نعم، امتزجا تماماً','نعم، تحوّلا إلى مادة جديدة','لا، تبخّر الزيت'],a:0},
+  {t:'mcq',q:'٤. أيّ السائلين ينزل من القمع أولاً؟',o:['الماء','الزيت','ينزلان معاً','لا ينزل أي منهما'],a:0},
+  {t:'mcq',q:'لماذا ينزل الماء أولاً؟',o:['لأنه أثقل (أكثف) من الزيت فيستقر في الأسفل','لأنه أخف من الزيت','لأنه يتبخّر أسرع','لأن الزيت ينجذب لجدار القمع'],a:0},
+  {t:'mcq',q:'٥. ما الخاصية التي اعتمدت عليها طريقة الفصل؟',o:['السائلان لا يمتزجان ويختلفان في الثقل فيشكّلان طبقتين','اختلاف حجم الدقائق','الانجذاب للمغناطيس','التبخّر'],a:0},
+  {t:'open',q:'✍️ أكتب بلغتي تعريفاً لعملية فصل السوائل بقمع الفصل:',m:'وضع سائلين لا يمتزجان في قمع الفصل وتركهما حتى ينفصلا إلى طبقتين، ثم فتح الصمّام لإنزال السائل السفلي (الأثقل) وإغلاقه عند وصول السائل العلوي.'}],
+ quiz:[
+  {t:'mcq',q:'١. في مختبر العلوم استخدم جمال قمعاً وورق ترشيح لفصل المواد، أيّ الآتية مناسب لعملية الفصل؟',o:['خليط رمل مع كحول','خليط ماء مع كحول','محلول ماء وملح طعام','محلول ماء وأكسجين'],a:0,e:'الرمل لا يذوب ودقائقه أكبر من ثقوب الورقة، أما الملح والكحول والأكسجين فتمتزج مع السائل.'},
+  {t:'mcq',q:'٢. أفضل طريقة لفصل برادة الحديد عن الرمل:',o:['المغناطيس','التقطير','قمع الفصل','التبخير'],a:0},
+  {t:'mcq',q:'٣. العملية التي تحدث داخل المكثّف في جهاز التقطير:',o:['التكاثف','التبخّر','الترسّب','الذوبان'],a:0},
+  {t:'mcq',q:'٤. عند فتح صمّام قمع الفصل الذي يحتوي زيتاً وماءً ينزل أولاً:',o:['الماء','الزيت','الاثنان معاً','الهواء'],a:0},
+  {t:'mcq',q:'٥. طريقة نحصل بها على الماء النقي والملح معاً من ماء البحر:',o:['التقطير','التبخير','الترشيح','الترويق'],a:0},
+  {t:'mcq',q:'٦. نفصل الحصى عن الرمل باستخدام:',o:['الغربال','قمع الفصل','المكثّف','المغناطيس'],a:0},
+  {t:'mcq',q:'٧. ترك الماء العكر فترة حتى يترسّب التراب ثم سكبه بهدوء يسمّى:',o:['الترويق','التقطير','التبخير','الترشيح'],a:0},
+  {t:'mcq',q:'٨. أيّ الطريقتين نحصل بها على ماء أكثر صفاءً من الماء العكر؟',o:['الترشيح','الترويق','كلاهما نفس الجودة','لا يمكن فصل التراب عن الماء'],a:0},
+  {t:'mcq',q:'٩. الطبقة البيضاء التي ظهرت على أجسام السبّاحين في البحر الميت سببها:',o:['تبخّر الماء وبقاء الملح','ترسّب الرمل','تكاثف بخار الماء','انجذاب الملح للجلد'],a:0},
+  {t:'mcq',q:'١٠. خاصية فصل الماء عن الزيت بقمع الفصل:',o:['السائلان لا يمتزجان','اختلاف درجة الغليان','الانجذاب للمغناطيس','ذوبان الزيت في الماء'],a:0},
+  {t:'mcq',q:'١١. تنقية العدس من الحصى الصغيرة قبل طبخه تتمّ عادة:',o:['باليد (الالتقاط)','بالتقطير','بقمع الفصل','بالتبخير'],a:0},
+  {t:'mcq',q:'١٢. كوّنت سعاد مخاليط عديدة فلاحظت أن أحدها لا يظهر كمادة واحدة، أيّ هذه المخاليط؟',o:['ماء وزيت','الكحول والماء','سكر وملح مذابان في الماء','ماء وملح'],a:0}]
+};
+const quizFirst={};
+function renderQs(id,onAll){const box=$('#qs-'+id);if(!box)return;box.innerHTML='';let solved=0,total=QS[id].filter(q=>q.t==='mcq').length;
+ QS[id].forEach((q,qi)=>{const d=document.createElement('div');d.className='q';
+  if(q.t==='mcq'){d.innerHTML=`<div class="qt">${q.q}</div><div class="opts"></div><div class="fb"></div>`;const O=$('.opts',d),F=$('.fb',d);let tries=0;
+   shuffle(q.o.map((o,j)=>({o,j}))).forEach(({o,j})=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o;b.onclick=()=>{if(d.dataset.solved)return;tries++;
+     if(j===q.a){b.classList.add('right');d.dataset.solved=1;F.innerHTML='✔️ '+(q.e||'إجابة صحيحة، أحسنت!');F.style.color='#166534';beep(true);if(id==='quiz')quizFirst[qi]=tries===1;solved++;if(solved===total&&onAll)onAll();}
+     else{b.classList.add('wrong');beep(false);F.textContent='❌ حاول مرة أخرى، فكّر في الخاصية…';F.style.color='#b91c1c';setTimeout(()=>b.classList.remove('wrong'),500);if(id==='quiz')quizFirst[qi]=false;}};O.appendChild(b);});}
+  else{d.innerHTML=`<div class="qt">${q.q}</div><textarea placeholder="أكتب إجابتي هنا…"></textarea><div class="controls"><button class="btn ghost">👀 قارن بالإجابة النموذجية</button></div><div class="model">📘 ${q.m}</div>`;$('button',d).onclick=()=>$('.model',d).classList.add('show');}
+  box.appendChild(d);});}
+
+/* ====================== A1: MAGNET ====================== */
+const A1={};
+function initA1(){
+ renderQs('a1pre');renderQs('a1');
+ const svg=$('#svgA1');
+ svg.innerHTML=`<defs><radialGradient id="dishG" cx=".5" cy=".4"><stop offset="0" stop-color="#fbfdff"/><stop offset="1" stop-color="#cddff3"/></radialGradient>
+ <linearGradient id="magR" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7070"/><stop offset="1" stop-color="#c81e1e"/></linearGradient></defs>
+ <rect width="400" height="300" fill="#eef5ff"/><rect y="255" width="400" height="45" fill="#c9dcf3"/>
+ <rect x="12" y="14" width="116" height="80" rx="12" fill="#fff" stroke="#1450a3" stroke-width="2" stroke-dasharray="7 5"/>
+ <text x="70" y="112" text-anchor="middle" font-size="13" fill="#0f3374" font-weight="700">وعاء الحديد</text>
+ <ellipse cx="215" cy="226" rx="172" ry="56" fill="#9fb9d8"/><ellipse cx="215" cy="219" rx="168" ry="52" fill="url(#dishG)" stroke="#7b9cc4" stroke-width="2"/>
+ <g font-size="11" fill="#30486d"><rect x="300" y="285" width="10" height="10" fill="#3b4350"/><text x="295" y="294">برادة حديد</text><rect x="190" y="285" width="10" height="10" fill="#d7dee8" stroke="#8a97a8"/><text x="185" y="294">برادة ألومنيوم</text></g>
+ <g id="a1p"></g>
+ <g id="a1mag" style="cursor:grab"><path d="M-34 44 L-34 0 A34 34 0 0 1 34 0 L34 44 L14 44 L14 0 A14 14 0 0 0 -14 0 L-14 44Z" fill="url(#magR)" stroke="#8b1010" stroke-width="2"/>
+ <rect x="-34" y="32" width="20" height="13" fill="#cfd6df" stroke="#6b7280"/><rect x="14" y="32" width="20" height="13" fill="#cfd6df" stroke="#6b7280"/>
+ <text x="-24" y="27" text-anchor="middle" font-size="12" fill="#fff" font-weight="900">N</text><text x="24" y="27" text-anchor="middle" font-size="12" fill="#fff" font-weight="900">S</text>
+ <circle cx="0" cy="10" r="55" fill="transparent"/></g>
+ <g id="a1hint" class="hint" pointer-events="none"><text x="300" y="140" font-size="30">👆</text></g>`;
+ const pg=$('#a1p',svg),mag=$('#a1mag',svg);
+ A1.svg=svg;A1.pg=pg;A1.mag=mag;
+ function reset(){pg.innerHTML='';A1.parts=[];A1.mx=318;A1.my=40;A1.inBox=0;A1.ironN=0;A1.done=false;A1.alWarn=false;
+  for(let i=0;i<80;i++){const iron=i%2===0;let x,y;do{x=rnd(60,370);y=rnd(185,255);}while(((x-215)/150)**2+((y-219)/42)**2>1);
+   const el=S('rect',iron?{width:10,height:2.6,rx:1.2,fill:'#353c47',x:-5,y:-1.3}:{width:7,height:4.5,rx:1,fill:'#d9e0ea',stroke:'#8a97a8','stroke-width':.6,x:-3.5,y:-2.2},pg);
+   const p={iron,x,y,tx:x,ty:y,r:rnd(0,180),st:'dish',el};A1.parts.push(p);if(iron)A1.ironN++;}
+  $('#a1count').textContent=ar(0)+' / '+ar(A1.ironN);$('#a1hint').style.display='';say('a1msg','👆 <b>اسحب المغناطيس</b> بإصبعك أو بالفأرة فوق الخليط، ثم ضع ما يجمعه في <b>وعاء الحديد</b>.');}
+ A1.reset=reset;reset();
+ let drag=false,off=[0,0];
+ svg.addEventListener('pointerdown',e=>{const p=svgPt(svg,e);if(Math.hypot(p.x-A1.mx,p.y-(A1.my+15))<70){drag=true;off=[p.x-A1.mx,p.y-A1.my];svg.setPointerCapture(e.pointerId);mag.style.cursor='grabbing';$('#a1hint').style.display='none';}});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(svg,e);A1.mx=clamp(p.x-off[0],36,364);A1.my=clamp(p.y-off[1],5,215);});
+ const up=()=>{drag=false;mag.style.cursor='grab';};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ $('#a1reset').onclick=reset;
+ A1.tick=()=>{const tx=A1.mx,ty=A1.my+46;let carried=0,nearAl=false;
+  for(const p of A1.parts){
+   if(p.st==='dish'){const d=Math.hypot(p.x-tx,(p.y-ty)*1.1);if(p.iron&&d<62){p.st='mag';p.ox=rnd(-32,32);p.oy=rnd(44,54);}else if(!p.iron&&d<55)nearAl=true;}
+   if(p.st==='mag'){p.tx=A1.mx+p.ox;p.ty=A1.my+p.oy;carried++;}
+   p.x+=(p.tx-p.x)*.25;p.y+=(p.ty-p.y)*.25;p.el.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.r.toFixed(0)})`);}
+  if(nearAl&&!A1.alWarn){A1.alWarn=true;say('a1msg','👀 لاحظ: برادة <b>الألومنيوم لم تتحرّك</b> نحو المغناطيس! أمّا برادة الحديد فقد انجذبت إليه. الآن انقل الحديد إلى الوعاء.','warn');}
+  if(carried&&A1.mx<150&&A1.my<70){for(const p of A1.parts)if(p.st==='mag'){p.st='box';p.tx=rnd(22,118);p.ty=rnd(55,88);A1.inBox++;}
+   $('#a1count').textContent=ar(A1.inBox)+' / '+ar(A1.ironN);beep(true);
+   if(A1.inBox>=A1.ironN&&!A1.done){A1.done=true;say('a1msg','🎉 رائع! فصلت كل برادة الحديد عن برادة الألومنيوم باستخدام <b>المغناطيس</b>.','ok');$('#a1con').classList.add('show');markDone('a1');}
+   else if(!A1.done)say('a1msg',`👍 جمعت ${ar(A1.inBox)} من ${ar(A1.ironN)} قطعة حديد. تابع حتى تجمعها كلّها!`);}
+  mag.setAttribute('transform',`translate(${A1.mx.toFixed(1)} ${A1.my.toFixed(1)})`);};
+}
+
+/* ====================== A2: DECANT ====================== */
+const A2={};
+function initA2(){
+ renderQs('a2');renderQs('a2b');
+ const svg=$('#svgA2');
+ svg.innerHTML=`<rect width="400" height="300" fill="#eef5ff"/><rect y="270" width="400" height="30" fill="#c9dcf3"/>
+ <polygon id="a2w" fill="${WATER}" opacity=".9"/>
+ <rect id="a2wb" x="204" y="268" width="92" height="0" fill="${WATER}" opacity=".9"/>
+ <g id="a2gA"><g id="a2dots"></g><rect id="a2sed" x="64" y="256" width="92" height="0" fill="${MUD}"/></g>
+ <g id="a2soil"></g>
+ <path id="a2stream" d="" stroke="${WATER}" stroke-width="7" fill="none" stroke-linecap="round" opacity="0" class="flow"/>
+ <line id="a2rod" x1="110" y1="80" x2="120" y2="250" stroke="#cfe8ff" stroke-width="6" stroke-linecap="round" opacity="0"/>
+ <g id="a2clock" opacity="0" transform="translate(330 60)"><circle r="28" fill="#fff" stroke="#1450a3" stroke-width="3"/><line id="a2hand" x1="0" y1="0" x2="0" y2="-20" stroke="#0f3374" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="#0f3374"/><text id="a2time" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#0f3374"></text></g>
+ <text x="110" y="292" text-anchor="middle" font-size="13" fill="#0f3374" font-weight="700">الكأس (١)</text><text x="250" y="292" text-anchor="middle" font-size="13" fill="#0f3374" font-weight="700">الكأس (٢)</text>`;
+ const gA=$('#a2gA',svg);glass(60,120,100,138,gA);glass(200,150,100,118,svg);
+ // move soil & dots ordering ok
+ const inner=[[64,122],[156,122],[156,256],[64,256]],piv=[160,118];
+ const st=A2.st={s:256,ang:0,murk:0,sed:0,bl:0,stage:0};
+ const dots=[];for(let i=0;i<46;i++)dots.push(S('circle',{r:rnd(1.4,2.6),fill:'#6b4220',cx:rnd(68,152),cy:250,opacity:0},$('#a2dots',svg)));
+ A2.dots=dots;
+ function render(){const poly=clipBelow(inner.map(p=>rotP(p,piv,st.ang)),st.s);$('#a2w',svg).setAttribute('points',st.s>=255.5?'':pts(poly));$('#a2w',svg).setAttribute('fill',mix(WATER,MUD,st.murk));
+  gA.setAttribute('transform',`rotate(${st.ang} ${piv[0]} ${piv[1]})`);$('#a2sed',svg).setAttribute('y',256-st.sed);$('#a2sed',svg).setAttribute('height',st.sed);
+  $('#a2wb',svg).setAttribute('y',266-st.bl);$('#a2wb',svg).setAttribute('height',st.bl);$('#a2wb',svg).setAttribute('fill',mix(WATER,MUD,.14));}
+ A2.render=render;render();
+ const btns=$$('#a2ctl [data-s]');
+ const steps=[
+  async()=>{say('a2msg','أضع كمية من التراب داخل الكأس الزجاجية…');const g=$('#a2soil',svg);const ds=[];for(let i=0;i<40;i++)ds.push({e:S('circle',{r:rnd(2,3.5),fill:MUD,cx:rnd(75,145),cy:rnd(20,70)},g),y0:0,y1:rnd(240,254)});ds.forEach(d=>d.y0=+d.e.getAttribute('cy'));
+   await tween(1100,t=>{ds.forEach(d=>d.e.setAttribute('cy',lerp(d.y0,d.y1,t*t)));});g.innerHTML='';await tween(300,t=>{st.sed=16*t;render();});say('a2msg','✅ وضعنا التراب. الآن أضف الماء.');},
+  async()=>{say('a2msg','أضيف الماء إلى الكأس…');st.murk=.25;await tween(1400,t=>{st.s=256-st.sed-lerp(0,100,t);render();});say('a2msg','✅ أضفنا الماء. الآن حرّك المخلوط جيداً.');},
+  async()=>{say('a2msg','أحرّك المخلوط…');const rod=$('#a2rod',svg);rod.setAttribute('opacity',1);
+   await tween(1800,(t,raw)=>{const x=110+Math.sin(raw*24)*28;rod.setAttribute('x1',x);rod.setAttribute('x2',x+8);st.murk=lerp(.25,.82,t);st.sed=lerp(16,3,t);render();dots.forEach(d=>{d.setAttribute('cy',rnd(150,250));d.setAttribute('cx',rnd(68,152));d.setAttribute('opacity',t);});},t=>t);
+   rod.setAttribute('opacity',0);say('a2msg','👀 أصبح الماء عكراً بنيّ اللون، ونستطيع تمييز دقائق التراب فيه ← <b>مخلوط غير متجانس</b>. الآن اتركه يروق.');},
+  async()=>{say('a2msg','⏳ نترك المخلوط يهدأ "يروق" لفترة من الزمن… راقب الدقائق!');const c=$('#a2clock',svg);c.setAttribute('opacity',1);const y0=dots.map(d=>+d.getAttribute('cy'));
+   await tween(5200,(t,raw)=>{$('#a2hand',svg).setAttribute('transform',`rotate(${raw*720})`);$('#a2time',svg).textContent=ar(Math.round(raw*30))+' دقيقة';st.murk=lerp(.82,.12,t);st.sed=lerp(3,17,t);render();dots.forEach((d,i)=>{d.setAttribute('cy',lerp(y0[i],254-Math.random()*2,Math.min(1,t*1.3)));d.setAttribute('opacity',1-Math.max(0,(t-.75)*4));});},t=>1-Math.pow(1-t,2));
+   c.setAttribute('opacity',0);say('a2msg','✅ <b>ترسّبت</b> دقائق التراب الثقيلة في قاع الكأس، وأصبح الماء في الأعلى أكثر صفاءً. الآن اسكب الماء بهدوء إلى الكأس (٢).','ok');},
+  async()=>{say('a2msg','🫗 أسكب الماء من الكأس بهدوء…');const s0=st.s;await tween(1100,t=>{st.ang=50*t;st.s=lerp(s0,128,t);render();});
+   const str=$('#a2stream',svg);str.setAttribute('stroke',mix(WATER,MUD,.12));str.setAttribute('opacity',.95);
+   await tween(3000,t=>{st.s=lerp(128,198,t);st.bl=72*t;render();str.setAttribute('d',`M156 118 C 178 108, 205 125, 222 ${266-st.bl}`);},t=>t);
+   str.setAttribute('opacity',0);await tween(1000,t=>{st.ang=50*(1-t);st.s=lerp(198,256-st.sed-6,t);render();});
+   say('a2msg','🎉 بقي <b>التراب</b> في قاع الكأس (١) لأنه ترسّب، وانتقل الماء الأكثر صفاءً إلى الكأس (٢). لكن… هل هو صافٍ تماماً؟ 🤔 جرّب الترشيح بالأسفل.','ok');$('#a2con').classList.add('show');A2.decDone=true;checkA2();}
+ ];
+ btns.forEach((b,i)=>b.onclick=async()=>{btns.forEach(x=>{x.disabled=true;x.classList.remove('hot');});await steps[i]();st.stage=i+1;if(btns[i+1]){btns[i+1].disabled=false;btns[i+1].classList.add('hot');}});
+ $('#a2reset').onclick=()=>{Object.assign(st,{s:256,ang:0,murk:0,sed:0,bl:0,stage:0});dots.forEach(d=>d.setAttribute('opacity',0));$('#a2stream',svg).setAttribute('opacity',0);render();btns.forEach((x,i)=>{x.disabled=i>0;x.classList.toggle('hot',i===0);});say('a2msg','ابدأ بوضع كمية من التراب في الكأس الزجاجية.');};
+
+ /* --- cloth --- */
+ const sc=$('#svgCloth');sc.innerHTML=`<rect width="320" height="230" fill="#eef5ff"/><rect y="215" width="320" height="15" fill="#c9dcf3"/><rect id="clF" x="114" y="212" width="92" height="0" fill="${mix(WATER,MUD,.33)}"/>
+ <g id="clSrc" transform="rotate(48 92 30)"><path d="${beakerPath(60,20,60,60)}" fill="rgba(255,255,255,.3)" stroke="#4d79b0" stroke-width="3"/><rect x="62" y="48" width="56" height="30" fill="${mix(WATER,MUD,.12)}"/></g>
+ <path id="clStr" d="M120 70 Q 150 75 158 128" stroke="${mix(WATER,MUD,.12)}" stroke-width="6" fill="none" opacity="0" class="flow"/>
+ <path d="M96 106 Q160 150 224 106 L224 140 Q218 130 214 112 M96 106 L96 140 Q102 130 106 112" fill="#fff" stroke="#c8d3e2" stroke-width="2"/>
+ <path d="M96 106 Q160 150 224 106" fill="none" stroke="#e4e9f1" stroke-width="5"/>
+ <ellipse id="clRes" cx="160" cy="124" rx="0" ry="0" fill="${MUD}" opacity=".85"/><g id="clDrops"></g>`;
+ glass(110,110,100,104,sc);
+ $('#clothBtn').onclick=async()=>{const b=$('#clothBtn');b.disabled=true;say('clothMsg','🫗 أسكب الخليط على القماش…');$('#clStr').setAttribute('opacity',.95);const dg=$('#clDrops');
+  await tween(3400,(t,raw)=>{$('#clF').setAttribute('y',212-60*t);$('#clF').setAttribute('height',60*t);$('#clRes').setAttribute('rx',22*t);$('#clRes').setAttribute('ry',5*t);if(Math.random()<.3){const c=S('circle',{cx:rnd(140,180),cy:135,r:2.2,fill:mix(WATER,MUD,.3)},dg);tween(500,u=>c.setAttribute('cy',135+u*(77-60*t))).then(()=>c.remove());}},t=>t);
+  $('#clStr').setAttribute('opacity',0);say('clothMsg','👀 أصبح الماء <b>أصفى</b> قليلاً وبقي بعض التراب على القماش، لكنّه <b>ليس صافياً تماماً</b>؛ لأن ثقوب القماش واسعة فتمرّ منها الدقائق الصغيرة. لنجرّب ورقة الترشيح!','warn');A2.cloth=true;};
+
+ /* --- fold --- */
+ const sf=$('#svgFold');sf.innerHTML=`<rect width="400" height="130" fill="#eef5ff"/>
+ <g class="fs" data-i="0"><ellipse cx="350" cy="55" rx="40" ry="26" fill="#fff" stroke="#8aa5c8" stroke-width="2"/><line x1="312" y1="62" x2="388" y2="48" stroke="#2f80ed" stroke-dasharray="4 3" stroke-width="2"/><ellipse cx="352" cy="82" rx="30" ry="5" fill="#000" opacity=".08"/></g>
+ <g class="fs" data-i="1"><path d="M215 80 A38 38 0 0 1 285 80 Z" fill="#fff" stroke="#8aa5c8" stroke-width="2"/><line x1="250" y1="80" x2="250" y2="42" stroke="#2f80ed" stroke-dasharray="4 3" stroke-width="2"/></g>
+ <g class="fs" data-i="2"><path d="M130 80 L170 80 A40 40 0 0 0 130 40 Z" fill="#fff" stroke="#8aa5c8" stroke-width="2"/><path d="M130 80 L160 50" stroke="#c4d2e6" stroke-width="1.5"/></g>
+ <g class="fs" data-i="3"><path d="M22 30 L78 30 L50 90 Z" fill="#fff" stroke="#8aa5c8" stroke-width="2"/><ellipse cx="50" cy="30" rx="28" ry="7" fill="#f5f8ff" stroke="#8aa5c8" stroke-width="2"/></g>
+ <g fill="#5aa2f7" font-size="18"><text x="292" y="62">◀</text><text x="196" y="62">◀</text><text x="98" y="62">◀</text></g>
+ <g font-size="14" font-weight="700" fill="#0f3374" text-anchor="middle"><text x="350" y="118">١</text><text x="250" y="118">٢</text><text x="150" y="118">٣</text><text x="50" y="118">٤</text></g>`;
+ let fi=0;const FTXT=['ورقة ترشيح دائرية… اضغط لنطويها معاً.','📄 أطوي الورقة إلى نصفين (نصف دائرة).','📄 أطويها مرة ثانية فتصبح ربع دائرة.','✅ أفتح أحد الجيوب فتصبح <b>مخروطاً</b>، ثم أثبّتها داخل القمع وأبلّلها بقليل من الماء لتلتصق بجداره.'];
+ function fRender(){$$('.fs',sf).forEach(g=>{const i=+g.dataset.i;g.style.opacity=i<=fi?1:.18;g.style.transition='.4s';$$('path,ellipse',g).forEach(e=>{if(e.getAttribute('stroke')==='#8aa5c8'||e.dataset.k){e.dataset.k=1;e.setAttribute('stroke',i===fi?'#1450a3':'#8aa5c8');e.setAttribute('stroke-width',i===fi?3:2);}});});say('foldMsg',FTXT[fi],fi===3?'ok':'');}
+ fRender();
+ $('#foldBtn').onclick=()=>{if(fi<3){fi++;fRender();beep(true);}if(fi===3){$('#foldBtn').disabled=true;$('#paper').setAttribute('opacity',1);$('#filterBtn').disabled=false;$('#filterBtn').classList.add('hot');say('filterMsg','ثُبّتت ورقة الترشيح في القمع. اسكب المخلوط <b>بالتدريج</b> (دفعة صغيرة في كل مرة).');}};
+
+ /* --- filter --- */
+ const sl=$('#svgFilter');sl.innerHTML=`<rect width="400" height="330" fill="#eef5ff"/><rect y="312" width="400" height="18" fill="#c9dcf3"/>
+ <rect x="20" y="300" width="150" height="12" rx="3" fill="#5b6b82"/><rect x="38" y="40" width="7" height="262" fill="#7f8ea6"/><rect x="40" y="112" width="112" height="8" rx="3" fill="#7f8ea6"/><rect x="146" y="106" width="12" height="20" rx="3" fill="#4b5b72"/>
+ <rect id="fF" x="154" y="306" width="92" height="0" fill="#b9e3ff"/>
+ <polygon id="fLiq" fill="${mix(WATER,MUD,.12)}"/>
+ <path id="paper" d="M150 74 L250 74 L200 146 Z" fill="#fff" stroke="#c7d2e0" stroke-width="2" opacity="0.15"/>
+ <polygon id="fLiq2" fill="${mix(WATER,MUD,.12)}" opacity=".85"/><polygon id="fRes" fill="${MUD}"/>
+ <path d="M140 70 L260 70 L207 148 L207 220 L193 220 L193 148 Z" fill="rgba(255,255,255,.18)" stroke="#4d79b0" stroke-width="3" stroke-linejoin="round"/>
+ <g id="fDrops"></g>
+ <g id="fSrc" transform="rotate(55 95 40)" opacity=".95"><path d="${beakerPath(70,20,52,58)}" fill="rgba(255,255,255,.3)" stroke="#4d79b0" stroke-width="3"/><rect id="fSrcW" x="72" y="34" width="48" height="42" fill="${mix(WATER,MUD,.12)}"/></g>
+ <path id="fStr" d="M128 50 Q 165 50 185 90" stroke="${mix(WATER,MUD,.12)}" stroke-width="6" fill="none" opacity="0" class="flow"/>
+ <text x="200" y="64" text-anchor="middle" font-size="12" fill="#0f3374" font-weight="700">قمع + ورقة ترشيح</text><text x="300" y="290" font-size="12" fill="#0f3374" font-weight="700">الراشح</text>`;
+ glass(150,222,100,88,sl);
+ const F=A2.f={h:0,res:0,filt:0,portions:0,pouring:false};
+ function cone(h){const w=52*h/72;return pts([[200-w,146-h],[200+w,146-h],[200,146]]);}
+ A2.fRender=()=>{$('#fLiq2',sl).setAttribute('points',F.h>0.5?cone(Math.max(F.h,F.res)):'');$('#fRes',sl).setAttribute('points',F.res>0?cone(F.res):'');$('#fF',sl).setAttribute('y',308-F.filt);$('#fF',sl).setAttribute('height',F.filt);$('#fSrcW',sl).setAttribute('y',34+F.portions*14);$('#fSrcW',sl).setAttribute('height',Math.max(0,42-F.portions*14));};
+ A2.fRender();
+ A2.fTick=dt=>{if(F.h>0&&!F.pouring){const r=dt*16;F.h=Math.max(0,F.h-r);F.filt=Math.min(70,F.filt+r*.5);if(Math.random()<.35){const c=S('circle',{cx:200,cy:222,r:2.4,fill:'#7cc4ff'},$('#fDrops',sl));tween(450,u=>c.setAttribute('cy',222+u*(84-F.filt)),t=>t*t).then(()=>c.remove());}A2.fRender();
+   if(F.h<=0&&F.portions>=3&&!A2.filtDone){A2.filtDone=true;say('filterMsg','🎉 حصلنا على <b>ماء صافٍ</b> في الكأس (الراشح)، وبقيت دقائق التراب على ورقة الترشيح لأنها <b>أكبر من ثقوبها</b>.','ok');$('#a2bcon').classList.add('show');checkA2();}}};
+ $('#filterBtn').onclick=async()=>{if(F.pouring)return;if(F.h>28){say('filterMsg','✋ تمهّل! القمع ممتلئ، لو سكبت الآن قد <b>يفيض المخلوط فوق ورقة الترشيح</b> ويمرّ التراب. انتظر حتى ينزل الماء.','bad');beep(false);return;}
+  if(F.portions>=3)return;F.pouring=true;$('#fStr',sl).setAttribute('opacity',.95);await tween(900,t=>{F.h=Math.min(64,F.h+t*2.2);F.res=Math.min(30,F.res+.2);A2.fRender();},t=>t);$('#fStr',sl).setAttribute('opacity',0);F.portions++;F.pouring=false;
+  say('filterMsg',F.portions<3?`👍 سكبت الدفعة ${ar(F.portions)} من ٣. لاحظ قطرات الماء الصافي، وانتظر قليلاً قبل الدفعة التالية.`:'⏳ آخر دفعة… انتظر حتى ينزل كل الماء.');if(F.portions>=3){$('#filterBtn').disabled=true;$('#filterBtn').classList.remove('hot');}};
+ $('#filterReset').onclick=()=>{Object.assign(F,{h:0,res:0,filt:0,portions:0,pouring:false});A2.filtDone=false;A2.fRender();if(fi===3){$('#filterBtn').disabled=false;$('#filterBtn').classList.add('hot');}say('filterMsg','اسكب المخلوط بالتدريج.');};
+
+ /* --- comparison table --- */
+ const CMP=[['الوقت اللازم','يحتاج وقتاً أطول (ننتظر الترسّب)','أقل (لا ننتظر الترسّب)'],['السهولة','سهل ولا يحتاج أدوات خاصة','يحتاج أدوات (قمع وورق ترشيح)'],['جودة الفصل','أقل؛ يبقى الماء عكراً قليلاً','أفضل؛ نحصل على ماء أصفى'],['الخاصية التي تعتمد عليها طريقة الفصل','ترسّب الدقائق الثقيلة في القاع','اختلاف حجم الدقائق عن ثقوب الورقة']];
+ const tb=$('#cmpTbl tbody');CMP.forEach(([k,a,b],i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${k}</td><td></td><td></td>`;[a,b].forEach((ans,c)=>{const s=document.createElement('select');s.innerHTML='<option value="">— اختر —</option>'+shuffle([a,b]).map(o=>`<option>${o}</option>`).join('');s.dataset.ans=ans;s.onchange=()=>s.className='';tr.children[c+1].appendChild(s);});tb.appendChild(tr);});
+ $('#cmpCheck').onclick=()=>{let ok=0,all=0;$$('#cmpTbl select').forEach(s=>{all++;const r=s.value===s.dataset.ans;s.className=s.value?(r?'right':'wrong'):'wrong';if(r)ok++;});
+  if(ok===all){say('cmpMsg','🎉 مقارنة ممتازة! الترشيح أفضل في جودة الفصل، والترويق أبسط لكنه يحتاج وقتاً.','ok');A2.cmp=true;checkA2();}else say('cmpMsg',`صحيح ${ar(ok)} من ${ar(all)}. راجع الخانات الحمراء 🔁`,'bad');};
+}
+function checkA2(){if(A2.decDone&&A2.filtDone&&A2.cmp)markDone('a2');}
+
+/* ====================== A3: EVAPORATION ====================== */
+const A3={};
+function initA3(){
+ renderQs('a3pre');renderQs('a3');
+ const svg=$('#svgA3');const SEA='#a8dcef';
+ svg.innerHTML=`<rect width="400" height="330" fill="#eef5ff"/><rect y="312" width="400" height="18" fill="#c9dcf3"/>
+ <g stroke="#5b6b82" stroke-width="5" stroke-linecap="round"><line x1="142" y1="312" x2="160" y2="206"/><line x1="258" y1="312" x2="240" y2="206"/><line x1="200" y1="312" x2="200" y2="290" opacity="0"/></g>
+ <rect x="128" y="200" width="144" height="7" rx="2" fill="#7b8797"/><rect x="160" y="200" width="80" height="7" fill="#c9cfd8"/>
+ <rect x="172" y="298" width="56" height="14" rx="4" fill="#3d4a5e"/><rect x="193" y="255" width="14" height="44" fill="#8b97a8"/>
+ <g id="a3flame" opacity="0"><path class="flick" d="M200 252 C186 238 190 222 200 206 C210 222 214 238 200 252Z" fill="#4f8ff7" opacity=".85"/><path class="flick" d="M200 252 C194 244 195 232 200 222 C205 232 206 244 200 252Z" fill="#bfe0ff"/></g>
+ <rect id="a3w" x="154" y="138" width="92" height="58" fill="${SEA}"/>
+ <g id="a3bub"></g><g id="a3salt"></g>
+ <g id="a3steam" opacity="0"><path class="steam" d="M170 112 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path class="steam" style="animation-delay:.6s" d="M200 108 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path class="steam" style="animation-delay:1.2s" d="M228 112 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+ <g transform="translate(320 60)"><rect x="-6" y="0" width="12" height="110" rx="6" fill="#fff" stroke="#4d79b0" stroke-width="2"/><circle cy="118" r="11" fill="#e53935" stroke="#4d79b0" stroke-width="2"/><rect id="a3merc" x="-3" y="80" width="6" height="36" fill="#e53935"/><text id="a3t" x="0" y="-8" text-anchor="middle" font-size="15" font-weight="800" fill="#0f3374">٢٥°س</text></g>
+ <text x="200" y="326" text-anchor="middle" font-size="12" fill="#0f3374" font-weight="700">موقد بنسن</text>`;
+ glass(150,110,100,88,svg);
+ const st=A3.st={on:false,T:25,lvl:58,speed:1,done:false};
+ const crystals=[];for(let i=0;i<34;i++){const x=rnd(158,242),y=rnd(186,195),s=rnd(2,4.5);crystals.push(S('polygon',{points:pts([[x,y-s],[x+s,y],[x,y+s*.6],[x-s,y]]),fill:'#fff',stroke:'#cbd5e1','stroke-width':.6,opacity:0},$('#a3salt',svg)));}
+ A3.render=()=>{$('#a3w',svg).setAttribute('y',196-st.lvl);$('#a3w',svg).setAttribute('height',st.lvl);$('#a3w',svg).setAttribute('fill',mix('#a8dcef','#dfeaf0',1-st.lvl/58));
+  const k=clamp(1-st.lvl/28,0,1);crystals.forEach((c,i)=>c.setAttribute('opacity',i/crystals.length<k?1:0));
+  $('#a3merc',svg).setAttribute('y',116-(st.T-15)/90*90);$('#a3merc',svg).setAttribute('height',(st.T-15)/90*90);$('#a3t',svg).textContent=ar(Math.round(st.T))+'°س';
+  $('#a3flame',svg).setAttribute('opacity',st.on?1:0);$('#a3steam',svg).setAttribute('opacity',st.on&&st.T>=99&&st.lvl>0?1:0);};
+ A3.render();
+ A3.tick=dt=>{if(st.on){st.T=Math.min(100,st.T+dt*30*st.speed);if(st.T>=100&&st.lvl>0){st.lvl=Math.max(0,st.lvl-dt*4.5*st.speed);if(Math.random()<.5&&st.lvl>4){const b=S('circle',{cx:rnd(160,240),cy:194,r:rnd(1.5,3.5),fill:'none',stroke:'#fff','stroke-width':1.2},$('#a3bub',svg));const top=196-st.lvl;tween(700,u=>b.setAttribute('cy',194-u*(194-top))).then(()=>b.remove());}
+    if(st.lvl<=0&&!st.done){st.done=true;st.on=false;$('#a3fire').textContent='🔥 أشعل الموقد';say('a3msg','🎉 تبخّر جميع الماء وبقيت <b>بلّورات الملح البيضاء</b> في قاع الوعاء! أطفأنا الموقد. (لاحظ أن الماء ذهب إلى الهواء ولم نحصل عليه 🤔 — هذا ما سنعالجه في التقطير).','ok');$('#a3con').classList.add('show');markDone('a3');}
+    else if(!st.done&&st.lvl<50&&st.lvl>49.8)say('a3msg','💨 الماء يغلي ويتصاعد بخاره… يقلّ مستوى الماء تدريجياً.');}}
+  else st.T=Math.max(25,st.T-dt*8);A3.render();};
+ $('#a3fire').onclick=()=>{if(st.done)return;st.on=!st.on;$('#a3fire').textContent=st.on?'⛔ أطفئ الموقد':'🔥 أشعل الموقد';$('#a3fire').classList.remove('hot');if(st.on)say('a3msg','🔥 أشعلنا الموقد… راقب ميزان الحرارة. يغلي الماء عند ١٠٠°س تقريباً.');};
+ $('#a3fast').onclick=()=>{st.speed=st.speed===1?4:1;$('#a3fast').classList.toggle('on',st.speed>1);$('#a3fast').textContent=st.speed>1?'⏩ سرعة ×٤':'⏩ تسريع الزمن';};
+ $('#a3reset').onclick=()=>{Object.assign(st,{on:false,T:25,lvl:58,done:false});$('#a3fire').textContent='🔥 أشعل الموقد';A3.render();say('a3msg','أشعل الموقد وسخّن حتى يتبخّر جميع الماء.');};
+}
+
+/* ====================== A4: DISTILLATION ====================== */
+const A4={};
+function initA4(){
+ renderQs('a4');
+ const svg=$('#svgA4');const SEA='#a8dcef';
+ const ang=Math.atan2(72,235)*180/Math.PI;
+ svg.innerHTML=`<defs><clipPath id="cF"><circle cx="120" cy="225" r="40"/></clipPath><clipPath id="cC"><path d="M432 252 L432 270 L404 320 L486 320 L458 270 L458 252Z"/></clipPath></defs>
+ <rect width="520" height="345" fill="#eef5ff"/><rect y="322" width="520" height="23" fill="#c9dcf3"/>
+ <rect x="30" y="316" width="130" height="8" rx="3" fill="#5b6b82"/><rect x="40" y="60" width="7" height="258" fill="#7f8ea6"/><rect x="44" y="150" width="70" height="7" rx="3" fill="#7f8ea6"/>
+ <rect x="250" y="316" width="110" height="8" rx="3" fill="#5b6b82"/><rect x="300" y="190" width="7" height="128" fill="#7f8ea6"/><rect x="290" y="186" width="26" height="10" rx="3" fill="#4b5b72"/>
+ <rect x="97" y="310" width="46" height="10" rx="3" fill="#3d4a5e"/><rect x="114" y="276" width="12" height="36" fill="#8b97a8"/>
+ <g id="a4flame" opacity="0"><path class="flick" d="M120 274 C108 262 111 250 120 236 C129 250 132 262 120 274Z" fill="#4f8ff7" opacity=".85"/><path class="flick" d="M120 274 C115 267 116 257 120 250 C124 257 125 267 120 274Z" fill="#bfe0ff"/></g>
+ <rect id="a4L" x="70" y="200" width="100" height="70" fill="${SEA}" clip-path="url(#cF)"/>
+ <g id="a4salt" clip-path="url(#cF)"></g>
+ <circle cx="120" cy="225" r="42" fill="rgba(255,255,255,.2)" stroke="#4d79b0" stroke-width="3"/>
+ <rect x="110" y="120" width="20" height="68" fill="#f3f8ff" stroke="#4d79b0" stroke-width="3"/><rect x="111.5" y="180" width="17" height="14" fill="#f3f8ff"/>
+ <line x1="130" y1="136" x2="176" y2="150" stroke="#4d79b0" stroke-width="11" stroke-linecap="round"/><line x1="130" y1="136" x2="176" y2="150" stroke="#f3f8ff" stroke-width="5" stroke-linecap="round"/>
+ <rect x="107" y="112" width="26" height="10" rx="2" fill="#5b6b82"/>
+ <rect x="117" y="78" width="6" height="96" rx="3" fill="#fff" stroke="#4d79b0" stroke-width="1.5"/><circle cx="120" cy="174" r="4.5" fill="#e53935"/><rect id="a4merc" x="118.6" y="150" width="2.8" height="24" fill="#e53935"/>
+ <g transform="translate(175 150) rotate(${ang})">
+   <rect id="a4jacket" x="16" y="-15" width="214" height="30" rx="12" fill="#eef7ff" stroke="#4d79b0" stroke-width="3"/>
+   <line id="a4flow" x1="24" y1="9" x2="222" y2="9" stroke="#3b82f6" stroke-width="3" opacity="0" class="flow"/>
+   <line id="a4flow2" x1="24" y1="-9" x2="222" y2="-9" stroke="#3b82f6" stroke-width="3" opacity="0" class="flow" style="animation-direction:reverse"/>
+   <rect x="0" y="-5" width="246" height="10" rx="4" fill="#fbfdff" stroke="#4d79b0" stroke-width="2"/>
+   <rect x="200" y="14" width="11" height="17" fill="#e6effa" stroke="#4d79b0" stroke-width="2"/><rect x="32" y="-31" width="11" height="17" fill="#e6effa" stroke="#4d79b0" stroke-width="2"/>
+ </g>
+ <path d="M357 248 C 360 285, 380 300, 395 322" stroke="#6b7280" stroke-width="6" fill="none"/><path d="M217 124 C 212 90, 250 70, 262 40" stroke="#6b7280" stroke-width="6" fill="none"/>
+ <text x="380" y="338" font-size="11" fill="#0f3374" font-weight="700">← من الصنبور</text><text x="335" y="40" font-size="11" fill="#0f3374" font-weight="700">إلى المغسلة</text>
+ <line x1="410" y1="222" x2="440" y2="252" stroke="#4d79b0" stroke-width="10" stroke-linecap="round"/><line x1="410" y1="222" x2="440" y2="252" stroke="#f3f8ff" stroke-width="4" stroke-linecap="round"/>
+ <rect id="a4C" x="400" y="320" width="90" height="0" fill="#b9e3ff" clip-path="url(#cC)"/>
+ <path d="M432 252 L432 270 L404 320 L486 320 L458 270 L458 252" fill="rgba(255,255,255,.2)" stroke="#4d79b0" stroke-width="3" stroke-linejoin="round"/>
+ <g id="a4v"></g>
+ <g id="a4lab" opacity="0" font-size="11.5" font-weight="700" fill="#0f3374">
+  <text x="112" y="84">ميزان حرارة</text><text x="76" y="215">دورق تقطير</text><text x="108" y="300">موقد بنسن</text><text x="290" y="168">مكثّف</text>
+  <text x="355" y="268">مدخل الماء البارد</text><text x="210" y="110">مخرج الماء</text><text x="516" y="244">دورق التجميع</text><text x="516" y="300">السائل المقطّر</text></g>
+ <g id="a4num" font-size="11" font-weight="800" text-anchor="middle"></g>`;
+ const NUMS=[[132,92],[70,226],[150,290],[285,170],[366,246],[210,118],[480,262],[446,312]];
+ NUMS.forEach(([x,y],i)=>{const g=S('g',{},$('#a4num',svg));S('circle',{cx:x,cy:y,r:9,fill:'#1450a3',stroke:'#fff','stroke-width':2},g);const t=S('text',{x,y:y+4,fill:'#fff'},g);t.textContent=ar(i+1);});
+ const PARTS=['ميزان الحرارة','دورق التقطير','موقد بنسن','المكثّف','مدخل الماء البارد','مخرج الماء','دورق التجميع','السائل المقطّر'];
+ const pg=$('#parts');PARTS.forEach((p,i)=>{const d=document.createElement('div');d.innerHTML=`<label>الجزء رقم ${ar(i+1)}</label>`;const s=document.createElement('select');s.innerHTML='<option value="">— اختر —</option>'+shuffle(PARTS).map(o=>`<option>${o}</option>`).join('');s.dataset.ans=p;s.onchange=()=>s.className='';d.appendChild(s);pg.appendChild(d);});
+ $('#partsCheck').onclick=()=>{let ok=0;$$('#parts select').forEach(s=>{const r=s.value===s.dataset.ans;s.className=r?'right':'wrong';if(r)ok++;});if(ok===8){say('partsMsg','🎉 ممتاز! عرفت جميع أجزاء جهاز التقطير.','ok');A4.parts=true;chk4();beep(true);}else{say('partsMsg',`صحيح ${ar(ok)} من ٨. استعن بزر 🏷️ إظهار أسماء الأجزاء.`,'bad');beep(false);}};
+ // path for vapor
+ const cs=Math.cos(ang*Math.PI/180),sn=Math.sin(ang*Math.PI/180);const P1=[175+246*cs,150+246*sn];
+ const st=A4.st={on:false,cool:false,T:25,L:56,C:0,salt:0,warned:false,ok:false};
+ const parts=[];
+ const salts=[];for(let i=0;i<30;i++){const x=rnd(92,148),y=rnd(255,264),s=rnd(2,4);salts.push(S('polygon',{points:pts([[x,y-s],[x+s,y],[x,y+s*.6],[x-s,y]]),fill:'#fff',stroke:'#cbd5e1','stroke-width':.5,opacity:0},$('#a4salt',svg)));}
+ function poly(surf){return[[120+rnd(-14,14),surf],[120,130],[176,150],[P1[0],P1[1]],[440,252],[445,320-st.C*0.9]];}
+ function along(path,d){for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l)return{p:[a[0]+(b[0]-a[0])*d/l,a[1]+(b[1]-a[1])*d/l],seg:i};d-=l;}return null;}
+ A4.render=()=>{$('#a4L',svg).setAttribute('y',265-st.L);$('#a4L',svg).setAttribute('height',st.L+10);$('#a4L',svg).setAttribute('fill',mix(SEA,'#d9e4ea',1-st.L/56));
+  const k=clamp(1-st.L/22,0,1);salts.forEach((c,i)=>c.setAttribute('opacity',i/salts.length<k?1:0));
+  $('#a4C',svg).setAttribute('y',320-st.C*0.9);$('#a4C',svg).setAttribute('height',st.C*0.9);
+  $('#a4merc',svg).setAttribute('y',174-(st.T-15)/90*90);$('#a4merc',svg).setAttribute('height',(st.T-15)/90*90);
+  $('#a4flame',svg).setAttribute('opacity',st.on?1:0);$('#a4jacket',svg).setAttribute('fill',st.cool?'#bfe0ff':'#eef7ff');$('#a4flow',svg).setAttribute('opacity',st.cool?.8:0);$('#a4flow2',svg).setAttribute('opacity',st.cool?.8:0);
+  $('#a4temp').textContent=ar(Math.round(st.T));$('#a4col').textContent=ar(Math.round(st.C));};
+ A4.render();
+ const vg=$('#a4v',svg);
+ A4.tick=dt=>{if(st.on&&st.L>8){st.T=Math.min(100,st.T+dt*28);}else st.T=Math.max(25,st.T-dt*6);
+  if(st.on&&st.T>=100&&st.L>8&&Math.random()<.5){const surf=265-st.L;const path=poly(surf);parts.push({path,d:0,el:S('circle',{r:3.2,fill:'#fff',stroke:'#cbd5e1','stroke-width':.8,opacity:.9},vg),liquid:false,esc:null});st.L=Math.max(8,st.L-0.09);}
+  if(st.on&&st.L<=8.5&&!st.ok){st.on=false;$('#a4fire').textContent='🔥 تشغيل الموقد';say('a4msg','⚠️ اقترب دورق التقطير من الجفاف فأطفأنا الموقد. لاحظ <b>الملح</b> المتبقّي في دورق التقطير، و<b>الماء النقي</b> في دورق التجميع.','ok');}
+  for(const p of parts){if(p.esc){p.esc[1]-=dt*30;p.esc[0]+=dt*14;p.op-=dt*.6;p.el.setAttribute('cx',p.esc[0]);p.el.setAttribute('cy',p.esc[1]);p.el.setAttribute('opacity',Math.max(0,p.op));p.el.setAttribute('r',3.2+(1-p.op)*6);if(p.op<=0)p.dead=true;continue;}
+   p.d+=dt*(p.liquid?75:110);const a=along(p.path,p.d);
+   if(!a){if(p.liquid){st.C=Math.min(60,st.C+.4);}p.dead=true;continue;}
+   if(a.seg===3&&!p.liquid){const prog=Math.hypot(a.p[0]-176,a.p[1]-150)/246;if(st.cool&&prog>.25){p.liquid=true;p.el.setAttribute('fill','#3b82f6');p.el.setAttribute('stroke','none');p.el.setAttribute('r',2.6);}}
+   if(a.seg>=4&&!p.liquid){p.esc=[a.p[0],a.p[1]];p.op=.9;if(!st.warned){st.warned=true;say('a4msg','⚠️ لاحظ! البخار يخرج من الطرف دون أن يتحوّل إلى سائل لأن <b>المكثّف ليس بارداً</b>. افتح ماء التبريد ❄️','warn');}}
+   p.el.setAttribute('cx',a.p[0]);p.el.setAttribute('cy',a.p[1]);}
+  for(let i=parts.length-1;i>=0;i--)if(parts[i].dead){parts[i].el.remove();parts.splice(i,1);}
+  if(st.C>=15&&$('#testBtn').disabled&&!A4.tested){$('#testBtn').disabled=false;$('#testBtn').classList.add('hot');say('testMsg','✅ جمعت ماءً مقطّراً كافياً. بخّر القطرات الآن!');}
+  if(st.on&&st.cool&&st.C>2&&!A4.goodMsg){A4.goodMsg=true;say('a4msg','💧 رائع! يبرد البخار في المكثّف ويتحوّل إلى <b>قطرات ماء</b> (تكاثف) تتجمّع في دورق التجميع.','ok');}
+  A4.render();};
+ $('#a4fire').onclick=()=>{st.on=!st.on;$('#a4fire').textContent=st.on?'⛔ إطفاء الموقد':'🔥 تشغيل الموقد';$('#a4fire').classList.remove('hot');if(st.on&&st.L>8)say('a4msg','🔥 يسخن مخلوط الماء والملح في دورق التقطير… راقب ميزان الحرارة حتى يغلي الماء (١٠٠°س) ويتبخّر.');};
+ $('#a4cool').onclick=()=>{st.cool=!st.cool;$('#a4cool').textContent=st.cool?'⛔ إغلاق ماء التبريد':'❄️ فتح ماء التبريد';$('#a4cool').classList.toggle('on',st.cool);};
+ $('#a4names').onclick=()=>{const l=$('#a4lab',svg),on=l.getAttribute('opacity')==='1';l.setAttribute('opacity',on?0:1);$('#a4num',svg).setAttribute('opacity',on?1:0);$('#a4names').textContent=on?'🏷️ إظهار أسماء الأجزاء':'🔢 إظهار الأرقام';};
+ $('#a4reset').onclick=()=>{Object.assign(st,{on:false,cool:false,T:25,L:56,C:0,warned:false});parts.forEach(p=>p.el.remove());parts.length=0;A4.goodMsg=false;$('#a4fire').textContent='🔥 تشغيل الموقد';$('#a4cool').textContent='❄️ فتح ماء التبريد';$('#a4cool').classList.remove('on');A4.render();};
+ // test dishes
+ function dish(svgEl){svgEl.innerHTML=`<rect width="160" height="110" fill="#eef5ff"/><path d="M40 60 Q80 92 120 60Z" fill="#fff" stroke="#4d79b0" stroke-width="2.5"/><ellipse class="dw" cx="80" cy="66" rx="30" ry="5" fill="#7cc4ff"/><g class="ds"></g><g class="fl" opacity="0"><path class="flick" d="M80 104 C72 96 74 88 80 80 C86 88 88 96 80 104Z" fill="#4f8ff7"/></g>`;}
+ dish($('#t1'));dish($('#t2'));
+ $('#testBtn').onclick=async()=>{A4.tested=true;$('#testBtn').disabled=true;$('#testBtn').classList.remove('hot');say('testMsg','🔥 نسخّن القطرات في الجفنتين…');$$('#t1 .fl,#t2 .fl').forEach(f=>f.setAttribute('opacity',1));
+  const s1=$('#t1 .ds');for(let i=0;i<14;i++){const x=rnd(58,102),y=rnd(64,70),s=rnd(1.6,3);S('polygon',{points:pts([[x,y-s],[x+s,y],[x,y+s*.6],[x-s,y]]),fill:'#fff',stroke:'#94a3b8','stroke-width':.6,opacity:0},s1);}
+  await tween(2600,t=>{$$('#t1 .dw,#t2 .dw').forEach(w=>{w.setAttribute('rx',30*(1-t));w.setAttribute('ry',5*(1-t));});$$('polygon',s1).forEach(p=>p.setAttribute('opacity',t));});
+  $$('#t1 .fl,#t2 .fl').forEach(f=>f.setAttribute('opacity',0));
+  say('testMsg','🔎 القطرات من <b>دورق التقطير</b> تركت <b>بقايا ملح بيضاء</b> ← ماء مالح. أمّا القطرات من <b>دورق التجميع</b> فلم تترك شيئاً ← <b>ماء نقي</b> 💧','ok');A4.test=true;chk4();};
+ function chk4(){if(A4.parts&&A4.test){$('#a4con').classList.add('show');markDone('a4');}}
+}
+
+/* ====================== A5: SEPARATORY FUNNEL ====================== */
+const A5={};
+function initA5(){
+ renderQs('a5');
+ const svg=$('#svgA5');const OIL='#e9c23c',WAT='#5aa8f0';
+ const body='M170 52 C 112 72, 118 130, 180 212 C 242 130, 248 72, 190 52 Z';
+ svg.innerHTML=`<defs><clipPath id="cB"><path d="${body}"/></clipPath><clipPath id="cK"><path d="M168 292 L168 305 L132 352 L228 352 L192 305 L192 292Z"/></clipPath></defs>
+ <rect width="360" height="370" fill="#eef5ff"/><rect y="352" width="360" height="18" fill="#c9dcf3"/>
+ <rect x="20" y="344" width="140" height="10" rx="3" fill="#5b6b82"/><rect x="40" y="26" width="8" height="320" fill="#7f8ea6"/>
+ <g id="a5fun">
+  <rect x="44" y="150" width="92" height="8" rx="3" fill="#7f8ea6"/><path d="M128 140 L148 140 L156 162 L120 162Z" fill="#4b5b72"/>
+  <g clip-path="url(#cB)"><rect id="a5w" x="100" y="212" width="160" height="0" fill="${WAT}"/><rect id="a5o" x="100" y="212" width="160" height="0" fill="${OIL}"/><g id="a5em"></g></g>
+  <path d="${body}" fill="rgba(255,255,255,.18)" stroke="#4d79b0" stroke-width="3"/>
+  <rect x="170" y="30" width="20" height="24" fill="#f3f8ff" stroke="#4d79b0" stroke-width="3"/><rect x="166" y="20" width="28" height="12" rx="3" fill="#d23c3c"/>
+  <rect x="176" y="208" width="8" height="12" fill="#f3f8ff" stroke="#4d79b0" stroke-width="2"/>
+  <rect x="164" y="218" width="32" height="12" rx="4" fill="#e3b341" stroke="#9a7514" stroke-width="2"/>
+  <g id="a5valve" style="cursor:pointer"><rect id="a5handle" x="150" y="220" width="60" height="8" rx="4" fill="#d23c3c" transform="rotate(90 180 224)"/><circle cx="180" cy="224" r="16" fill="transparent"/></g>
+  <rect x="176" y="230" width="8" height="66" fill="#f3f8ff" stroke="#4d79b0" stroke-width="2"/>
+ </g>
+ <line id="a5str" x1="180" y1="296" x2="180" y2="350" stroke="${WAT}" stroke-width="5" opacity="0" class="flow"/>
+ <g clip-path="url(#cK)"><rect id="a5kw" x="130" y="352" width="100" height="0" fill="${WAT}"/><rect id="a5ko" x="130" y="352" width="100" height="0" fill="${OIL}"/></g>
+ <path d="M168 292 L168 305 L132 352 L228 352 L192 305 L192 292" fill="rgba(255,255,255,.2)" stroke="#4d79b0" stroke-width="3" stroke-linejoin="round"/>
+ <g id="a5lab" font-size="12" font-weight="700" fill="#0f3374" opacity="0"><text x="282" y="95" id="a5lo">← زيت</text><text x="282" y="160" id="a5lw">← ماء</text></g>
+ <text x="146" y="246" font-size="11" fill="#0f3374" font-weight="700">الصمّام</text>`;
+ const st=A5.st={Vw:0,Vo:0,kw:0,ko:0,open:false,stage:0,sep:false,done:false};
+ const K=128;
+ A5.render=()=>{const hw=K*Math.sqrt(st.Vw),ht=K*Math.sqrt(st.Vw+st.Vo);
+  $('#a5w',svg).setAttribute('y',212-hw);$('#a5w',svg).setAttribute('height',hw);$('#a5o',svg).setAttribute('y',212-ht);$('#a5o',svg).setAttribute('height',ht-hw);
+  $('#a5kw',svg).setAttribute('y',352-st.kw*90);$('#a5kw',svg).setAttribute('height',st.kw*90);$('#a5ko',svg).setAttribute('y',352-(st.kw+st.ko)*90);$('#a5ko',svg).setAttribute('height',st.ko*90);
+  $('#a5handle',svg).setAttribute('transform',st.open?'':'rotate(90 180 224)');
+  $('#a5lo',svg).setAttribute('y',212-(ht+hw)/2+4);$('#a5lw',svg).setAttribute('y',212-hw/2+4);
+  const str=$('#a5str',svg);str.setAttribute('opacity',st.open&&(st.Vw+st.Vo)>0.001?1:0);str.setAttribute('stroke',st.Vw>0.001?WAT:OIL);str.setAttribute('y2',352-(st.kw+st.ko)*90);};
+ A5.render();
+ const em=$('#a5em',svg);
+ const btns=$$('#a5ctl [data-s]');
+ const steps=[
+  async()=>{say('a5msg','🫗 أسكب الماء ثم الزيت في قمع الفصل…');await tween(1200,t=>{st.Vw=.5*t;A5.render();});await tween(1200,t=>{st.Vo=.5*t;A5.render();});$('#a5lab',svg).setAttribute('opacity',1);say('a5msg','👀 لاحظ: الزيت لم يختلط بالماء بل طفا فوقه. لنرجّ القمع (بعد إغلاقه بالسدادة) ونرى!');},
+  async()=>{say('a5msg','🤝 أرجّ القمع بقوة…');$('#a5lab',svg).setAttribute('opacity',0);const g=$('#a5fun',svg);
+   for(let i=0;i<70;i++)S('circle',{cx:rnd(135,225),cy:rnd(95,205),r:rnd(2,6),fill:OIL,opacity:.95},em);
+   await tween(1600,(t,raw)=>{g.setAttribute('transform',`rotate(${Math.sin(raw*40)*6} 180 130)`);$('#a5w',svg).setAttribute('fill',mix(WAT,OIL,.35*t));$('#a5o',svg).setAttribute('fill',mix(OIL,WAT,.4*t));},t=>t);g.setAttribute('transform','');
+   say('a5msg','🫧 ظهرت قطرات زيت صغيرة منتشرة في الماء… هل امتزجا فعلاً؟ اترك القمع على الحامل فترة من الزمن.');},
+  async()=>{say('a5msg','⏳ نترك القمع على الحامل فترة من الزمن…');const ds=$$('circle',em),y0=ds.map(d=>+d.getAttribute('cy'));const hw=K*Math.sqrt(.5),ht=K;
+   await tween(3500,t=>{ds.forEach((d,i)=>{d.setAttribute('cy',lerp(y0[i],212-rnd(hw+2,ht-2),t*t));d.setAttribute('opacity',1-t);});$('#a5w',svg).setAttribute('fill',mix(WAT,OIL,.35*(1-t)));$('#a5o',svg).setAttribute('fill',mix(OIL,WAT,.4*(1-t)));});
+   em.innerHTML='';$('#a5lab',svg).setAttribute('opacity',1);st.sep=true;
+   say('a5msg','✅ انفصل السائلان إلى <b>طبقتين</b>: الزيت في الأعلى والماء في الأسفل ← <b>لا يمتزجان</b>. الآن <b>اضغط مطوّلاً</b> على زر الصمّام لإنزال الماء، وارفع إصبعك عند وصول الزيت إلى الصمّام!','ok');$('#a5tap').disabled=false;$('#a5tap').classList.add('hot');}
+ ];
+ btns.forEach((b,i)=>b.onclick=async()=>{btns.forEach(x=>{x.disabled=true;x.classList.remove('hot');});await steps[i]();if(btns[i+1]){btns[i+1].disabled=false;btns[i+1].classList.add('hot');}});
+ function open(e){if(!st.sep||st.done)return;e&&e.preventDefault();st.open=true;A5.render();}
+ function close(){if(!st.open)return;st.open=false;A5.render();evaluate();}
+ function evaluate(){if(st.done)return;
+  if(st.ko>0.035){say('a5msg','😮 تأخّرت قليلاً! نزل بعض <b>الزيت</b> إلى الدورق مع الماء. اضغط ↺ وحاول من جديد، وأغلق الصمّام لحظة وصول الزيت.','bad');beep(false);}
+  else if(st.Vw>0.025){say('a5msg',`💧 نزل جزء من الماء… ما زال في القمع ماء. تابع الضغط بحذر!`);}
+  else{st.done=true;say('a5msg','🏆 ممتاز! نزل <b>الماء أولاً</b> لأنه الأثقل، وأغلقت الصمّام في الوقت المناسب فبقي <b>الزيت</b> في القمع. فصلت السائلين بنجاح!','ok');$('#a5con').classList.add('show');markDone('a5');$('#a5tap').classList.remove('hot');}}
+ const tb=$('#a5tap');['pointerdown'].forEach(ev=>tb.addEventListener(ev,open));['pointerup','pointerleave','pointercancel'].forEach(ev=>tb.addEventListener(ev,close));
+ tb.addEventListener('contextmenu',e=>e.preventDefault());
+ const vv=$('#a5valve',svg);vv.addEventListener('pointerdown',open);vv.addEventListener('pointerup',close);vv.addEventListener('pointerleave',close);
+ A5.tick=dt=>{if(!st.open)return;let r=dt*.11;if(st.Vw>0){const d=Math.min(r,st.Vw);st.Vw-=d;st.kw+=d;r-=d;}if(r>0&&st.Vo>0){const d=Math.min(r,st.Vo);st.Vo-=d;st.ko+=d;}
+  if(st.Vw<=0&&st.ko>0.035&&!st.warn){st.warn=true;close();}A5.render();};
+ $('#a5reset').onclick=()=>{Object.assign(st,{Vw:0,Vo:0,kw:0,ko:0,open:false,sep:false,done:false,warn:false});em.innerHTML='';$('#a5lab',svg).setAttribute('opacity',0);$('#a5w',svg).setAttribute('fill',WAT);$('#a5o',svg).setAttribute('fill',OIL);A5.render();btns.forEach((x,i)=>{x.disabled=i>0;x.classList.toggle('hot',i===0);});tb.disabled=true;tb.classList.remove('hot');say('a5msg','اسكب كلاً من الزيت والماء داخل قمع الفصل.');};
+}
+
+/* ====================== MAP ====================== */
+function initMap(){
+ const M=[['🕸️','الغربال','اختلاف حجم الدقائق (ثقوب الغربال)','فصل الحصى عن الرمل'],['✋','اليد (الالتقاط)','اختلاف شكل الدقائق ولونها (دقائق كبيرة مميّزة)','تنقية العدس من الحصى'],['🧲','المغناطيس','انجذاب بعض المواد للمغناطيس','فصل برادة الحديد عن برادة الألومنيوم'],['⏳','الترويق','ترسّب الدقائق الثقيلة في القاع','سكب الماء عن الأرز بعد غسله ونقعه'],['🧻','الترشيح','الدقائق أكبر من ثقوب ورقة الترشيح','فصل الرمل عن الماء بالقمع وورق الترشيح'],['🔥','التبخير','تبخّر السائل بالتسخين وبقاء المادة الصلبة','الحصول على الملح من ماء البحر'],['⚗️','التقطير','تبخّر السائل ثم تكاثف بخاره في المكثّف','الحصول على ماء نقي من ماء البحر'],['🫒','قمع الفصل','سوائل لا يمتزج بعضها ببعض','فصل الزيت عن الماء']];
+ const props=shuffle(M.map(m=>m[2])),exs=shuffle(M.map(m=>m[3]));const g=$('#mapGrid');
+ M.forEach(([ic,n,p,e])=>{const c=document.createElement('div');c.className='mcard';c.innerHTML=`<h4>${ic} ${n}</h4><label>الخاصية المعتمدة:</label>`;const s1=document.createElement('select');s1.innerHTML='<option value="">— اختر —</option>'+props.map(o=>`<option>${o}</option>`).join('');s1.dataset.ans=p;c.appendChild(s1);const l=document.createElement('label');l.textContent='مثال:';c.appendChild(l);const s2=document.createElement('select');s2.innerHTML='<option value="">— اختر —</option>'+exs.map(o=>`<option>${o}</option>`).join('');s2.dataset.ans=e;c.appendChild(s2);[s1,s2].forEach(s=>s.onchange=()=>{s.className='';c.classList.remove('ok');});g.appendChild(c);});
+ $('#mapCheck').onclick=()=>{let ok=0;$$('.mcard').forEach(c=>{let cOk=true;$$('select',c).forEach(s=>{const r=s.value===s.dataset.ans;s.className=r?'right':'wrong';if(r)ok++;else cOk=false;});c.classList.toggle('ok',cOk);});
+  if(ok===16){say('mapMsg','🏆 مخطّط كامل وصحيح! أنت تعرف متى تستخدم كل طريقة ولماذا.','ok');markDone('map');}else{say('mapMsg',`صحيح ${ar(ok)} من ١٦. راجع الخانات الحمراء 🔁`,'bad');beep(false);}};
+}
+
+/* ====================== CHALLENGE ====================== */
+function initChallenge(){
+ const STEPS=[{id:'h',t:'✋ ألتقط أوراق الأشجار باليد'},{id:'m',t:'🧲 أمرّر المغناطيس لجمع قطع الحديد'},{id:'d',t:'💧 أضع الخليط (ملح + رمل) في الماء وأحرّك حتى يذوب الملح'},{id:'f',t:'🧻 أرشّح المخلوط فيبقى الرمل على ورقة الترشيح'},{id:'e',t:'🔥 أبخّر الراشح (ماء + ملح) فيبقى الملح نقياً'}];
+ const DIST=[{id:'x',t:'⚗️ أستخدم قمع الفصل لفصل الرمل'},{id:'y',t:'🔥 أبخّر الخليط مباشرة قبل إذابته'}];
+ let seq=[];const pool=$('#pool'),sq=$('#seq');const all=shuffle([...STEPS,...DIST]);
+ function draw(){pool.innerHTML='';sq.innerHTML='';all.forEach(s=>{if(seq.includes(s))return;const b=document.createElement('button');b.className='chip';b.textContent=s.t;b.onclick=()=>{seq.push(s);draw();};pool.appendChild(b);});
+  seq.forEach((s,i)=>{const b=document.createElement('button');b.className='chip inseq';b.textContent=s.t;b.onclick=()=>{seq.splice(i,1);draw();};sq.appendChild(b);});if(!seq.length)sq.innerHTML='<span class="small">لم تضف أي خطوة بعد…</span>';}
+ draw();
+ $('#seqReset').onclick=()=>{seq=[];draw();say('seqMsg','اضغط على خطوة لإضافتها، واضغط عليها في ترتيبك لإزالتها.');};
+ $('#seqCheck').onclick=()=>{const ids=seq.map(s=>s.id);if(ids.some(i=>i==='x'||i==='y')){say('seqMsg','🤔 إحدى الخطوات غير مناسبة: قمع الفصل للسوائل غير الممتزجة، والتبخير المباشر يترك الرمل مع الملح. أزلها وحاول.','bad');beep(false);return;}
+  if(ids.length<5){say('seqMsg','أضف جميع الخطوات اللازمة (٥ خطوات).','warn');return;}
+  const okFirst=new Set(ids.slice(0,2)).size===2&&ids.slice(0,2).every(i=>i==='h'||i==='m');const ok=okFirst&&ids[2]==='d'&&ids[3]==='f'&&ids[4]==='e';
+  $$('.chip',sq).forEach((c,i)=>c.classList.add((i<2?okFirst:ids[i]==='dfe'[i-2])?'right':'wrong'));
+  if(ok){say('seqMsg','🏆 ترتيب صحيح! (يمكن البدء باليد أو المغناطيس). أزلنا الأوراق والحديد أولاً، ثم أذبنا الملح، ورشّحنا الرمل، وبخّرنا الماء فحصل زيد على ملحه نقياً 🧂','ok');window._ch1=true;chkCh();}
+  else{say('seqMsg','❌ الترتيب غير صحيح. فكّر: لا يمكن ترشيح الرمل قبل إذابة الملح، ولا نبخّر قبل إزالة الرمل.','bad');beep(false);}};
+ // game
+ const METH=['الغربال','اليد','المغناطيس','الترويق','الترشيح','التبخير','التقطير','قمع الفصل'];
+ const G=shuffle([['فصل برادة الحديد عن الرمل 🧲','المغناطيس'],['فصل زيت الزيتون عن الماء 🫒','قمع الفصل'],['الحصول على الملح من ماء البحر 🌊','التبخير'],['الحصول على ماء شرب نقي من ماء مالح 💧','التقطير'],['فصل الحصى عن الرمل في ورشة بناء 🏗️','الغربال'],['تنقية العدس من الحصى قبل طبخه 🍲','اليد'],['فصل الرمل عن الكحول باستخدام قمع وورقة خاصة 🧪','الترشيح'],['ترك الماء العكر حتى يرسب التراب ثم سكبه 🥛','الترويق'],['فصل دبابيس الحديد عن أزرار بلاستيكية 📌','المغناطيس'],['فصل الكاز (الكيروسين) عن الماء ⛽','قمع الفصل']]);
+ let gi=0,sc=0,streak=0,lock=false;$('#gT').textContent=ar(G.length);
+ function show(){if(gi>=G.length){$('#gQ').textContent='انتهت اللعبة 🎉';$('#gB').innerHTML='';const r=$('#gR');r.innerHTML=`نتيجتك: ${ar(sc)} من ${ar(G.length*10)} ⭐<br>${sc>=80?'🏆 أنت خبير في طرائق الفصل!':'💪 جيد! أعد المحاولة لتحسين نتيجتك'}<br><button class="btn ghost" style="margin-top:10px" id="gAgain">↺ العب مرة أخرى</button>`;r.classList.add('show');$('#gAgain').onclick=()=>{gi=0;sc=0;streak=0;r.classList.remove('show');show();};window._ch2=true;chkCh();return;}
+  lock=false;$('#gN').textContent=ar(gi+1);$('#gS').textContent=ar(sc);$('#gK').textContent=ar(streak);$('#gQ').textContent=G[gi][0];$('#gF').textContent='';const B=$('#gB');B.innerHTML='';
+  METH.forEach(m=>{const b=document.createElement('button');b.className='opt';b.textContent=m;b.onclick=()=>{if(lock)return;if(m===G[gi][1]){lock=true;b.classList.add('right');streak++;sc+=10;beep(true);$('#gF').innerHTML='✔️ صحيح!'+(streak>=3?' 🔥 سلسلة رائعة':'');$('#gS').textContent=ar(sc);setTimeout(()=>{gi++;show();},900);}else{b.classList.add('wrong');streak=0;sc=Math.max(0,sc-3);beep(false);$('#gF').textContent='❌ فكّر في الخاصية التي تختلف فيها المكوّنات';$('#gK').textContent='٠';$('#gS').textContent=ar(sc);}};B.appendChild(b);});}
+ show();
+}
+function chkCh(){if(window._ch1&&window._ch2)markDone('challenge');}
+
+/* ====================== QUIZ ====================== */
+function initQuiz(){renderQs('quiz');$('#quizDone').onclick=()=>{const n=QS.quiz.length,ans=Object.keys(quizFirst).length;if(ans<n){const r=$('#quizRes');r.innerHTML=`أجبت عن ${ar(ans)} من ${ar(n)} سؤالاً. أكمل باقي الأسئلة 📝`;r.classList.add('show');return;}
+ const k=Object.values(quizFirst).filter(Boolean).length,stars=k>=11?'⭐⭐⭐':k>=8?'⭐⭐':'⭐';const r=$('#quizRes');r.innerHTML=`نتيجتك: ${ar(k)} / ${ar(n)}<br><span style="font-size:34px">${stars}</span><br>${k>=11?'ممتاز! أنت عالِم فصل المواد 🏆':k>=8?'جيد جداً! راجع الأسئلة التي أخطأت فيها 👍':'راجع التجارب ثم أعد المحاولة 💪'}`;r.classList.add('show');markDone('quiz');};}
+
+/* ====================== INIT & LOOP ====================== */
+const INIT={a1:initA1,a2:initA2,a3:initA3,a4:initA4,a5:initA5,map:initMap,challenge:initChallenge,quiz:initQuiz};
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(current==='a1'&&A1.tick)A1.tick();if(current==='a2'&&A2.fTick)A2.fTick(dt);if(current==='a3'&&A3.tick)A3.tick(dt);if(current==='a4'&&A4.tick)A4.tick(dt);if(current==='a5'&&A5.tick)A5.tick(dt);
+ requestAnimationFrame(loop);}
+buildNav();go('home');scrollTo(0,0);requestAnimationFrame(loop);
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="g5u1" data-lesson="الدرس الثالث: طرائق فصل المواد" data-crumb="الصف الخامس • العلوم • الفصل الأول" data-back="grade-5-s1.html" data-book="العلوم والحياة ٥ – الفصل الأول"></script>
+</body>
+</html>

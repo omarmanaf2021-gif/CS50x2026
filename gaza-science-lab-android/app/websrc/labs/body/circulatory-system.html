@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تجربة جهاز الدوران – العلوم والحياة – الصف السادس</title>
+<style>
+:root{--red:#d62839;--blue:#2b6cb0;--bg:#fdf6f0;--card:#fff;--ink:#2d2a32;--muted:#7a7480;--ok:#2f9e44;--bad:#e03131;--line:#eadfd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:linear-gradient(135deg,#b3122e,#6b0f1a);color:#fff;padding:18px 16px 22px;text-align:center;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font:inherit;font-size:.88rem;color:var(--ink)}
+nav button.on{background:var(--red);color:#fff;border-color:var(--red)}
+main{max-width:640px;margin:auto;padding:12px}
+section{display:none}section.on{display:block;animation:f .3s}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid var(--line)}
+h2{font-size:1.15rem;margin:0 0 8px;color:#8f1024}
+h3{font-size:1rem;margin:10px 0 4px}
+ul{padding-inline-start:20px;margin:6px 0}
+.tag{display:inline-block;background:#fde8eb;color:#8f1024;border-radius:8px;padding:1px 8px;font-size:.8rem;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{background:#fff8f3;border-radius:12px;padding:10px;border:1px solid var(--line);font-size:.9rem}
+.mini b{display:block;color:#8f1024}
+.btn{display:inline-block;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;background:var(--red);color:#fff;margin:4px 2px}
+.btn.alt{background:#fff;color:var(--red);border:2px solid var(--red)}
+.btn.blue{background:var(--blue)}
+.btn:disabled{opacity:.45}
+#stage{background:#fffdfb;border-radius:16px;border:1px solid var(--line);padding:6px;position:relative}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.slot{cursor:pointer}
+.slot circle{fill:#fff;stroke:#b8aeb5;stroke-width:2;stroke-dasharray:4 3}
+.slot text{font-size:12px;fill:var(--muted);font-weight:700}
+.slot.ready circle{stroke:var(--red);stroke-dasharray:none;animation:pulse 1s infinite}
+@keyframes pulse{50%{r:17}}
+.ghost{fill:none;stroke:#cfc6cc;stroke-width:3;stroke-dasharray:6 5}
+.vessel{fill:none;stroke-width:9;stroke-linecap:round;opacity:0;transition:opacity .5s}
+.organ{opacity:.18;transition:opacity .5s}
+.organ.done,.vessel.done{opacity:1}
+.lbl{font-size:11.5px;font-weight:700;opacity:0;transition:opacity .5s;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.lbl.done{opacity:1}
+#bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font:inherit;font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:6px}
+.chip .dot{width:12px;height:12px;border-radius:50%}
+.chip.sel{border-color:var(--red);background:#fde8eb;transform:scale(1.05)}
+.chip.used{display:none}
+#msg{min-height:48px;text-align:center;font-weight:700;padding:8px;border-radius:12px;margin-top:8px;background:#f6f1ed}
+#msg.ok{background:#e6f6ea;color:var(--ok)}#msg.bad{background:#fdecec;color:var(--bad)}
+.progress{height:8px;background:#f0e6e0;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--red));transition:width .4s}
+.ctrl{text-align:center;margin-top:8px}
+.legend{display:flex;gap:14px;justify-content:center;font-size:.85rem;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:middle;background:var(--c)}
+#heartG.beat{animation:beat .8s infinite;transform-origin:180px 272px}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(.97)}}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:7px;text-align:center}
+th{background:#fde8eb}
+.q{margin-bottom:12px}
+.q p{font-weight:700;margin:0 0 6px}
+.opt{display:block;width:100%;text-align:right;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;margin:5px 0;font:inherit}
+.opt.ok{border-color:var(--ok);background:#e6f6ea}.opt.bad{border-color:var(--bad);background:#fdecec}
+.fb{font-size:.88rem;color:var(--muted)}
+#score{font-size:1.1rem;font-weight:800;text-align:center}
+.steps li{margin-bottom:4px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:16px}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+<header>
+  <h1>❤️ تجربة جهاز الدوران</h1>
+  <p>العلوم والحياة ٦ • الفصل الثاني • الوحدة المتمازجة الثالثة • الدرس الأول</p>
+</header>
+
+<nav id="tabs">
+  <button data-s="intro" class="on">الأهداف</button>
+  <button data-s="parts">المكوّنات</button>
+  <button data-s="lab">🔬 التجربة</button>
+  <button data-s="concl">الاستنتاج</button>
+  <button data-s="quiz">التقويم</button>
+</nav>
+
+<main>
+<!-- الأهداف -->
+<section id="intro" class="on">
+  <div class="card">
+    <span class="tag">نشاط تفاعلي</span>
+    <h2>ماذا سأتعلّم؟</h2>
+    <ul>
+      <li>أتعرّف إلى مكوّنات جهاز الدوران: <b>القلب، والأوعية الدموية، والدم</b>.</li>
+      <li>أميّز بين <b>الشرايين والأوردة والشعيرات الدموية</b>.</li>
+      <li>أركّب نموذجًا لمسار الدم في <b>الدورة الدموية الصغرى</b> و<b>الدورة الدموية الكبرى</b>.</li>
+      <li>أفسّر كيف يتآزر جهاز الدوران مع الجهاز التنفسي.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>سؤال للتفكير 🤔</h2>
+    <p>عندما تجري بسرعة يزداد عدد نبضات قلبك. لماذا يحتاج جسمك أن يضخّ القلب الدم بسرعة أكبر؟</p>
+    <p class="fb">احتفظ بإجابتك، وستتحقّق منها بعد التجربة.</p>
+    <button class="btn" onclick="go('parts')">لنبدأ ←</button>
+  </div>
+</section>
+
+<!-- المكونات -->
+<section id="parts">
+  <div class="card">
+    <h2>مكوّنات جهاز الدوران</h2>
+    <p>يتكوّن جهاز الدوران من ثلاثة أجزاء رئيسة، وهو جهاز <b>مغلق</b> لأن الدم يجري دائمًا داخل الأوعية الدموية.</p>
+    <div class="grid">
+      <div class="mini"><b>❤️ القلب</b>عضو عضلي بحجم قبضة اليد تقريبًا، يقع في التجويف الصدري بين الرئتين مائلًا إلى اليسار، ويضخّ الدم إلى أجزاء الجسم.</div>
+      <div class="mini"><b>🩸 الدم</b>سائل ينقل الأكسجين والغذاء إلى الخلايا، وينقل الفضلات وثاني أكسيد الكربون بعيدًا عنها.</div>
+      <div class="mini"><b>🔴 الشرايين</b>أوعية تنقل الدم <u>من</u> القلب إلى أجزاء الجسم، جدرانها سميكة ومرنة.</div>
+      <div class="mini"><b>🔵 الأوردة</b>أوعية تنقل الدم <u>من</u> أجزاء الجسم <u>إلى</u> القلب، جدرانها أرقّ وفيها صمّامات.</div>
+      <div class="mini" style="grid-column:1/-1"><b>〰️ الشعيرات الدموية</b>أوعية دقيقة جدًا تصل الشرايين بالأوردة، ويتم عبر جدرانها الرقيقة تبادل الأكسجين والغذاء والفضلات مع الخلايا.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>تركيب القلب</h2>
+    <p>يتكوّن القلب من <b>أربع حجرات</b>: أذينان في الأعلى، وبطينان في الأسفل.</p>
+    <ul>
+      <li><b>الجهة اليمنى</b> (الأذين الأيمن والبطين الأيمن): تحتوي دمًا فقيرًا بالأكسجين 🔵.</li>
+      <li><b>الجهة اليسرى</b> (الأذين الأيسر والبطين الأيسر): تحتوي دمًا غنيًا بالأكسجين 🔴.</li>
+      <li>يفصل بين الجهتين جدار عضلي، فلا يختلط الدمان.</li>
+    </ul>
+    <ul>
+      <li>يحيط بالقلب <b>غشاء التامور</b>: غشاء رقيق شفاف يحمي القلب ويسهّل حركته.</li>
+      <li>جدار <b>البطين الأيسر</b> أسمك من جدار البطين الأيمن؛ لأنه يضخّ الدم إلى جميع أجزاء الجسم.</li>
+    </ul>
+    <p class="fb">ملاحظة: في الرسم نرى القلب كأننا ننظر إلى صدر شخص يقف أمامنا، لذلك تظهر الجهة اليمنى للقلب على يسار الشاشة.</p>
+  </div>
+  <div class="card">
+    <h2>🩸 الدم ومكوّناته</h2>
+    <p>يحتوي جسم الإنسان على نحو <b>٦ لترات</b> من الدم. الدم سائل يُعدّ <b>نسيجًا</b> لأنه يتكوّن من خلايا متشابهة تؤدي وظيفة واحدة، ويتكوّن من:</p>
+    <svg viewBox="0 0 320 120" style="width:100%;max-width:420px;display:block;margin:6px auto" aria-label="مكوّنات الدم">
+      <rect x="4" y="18" width="312" height="84" rx="40" fill="#fde8eb" stroke="#c9303f" stroke-width="3"/>
+      <rect x="10" y="26" width="300" height="68" rx="32" fill="#fff4d6"/>
+      <g fill="#d62839" stroke="#8f1024" stroke-width="1.5">
+        <ellipse cx="50" cy="50" rx="13" ry="9"/><ellipse cx="95" cy="72" rx="13" ry="9"/><ellipse cx="140" cy="46" rx="13" ry="9"/>
+        <ellipse cx="200" cy="70" rx="13" ry="9"/><ellipse cx="250" cy="48" rx="13" ry="9"/><ellipse cx="282" cy="72" rx="13" ry="9"/>
+      </g>
+      <g fill="#f8f4ff" stroke="#7b5aa6" stroke-width="2"><circle cx="170" cy="68" r="12"/><circle cx="72" cy="60" r="11"/></g>
+      <g fill="#b58cdb"><circle cx="168" cy="66" r="4"/><circle cx="71" cy="58" r="4"/></g>
+      <g fill="#e9a23b"><circle cx="118" cy="62" r="3"/><circle cx="226" cy="58" r="3"/><circle cx="232" cy="66" r="2.5"/><circle cx="30" cy="68" r="2.5"/></g>
+      <text x="160" y="14" text-anchor="middle" font-size="11" fill="#8f1024" font-weight="700">وعاء دموي</text>
+      <text x="160" y="116" text-anchor="middle" font-size="10.5" fill="#7a7480">خلايا حمراء • خلايا بيضاء • صفائح دموية • بلازما (السائل الأصفر)</text>
+    </svg>
+    <div class="grid">
+      <div class="mini"><b>🔴 خلايا الدم الحمراء</b>تنقل الأكسجين، ولونها أحمر لاحتوائها على صبغة <b>الهيموغلوبين</b>.</div>
+      <div class="mini"><b>⚪ خلايا الدم البيضاء</b>تدافع عن الجسم ضد الجراثيم والأمراض.</div>
+      <div class="mini"><b>🟠 الصفائح الدموية</b>تساعد على تخثّر الدم ووقف النزيف عند الجروح.</div>
+      <div class="mini"><b>🟡 البلازما</b>سائل أصفر تسبح فيه خلايا الدم، ينقل الغذاء والفضلات.</div>
+    </div>
+    <p class="fb">وظيفة الدم: نقل الغذاء والأكسجين إلى أنحاء الجسم، ونقل الفضلات وثاني أكسيد الكربون بعيدًا عن الخلايا.</p>
+    <button class="btn" onclick="go('lab')">إلى التجربة 🔬</button>
+  </div>
+</section>
+
+<!-- التجربة -->
+<section id="lab">
+  <div class="card">
+    <h2>🔬 أركّب الدورة الدموية</h2>
+    <ol class="steps">
+      <li>اضغط على مكوّن من صندوق المكوّنات أسفل الرسم.</li>
+      <li>اضغط على الدائرة <b>؟</b> التي تمثّل مكانه الصحيح في النموذج.</li>
+      <li>بعد اكتمال التركيب اضغط <b>«شغّل الدورة»</b> وراقب حركة الدم.</li>
+    </ol>
+    <div class="progress"><i id="prog"></i></div>
+    <div class="fb" id="progTxt">المكوّنات المركّبة: 0 / 7</div>
+  </div>
+
+  <div id="stage">
+    <svg id="svg" viewBox="0 0 360 520" aria-label="نموذج الدورة الدموية">
+      <defs>
+        <radialGradient id="lungG" cx="50%" cy="40%"><stop offset="0" stop-color="#ffc2cc"/><stop offset="1" stop-color="#f08ea0"/></radialGradient>
+      </defs>
+      <!-- مسارات إرشادية -->
+      <g id="ghosts"></g>
+
+      <!-- الرئتان -->
+      <g id="lungsG" class="organ">
+        <path d="M150 40 C110 30 60 80 58 150 C56 180 90 182 150 165 Z" fill="url(#lungG)" stroke="#c45c70" stroke-width="2"/>
+        <path d="M210 40 C250 30 300 80 302 150 C304 180 270 182 210 165 Z" fill="url(#lungG)" stroke="#c45c70" stroke-width="2"/>
+        <path d="M180 10 V40 M180 40 L160 60 M180 40 L200 60" stroke="#b9a7ae" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </g>
+      <text id="lungsL" class="lbl" x="180" y="30" text-anchor="middle" fill="#8f1024">الرئتان (تبادل الغازات)</text>
+
+      <!-- أعضاء الجسم -->
+      <g id="bodyG" class="organ">
+        <rect x="70" y="425" width="220" height="78" rx="22" fill="#fff0e0" stroke="#d9a066" stroke-width="2"/>
+        <path d="M95 450 q15 -12 30 0 t30 0 t30 0 t30 0 t30 0 t20 0" stroke="#e08a9a" stroke-width="2" fill="none"/>
+        <path d="M95 470 q15 12 30 0 t30 0 t30 0 t30 0 t30 0 t20 0" stroke="#8aa8e0" stroke-width="2" fill="none"/>
+      </g>
+      <text id="bodyL" class="lbl" x="180" y="516" text-anchor="middle" fill="#9a5a14">خلايا أعضاء الجسم (الشعيرات الدموية)</text>
+
+      <!-- الأوعية -->
+      <path id="v_pa" class="vessel" stroke="#2b6cb0" d="M158 296 C108 296 104 215 110 158"/>
+      <path id="v_pv" class="vessel" stroke="#d62839" d="M252 158 C276 205 252 236 214 238"/>
+      <path id="v_ao" class="vessel" stroke="#d62839" d="M210 300 C290 300 300 380 262 428"/>
+      <path id="v_vc" class="vessel" stroke="#2b6cb0" d="M98 428 C30 395 30 248 140 240"/>
+      <text id="v_paL" class="lbl" x="58" y="200" text-anchor="middle" fill="#2b6cb0">الشريان الرئوي</text>
+      <text id="v_pvL" class="lbl" x="312" y="188" text-anchor="middle" fill="#d62839">الوريد الرئوي</text>
+      <text id="v_aoL" class="lbl" x="238" y="388" text-anchor="middle" fill="#d62839">الشريان الأبهر</text>
+      <text id="v_vcL" class="lbl" x="86" y="372" text-anchor="middle" fill="#2b6cb0">الوريد الأجوف</text>
+
+      <!-- القلب -->
+      <g id="heartG" class="organ">
+        <path d="M180 335 C120 300 115 255 125 230 C135 205 168 205 180 228 C192 205 225 205 235 230 C245 255 240 300 180 335 Z" fill="#c9303f" stroke="#7a0f1c" stroke-width="2.5"/>
+        <path d="M180 228 V330" stroke="#7a0f1c" stroke-width="2.5"/>
+        <path d="M132 262 H178 M182 262 H228" stroke="#7a0f1c" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <path d="M128 232 C140 214 170 216 178 236 L178 260 L132 260 Z" fill="#5d8fd1" opacity=".85"/>
+        <path d="M134 264 L178 264 L178 318 C150 300 136 285 134 264Z" fill="#3f73bd" opacity=".9"/>
+        <path d="M232 232 C220 214 190 216 182 236 L182 260 L228 260 Z" fill="#ef6b78" opacity=".9"/>
+        <path d="M226 264 L182 264 L182 318 C210 300 224 285 226 264Z" fill="#d93b4b" opacity=".95"/>
+        <text x="156" y="252" font-size="8.5" fill="#fff" text-anchor="middle">أذين أيمن</text>
+        <text x="157" y="290" font-size="8.5" fill="#fff" text-anchor="middle">بطين أيمن</text>
+        <text x="205" y="252" font-size="8.5" fill="#fff" text-anchor="middle">أذين أيسر</text>
+        <text x="204" y="290" font-size="8.5" fill="#fff" text-anchor="middle">بطين أيسر</text>
+      </g>
+      <text id="heartL" class="lbl" x="180" y="352" text-anchor="middle" fill="#7a0f1c">القلب</text>
+
+      <g id="drops"></g>
+      <g id="slots"></g>
+    </svg>
+    <div class="legend"><span style="--c:var(--red)">دم غني بالأكسجين</span><span style="--c:var(--blue)">دم فقير بالأكسجين</span></div>
+  </div>
+
+  <div id="msg">اختر مكوّنًا من الصندوق 👇</div>
+  <div class="card" style="margin-top:10px">
+    <h3 style="margin-top:0">📦 صندوق المكوّنات</h3>
+    <div id="bank"></div>
+  </div>
+
+  <div class="ctrl">
+    <button class="btn" id="runAll" disabled onclick="run('all')">▶ شغّل الدورة</button>
+    <button class="btn blue" id="runS" disabled onclick="run('small')">الدورة الصغرى</button>
+    <button class="btn blue" id="runB" disabled onclick="run('big')">الدورة الكبرى</button>
+    <br>
+    <button class="btn alt" onclick="stop()">⏸ إيقاف</button>
+    <button class="btn alt" onclick="resetLab()">↺ إعادة التركيب</button>
+  </div>
+
+  <div class="card" id="obs" style="display:none;margin-top:12px">
+    <h2>👀 ألاحظ</h2>
+    <div id="obsTxt"></div>
+  </div>
+</section>
+
+<!-- الاستنتاج -->
+<section id="concl">
+  <div class="card">
+    <h2>أستنتج</h2>
+    <h3>🔵 الدورة الدموية الصغرى (الرئوية)</h3>
+    <p>البطين الأيمن ← <b>الشريان الرئوي</b> ← الرئتان (يتخلّص الدم من ثاني أكسيد الكربون ويأخذ الأكسجين) ← <b>الوريد الرئوي</b> ← الأذين الأيسر.</p>
+    <h3>🔴 الدورة الدموية الكبرى (الجهازية)</h3>
+    <p>البطين الأيسر ← <b>الشريان الأبهر</b> ← الشرايين ← الشعيرات الدموية في أعضاء الجسم (تأخذ الخلايا الأكسجين والغذاء) ← الأوردة ← <b>الوريد الأجوف</b> ← الأذين الأيمن.</p>
+  </div>
+  <div class="card">
+    <h2>أقارن</h2>
+    <table>
+      <tr><th>وجه المقارنة</th><th>الشرايين</th><th>الأوردة</th></tr>
+      <tr><td>اتجاه الدم</td><td>من القلب إلى الجسم</td><td>من الجسم إلى القلب</td></tr>
+      <tr><td>الجدار</td><td>سميك ومرن</td><td>رقيق</td></tr>
+      <tr><td>الصمّامات</td><td>لا توجد</td><td>توجد</td></tr>
+    </table>
+    <p class="fb">انتبه: الشريان الرئوي ينقل دمًا <b>فقيرًا</b> بالأكسجين، والوريد الرئوي ينقل دمًا <b>غنيًا</b> بالأكسجين؛ فاسم الوعاء يعتمد على اتجاه الدم بالنسبة إلى القلب، لا على نوع الدم.</p>
+  </div>
+  <div class="card">
+    <h2>أعود إلى سؤال التفكير</h2>
+    <p>عند الجري تحتاج العضلات إلى أكسجين وغذاء أكثر لإنتاج الطاقة، فيزداد عدد نبضات القلب ليضخّ الدم بسرعة أكبر ويوصل ما تحتاجه الخلايا، ويتخلّص من ثاني أكسيد الكربون بسرعة.</p>
+    <h3>❤️ أحافظ على قلبي</h3>
+    <ul><li>أمارس الرياضة بانتظام.</li><li>أتناول غذاءً متوازنًا وأقلّل الدهون والأملاح.</li><li>أبتعد عن التدخين.</li><li>أنام عددًا كافيًا من الساعات.</li></ul>
+    <button class="btn" onclick="go('quiz')">إلى التقويم ←</button>
+  </div>
+</section>
+
+<!-- التقويم -->
+<section id="quiz">
+  <div class="card"><h2>📝 أقيّم تعلّمي</h2><div id="qbox"></div><div id="score"></div>
+  <div class="ctrl"><button class="btn alt" onclick="buildQuiz()">↺ إعادة الأسئلة</button></div></div>
+</section>
+</main>
+<footer>المختبر التفاعلي غزة • نشاط تفاعلي يعمل بدون إنترنت</footer>
+
+<script>
+// ====== التنقّل ======
+const tabs=document.querySelectorAll('#tabs button');
+tabs.forEach(b=>b.onclick=()=>go(b.dataset.s));
+function go(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  tabs.forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ====== التجربة ======
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const PARTS=[
+  {id:'heart', name:'القلب', color:'#c9303f', pos:[180,272], hint:'القلب يقع في المنتصف بين الدورتين، فهو المضخّة التي تدفع الدم في الدورتين معًا.'},
+  {id:'lungs', name:'الرئتان', color:'#f08ea0', pos:[180,105], hint:'الرئتان في أعلى الصدر، وفيهما يأخذ الدم الأكسجين.'},
+  {id:'body',  name:'الشعيرات الدموية في أعضاء الجسم', color:'#d9a066', pos:[180,464], hint:'تصل الشعيرات الدموية إلى خلايا أعضاء الجسم، فتأخذ منها الخلايا الأكسجين والغذاء.'},
+  {id:'v_pa',  name:'الشريان الرئوي', color:'#2b6cb0', hint:'الشريان الرئوي يخرج من البطين الأيمن ويحمل دمًا فقيرًا بالأكسجين إلى الرئتين.'},
+  {id:'v_pv',  name:'الوريد الرئوي', color:'#d62839', hint:'الوريد الرئوي يعيد الدم الغني بالأكسجين من الرئتين إلى الأذين الأيسر.'},
+  {id:'v_ao',  name:'الشريان الأبهر', color:'#d62839', hint:'الشريان الأبهر أكبر شريان، يخرج من البطين الأيسر ويحمل الدم الغني بالأكسجين إلى الجسم.'},
+  {id:'v_vc',  name:'الوريد الأجوف', color:'#2b6cb0', hint:'الوريد الأجوف يعيد الدم الفقير بالأكسجين من أعضاء الجسم إلى الأذين الأيمن.'},
+];
+const DISTRACT=[
+  {id:'x1', name:'المعدة', color:'#999', why:'المعدة من الجهاز الهضمي وليست من مكوّنات الدورة الدموية.'},
+  {id:'x2', name:'القصبة الهوائية', color:'#999', why:'القصبة الهوائية من الجهاز التنفسي، تنقل الهواء لا الدم.'},
+];
+let selected=null, placed=new Set();
+
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])}
+
+function buildLab(){
+  const ghosts=$('ghosts'), slots=$('slots'), bank=$('bank');
+  ghosts.innerHTML=''; slots.innerHTML=''; bank.innerHTML='';
+  PARTS.forEach(p=>{
+    let pos=p.pos;
+    if(p.id.startsWith('v_')){
+      const path=$(p.id), L=path.getTotalLength(), pt=path.getPointAtLength(L/2);
+      pos=[pt.x,pt.y];
+      const g=document.createElementNS(NS,'path');
+      g.setAttribute('d',path.getAttribute('d')); g.setAttribute('class','ghost'); ghosts.appendChild(g);
+    }
+    const s=document.createElementNS(NS,'g');
+    s.setAttribute('class','slot'); s.dataset.id=p.id;
+    s.innerHTML=`<circle cx="${pos[0]}" cy="${pos[1]}" r="15"/><text x="${pos[0]}" y="${pos[1]+4.5}" text-anchor="middle">؟</text>`;
+    s.onclick=()=>drop(p.id,s);
+    slots.appendChild(s);
+  });
+  shuffle([...PARTS,...DISTRACT]).forEach(p=>{
+    const c=document.createElement('button');
+    c.className='chip'; c.dataset.id=p.id;
+    c.innerHTML=`<span class="dot" style="background:${p.color}"></span>${p.name}`;
+    c.onclick=()=>pick(p,c);
+    bank.appendChild(c);
+  });
+}
+
+function pick(p,chip){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  if(p.why){ say('❌ '+p.why,'bad'); chip.classList.add('used'); selected=null; markReady(false); return; }
+  selected=p; chip.classList.add('sel');
+  say('اخترت: '+p.name+' — اضغط الآن على مكانه في النموذج','');
+  markReady(true);
+}
+function markReady(on){document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('ready',on))}
+
+function drop(slotId,slotEl){
+  if(!selected){say('اختر مكوّنًا من الصندوق أولًا 👇','');return}
+  if(selected.id===slotId){
+    placed.add(slotId);
+    const target=slotId.startsWith('v_')?$(slotId):$(slotId+'G');
+    target.classList.add('done'); $(slotId+'L').classList.add('done');
+    slotEl.remove();
+    document.querySelector(`.chip[data-id="${slotId}"]`).classList.add('used');
+    say('✅ أحسنت! '+selected.hint,'ok');
+    selected=null; markReady(false); update();
+  }else{
+    const wrong=PARTS.find(p=>p.id===slotId);
+    say('❌ ليس هنا. تلميح: '+selected.hint,'bad');
+    if(navigator.vibrate) navigator.vibrate(120);
+  }
+}
+
+function update(){
+  const n=placed.size;
+  $('prog').style.width=(n/PARTS.length*100)+'%';
+  $('progTxt').textContent=`المكوّنات المركّبة: ${n} / ${PARTS.length}`;
+  if(n===PARTS.length){
+    ['runAll','runS','runB'].forEach(i=>$(i).disabled=false);
+    say('🎉 اكتمل النموذج! اضغط «شغّل الدورة» لترى حركة الدم.','ok');
+    $('ghosts').innerHTML='';
+  }
+}
+function say(t,cls){const m=$('msg');m.textContent=t;m.className=cls||''}
+
+// ====== محاكاة حركة الدم ======
+// مسارات داخلية مساعدة
+const extra={
+  heartR:'M140 240 L152 292',   // أذين أيمن ← بطين أيمن
+  heartL:'M214 238 L210 300',   // أذين أيسر ← بطين أيسر
+  lungs:'M110 158 C130 80 230 80 252 158',
+  body:'M262 428 C240 492 125 492 98 428'
+};
+function mkPath(d){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);return p}
+const SEG={
+  vc:{p:()=>$('v_vc'),c:'b',t:'الدم الفقير بالأكسجين يعود من الجسم في <b>الوريد الأجوف</b> إلى الأذين الأيمن.'},
+  hr:{p:()=>mkPath(extra.heartR),c:'b',t:'ينتقل الدم من <b>الأذين الأيمن</b> إلى <b>البطين الأيمن</b>.'},
+  pa:{p:()=>$('v_pa'),c:'b',t:'يضخّ البطين الأيمن الدم في <b>الشريان الرئوي</b> إلى الرئتين.'},
+  lu:{p:()=>mkPath(extra.lungs),c:'br',t:'في <b>الرئتين</b> يتخلّص الدم من ثاني أكسيد الكربون ويأخذ الأكسجين، فيتحوّل إلى دم غني بالأكسجين.'},
+  pv:{p:()=>$('v_pv'),c:'r',t:'يعود الدم الغني بالأكسجين في <b>الوريد الرئوي</b> إلى الأذين الأيسر.'},
+  hl:{p:()=>mkPath(extra.heartL),c:'r',t:'ينتقل الدم من <b>الأذين الأيسر</b> إلى <b>البطين الأيسر</b>.'},
+  ao:{p:()=>$('v_ao'),c:'r',t:'يضخّ البطين الأيسر (أقوى حجرات القلب) الدم في <b>الشريان الأبهر</b> إلى الجسم.'},
+  bo:{p:()=>mkPath(extra.body),c:'rb',t:'في <b>الشعيرات الدموية</b> تأخذ الخلايا الأكسجين والغذاء وتطرح ثاني أكسيد الكربون، فيصبح الدم فقيرًا بالأكسجين.'},
+};
+const ROUTES={
+  all:['vc','hr','pa','lu','pv','hl','ao','bo'],
+  small:['hr','pa','lu','pv','hl'],
+  big:['hl','ao','bo','vc','hr'],
+};
+let anim=null;
+function lerpColor(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));const A=h(a),B=h(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'}
+const RED='#d62839',BLUE='#2b6cb0';
+
+function run(kind){
+  stop();
+  const segs=ROUTES[kind].map(k=>{const s=SEG[k];const p=s.p();return{...s,k,path:p,len:p.getTotalLength()}});
+  const total=segs.reduce((a,s)=>a+s.len,0);
+  const drops=$('drops'); drops.innerHTML='';
+  const N=kind==='all'?16:10, dots=[];
+  for(let i=0;i<N;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',5.5);c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.5');drops.appendChild(c);dots.push(c)}
+  $('heartG').classList.add('beat');
+  const obs=$('obs'); obs.style.display='block';
+  const title={all:'الدورة الدموية كاملة',small:'الدورة الدموية الصغرى (الرئوية)',big:'الدورة الدموية الكبرى (الجهازية)'}[kind];
+  $('obsTxt').innerHTML=`<p><b>${title}</b></p><p id="live" style="min-height:3.2em"></p><ol style="font-size:.88rem">`+segs.map(s=>`<li>${s.t}</li>`).join('')+'</ol>';
+  const speed=total/ (kind==='all'?9000:6000);
+  let start=null, lastSeg=-1;
+  function frame(ts){
+    if(!start)start=ts;
+    const base=((ts-start)*speed)%total;
+    dots.forEach((d,i)=>{
+      let dist=(base+i*total/N)%total, j=0;
+      while(dist>segs[j].len){dist-=segs[j].len;j++}
+      const s=segs[j], pt=s.path.getPointAtLength(dist), t=dist/s.len;
+      d.setAttribute('cx',pt.x); d.setAttribute('cy',pt.y);
+      d.setAttribute('fill', s.c==='r'?RED : s.c==='b'?BLUE : s.c==='br'?lerpColor(BLUE,RED,t):lerpColor(RED,BLUE,t));
+      if(i===0&&j!==lastSeg){lastSeg=j;$('live').innerHTML='📍 '+s.t;}
+    });
+    anim=requestAnimationFrame(frame);
+  }
+  anim=requestAnimationFrame(frame);
+  say('▶ راقب لون الدم: أين يتحوّل من الأزرق إلى الأحمر؟ وأين يعود أزرق؟','');
+}
+function stop(){if(anim)cancelAnimationFrame(anim);anim=null;$('heartG').classList.remove('beat')}
+function resetLab(){
+  stop(); $('drops').innerHTML=''; placed.clear(); selected=null;
+  document.querySelectorAll('.done').forEach(e=>e.classList.remove('done'));
+  ['runAll','runS','runB'].forEach(i=>$(i).disabled=true);
+  $('obs').style.display='none';
+  buildLab(); update(); say('اختر مكوّنًا من الصندوق 👇','');
+}
+
+// ====== التقويم ======
+const QS=[
+  {q:'يتكوّن جهاز الدوران من:',o:['القلب والرئتين والدم','القلب والأوعية الدموية والدم','القلب والشرايين فقط','الدم والرئتين والمعدة'],a:1,e:'مكوّنات جهاز الدوران: القلب، والأوعية الدموية، والدم.'},
+  {q:'الوعاء الدموي الذي ينقل الدم من القلب إلى أجزاء الجسم هو:',o:['الوريد','الشعيرة الدموية','الشريان','الوريد الأجوف'],a:2,e:'الشرايين تنقل الدم من القلب إلى الجسم.'},
+  {q:'في أيّ عضو يتحوّل الدم من فقير بالأكسجين إلى غني بالأكسجين؟',o:['القلب','الرئتين','الكبد','المعدة'],a:1,e:'في الرئتين يأخذ الدم الأكسجين ويتخلّص من ثاني أكسيد الكربون.'},
+  {q:'تبدأ الدورة الدموية الكبرى من:',o:['البطين الأيسر','البطين الأيمن','الأذين الأيمن','الرئتين'],a:0,e:'يضخّ البطين الأيسر الدم في الشريان الأبهر إلى الجسم.'},
+  {q:'يحمل الشريان الرئوي دمًا:',o:['غنيًا بالأكسجين إلى الجسم','فقيرًا بالأكسجين إلى الرئتين','غنيًا بالأكسجين إلى القلب','فقيرًا بالأكسجين إلى الجسم'],a:1,e:'هو شريان لأنه يخرج من القلب، لكنه يحمل دمًا فقيرًا بالأكسجين إلى الرئتين.'},
+  {q:'الأوعية الدقيقة التي يتمّ عبرها تبادل المواد مع الخلايا هي:',o:['الشرايين','الأوردة','الشعيرات الدموية','الشريان الأبهر'],a:2,e:'جدران الشعيرات الدموية رقيقة جدًا فتسمح بتبادل المواد.'},
+  {q:'يكتسب الدم لونه الأحمر بسبب احتواء خلايا الدم الحمراء على صبغة:',o:['الكلوروفيل','الهيموغلوبين','البلازما','الصفائح'],a:1,e:'صبغة الهيموغلوبين في خلايا الدم الحمراء تعطي الدم لونه الأحمر.'},
+  {q:'الغشاء الرقيق الشفاف الذي يحيط بالقلب ويحميه يُسمّى:',o:['البلازما','الشعيرات الدموية','غشاء التامور','الصمّام'],a:2,e:'غشاء التامور يحمي القلب ويسهّل حركته.'},
+  {q:'جدار البطين الأيسر أسمك من جدار البطين الأيمن لأنه:',o:['يستقبل الدم من الرئتين','يضخّ الدم إلى جميع أجزاء الجسم','يضخّ الدم إلى الرئتين فقط','لا يحتوي على دم'],a:1,e:'البطين الأيسر يحتاج إلى قوة أكبر ليضخّ الدم في الشريان الأبهر إلى الجسم كله.'},
+  {q:'يُعدّ جهاز الدوران في الإنسان جهازًا مغلقًا لأن:',o:['القلب داخل القفص الصدري','الدم يجري دائمًا داخل الأوعية الدموية','الدم لا يتحرّك','الأوردة فيها صمّامات'],a:1,e:'لا يخرج الدم من الأوعية الدموية في أثناء دورانه.'},
+];
+function buildQuiz(){
+  const box=$('qbox'); box.innerHTML=''; let score=0, answered=0;
+  $('score').textContent='';
+  QS.forEach((q,qi)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<p>${qi+1}. ${q.q}</p>`;
+    const fb=document.createElement('div'); fb.className='fb';
+    q.o.forEach((o,oi)=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.onclick=()=>{
+        if(d.dataset.done)return; d.dataset.done=1; answered++;
+        if(oi===q.a){b.classList.add('ok');score++;fb.textContent='✅ '+q.e}
+        else{b.classList.add('bad');d.querySelectorAll('.opt')[q.a].classList.add('ok');fb.textContent='💡 '+q.e}
+        if(answered===QS.length){
+          const pct=Math.round(score/QS.length*100);
+          $('score').textContent=`نتيجتك: ${score} / ${QS.length} ${pct>=85?'🌟 ممتاز!':pct>=60?'👍 جيد جدًا':'📖 راجع الدرس وحاول مرة أخرى'}`;
+        }
+      };
+      d.appendChild(b);
+    });
+    d.appendChild(fb); box.appendChild(d);
+  });
+}
+
+buildLab(); update(); buildQuiz();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="body" data-lesson="الدرس الأول: جهاز الدوران"></script>
+</body>
+</html>

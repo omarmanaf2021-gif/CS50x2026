@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر الكهرباء الآمنة في المنزل — الصف السادس</title>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020;--panel:#131a2e;--panel2:#1a2340;--line:#2a3558;--txt:#e9eefc;--muted:#9aa6c8;
+  --acc:#4da3ff;--acc2:#3cc8ff;--ok:#3ddc84;--bad:#ff5a4e;--copper:#d98a4a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#1d2a55 0,transparent 60%),var(--bg);color:var(--txt);min-height:100vh;line-height:1.7}
+header{padding:18px 16px 8px;text-align:center}
+header .badge{display:inline-block;background:#4da3ff22;color:var(--acc);border:1px solid #4da3ff55;border-radius:99px;padding:2px 14px;font-size:.8rem;font-weight:700}
+header h1{font-size:clamp(1.4rem,4.5vw,2.2rem);font-weight:900;margin-top:6px}
+header h1 span{color:var(--acc)}
+header p{color:var(--muted);font-size:.9rem}
+nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px;position:sticky;top:0;z-index:20;background:#0b1020e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav button{font-family:inherit;font-weight:700;font-size:.9rem;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:7px 14px;cursor:pointer}
+nav button.on{background:var(--acc);color:#04122a;border-color:var(--acc)}
+main{max-width:1150px;margin:auto;padding:14px}
+section{display:none}section.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font-size:1.2rem;margin-bottom:8px;color:var(--acc)}
+.card h3{font-size:1.05rem;margin:6px 0}
+.muted{color:var(--muted)}
+.btn{font-family:inherit;font-weight:700;border:none;border-radius:12px;padding:8px 14px;cursor:pointer;background:var(--panel2);color:var(--txt);border:1px solid var(--line);font-size:.9rem}
+.btn.pri{background:var(--acc);color:#04122a;border-color:var(--acc)}
+.btn.red{background:#ff5a4e22;color:#ff8a80;border-color:#ff5a4e66}
+.btn:disabled{opacity:.4;cursor:default}
+.story{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}
+.story .ico{font-size:4rem;text-align:center}
+@media(max-width:600px){.story{grid-template-columns:1fr}.story .ico{font-size:3rem}}
+.q{background:var(--panel2);border-radius:12px;padding:10px 12px;margin-top:8px}
+.q summary{cursor:pointer;font-weight:700}
+.q p{margin-top:6px;color:#cfe3ff}
+/* LAB */
+.lab{display:grid;grid-template-columns:1fr 330px;gap:14px}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.boardWrap{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;position:relative}
+#board{width:100%;height:auto;display:block;background:
+  linear-gradient(#ffffff08 1px,transparent 1px) 0 0/25px 25px,
+  linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/25px 25px,#0e1630;border-radius:12px;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.palette button{flex:1 1 110px;font-family:inherit;font-weight:700;background:var(--panel2);color:var(--txt);border:1px dashed #4a5a8a;border-radius:12px;padding:8px;cursor:pointer;font-size:.88rem}
+.palette button:hover{border-color:var(--acc)}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:38px;align-items:center}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.meter{background:var(--panel2);border-radius:12px;padding:8px 10px}
+.meter b{font-size:1.15rem}
+.bar{height:8px;background:#0b1020;border-radius:9px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--acc),var(--bad));transition:width .2s}
+.alert{margin-top:10px;border-radius:12px;padding:10px 12px;font-weight:700;display:none}
+.alert.show{display:block;animation:fade .3s}
+.alert.warn{background:#ff5a4e22;border:1px solid #ff5a4e88;color:#ffb4ad}
+.alert.good{background:#3ddc8422;border:1px solid #3ddc8488;color:#a8f5c9}
+.alert.info{background:#3cc8ff1c;border:1px solid #3cc8ff66;color:#b9ecff}
+.side .card{padding:14px}
+.expTabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.expTabs button{flex:1;font-family:inherit;font-weight:700;font-size:.8rem;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:6px 4px;cursor:pointer}
+.expTabs button.on{background:var(--acc2);color:#00222f;border-color:var(--acc2)}
+.mat{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.mat span{background:#0b1020;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:.8rem}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:6px 36px 6px 6px;border-radius:10px;margin-bottom:5px;background:#0b102088;font-size:.9rem}
+ol.steps li::before{content:counter(s);position:absolute;right:6px;top:7px;width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:900}
+ol.steps li.done{background:#3ddc8418;color:#c8f7dc}
+ol.steps li.done::before{content:"✓";background:var(--ok);color:#002b14}
+.concl{display:none;margin-top:10px;background:#4da3ff14;border:1px solid #4da3ff55;border-radius:12px;padding:10px}
+.concl.show{display:block;animation:fade .4s}
+.concl b{color:var(--acc)}
+.mcq{margin-top:8px}
+.mcq p{font-weight:700;font-size:.9rem}
+.mcq button{display:block;width:100%;text-align:right;font-family:inherit;margin-top:5px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:.88rem}
+.mcq button.right{background:#3ddc8433;border-color:var(--ok)}
+.mcq button.wrong{background:#ff5a4e33;border-color:var(--bad)}
+/* safety */
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.rule{background:var(--panel2);border-radius:14px;padding:12px;border-right:4px solid var(--acc)}
+.rule .e{font-size:1.8rem}
+.sort{display:grid;gap:8px}
+.sitem{background:var(--panel2);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sitem .t{flex:1 1 200px}
+.sitem button{font-family:inherit;font-weight:700;border-radius:10px;padding:5px 12px;cursor:pointer;border:1px solid var(--line);background:#0b1020;color:var(--txt)}
+.sitem.ok{outline:2px solid var(--ok)}.sitem.no{outline:2px solid var(--bad)}
+/* quiz */
+.qz{background:var(--panel2);border-radius:14px;padding:12px;margin-bottom:10px}
+.qz .opts button{display:block;width:100%;text-align:right;font-family:inherit;margin-top:6px;background:#0b1020;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 10px;cursor:pointer}
+.qz .opts button.right{background:#3ddc8433;border-color:var(--ok)}
+.qz .opts button.wrong{background:#ff5a4e33;border-color:var(--bad)}
+.score{font-size:1.3rem;font-weight:900;text-align:center;color:var(--acc)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 10px 30px}
+footer b{color:var(--acc)}
+/* svg */
+.term{cursor:crosshair}
+.comp{cursor:grab}
+.wireHit{cursor:pointer}
+@keyframes flick{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.15,1.25);opacity:.75}}
+.flame{animation:flick .25s infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes spk{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+.spark{animation:spk .45s ease-out infinite;transform-box:fill-box;transform-origin:center}
+</style>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#071226">
+</head>
+<body>
+<header>
+  <span class="badge">العلوم والحياة ٦ • الفصل الثاني</span>
+  <h1>⚡ الكهرباء <span>الآمنة</span> في المنزل</h1>
+  <p>الوحدة المتمازجة الرابعة • الدرس الثالث — مختبر افتراضي تركّب فيه الدارة بنفسك</p>
+</header>
+<nav>
+  <button data-s="intro" class="on">📰 التمهيد</button>
+  <button data-s="lab">🔬 المختبر</button>
+  <button data-s="safety">🛡️ قواعد السلامة</button>
+  <button data-s="quiz">📝 التقويم</button>
+</nav>
+<main>
+<!-- INTRO -->
+<section id="intro" class="on">
+  <div class="card story">
+    <div class="ico">🔥🏠</div>
+    <div>
+      <h2>أقرأ الخبر وأفكّر</h2>
+      <p>شبّ حريق في أحد المنازل في مدينة الخليل، وتمكّنت طواقم الدفاع المدني من إخماده. وتبيّن أن سبب الحريق هو تلامس أسلاك كهربائية مكشوفة في المطبخ، ما أدى إلى حدوث شرارة كهربائية.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>أسئلة للنقاش</h2>
+    <details class="q"><summary>١. ما سبب الحريق؟</summary><p>تلامس أسلاك كهربائية مكشوفة أدى إلى شرارة كهربائية.</p></details>
+    <details class="q"><summary>٢. ما المقصود بالتماس الكهربائي؟</summary><p>اكتشف الإجابة بنفسك في <b>التجربة الثانية</b> داخل المختبر، ثم ارجع هنا!</p></details>
+    <details class="q"><summary>٣. كيف يمكن منع حدوث التماس الكهربائي وأضراره؟</summary><p>جرّب <b>التجربة الثالثة (المنصهر)</b> ثم راجع قسم <b>قواعد السلامة</b>.</p></details>
+    <div style="margin-top:12px"><button class="btn pri" onclick="go('lab')">ادخل المختبر 🔬</button></div>
+  </div>
+  <div class="card">
+    <h2>كيف أستخدم المختبر؟</h2>
+    <p>➊ اضغط على زر القطعة (بطارية، مصباح، مفتاح، منصهر) لتظهر على اللوحة، واسحبها لتضعها حيث تريد.</p>
+    <p>➋ لتوصيل سلك: اضغط على <b style="color:var(--acc)">طرف</b> قطعة (الدائرة الصغيرة) ثم اضغط على طرف قطعة أخرى، أو اسحب من طرف إلى طرف.</p>
+    <p>➌ اضغط على المفتاح لفتحه أو إغلاقه. اضغط على أي قطعة أو سلك لتظهر أزرار الحذف والتدوير.</p>
+    <p class="muted">⚠️ هذه تجربة افتراضية آمنة؛ لا تُجرِ تجربة التماس على كهرباء المنزل أبدًا.</p>
+  </div>
+</section>
+
+<!-- LAB -->
+<section id="lab">
+  <div class="lab">
+    <div>
+      <div class="boardWrap">
+        <svg id="board" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow"><stop offset="0" stop-color="#fff6b0"/><stop offset=".35" stop-color="#ffd84a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient>
+            <linearGradient id="batG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f4f"/><stop offset=".5" stop-color="#1c2030"/><stop offset="1" stop-color="#0d0f18"/></linearGradient>
+            <linearGradient id="batC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25e"/><stop offset="1" stop-color="#c9871a"/></linearGradient>
+            <filter id="hot" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <text id="hint" x="500" y="300" text-anchor="middle" fill="#5a6a9a" font-size="26" font-family="Cairo">اضغط على أزرار القطع بالأسفل لتبدأ بتركيب الدارة</text>
+          <g id="wires"></g>
+          <g id="comps"></g>
+          <g id="fx"></g>
+          <line id="temp" stroke="#ffc93c" stroke-width="4" stroke-dasharray="8 6" visibility="hidden"/>
+        </svg>
+        <div class="palette">
+          <button onclick="addComp('battery')">🔋 بطارية</button>
+          <button onclick="addComp('bulb')">💡 مصباح وقاعدته</button>
+          <button onclick="addComp('switch')">🔘 مفتاح كهربائي</button>
+          <button onclick="addComp('fuse')">🧯 منصهر (فيوز)</button>
+          <button onclick="resetBoard()" style="flex:0 0 auto;border-style:solid">🗑️ مسح اللوحة</button>
+        </div>
+        <div class="toolbar" id="toolbar"><span class="muted" style="font-size:.85rem">اختر قطعة أو سلكًا للتحكم به</span></div>
+        <div class="meters">
+          <div class="meter"><span class="muted">شدة التيار من البطارية</span><br><b id="mI">0.00</b> <span class="muted">أمبير</span><div class="bar"><i id="mIb"></i></div></div>
+          <div class="meter"><span class="muted">حرارة الأسلاك</span><br><b id="mH">طبيعية</b><div class="bar"><i id="mHb"></i></div></div>
+        </div>
+        <div class="alert" id="alert"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <div class="expTabs">
+          <button data-e="0" class="on">نشاط ١</button>
+          <button data-e="1">نشاط ٢</button>
+          <button data-e="2">نشاط ٣</button>
+        </div>
+        <div id="expBox"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAFETY -->
+<section id="safety">
+  <div class="card">
+    <h2>🛡️ قواعد السلامة عند التعامل مع الكهرباء في المنزل</h2>
+    <div class="rules">
+      <div class="rule"><div class="e">✋</div><b>لا تلمس الأسلاك الكهربائية المكشوفة باليد.</b></div>
+      <div class="rule"><div class="e">💧</div><b>لا تلمس المفاتيح والأجهزة الكهربائية ويداك مبللتان بالماء.</b></div>
+      <div class="rule"><div class="e">🔌</div><b>لا تُدخل أجسامًا معدنية في المقابس الكهربائية.</b></div>
+      <div class="rule"><div class="e">🧩</div><b>لا تُشغّل أجهزة كثيرة على مقبس واحد في الوقت نفسه.</b></div>
+      <div class="rule"><div class="e">🧰</div><b>افصل التيار الكهربائي قبل أي إصلاح، واستعن بفني كهرباء مختص.</b></div>
+      <div class="rule"><div class="e">🧵</div><b>استبدل الأسلاك التالفة أو المكشوفة فورًا.</b></div>
+      <div class="rule"><div class="e">🧯</div><b>استخدم منصهرًا أو قاطعًا كهربائيًا مناسبًا لحماية الدارات في المنزل.</b></div>
+      <div class="rule"><div class="e">🪁</div><b>ابتعد عن أعمدة الكهرباء وخطوطها، ولا تطيّر الطائرات الورقية قربها.</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🎯 لعبة: آمن أم خطر؟</h2>
+    <p class="muted">صنّف كل سلوك:</p>
+    <div class="sort" id="sort"></div>
+    <p id="sortScore" class="score" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="card">
+    <h2>📝 أقيّم تعلّمي</h2>
+    <div id="quizBox"></div>
+    <p class="score" id="quizScore"></p>
+    <div style="text-align:center"><button class="btn" onclick="buildQuiz()">إعادة الاختبار 🔄</button></div>
+  </div>
+</section>
+</main>
+<footer>إعداد وتصميم: <b>عمر الأسطل</b> — المختبر التفاعلي غزة ⚡</footer>
+
+<script>
+/* ---------- navigation ---------- */
+function go(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+
+/* ---------- circuit model ---------- */
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('board');
+const gW=document.getElementById('wires'),gC=document.getElementById('comps'),gFx=document.getElementById('fx');
+const temp=document.getElementById('temp');
+const V=3, RINT=0.5, RBULB=6, RWIRE=0.02, RFUSE=0.05, FUSE_MAX=1.5, OPEN=1e9;
+let comps=[], wires=[], uid=1, sel=null, pending=null;
+const T_OFF=70;
+const BIG=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<700;
+
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+
+function freeSpot(){
+  const spots=[[200,170],[500,140],[800,170],[200,440],[500,470],[800,440],[350,300],[650,300]];
+  for(const s of spots){if(!comps.some(c=>Math.hypot(c.x-s[0],c.y-s[1])<120))return s;}
+  return [500+Math.random()*100-50,300+Math.random()*100-50];
+}
+
+function addComp(type,x,y,rot){
+  if(x===undefined){[x,y]=freeSpot();}
+  const c={id:uid++,type,x,y,rot:rot||0,closed:type==='switch'?false:true,blown:false,I:0,over:0};
+  comps.push(c);drawComp(c);document.getElementById('hint').style.display='none';
+  select({kind:'comp',obj:c});return c;
+}
+
+function termPos(c,i){
+  const dx=i===0?-T_OFF:T_OFF;const a=c.rot*Math.PI/180;
+  return {x:c.x+dx*Math.cos(a),y:c.y+dx*Math.sin(a)};
+}
+
+function drawComp(c){
+  if(c.g)c.g.remove();
+  const g=el('g',{class:'comp'},gC);c.g=g;
+  g.setAttribute('transform',`translate(${c.x},${c.y}) rotate(${c.rot})`);
+  const body=el('g',{},g);
+  // leads
+  if(c.type==='battery'){
+    el('line',{x1:-70,y1:0,x2:-52,y2:0,stroke:'#aaa','stroke-width':5},body);
+    el('line',{x1:52,y1:0,x2:70,y2:0,stroke:'#aaa','stroke-width':5},body);
+    el('rect',{x:-52,y:-26,width:92,height:52,rx:10,fill:'url(#batG)',stroke:'#555'},body);
+    el('rect',{x:10,y:-26,width:30,height:52,rx:0,fill:'url(#batC)'},body);
+    el('rect',{x:40,y:-12,width:10,height:24,rx:3,fill:'#c9c9c9'},body);
+    const t1=el('text',{x:-30,y:9,fill:'#fff','font-size':22,'font-weight':900,'text-anchor':'middle','font-family':'Cairo'},body);t1.textContent='−';
+    const t2=el('text',{x:25,y:9,fill:'#3b2600','font-size':22,'font-weight':900,'text-anchor':'middle','font-family':'Cairo'},body);t2.textContent='+';
+    const t3=el('text',{x:0,y:46,fill:'#9aa6c8','font-size':15,'text-anchor':'middle','font-family':'Cairo'},body);t3.textContent='بطارية 3 فولت';
+    c.heat=el('rect',{x:-52,y:-26,width:92,height:52,rx:10,fill:'#ff3b1f',opacity:0},body);
+  }else if(c.type==='bulb'){
+    c.glow=el('circle',{cx:0,cy:-58,r:90,fill:'url(#glow)',opacity:0},body);
+    el('path',{d:'M-70 0 H-22 V-14 M70 0 H22 V-14',stroke:'#aaa','stroke-width':5,fill:'none'},body);
+    el('rect',{x:-40,y:-14,width:80,height:22,rx:5,fill:'#6b4a2a',stroke:'#3a2814'},body);
+    el('rect',{x:-16,y:-34,width:32,height:22,rx:3,fill:'#bfc4cc',stroke:'#888'},body);
+    c.glass=el('circle',{cx:0,cy:-62,r:30,fill:'#dfe9ff22',stroke:'#cfe0ff','stroke-width':2.5},body);
+    c.fil=el('path',{d:'M-8 -36 L-8 -60 Q-4 -70 0 -60 Q4 -70 8 -60 L8 -36',stroke:'#7a6a50','stroke-width':2.5,fill:'none'},body);
+    const t=el('text',{x:0,y:30,fill:'#9aa6c8','font-size':15,'text-anchor':'middle','font-family':'Cairo'},body);t.textContent='مصباح';
+  }else if(c.type==='switch'){
+    el('line',{x1:-70,y1:0,x2:-40,y2:0,stroke:'#aaa','stroke-width':5},body);
+    el('line',{x1:40,y1:0,x2:70,y2:0,stroke:'#aaa','stroke-width':5},body);
+    el('rect',{x:-56,y:-8,width:112,height:24,rx:6,fill:'#2b3350',stroke:'#46507a'},body);
+    el('circle',{cx:-40,cy:0,r:7,fill:'#d0d0d0'},body);
+    el('path',{d:'M34 -10 h12 v10 h-12z',fill:'#d0d0d0'},body);
+    c.lever=el('line',{x1:-40,y1:0,x2:42,y2:0,stroke:'#e8e8e8','stroke-width':6,'stroke-linecap':'round'},body);
+    el('circle',{cx:-40,cy:0,r:4,fill:'#777'},body);
+    c.lbl=el('text',{x:0,y:40,fill:'#9aa6c8','font-size':15,'text-anchor':'middle','font-family':'Cairo'},body);
+  }else if(c.type==='fuse'){
+    el('line',{x1:-70,y1:0,x2:-48,y2:0,stroke:'#aaa','stroke-width':5},body);
+    el('line',{x1:48,y1:0,x2:70,y2:0,stroke:'#aaa','stroke-width':5},body);
+    el('rect',{x:-48,y:-15,width:96,height:30,rx:14,fill:'#cfe6ff22',stroke:'#cfe6ff','stroke-width':2},body);
+    el('rect',{x:-50,y:-16,width:16,height:32,rx:4,fill:'#c9c9c9'},body);
+    el('rect',{x:34,y:-16,width:16,height:32,rx:4,fill:'#c9c9c9'},body);
+    c.fw=el('path',{d:'M-34 0 Q-17 -6 0 0 T34 0',stroke:'#e0e0e0','stroke-width':2,fill:'none'},body);
+    c.burnt=el('ellipse',{cx:0,cy:0,rx:26,ry:11,fill:'#2a1a0a',opacity:0},body);
+    const t=el('text',{x:0,y:40,fill:'#9aa6c8','font-size':15,'text-anchor':'middle','font-family':'Cairo'},body);t.textContent='منصهر';
+  }
+  c.selRect=el('rect',{x:-86,y:c.type==='bulb'?-100:-36,width:172,height:c.type==='bulb'?140:86,rx:14,fill:'none',stroke:'#3cc8ff','stroke-width':2,'stroke-dasharray':'6 5',visibility:'hidden'},g);
+  c.terms=[];
+  [0,1].forEach(i=>{
+    const tg=el('g',{class:'term'},g);
+    el('circle',{cx:i?T_OFF:-T_OFF,cy:0,r:BIG?38:24,fill:'transparent'},tg);
+    const v=el('circle',{cx:i?T_OFF:-T_OFF,cy:0,r:BIG?15:10,fill:'#ffc93c',stroke:'#7a5a00','stroke-width':2},tg);
+    c.terms.push(v);
+    tg.addEventListener('pointerdown',e=>termDown(e,c,i));
+  });
+  body.addEventListener('pointerdown',e=>compDown(e,c));
+  updateCompLook(c);
+}
+
+function updateCompLook(c){
+  if(c.type==='switch'){
+    c.lever.setAttribute('transform',c.closed?'':'rotate(-32 -40 0)');
+    c.lbl.textContent=c.closed?'مفتاح (مغلق)':'مفتاح (مفتوح)';
+  }
+  if(c.type==='fuse'){
+    c.fw.setAttribute('d',c.blown?'M-34 0 Q-25 -5 -12 -2 M12 2 Q25 5 34 0':'M-34 0 Q-17 -6 0 0 T34 0');
+    c.burnt.setAttribute('opacity',c.blown?.75:0);
+  }
+}
+
+function wirePath(w){
+  const a=termPos(w.a.c,w.a.i),b=termPos(w.b.c,w.b.i);
+  const d=Math.hypot(b.x-a.x,b.y-a.y);const sag=18+d*.12;
+  return `M${a.x} ${a.y} C${a.x} ${a.y+sag} ${b.x} ${b.y+sag} ${b.x} ${b.y}`;
+}
+function drawWire(w){
+  const g=el('g',{},gW);w.g=g;
+  w.p=el('path',{fill:'none',stroke:'#d98a4a','stroke-width':6,'stroke-linecap':'round'},g);
+  w.flow=el('path',{fill:'none',stroke:'#ffe9a8','stroke-width':3,'stroke-dasharray':'4 16','stroke-linecap':'round',opacity:0},g);
+  w.hit=el('path',{fill:'none',stroke:'transparent','stroke-width':22,class:'wireHit'},g);
+  w.hit.addEventListener('pointerdown',e=>{e.stopPropagation();select({kind:'wire',obj:w});});
+  w.off=0;updateWire(w);
+}
+function updateWire(w){const d=wirePath(w);w.p.setAttribute('d',d);w.flow.setAttribute('d',d);w.hit.setAttribute('d',d);}
+
+function addWire(a,b){
+  if(a.c===b.c&&a.i===b.i)return;
+  const w={id:uid++,a,b,I:0,hotT:0};wires.push(w);drawWire(w);
+}
+
+/* ---------- interaction ---------- */
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+let drag=null;
+function compDown(e,c){
+  e.stopPropagation();
+  const p=pt(e);drag={c,dx:p.x-c.x,dy:p.y-c.y,sx:p.x,sy:p.y,moved:false};
+  svg.setPointerCapture(e.pointerId);
+}
+function termDown(e,c,i){
+  e.stopPropagation();
+  if(pending&&!(pending.c===c&&pending.i===i)){addWire(pending,{c,i});clearPending();return;}
+  pending={c,i};c.terms[i].setAttribute('fill','#3cc8ff');
+  const p=termPos(c,i);temp.setAttribute('x1',p.x);temp.setAttribute('y1',p.y);temp.setAttribute('x2',p.x);temp.setAttribute('y2',p.y);temp.setAttribute('visibility','visible');
+  drag={wire:true,sx:pt(e).x,sy:pt(e).y,moved:false};svg.setPointerCapture(e.pointerId);
+}
+function clearPending(){if(pending){pending.c.terms[pending.i].setAttribute('fill','#ffc93c');}pending=null;temp.setAttribute('visibility','hidden');}
+function nearestTerm(p){
+  let best=null,bd=BIG?55:34;
+  comps.forEach(c=>[0,1].forEach(i=>{const t=termPos(c,i);const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<bd){bd=d;best={c,i};}}));
+  return best;
+}
+svg.addEventListener('pointermove',e=>{
+  const p=pt(e);
+  if(pending){temp.setAttribute('x2',p.x);temp.setAttribute('y2',p.y);}
+  if(!drag)return;
+  if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>6)drag.moved=true;
+  if(drag.c&&drag.moved){
+    const c=drag.c;c.x=Math.max(80,Math.min(920,p.x-drag.dx));c.y=Math.max(110,Math.min(580,p.y-drag.dy));
+    c.g.setAttribute('transform',`translate(${c.x},${c.y}) rotate(${c.rot})`);
+    wires.forEach(w=>{if(w.a.c===c||w.b.c===c)updateWire(w);});
+  }
+});
+svg.addEventListener('pointerup',e=>{
+  if(!drag)return;const p=pt(e);
+  if(drag.wire){
+    if(drag.moved&&pending){const t=nearestTerm(p);if(t&&!(t.c===pending.c&&t.i===pending.i)){addWire(pending,t);clearPending();}}
+  }else if(drag.c&&!drag.moved){
+    const c=drag.c;
+    if(c.type==='switch'){c.closed=!c.closed;updateCompLook(c);}
+    select({kind:'comp',obj:c});
+  }
+  drag=null;
+});
+svg.addEventListener('pointerdown',()=>{clearPending();select(null);});
+
+function select(s){
+  if(sel&&sel.kind==='comp')sel.obj.selRect.setAttribute('visibility','hidden');
+  if(sel&&sel.kind==='wire')sel.obj.p.setAttribute('stroke-width',6);
+  sel=s;const tb=document.getElementById('toolbar');tb.innerHTML='';
+  if(!s){tb.innerHTML='<span class="muted" style="font-size:.85rem">اختر قطعة أو سلكًا للتحكم به</span>';return;}
+  const b=(t,f,cls)=>{const x=document.createElement('button');x.className='btn '+(cls||'');x.textContent=t;x.onclick=f;tb.appendChild(x);};
+  if(s.kind==='comp'){
+    const c=s.obj;c.selRect.setAttribute('visibility','visible');
+    const names={battery:'🔋 البطارية',bulb:'💡 المصباح',switch:'🔘 المفتاح',fuse:'🧯 المنصهر'};
+    const sp=document.createElement('b');sp.textContent=names[c.type]+':';sp.style.marginLeft='4px';tb.appendChild(sp);
+    if(c.type==='switch')b(c.closed?'افتح المفتاح':'أغلق المفتاح',()=>{c.closed=!c.closed;updateCompLook(c);select(s);},'pri');
+    if(c.type==='fuse'&&c.blown)b('استبدل المنصهر',()=>{c.blown=false;c.over=0;updateCompLook(c);select(s);},'pri');
+    b('↻ تدوير',()=>{c.rot=(c.rot+90)%360;c.g.setAttribute('transform',`translate(${c.x},${c.y}) rotate(${c.rot})`);wires.forEach(w=>{if(w.a.c===c||w.b.c===c)updateWire(w);});});
+    b('حذف',()=>{wires.filter(w=>w.a.c===c||w.b.c===c).forEach(removeWire);c.g.remove();comps=comps.filter(x=>x!==c);select(null);},'red');
+  }else{
+    s.obj.p.setAttribute('stroke-width',9);
+    const sp=document.createElement('b');sp.textContent='〰️ سلك توصيل:';tb.appendChild(sp);
+    b('حذف السلك',()=>{removeWire(s.obj);select(null);},'red');
+  }
+}
+function removeWire(w){w.g.remove();wires=wires.filter(x=>x!==w);}
+function resetBoard(){comps.forEach(c=>c.g.remove());wires.forEach(w=>w.g.remove());comps=[];wires=[];select(null);clearPending();gFx.innerHTML='';document.getElementById('hint').style.display='';}
+
+/* ---------- solver (nodal analysis) ---------- */
+function solve(){
+  // nodes: each terminal
+  const idx=new Map();let n=0;
+  comps.forEach(c=>{idx.set(c.id+'_0',n++);idx.set(c.id+'_1',n++);});
+  const bats=comps.filter(c=>c.type==='battery');
+  comps.forEach(c=>c.I=0);wires.forEach(w=>w.I=0);
+  if(!bats.length||!n)return 0;
+  const gnd=idx.get(bats[0].id+'_0');
+  const G=Array.from({length:n},()=>new Float64Array(n)),J=new Float64Array(n);
+  const stamp=(a,b,g)=>{G[a][a]+=g;G[b][b]+=g;G[a][b]-=g;G[b][a]-=g;};
+  const R=c=>c.type==='bulb'?RBULB:c.type==='switch'?(c.closed?RWIRE:OPEN):c.type==='fuse'?(c.blown?OPEN:RFUSE):RINT;
+  comps.forEach(c=>{
+    const a=idx.get(c.id+'_0'),b=idx.get(c.id+'_1');
+    stamp(a,b,1/R(c));
+    if(c.type==='battery'){J[b]+=V/RINT;J[a]-=V/RINT;} // terminal 1 is +
+  });
+  wires.forEach(w=>stamp(idx.get(w.a.c.id+'_'+w.a.i),idx.get(w.b.c.id+'_'+w.b.i),1/RWIRE));
+  for(let i=0;i<n;i++)G[i][i]+=1e-9;
+  // ground
+  for(let i=0;i<n;i++){G[gnd][i]=0;G[i][gnd]=i===gnd?1:0;}G[gnd][gnd]=1;J[gnd]=0;
+  // gaussian
+  const A=G.map((r,i)=>[...r,J[i]]);
+  for(let k=0;k<n;k++){
+    let p=k;for(let i=k+1;i<n;i++)if(Math.abs(A[i][k])>Math.abs(A[p][k]))p=i;
+    [A[k],A[p]]=[A[p],A[k]];const d=A[k][k];if(Math.abs(d)<1e-15)continue;
+    for(let i=k+1;i<n;i++){const f=A[i][k]/d;if(f)for(let j=k;j<=n;j++)A[i][j]-=f*A[k][j];}
+  }
+  const x=new Float64Array(n);
+  for(let i=n-1;i>=0;i--){let s=A[i][n];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=Math.abs(A[i][i])<1e-15?0:s/A[i][i];}
+  const v=k=>x[idx.get(k)];
+  let total=0;
+  comps.forEach(c=>{
+    const va=v(c.id+'_0'),vb=v(c.id+'_1');
+    if(c.type==='battery'){c.I=(V-(vb-va))/RINT;total=Math.max(total,Math.abs(c.I));}
+    else c.I=(va-vb)/R(c);
+  });
+  wires.forEach(w=>{w.I=(v(w.a.c.id+'_'+w.a.i)-v(w.b.c.id+'_'+w.b.i))/RWIRE;});
+  return total;
+}
+
+/* ---------- animation loop ---------- */
+let last=performance.now(),fireOn=false,state={battI:0,short:false,bulbLit:false,fuseBlown:false,fuseInLoop:false,fire:false};
+const alertBox=document.getElementById('alert');
+function showAlert(t,cls){if(!t){alertBox.className='alert';return;}alertBox.className='alert show '+cls;alertBox.innerHTML=t;}
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  let I=solve();
+  // fuses
+  let blewNow=false;
+  comps.filter(c=>c.type==='fuse'&&!c.blown).forEach(c=>{
+    if(Math.abs(c.I)>FUSE_MAX){c.over+=dt;if(c.over>.35){c.blown=true;updateCompLook(c);blewNow=true;spark(c.x,c.y);if(sel&&sel.obj===c)select(sel);}}else c.over=0;
+  });
+  if(blewNow)I=solve();
+  // visuals
+  let maxBulb=0;
+  comps.forEach(c=>{
+    if(c.type==='bulb'){const b=Math.min(1,Math.abs(c.I)/.5);maxBulb=Math.max(maxBulb,Math.abs(c.I));c.glow.setAttribute('opacity',b);c.fil.setAttribute('stroke',b>.1?'#fff3a0':'#7a6a50');c.glass.setAttribute('fill',b>.1?`rgba(255,240,150,${.3+.5*b})`:'#dfe9ff22');}
+    if(c.type==='battery'){c.heat.setAttribute('opacity',Math.min(.6,Math.max(0,(Math.abs(c.I)-2)/6)));}
+  });
+  let hot=0;
+  wires.forEach(w=>{
+    const a=Math.abs(w.I);
+    if(a>1e-3){w.flow.setAttribute('opacity',1);w.off-=Math.sign(w.I)*Math.min(a,6)*90*dt;w.flow.setAttribute('stroke-dashoffset',w.off);w.flow.setAttribute('stroke',a>2?'#fff':'#ffe9a8');}
+    else w.flow.setAttribute('opacity',0);
+    if(a>2){w.hotT+=dt;hot=Math.max(hot,w.hotT);w.p.setAttribute('stroke','#ff4a1c');w.p.setAttribute('filter','url(#hot)');}
+    else{w.hotT=Math.max(0,w.hotT-dt*2);w.p.setAttribute('stroke','#d98a4a');w.p.removeAttribute('filter');}
+  });
+  const shortNow=I>3;
+  if(shortNow&&!state.short)comps.filter(c=>c.type==='battery').forEach(c=>spark(c.x,c.y-30));
+  state.short=shortNow;state.battI=I;state.bulbLit=maxBulb>.2;
+  state.fire=hot>2.5;
+  drawFire(state.fire);
+  // meters
+  document.getElementById('mI').textContent=I.toFixed(2);
+  document.getElementById('mIb').style.width=Math.min(100,I/6*100)+'%';
+  const hb=Math.min(100,hot/2.5*100);document.getElementById('mHb').style.width=(shortNow?Math.max(hb,30):0)+'%';
+  document.getElementById('mH').textContent=state.fire?'🔥 حريق!':shortNow?'ساخنة جدًا':'طبيعية';
+  // alerts
+  if(state.fire)showAlert('🔥 خطر! اشتعلت الأسلاك بسبب التماس الكهربائي — افتح المفتاح أو احذف سلك التماس فورًا.','warn');
+  else if(shortNow)showAlert('⚡ تماس كهربائي! تيار كبير يمر في الأسلاك فتسخن بسرعة.','warn');
+  else if(blewNow||state.lastBlow>0){state.lastBlow=(blewNow?3:state.lastBlow-dt);showAlert('✅ انصهر سلك المنصهر وانقطعت الدارة، فتوقف التيار الكبير وحُميت الأسلاك من الاحتراق.','good');}
+  else if(state.bulbLit)showAlert('💡 الدارة مغلقة والمصباح يضيء.','info');
+  else showAlert('');
+  checkExp();
+  requestAnimationFrame(loop);
+}
+state.lastBlow=0;
+function spark(x,y){
+  const g=el('g',{transform:`translate(${x},${y})`},gFx);
+  el('path',{class:'spark',d:'M0 -26 L6 -6 L26 0 L6 6 L0 26 L-6 6 L-26 0 L-6 -6Z',fill:'#fff6a0',stroke:'#ffb300','stroke-width':2},g);
+  setTimeout(()=>g.remove(),900);
+}
+let fireG=null,fireKey='';
+function drawFire(on){
+  const key=on?wires.filter(w=>Math.abs(w.I)>2).map(w=>w.id).join(',')+'|'+comps.map(c=>c.x+','+c.y).join(';'):'';
+  if(key===fireKey)return;fireKey=key;
+  if(fireG){fireG.remove();fireG=null;}
+  if(!on)return;
+  fireG=el('g',{},gFx);
+  wires.filter(w=>Math.abs(w.I)>2).forEach(w=>{
+    const a=termPos(w.a.c,w.a.i),b=termPos(w.b.c,w.b.i);
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2+(18+Math.hypot(b.x-a.x,b.y-a.y)*.12)*.75;
+    const f=el('g',{transform:`translate(${mx},${my})`},fireG);
+    el('path',{class:'flame',d:'M0 0 C-18 -10 -14 -34 0 -50 C2 -36 18 -30 14 -10 C12 -2 6 0 0 0Z',fill:'#ff6a00'},f);
+    el('path',{class:'flame',d:'M0 0 C-8 -6 -8 -20 0 -30 C2 -20 10 -16 7 -6 C6 -2 3 0 0 0Z',fill:'#ffd23c'},f);
+  });
+}
+
+/* ---------- experiments ---------- */
+const EXPS=[
+ {title:'نشاط (١): أركّب دارة كهربائية بسيطة',
+  mats:['بطارية','مصباح وقاعدته','مفتاح كهربائي','أسلاك توصيل'],
+  steps:[
+   ['أضع على اللوحة: بطارية، مصباحًا، مفتاحًا.',()=>has('battery')&&has('bulb')&&has('switch')],
+   ['أصل الأسلاك بين الأطراف لتكوين مسار مغلق، ثم أغلق المفتاح.',()=>state.bulbLit&&loopHas('switch')],
+   ['أفتح المفتاح وألاحظ ماذا يحدث للمصباح.',()=>flags.e1lit&&!state.bulbLit&&comps.some(c=>c.type==='switch'&&!c.closed)]
+  ],
+  q:{p:'ماذا يحدث للمصباح عند فتح المفتاح؟',o:['يزداد إضاءة','ينطفئ لأن الدارة أصبحت مفتوحة','يبقى مضيئًا'],a:1},
+  concl:'<b>أستنتج:</b> يضيء المصباح عندما تكون الدارة <b>مغلقة</b>، ويستخدم <b>المفتاح</b> لفتح الدارة وإغلاقها والتحكم بمرور التيار الكهربائي.'},
+ {title:'نشاط (٢): التماس الكهربائي',
+  mats:['الدارة البسيطة من النشاط (١)','سلك توصيل إضافي (مكشوف)'],
+  steps:[
+   ['أركّب دارة بسيطة يضيء فيها المصباح (بدون منصهر).',()=>state.bulbLit&&!has('fuse')],
+   ['أصل سلكًا إضافيًا مباشرة بين طرفي المصباح.',()=>state.short&&!has('fuse')],
+   ['ألاحظ: المصباح انطفأ، ومؤشر التيار والحرارة ارتفعا.',()=>flags.e2short&&flags.e2seenHot]
+  ],
+  q:{p:'لماذا انطفأ المصباح عند توصيل السلك بين طرفيه؟',o:['لأن البطارية فرغت','لأن التيار سلك مسارًا قصيرًا قليل المقاومة دون أن يمر في المصباح','لأن المصباح احترق'],a:1},
+  concl:'<b>التماس الكهربائي:</b> مرور التيار الكهربائي مباشرة بين قطبي البطارية عبر مسار قصير دون المرور بالمصباح (الجهاز)، فيزداد التيار كثيرًا وتسخن الأسلاك، وقد تحدث <b>شرارة</b> تسبب <b>حريقًا</b> — كما حدث في منزل الخليل.'},
+ {title:'نشاط (٣): المنصهر يحمي الدارة',
+  mats:['بطارية','مصباح وقاعدته','مفتاح','منصهر','أسلاك توصيل'],
+  steps:[
+   ['أضيف منصهرًا إلى الدارة على التوالي بحيث يضيء المصباح.',()=>state.bulbLit&&loopHas('fuse')],
+   ['أُحدث تماسًا كهربائيًا بسلك بين طرفي المصباح.',()=>flags.e3blown],
+   ['ألاحظ سلك المنصهر، ثم أزيل سلك التماس وأستبدل المنصهر ليعود المصباح للإضاءة.',()=>flags.e3blown&&state.bulbLit&&loopHas('fuse')]
+  ],
+  q:{p:'ماذا حدث لسلك المنصهر عند حدوث التماس؟',o:['لم يتغير','انصهر فانقطعت الدارة وتوقف التيار','أصبح يضيء'],a:1},
+  concl:'<b>المنصهر:</b> أداة أمان فيها سلك رفيع يُوصل في الدارة على <b>التوالي</b>، ينصهر عند مرور تيار كبير فيفتح الدارة ويوقف التيار، فيحمي الأسلاك والأجهزة من التلف ويمنع الحريق. وفي المنازل الحديثة يُستخدم <b>القاطع الكهربائي</b> للغرض نفسه.'}
+];
+let cur=0,flags={},qDone={};
+function has(t){return comps.some(c=>c.type===t);}
+function loopHas(t){return comps.some(c=>c.type===t&&Math.abs(c.I)>.2);}
+function renderExp(){
+  const e=EXPS[cur];const box=document.getElementById('expBox');
+  box.innerHTML=`<h3>${e.title}</h3><div class="muted" style="font-size:.85rem">المواد والأدوات:</div><div class="mat">${e.mats.map(m=>`<span>${m}</span>`).join('')}</div>
+  <div class="muted" style="font-size:.85rem;margin:6px 0 4px">خطوات العمل:</div><ol class="steps">${e.steps.map((s,i)=>`<li id="st${i}">${s[0]}</li>`).join('')}</ol>
+  <div class="concl" id="concl"><div class="mcq"><p>❓ ${e.q.p}</p>${e.q.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><div id="cc" style="display:none;margin-top:8px">${e.concl}</div>
+  ${cur<2?`<button class="btn pri" style="margin-top:8px" onclick="setExp(${cur+1})">النشاط التالي ←</button>`:`<button class="btn pri" style="margin-top:8px" onclick="go('safety')">قواعد السلامة 🛡️</button>`}</div>`;
+  box.querySelectorAll('.mcq button').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    if(i===e.q.a){b.classList.add('right');document.getElementById('cc').style.display='block';qDone[cur]=true;}
+    else b.classList.add('wrong');
+  });
+  if(qDone[cur]){box.querySelectorAll('.mcq button')[e.q.a].classList.add('right');document.getElementById('cc').style.display='block';}
+}
+function setExp(i){cur=i;document.querySelectorAll('.expTabs button').forEach(b=>b.classList.toggle('on',+b.dataset.e===i));renderExp();}
+document.querySelectorAll('.expTabs button').forEach(b=>b.onclick=()=>setExp(+b.dataset.e));
+let doneMap={};
+function checkExp(){
+  if(state.bulbLit&&loopHas('switch'))flags.e1lit=true;
+  if(cur===1&&state.short&&!has('fuse')){flags.e2short=true;if(state.battI>3)flags.e2seenHot=true;}
+  if(cur===2&&flags.e3armed&&comps.some(c=>c.type==='fuse'&&c.blown))flags.e3blown=true;
+  if(cur===2&&state.bulbLit&&loopHas('fuse'))flags.e3armed=true;
+  const e=EXPS[cur];let all=true;
+  e.steps.forEach((s,i)=>{
+    const key=cur+'_'+i;
+    let ok=doneMap[key]||(i===0||doneMap[cur+'_'+(i-1)])&&s[1]();
+    if(ok)doneMap[key]=true;
+    const li=document.getElementById('st'+i);if(li)li.classList.toggle('done',!!ok);
+    if(!ok)all=false;
+  });
+  const cc=document.getElementById('concl');if(cc)cc.classList.toggle('show',all);
+}
+renderExp();
+requestAnimationFrame(loop);
+
+/* ---------- safety sort ---------- */
+const SORT=[
+ ['لمس سلك كهربائي مكشوف باليد',0],['فصل التيار الكهربائي قبل إصلاح المقبس',1],['تشغيل المكواة والمدفأة والغسالة على مقبس واحد',0],
+ ['تجفيف اليدين قبل لمس مفتاح الإضاءة',1],['إدخال مسمار معدني في فتحة المقبس',0],['استبدال سلك الشاحن التالف بسلك جديد',1],
+ ['استبدال المنصهر المحترق بسلك نحاسي سميك',0],['الاستعانة بفني كهرباء عند حدوث عطل',1]
+];
+function buildSort(){
+  const box=document.getElementById('sort');box.innerHTML='';let score=0,ans=0;
+  SORT.forEach(([t,a])=>{
+    const d=document.createElement('div');d.className='sitem';
+    d.innerHTML=`<span class="t">${t}</span><button>✅ آمن</button><button>⛔ خطر</button>`;
+    const [b1,b2]=d.querySelectorAll('button');
+    const pick=v=>{if(d.dataset.done)return;d.dataset.done=1;ans++;if(v===a){score++;d.classList.add('ok');}else d.classList.add('no');
+      if(a===0&&t.includes('سميك'))d.querySelector('.t').innerHTML+=' <small class="muted">(خطر: السلك السميك لا ينصهر فلا يحمي الدارة)</small>';
+      document.getElementById('sortScore').textContent=ans===SORT.length?`نتيجتك: ${score} / ${SORT.length} ${score===SORT.length?'🌟 ممتاز!':''}`:'';};
+    b1.onclick=()=>pick(1);b2.onclick=()=>pick(0);box.appendChild(d);
+  });
+}
+buildSort();
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ ['ما سبب الحريق في منزل الخليل؟',['تسرب الغاز','تلامس أسلاك كهربائية مكشوفة أدى إلى شرارة','ارتفاع درجة الحرارة في الصيف'],1],
+ ['يحدث التماس الكهربائي عندما:',['يمر التيار في المصباح بشكل طبيعي','يمر التيار مباشرة بين قطبي البطارية عبر مسار قصير دون المرور بالجهاز','نفتح المفتاح الكهربائي'],1],
+ ['عند توصيل سلك بين طرفي مصباح مضيء في دارة بسيطة:',['يزداد ضوء المصباح','ينطفئ المصباح وتسخن الأسلاك','لا يتغير شيء'],1],
+ ['وظيفة المنصهر في الدارة الكهربائية:',['زيادة شدة التيار','قطع الدارة عند مرور تيار كبير لحمايتها','إضاءة المصباح'],1],
+ ['يُوصل المنصهر في الدارة على:',['التوالي','التوازي','لا يُوصل في الدارة'],0],
+ ['لماذا يكون سلك المنصهر رفيعًا؟',['ليكون رخيص الثمن','لينصهر بسرعة عند مرور تيار كبير','ليضيء بقوة'],1],
+ ['أي السلوكيات الآتية آمن؟',['لمس مفتاح الكهرباء بيد مبللة','فصل التيار قبل إصلاح أي جهاز','إدخال جسم معدني في المقبس'],1]
+];
+function buildQuiz(){
+  const box=document.getElementById('quizBox');box.innerHTML='';let score=0,ans=0;document.getElementById('quizScore').textContent='';
+  QUIZ.forEach(([q,o,a],n)=>{
+    const d=document.createElement('div');d.className='qz';
+    d.innerHTML=`<b>${n+1}. ${q}</b><div class="opts">${o.map((x,i)=>`<button data-i="${i}">${x}</button>`).join('')}</div>`;
+    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(d.dataset.done)return;d.dataset.done=1;ans++;const i=+b.dataset.i;
+      if(i===a){b.classList.add('right');score++;}else{b.classList.add('wrong');d.querySelectorAll('button')[a].classList.add('right');}
+      if(ans===QUIZ.length)document.getElementById('quizScore').textContent=`علامتك: ${score} من ${QUIZ.length} ${score>=6?'🏆 أحسنت!':score>=4?'👍 جيد':'📚 راجع الدرس وحاول مجددًا'}`;
+    });
+    box.appendChild(d);
+  });
+}
+buildQuiz();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="circuits" data-lesson="الدرس الثالث: الكهرباء الآمنة في المنزل"></script>
+</body>
+</html>

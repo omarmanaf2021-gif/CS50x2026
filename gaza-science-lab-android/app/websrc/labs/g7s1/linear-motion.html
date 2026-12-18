@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b21b6">
+<title>تجارب الحركة الانتقالية</title>
+<style>
+  :root{
+    --p900:#2e1065; --p800:#4c1d95; --p700:#5b21b6; --p600:#7c3aed; --p500:#8b5cf6;
+    --p300:#c4b5fd; --p200:#ddd6fe; --p100:#ede9fe; --p50:#f5f3ff;
+    --pink:#db2777; --ok:#059669; --bad:#dc2626; --ink:#1e1b2e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;background:var(--p50);color:var(--ink);line-height:1.7}
+  header{background:linear-gradient(135deg,var(--p900),var(--p600));color:#fff;padding:22px 16px 30px;text-align:center;border-radius:0 0 28px 28px;box-shadow:0 6px 20px #4c1d9555}
+  header .tag{display:inline-block;background:#ffffff26;padding:2px 14px;border-radius:20px;font-size:.85rem}
+  header h1{margin:8px 0 4px;font-size:1.7rem}
+  header p{margin:0;opacity:.9;font-size:.95rem}
+  nav{position:sticky;top:0;z-index:10;background:#f5f3ffee;backdrop-filter:blur(6px);display:flex;gap:6px;overflow-x:auto;padding:10px;border-bottom:1px solid var(--p200)}
+  nav a{flex:0 0 auto;text-decoration:none;color:var(--p800);background:#fff;border:1.5px solid var(--p300);padding:5px 12px;border-radius:18px;font-size:.88rem;font-weight:700}
+  nav a:active{background:var(--p600);color:#fff}
+  main{max-width:760px;margin:auto;padding:12px}
+  section{background:#fff;border-radius:20px;padding:16px;margin:16px 0;box-shadow:0 4px 16px #5b21b61a;border-top:5px solid var(--p600);scroll-margin-top:60px}
+  h2{color:var(--p800);margin:0 0 6px;font-size:1.25rem;display:flex;align-items:center;gap:8px}
+  h2 .n{background:var(--p600);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-size:1rem;flex:0 0 30px}
+  .story{background:var(--p100);border-right:4px solid var(--p500);padding:8px 12px;border-radius:10px;font-size:.95rem}
+  svg{width:100%;height:auto;display:block;background:#fbfaff;border-radius:14px;border:1px solid var(--p200);margin-top:10px;touch-action:manipulation}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:10px}
+  .stat{background:var(--p50);border:1px solid var(--p200);border-radius:12px;padding:6px;text-align:center}
+  .stat b{display:block;font-size:1.2rem;color:var(--p800)}
+  .stat small{color:#6b5b95;font-size:.78rem}
+  .stat.pink b{color:var(--pink)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  button{font-family:inherit;font-size:.95rem;font-weight:700;border:0;border-radius:12px;padding:9px 14px;background:var(--p600);color:#fff;cursor:pointer;box-shadow:0 3px 0 var(--p800)}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p800)}
+  button.ghost{background:#fff;color:var(--p700);border:1.5px solid var(--p300);box-shadow:none}
+  button.sel{background:var(--p800)}
+  button:disabled{opacity:.45}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;font-size:.9rem}
+  .seg button{padding:5px 10px;font-size:.85rem;background:#fff;color:var(--p700);border:1.5px solid var(--p300);box-shadow:none}
+  .seg button.sel{background:var(--p600);color:#fff;border-color:var(--p600)}
+  .result{display:none;margin-top:12px;background:linear-gradient(135deg,var(--p100),#fff);border:1.5px dashed var(--p500);border-radius:14px;padding:10px 12px}
+  .result.show{display:block;animation:pop .35s}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  .law{background:var(--p800);color:#fff;border-radius:14px;padding:10px 14px;margin-top:12px;font-weight:700;text-align:center}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-weight:700}
+  .frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+  .note{font-size:.8rem;color:#6b5b95;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:6px 10px;margin-top:10px}
+  input,select{font-family:inherit;font-size:1rem;border:1.5px solid var(--p300);border-radius:10px;padding:7px 9px;width:100%;background:#fff;color:var(--ink)}
+  label{font-size:.85rem;color:var(--p800);font-weight:700}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .predict{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .predict input{flex:1}
+  .fb{font-weight:700;margin-top:6px}
+  .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;text-align:center;font-size:.92rem}
+  th{background:var(--p600);color:#fff;padding:6px}
+  td{border-bottom:1px solid var(--p200);padding:5px}
+  tr.new td{animation:pop .4s;background:var(--p100)}
+  .q{border:1.5px solid var(--p200);border-radius:14px;padding:10px;margin-top:10px}
+  .q p{margin:0 0 6px;font-weight:700}
+  .q .opts{display:grid;gap:6px}
+  .q .opts button{background:#fff;color:var(--ink);border:1.5px solid var(--p300);box-shadow:none;text-align:right;font-weight:500}
+  .q .opts button.right{background:#d1fae5;border-color:var(--ok)}
+  .q .opts button.wrong{background:#fee2e2;border-color:var(--bad)}
+  .q .why{display:none;font-size:.88rem;color:var(--p800);margin-top:6px}
+  .q.done .why{display:block}
+  .score{font-size:1.1rem;font-weight:800;color:var(--p800);text-align:center;margin-top:12px}
+  footer{text-align:center;color:#6b5b95;font-size:.8rem;padding:10px 10px 30px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;margin-top:6px}
+  .legend i{display:inline-block;width:20px;height:4px;border-radius:2px;vertical-align:middle;margin-left:4px}
+</style>
+<link href="../../assets/fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <span class="tag">الوحدة الثانية • الدرس الأول</span>
+  <h1>🏃 الحركة الانتقالية</h1>
+  <p>تجارب تفاعلية مبنية على أمثلة وأسئلة الرزمة التعليمية</p>
+</header>
+
+<nav>
+  <a href="#e1">١ مسار أسعد</a>
+  <a href="#e2">٢ رحلة ليلى</a>
+  <a href="#e3">٣ سباحة عبد الله</a>
+  <a href="#e4">٤ سيارة ليث</a>
+  <a href="#calc">🧮 الحاسبة</a>
+  <a href="#quiz">✅ اختبر نفسك</a>
+</nav>
+
+<main>
+
+<!-- ========== التجربة 1 ========== -->
+<section id="e1">
+  <h2><span class="n">١</span> المسافة والإزاحة: مسار أسعد</h2>
+  <div class="story">اعتاد أسعد أن يركض صباحاً من بيته إلى البقالة، ثم يعود إلى منزله حسب المسار في الشكل. اختر المسار وشغّل التجربة، وراقب الفرق بين <b>المسافة</b> و<b>الإزاحة</b>.</div>
+
+  <div class="seg">المسار:
+    <button class="sel" data-route="full">مثال (١): بيت ← البقالة ← بيت</button>
+    <button data-route="q">السؤال: بيت ← النادي ← المسجد ← البقالة</button>
+  </div>
+
+  <svg id="map" viewBox="0 0 360 300">
+    <defs>
+      <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4c1d95"/></marker>
+      <marker id="ahp" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#db2777"/></marker>
+    </defs>
+    <g id="mapBase"></g>
+    <polyline id="trail" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+    <line id="disp" stroke="#db2777" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#ahp)"/>
+    <text id="runner" font-size="24" text-anchor="middle" dominant-baseline="central">🏃</text>
+  </svg>
+  <div class="legend"><span><i style="background:#7c3aed"></i>المسار الفعلي (المسافة)</span><span><i style="background:#db2777"></i>خط مستقيم من البداية (الإزاحة)</span></div>
+
+  <div class="stats">
+    <div class="stat"><b id="m_dist">٠ م</b><small>المسافة المقطوعة</small></div>
+    <div class="stat pink"><b id="m_disp">٠ م</b><small>الإزاحة</small></div>
+    <div class="stat"><b id="m_where">بيت أسعد</b><small>الموقع الحالي</small></div>
+  </div>
+
+  <div class="seg">سرعة العرض:
+    <button data-sp="100">بطيء</button><button class="sel" data-sp="200">عادي</button><button data-sp="400">سريع</button>
+  </div>
+  <div class="btns">
+    <button id="m_go">▶ ابدأ الركض</button>
+    <button id="m_reset" class="ghost">↺ إعادة</button>
+  </div>
+
+  <div class="result" id="m_res"></div>
+  <div class="note">ملاحظة: يظهر طول الضلع (بيت أسعد ← النادي الرياضي) في شكل الرزمة <b>٦٠٠ م</b>، بينما كُتب في الحل ٨٠٠ م. اعتمدت التجربة قيم الشكل لأنها تتوافق مع ضلع العودة (٥٠٠ م).</div>
+</section>
+
+<!-- ========== التجربة 2 ========== -->
+<section id="e2">
+  <h2><span class="n">٢</span> السرعة المتوسطة: رحلة ليلى</h2>
+  <div class="story">غادرت ليلى منزلها صباحاً بمسار مستقيم باتجاه المدرسة التي تبعد <b>٦٠٠ م</b>، بسرعة ثابتة مقدارها <b>١ م/ث</b>. ما الزمن الذي استغرقته؟ ثم ركضت عائدة إلى المنزل في <b>دقيقتين</b>، فما سرعتها المتوسطة؟</div>
+
+  <div class="predict"><label style="flex:0 0 auto">توقّع زمن الذهاب (بالدقائق):</label><input id="l_pred" type="number" inputmode="decimal" placeholder="؟"></div>
+
+  <svg id="laila" viewBox="0 0 360 150">
+    <rect x="0" y="95" width="360" height="22" fill="#e9e3f7"/>
+    <line x1="30" y1="106" x2="330" y2="106" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>
+    <text x="335" y="75" font-size="34" text-anchor="middle">🏠</text>
+    <text x="335" y="140" font-size="11" text-anchor="middle" fill="#4c1d95" font-weight="700">المنزل</text>
+    <text x="25" y="75" font-size="34" text-anchor="middle">🏫</text>
+    <text x="25" y="140" font-size="11" text-anchor="middle" fill="#4c1d95" font-weight="700">المدرسة</text>
+    <g id="l_ticks"></g>
+    <text id="l_girl" x="330" y="80" font-size="28" text-anchor="middle">🚶‍♀️</text>
+  </svg>
+
+  <div class="stats">
+    <div class="stat"><b id="l_time">٠ ث</b><small>الزمن</small></div>
+    <div class="stat"><b id="l_min">٠٠:٠٠</b><small>دقيقة : ثانية</small></div>
+    <div class="stat pink"><b id="l_disp">٠ م</b><small>البعد عن المنزل</small></div>
+    <div class="stat"><b id="l_speed">٠ م/ث</b><small>السرعة</small></div>
+  </div>
+  <div class="seg">تسريع الزمن:
+    <button data-lx="30">×٣٠</button><button class="sel" data-lx="60">×٦٠</button><button data-lx="120">×١٢٠</button>
+  </div>
+  <div class="btns">
+    <button id="l_go">▶ الذهاب إلى المدرسة</button>
+    <button id="l_back" disabled>🏃‍♀️ العودة ركضاً</button>
+    <button id="l_reset" class="ghost">↺ إعادة</button>
+  </div>
+  <div class="result" id="l_res1"></div>
+  <div class="result" id="l_res2"></div>
+</section>
+
+<!-- ========== التجربة 3 ========== -->
+<section id="e3">
+  <h2><span class="n">٣</span> حساب الإزاحة: عبد الله يسبح في بحر حيفا</h2>
+  <div class="story">خلال رحلة مدرسية إلى حيفا (عروس البحر)، سبح عبد الله لمدة <b>دقيقتين</b> بسرعة <b>٢٫٥ م/ث</b> في خط مستقيم. احسب إزاحته.</div>
+
+  <div class="predict"><label style="flex:0 0 auto">توقّع الإزاحة (م):</label><input id="s_pred" type="number" inputmode="decimal" placeholder="؟"></div>
+
+  <svg id="sea" viewBox="0 0 360 160">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>
+    <rect x="0" y="40" width="360" height="90" fill="url(#wg)" opacity=".75"/>
+    <path id="wave" d="" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+    <rect x="335" y="30" width="25" height="110" fill="#fde68a"/>
+    <text x="347" y="25" font-size="10" text-anchor="middle" fill="#4c1d95" font-weight="700">الشاطئ</text>
+    <g id="s_ticks"></g>
+    <line id="s_arrow" x1="335" y1="122" x2="335" y2="122" stroke="#db2777" stroke-width="3" marker-end="url(#ahp)"/>
+    <text id="s_man" x="335" y="88" font-size="26" text-anchor="middle">🏊</text>
+  </svg>
+
+  <div class="stats">
+    <div class="stat"><b id="s_time">٠ ث</b><small>الزمن</small></div>
+    <div class="stat"><b>٢٫٥ م/ث</b><small>السرعة (ثابتة)</small></div>
+    <div class="stat pink"><b id="s_disp">٠ م</b><small>الإزاحة</small></div>
+  </div>
+  <div class="btns">
+    <button id="s_go">▶ ابدأ السباحة</button>
+    <button id="s_reset" class="ghost">↺ إعادة</button>
+  </div>
+  <div class="result" id="s_res"></div>
+</section>
+
+<!-- ========== التجربة 4 ========== -->
+<section id="e4">
+  <h2><span class="n">٤</span> السرعة الثابتة: سيارة ليث</h2>
+  <div class="story">قطعت سيارة ليث (تعمل ببطارية جافة) إزاحة <b>١ م</b> خلال <b>ثانيتين</b>. جد الزمن اللازم لتقطع إزاحة <b>٤ م</b> من بداية الحركة، علماً أن سرعتها ثابتة.</div>
+
+  <div class="predict"><label style="flex:0 0 auto">توقّع الزمن (ث):</label><input id="c_pred" type="number" inputmode="decimal" placeholder="؟"></div>
+
+  <svg id="car" viewBox="0 0 360 170">
+    <rect x="0" y="80" width="360" height="30" fill="#e9e3f7"/>
+    <g id="c_ruler"></g>
+    <g id="c_marks"></g>
+    <g id="c_car">
+      <rect x="-26" y="-16" width="52" height="16" rx="5" fill="#7c3aed"/>
+      <path d="M-15,-16 L-9,-28 L11,-28 L18,-16 z" fill="#a78bfa"/>
+      <rect x="-6" y="-25" width="9" height="8" fill="#ede9fe"/>
+      <circle cx="-14" cy="1" r="6" fill="#2e1065"/><circle cx="14" cy="1" r="6" fill="#2e1065"/>
+      <text x="0" y="-6" font-size="8" text-anchor="middle" fill="#fff">ليث</text>
+    </g>
+    <text id="c_clock" x="180" y="22" font-size="16" text-anchor="middle" fill="#4c1d95" font-weight="800">⏱ ٠٫٠ ث</text>
+  </svg>
+
+  <div class="seg">سرعة العرض:
+    <button class="sel" data-cx="1">حقيقية ×١</button><button data-cx="2">×٢</button>
+  </div>
+  <div class="btns">
+    <button id="c_go">▶ شغّل السيارة</button>
+    <button id="c_reset" class="ghost">↺ إعادة</button>
+  </div>
+
+  <table>
+    <thead><tr><th>الزمن (ث)</th><th>الإزاحة من البداية (م)</th><th>الإزاحة خلال آخر ثانيتين (م)</th></tr></thead>
+    <tbody id="c_tbl"></tbody>
+  </table>
+  <div class="result" id="c_res"></div>
+  <div class="law">📌 عندما يقطع الجسم المتحرك في خط مستقيم إزاحات متساوية خلال أزمنة متساوية فإن سرعته تكون ثابتة.</div>
+</section>
+
+<!-- ========== الحاسبة ========== -->
+<section id="calc">
+  <h2><span class="n">🧮</span> حاسبة السرعة المتوسطة</h2>
+  <div class="story" style="text-align:center">السرعة المتوسطة = <span class="frac"><span>الإزاحة</span><span>الزمن</span></span></div>
+  <div class="seg">المطلوب:
+    <button class="sel" data-u="v">السرعة</button><button data-u="d">الإزاحة</button><button data-u="t">الزمن</button>
+  </div>
+  <div class="row" id="k_inputs"></div>
+  <div class="result show" id="k_out" style="text-align:center;font-size:1.05rem"></div>
+</section>
+
+<!-- ========== الاختبار ========== -->
+<section id="quiz">
+  <h2><span class="n">✅</span> اختبر نفسك</h2>
+  <div id="qz"></div>
+  <div class="score" id="qscore"></div>
+  <div class="btns" style="justify-content:center"><button id="qreset" class="ghost">↺ إعادة الاختبار</button></div>
+</section>
+
+</main>
+<footer>تجارب تفاعلية — درس الحركة الانتقالية، الوحدة الثانية</footer>
+
+<script>
+/* ---------- أدوات ---------- */
+const AR='٠١٢٣٤٥٦٧٨٩';
+function ar(x,dec=0){let s=(typeof x==='number')?x.toFixed(dec):String(x);return s.replace(/\d/g,d=>AR[d]).replace('.','٫');}
+function nice(x){return ar(Math.abs(x-Math.round(x))<1e-9?Math.round(x):+x.toFixed(2),Number.isInteger(+x.toFixed(2))?0:(Math.abs(x*10-Math.round(x*10))<1e-9?1:2));}
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent&&parent.appendChild(e);return e;}
+function segGroup(attr,cb){document.querySelectorAll('['+attr+']').forEach(b=>b.onclick=()=>{document.querySelectorAll('['+attr+']').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');cb(b.getAttribute(attr));});}
+function mmss(t){const m=Math.floor(t/60),s=Math.floor(t%60);return ar(String(m).padStart(2,'0'))+':'+ar(String(s).padStart(2,'0'));}
+
+/* ========== التجربة 1: مسار أسعد ========== */
+(function(){
+  const S=0.45, OX=45, OY=62;          // مقياس الرسم: 1 م = 0.45 بكسل
+  const P={H:[0,0,'بيت أسعد','🏠'],C:[600,0,'النادي الرياضي','🏟️'],M:[600,400,'المسجد','🕌'],G:[300,400,'البقالة','🏪']};
+  const px=p=>[OX+p[0]*S,OY+p[1]*S];
+  const routes={full:['H','C','M','G','H'],q:['H','C','M','G']};
+  let route='full',speed=200,d=0,run=false,last=0;
+  const base=$('mapBase');
+  // رسم الأضلاع
+  const edges=[['H','C','٦٠٠ م',0,-10],['C','M','٤٠٠ م',26,0],['M','G','٣٠٠ م',0,16],['G','H','٥٠٠ م',-22,0]];
+  edges.forEach(([a,b,t,dx,dy])=>{const A=px(P[a]),B=px(P[b]);
+    el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#4c1d95','stroke-width':2.2,'marker-end':'url(#ah)'},base);
+    el('text',{x:(A[0]+B[0])/2+dx,y:(A[1]+B[1])/2+dy,'font-size':12,'text-anchor':'middle',fill:'#4c1d95','font-weight':700},base,t);});
+  // المدرسة (للزينة كما في الشكل)
+  el('text',{x:OX+600*S-30,y:OY+200*S,'font-size':22,'text-anchor':'middle','dominant-baseline':'central'},base,'🏫');
+  el('text',{x:OX+600*S-30,y:OY+200*S+20,'font-size':9,'text-anchor':'middle',fill:'#6b5b95'},base,'المدرسة');
+  for(const k in P){const q=px(P[k]);
+    el('text',{x:q[0],y:q[1]+(k==='H'||k==='C'?-22:24),'font-size':26,'text-anchor':'middle','dominant-baseline':'central'},base,P[k][3]);
+    el('text',{x:q[0],y:q[1]+(k==='H'||k==='C'?-42:44),'font-size':11,'text-anchor':'middle',fill:'#2e1065','font-weight':700},base,P[k][2]);}
+
+  function segs(){const r=routes[route],out=[];for(let i=0;i<r.length-1;i++){const a=P[r[i]],b=P[r[i+1]];out.push({a,b,len:Math.hypot(b[0]-a[0],b[1]-a[1]),to:b[2]});}return out;}
+  function total(){return segs().reduce((s,x)=>s+x.len,0);}
+  function posAt(dd){let pts=[P.H.slice(0,2)],where='بيت أسعد',pos=P.H.slice(0,2);
+    for(const s of segs()){if(dd>=s.len){dd-=s.len;pos=s.b.slice(0,2);pts.push(pos);where=s.to;}
+      else{const f=dd/s.len;pos=[s.a[0]+(s.b[0]-s.a[0])*f,s.a[1]+(s.b[1]-s.a[1])*f];pts.push(pos);where='في الطريق إلى '+s.to;dd=0;break;}}
+    return {pos,pts,where};}
+  function draw(){const {pos,pts,where}=posAt(d);
+    $('trail').setAttribute('points',pts.map(p=>px(p).join(',')).join(' '));
+    const H=px(P.H),Q=px(pos),disp=Math.hypot(pos[0],pos[1]);
+    const dl=$('disp');dl.setAttribute('x1',H[0]);dl.setAttribute('y1',H[1]);dl.setAttribute('x2',Q[0]);dl.setAttribute('y2',Q[1]);dl.style.display=disp>8?'':'none';
+    const rn=$('runner');rn.setAttribute('x',Q[0]);rn.setAttribute('y',Q[1]);
+    $('m_dist').textContent=ar(Math.round(d))+' م';$('m_disp').textContent=ar(Math.round(disp))+' م';$('m_where').textContent=where;}
+  function finish(){const r=$('m_res');
+    if(route==='full'){r.innerHTML='<b>✔ النتيجة (مثال ١):</b><br>١- المسافة = طول المسار الفعلي = ٦٠٠ + ٤٠٠ + ٣٠٠ + ٥٠٠ = <b>١٨٠٠ م</b><br>٢- الإزاحة = خط مستقيم من نقطة البداية إلى نقطة النهاية، وبما أن نقطة النهاية انطبقت على نقطة البداية فإن <b>الإزاحة = صفراً</b>.';}
+    else{r.innerHTML='<b>✔ النتيجة (السؤال):</b><br>١- المسافة = ٦٠٠ + ٤٠٠ + ٣٠٠ = <b>١٣٠٠ م</b><br>٢- الإزاحة = الخط المستقيم من بيت أسعد إلى البقالة = <b>٥٠٠ م</b> (باتجاه البقالة)<br>٣- نوع الحركة: <b>حركة انتقالية</b> (انتقل أسعد من مكان إلى آخر).';}
+    r.classList.add('show');}
+  function tick(t){if(!run)return;const dt=(t-last)/1000;last=t;d=Math.min(total(),d+speed*dt);draw();
+    if(d>=total()){run=false;$('m_go').textContent='▶ ابدأ الركض';finish();return;}requestAnimationFrame(tick);}
+  $('m_go').onclick=()=>{if(d>=total())d=0,$('m_res').classList.remove('show');run=!run;$('m_go').textContent=run?'⏸ إيقاف مؤقت':'▶ تابع';if(run){last=performance.now();requestAnimationFrame(tick);}};
+  $('m_reset').onclick=()=>{run=false;d=0;$('m_go').textContent='▶ ابدأ الركض';$('m_res').classList.remove('show');draw();};
+  segGroup('data-route',v=>{route=v;$('m_reset').onclick();});
+  segGroup('data-sp',v=>speed=+v);
+  draw();
+})();
+
+/* ========== التجربة 2: رحلة ليلى ========== */
+(function(){
+  const X0=330,X1=30,L=600,K=(X0-X1)/L;
+  const tk=$('l_ticks');for(let m=0;m<=600;m+=100){const x=X0-m*K;el('line',{x1:x,y1:117,x2:x,y2:123,stroke:'#7c3aed'},tk);el('text',{x,y:132,'font-size':9,'text-anchor':'middle',fill:'#6b5b95'},tk,ar(m));}
+  let mult=60,phase=0,t=0,pos=0,run=false,last=0,phaseT=0; // phase 1 ذهاب ، 2 عودة
+  function draw(){const g=$('l_girl');g.setAttribute('x',X0-pos*K);
+    $('l_time').textContent=ar(Math.round(t))+' ث';$('l_min').textContent=mmss(t);$('l_disp').textContent=ar(Math.round(pos))+' م';
+    $('l_speed').textContent=run?(phase===1?'١ م/ث':'٥ م/ث'):'٠ م/ث';}
+  function tick(n){if(!run)return;const dt=(n-last)/1000*mult;last=n;
+    if(phase===1){phaseT=Math.min(600,phaseT+dt);pos=phaseT*1;t=phaseT;}
+    else{phaseT=Math.min(120,phaseT+dt);pos=600-phaseT*5;t=phaseT;}
+    draw();
+    if(phase===1&&phaseT>=600){run=false;draw();$('l_back').disabled=false;
+      const pr=parseFloat($('l_pred').value);let fb='';if(!isNaN(pr))fb=Math.abs(pr-10)<0.01?'<div class="fb ok">🎉 توقعك صحيح!</div>':'<div class="fb bad">توقعك ('+ar(pr)+' د) غير دقيق، انظر الحل:</div>';
+      $('l_res1').innerHTML=fb+'<b>الحل (مثال ٢):</b><br>السرعة المتوسطة = <span class="frac"><span>الإزاحة</span><span>الزمن</span></span> ⟸ ١ = <span class="frac"><span>٦٠٠</span><span>الزمن</span></span><br>الزمن × ١ = ٦٠٠ ⟸ الزمن = ٦٠٠ ثانية = <span class="frac"><span>٦٠٠ ثانية × دقيقة</span><span>٦٠ ثانية</span></span> = <b>١٠ دقائق</b>';
+      $('l_res1').classList.add('show');return;}
+    if(phase===2&&phaseT>=120){run=false;pos=0;draw();
+      $('l_res2').innerHTML='<b>الحل (سؤال ١):</b><br>زمن العودة = دقيقتان = ٢ × ٦٠ = ١٢٠ ثانية<br>السرعة المتوسطة = <span class="frac"><span>الإزاحة</span><span>الزمن</span></span> = <span class="frac"><span>٦٠٠</span><span>١٢٠</span></span> = <b>٥ م/ث</b><br>💡 لاحظ: سرعة ليلى في العودة أكبر، لذلك استغرقت زمناً أقل.';
+      $('l_res2').classList.add('show');return;}
+    requestAnimationFrame(tick);}
+  function start(p){phase=p;phaseT=0;run=true;last=performance.now();$('l_girl').textContent=p===1?'🚶‍♀️':'🏃‍♀️';$('l_girl').setAttribute('transform',p===2?`scale(-1,1)`:'');requestAnimationFrame(tick);}
+  // عند العودة نعكس الشكل: نستخدم إحداثي سالب
+  const g=$('l_girl');const origDraw=draw;
+  draw=function(){origDraw();if(phase===2){g.setAttribute('x',-(X0-pos*K));}};
+  $('l_go').onclick=()=>{if(run)return;$('l_res1').classList.remove('show');$('l_res2').classList.remove('show');$('l_back').disabled=true;pos=0;start(1);};
+  $('l_back').onclick=()=>{if(run)return;$('l_back').disabled=true;start(2);};
+  $('l_reset').onclick=()=>{run=false;phase=0;t=0;pos=0;$('l_girl').textContent='🚶‍♀️';g.removeAttribute('transform');$('l_back').disabled=true;$('l_res1').classList.remove('show');$('l_res2').classList.remove('show');draw();};
+  segGroup('data-lx',v=>mult=+v);
+  draw();
+})();
+
+/* ========== التجربة 3: سباحة عبد الله ========== */
+(function(){
+  const X0=335,K=0.85; // 1 م = 0.85 بكسل (350 م ≈ 300 بكسل)
+  const tk=$('s_ticks');for(let m=0;m<=350;m+=50){const x=X0-m*K;el('line',{x1:x,y1:128,x2:x,y2:136,stroke:'#4c1d95'},tk);el('text',{x,y:150,'font-size':9,'text-anchor':'middle',fill:'#4c1d95'},tk,ar(m));}
+  let w='';for(let x=0;x<=335;x+=20)w+=(x?'Q':'M')+(x?`${x-10},55 ${x},60 `:`0,60 `);$('wave').setAttribute('d',w.trim());
+  let t=0,run=false,last=0;const MULT=20;
+  function draw(){const d=2.5*t,x=X0-d*K;$('s_man').setAttribute('x',x);$('s_arrow').setAttribute('x2',x);$('s_arrow').style.display=d>3?'':'none';
+    $('s_time').textContent=ar(Math.floor(t))+' ث';$('s_disp').textContent=nice(Math.round(d*10)/10)+' م';}
+  function tick(n){if(!run)return;t=Math.min(120,t+(n-last)/1000*MULT);last=n;draw();
+    if(t>=120){run=false;const pr=parseFloat($('s_pred').value);let fb='';if(!isNaN(pr))fb=Math.abs(pr-300)<0.01?'<div class="fb ok">🎉 توقعك صحيح!</div>':'<div class="fb bad">توقعك ('+ar(pr)+' م) غير دقيق، انظر الحل:</div>';
+      $('s_res').innerHTML=fb+'<b>الحل (سؤال ٢):</b><br>الزمن = دقيقتان = ٢ × ٦٠ = ١٢٠ ثانية<br>السرعة المتوسطة = <span class="frac"><span>الإزاحة</span><span>الزمن</span></span> ⟸ ٢٫٥ = <span class="frac"><span>الإزاحة</span><span>١٢٠</span></span><br>الإزاحة = ٢٫٥ × ١٢٠ = <b>٣٠٠ م</b>';$('s_res').classList.add('show');return;}
+    requestAnimationFrame(tick);}
+  $('s_go').onclick=()=>{if(run)return;if(t>=120)t=0;$('s_res').classList.remove('show');run=true;last=performance.now();requestAnimationFrame(tick);};
+  $('s_reset').onclick=()=>{run=false;t=0;$('s_res').classList.remove('show');draw();};
+  draw();
+})();
+
+/* ========== التجربة 4: سيارة ليث ========== */
+(function(){
+  const X0=30,K=60,V=0.5; // 1 م = 60 بكسل ، السرعة 0.5 م/ث
+  const r=$('c_ruler');
+  for(let m=0;m<=5;m+=0.5){const x=X0+m*K,big=Number.isInteger(m);el('line',{x1:x,y1:110,x2:x,y2:big?124:117,stroke:'#4c1d95','stroke-width':big?2:1},r);if(big)el('text',{x,y:138,'font-size':11,'text-anchor':'middle',fill:'#4c1d95','font-weight':700},r,ar(m)+' م');}
+  el('line',{x1:X0+4*K,y1:30,x2:X0+4*K,y2:110,stroke:'#db2777','stroke-width':2,'stroke-dasharray':'4 4'},r);
+  el("text",{x:X0+4*K,y:38,'font-size':10,'text-anchor':'middle',fill:'#db2777','font-weight':700},r,'الهدف ٤ م');
+  let t=0,run=false,last=0,mult=1,next=0;
+  function draw(){const x=X0+V*t*K;$('c_car').setAttribute('transform',`translate(${x},80)`);$('c_clock').textContent='⏱ '+ar(t,1)+' ث';}
+  function addRow(tt){const tb=$('c_tbl');tb.querySelectorAll('tr').forEach(x=>x.classList.remove('new'));const tr=document.createElement('tr');tr.className='new';
+    tr.innerHTML=`<td>${ar(tt)}</td><td>${ar(tt*V)}</td><td>${tt?'١':'—'}</td>`;tb.appendChild(tr);
+    const x=X0+tt*V*K;const g=$('c_marks');el('circle',{cx:x,cy:150,r:4,fill:'#7c3aed'},g);el('text',{x,y:165,'font-size':9,'text-anchor':'middle',fill:'#7c3aed'},g,ar(tt)+' ث');}
+  function tick(n){if(!run)return;t=Math.min(8,t+(n-last)/1000*mult);last=n;
+    while(next<=t+1e-9&&next<=8){addRow(next);next+=2;}
+    draw();
+    if(t>=8){run=false;const pr=parseFloat($('c_pred').value);let fb='';if(!isNaN(pr))fb=Math.abs(pr-8)<0.01?'<div class="fb ok">🎉 توقعك صحيح!</div>':'<div class="fb bad">توقعك ('+ar(pr)+' ث) غير دقيق، انظر الحل:</div>';
+      $('c_res').innerHTML=fb+'<b>الحل (مثال ٣):</b><br>السرعة المتوسطة = <span class="frac"><span>الإزاحة<sub>١</sub></span><span>الزمن<sub>١</sub></span></span> = <span class="frac"><span>١</span><span>٢</span></span> م/ث<br>بما أن السرعة ثابتة فإن مقدارها ثابت = <span class="frac"><span>الإزاحة<sub>٢</sub></span><span>الزمن<sub>٢</sub></span></span> = <span class="frac"><span>٤</span><span>الزمن<sub>٢</sub></span></span><br><span class="frac"><span>١</span><span>٢</span></span> = <span class="frac"><span>٤</span><span>الزمن<sub>٢</sub></span></span> ⟸ الزمن<sub>٢</sub> = <b>٨ ثوانٍ</b><br>💡 من الجدول: السيارة تقطع إزاحات متساوية (١ م) خلال أزمنة متساوية (٢ ث)، إذن سرعتها ثابتة.';
+      $('c_res').classList.add('show');return;}
+    requestAnimationFrame(tick);}
+  function clear(){t=0;next=0;$('c_tbl').innerHTML='';$('c_marks').innerHTML='';$('c_res').classList.remove('show');}
+  $('c_go').onclick=()=>{if(run)return;if(t>=8)clear();run=true;last=performance.now();requestAnimationFrame(tick);};
+  $('c_reset').onclick=()=>{run=false;clear();draw();};
+  segGroup('data-cx',v=>mult=+v);
+  draw();
+})();
+
+/* ========== الحاسبة ========== */
+(function(){
+  let u='v';
+  const F={
+    v:[['d','الإزاحة (م)'],['t','الزمن']],
+    d:[['v','السرعة (م/ث)'],['t','الزمن']],
+    t:[['d','الإزاحة (م)'],['v','السرعة (م/ث)']]};
+  function build(){const box=$('k_inputs');box.innerHTML='';
+    F[u].forEach(([k,lab])=>{const d=document.createElement('div');
+      d.innerHTML=`<label>${lab}</label><input id="k_${k}" type="number" inputmode="decimal" step="any">`+(k==='t'?`<select id="k_tu" style="margin-top:4px"><option value="1">بالثواني</option><option value="60">بالدقائق</option></select>`:'');
+      box.appendChild(d);});
+    box.querySelectorAll('input,select').forEach(i=>i.oninput=calc);calc();}
+  function calc(){const g=k=>{const e=$('k_'+k);return e?parseFloat(e.value):NaN;};const tu=$('k_tu')?+$('k_tu').value:1;const o=$('k_out');
+    let d=g('d'),v=g('v'),t=g('t');if(!isNaN(t))t*=tu;
+    if(u==='v'){if(isNaN(d)||isNaN(t)||t<=0){o.innerHTML='أدخل الإزاحة والزمن';return;}o.innerHTML=`السرعة = <span class="frac"><span>${nice(d)}</span><span>${nice(t)}</span></span> = <b>${nice(d/t)} م/ث</b>`;}
+    if(u==='d'){if(isNaN(v)||isNaN(t)){o.innerHTML='أدخل السرعة والزمن';return;}o.innerHTML=`الإزاحة = السرعة × الزمن = ${nice(v)} × ${nice(t)} = <b>${nice(v*t)} م</b>`;}
+    if(u==='t'){if(isNaN(d)||isNaN(v)||v<=0){o.innerHTML='أدخل الإزاحة والسرعة';return;}const T=d/v;o.innerHTML=`الزمن = <span class="frac"><span>الإزاحة</span><span>السرعة</span></span> = <span class="frac"><span>${nice(d)}</span><span>${nice(v)}</span></span> = <b>${nice(T)} ث</b>`+(T>=60?` = <b>${nice(T/60)} دقيقة</b>`:'');}
+  }
+  segGroup('data-u',v=>{u=v;build();});
+  build();
+})();
+
+/* ========== الاختبار ========== */
+(function(){
+  const Q=[
+    ['المسافة هي:',['طول الخط المستقيم من نقطة البداية إلى نقطة النهاية','طول المسار الفعلي الذي سلكه الجسم','الزمن اللازم للحركة'],1,'المسافة تمثل طول المسار الفعلي الذي سلكه الجسم.'],
+    ['الإزاحة تُمثَّل بـ:',['خط مستقيم ينطلق من نقطة البداية إلى نقطة النهاية','مجموع أطوال المسار كاملاً','سرعة الجسم'],0,'الإزاحة خط مستقيم من نقطة البداية إلى نقطة النهاية.'],
+    ['ركض أسعد من بيته إلى البقالة ثم عاد إلى بيته. إزاحته تساوي:',['مجموع أطوال المسار','نصف المسافة','صفراً'],2,'نقطة النهاية انطبقت على نقطة البداية، لذلك الإزاحة = صفر.'],
+    ['انطلق أسعد من بيته إلى النادي ثم المسجد وانتهاءً بالبقالة. المسافة التي قطعها:',['١٣٠٠ م','٥٠٠ م','١٨٠٠ م'],0,'٦٠٠ + ٤٠٠ + ٣٠٠ = ١٣٠٠ م'],
+    ['وفي نفس المسار السابق، الإزاحة التي قطعها أسعد:',['١٣٠٠ م','٥٠٠ م','صفر'],1,'الخط المستقيم من البيت إلى البقالة = ٥٠٠ م'],
+    ['السرعة المتوسطة =',['الإزاحة × الزمن','الزمن ÷ الإزاحة','الإزاحة ÷ الزمن'],2,'السرعة المتوسطة = الإزاحة ÷ الزمن'],
+    ['مشت ليلى ٦٠٠ م بسرعة ثابتة ١ م/ث. الزمن الذي استغرقته:',['٦٠ ثانية','١٠ دقائق','٦ دقائق'],1,'الزمن = ٦٠٠ ÷ ١ = ٦٠٠ ث = ١٠ دقائق'],
+    ['عادت ليلى من المدرسة (٦٠٠ م) إلى منزلها في دقيقتين. سرعتها المتوسطة:',['٣٠٠ م/ث','٥ م/ث','١٠ م/ث'],1,'٦٠٠ ÷ ١٢٠ = ٥ م/ث'],
+    ['سبح عبد الله دقيقتين بسرعة ٢٫٥ م/ث في خط مستقيم. إزاحته:',['٥ م','٣٠٠ م','١٥٠ م'],1,'٢٫٥ × ١٢٠ = ٣٠٠ م'],
+    ['سيارة تقطع ١ م كل ثانيتين بسرعة ثابتة. الزمن اللازم لتقطع ٤ م:',['٤ ث','٢ ث','٨ ث'],2,'١/٢ = ٤/الزمن ⟸ الزمن = ٨ ث'],
+    ['تكون سرعة الجسم المتحرك في خط مستقيم ثابتة عندما:',['يقطع إزاحات متساوية خلال أزمنة متساوية','يقطع إزاحات مختلفة خلال أزمنة متساوية','يعود إلى نقطة البداية'],0,'عندما يقطع الجسم إزاحات متساوية خلال أزمنة متساوية فإن سرعته تكون ثابتة.']
+  ];
+  let score=0,answered=0;
+  function build(){score=0;answered=0;const box=$('qz');box.innerHTML='';$('qscore').textContent='';
+    Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';
+      d.innerHTML=`<p>${ar(i+1)}) ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="why">💡 ${q[3]}</div>`;
+      d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(d.classList.contains('done'))return;d.classList.add('done');answered++;
+        const j=+b.dataset.j;if(j===q[2]){score++;b.classList.add('right');}else{b.classList.add('wrong');d.querySelector(`[data-j="${q[2]}"]`).classList.add('right');}
+        $('qscore').textContent=`النتيجة: ${ar(score)} من ${ar(answered)}`+(answered===Q.length?(score===Q.length?' 🏆 ممتاز!':score>=8?' 👏 أحسنت':' 💪 حاول مرة أخرى'):'');});
+      box.appendChild(d);});}
+  $('qreset').onclick=build;build();
+})();
+</script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/lab-shell.js" data-unit="motion" data-lesson="الدرس الأول: الحركة الانتقالية" data-crumb="الصف السابع • العلوم • الفصل الأول" data-back="grade-7-s1.html" data-book="العلوم والحياة ٧ – الفصل الأول"></script>
+</body>
+</html>
