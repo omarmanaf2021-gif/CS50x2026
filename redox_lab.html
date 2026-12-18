@@ -100,7 +100,8 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--y4);height:30px}
 .at.u{background:radial-gradient(circle at 35% 30%,#fff,#ffb8a8 60%,#e0482f);box-shadow:inset 0 -5px 0 #a8301c}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .steps{background:#fff;border-radius:14px;padding:12px 16px;border:1.5px solid #f3df9c;font-size:1rem}
-.steps div{opacity:0;animation:fd .5s forwards}
+@keyframes fdin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.steps div{opacity:0;animation:fdin .5s forwards}
 .big{font-size:1.4rem;font-weight:900;text-align:center;margin-top:8px}
 /* life cards */
 .life{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -177,7 +178,7 @@ footer{text-align:center;padding:30px 14px 50px;color:var(--ink2);font-size:.9re
 </header>
 
 <nav><div class="sc" id="nav">
-  <a href="#s1">١ المفهوم الحديث</a><a href="#s2">٢ عدد التأكسد</a><a href="#s3">٣ المؤكسد والمختزل</a><a href="#s4">٤ تفاعلات الحياة</a><a href="#s5">٥ الخلية الجلفانية</a><a href="#s6">٦ الطلاء الكهربائي</a><a href="#s7">٧ تآكل الفلزات</a><a href="#s8">٨ اختبر نفسك</a>
+  <a href="#s1">١ المفهوم الحديث</a><a href="#s2">٢ عدد التأكسد</a><a href="#s3">٣ المؤكسد والمختزل</a><a href="#s4">٤ تفاعلات الحياة</a><a href="#s5">٥ الخلية الجلفانية</a><a href="#s7">٦ تآكل الفلزات</a><a href="#s8">٧ اختبر نفسك</a>
 </div><div class="prog" id="prog"></div></nav>
 
 <main>
@@ -286,7 +287,7 @@ footer{text-align:center;padding:30px 14px 50px;color:var(--ink2);font-size:.9re
         <li>مجموع أعداد التأكسد في الأيون متعدد الذرات = شحنة الأيون، مثل <span class="f">OH⁻</span></li>
       </ol>
       <div class="qa">
-        <details><summary>سؤال: احسب عدد تأكسد الكربون في <span class="f">CO₂ , CO₃²⁻ , C₆H₁₂O₆</span></summary><div class="ans"><span class="f">CO₂: x + 2(−2) = 0 ⇒ x = +4</span><br><span class="f">CO₃²⁻: x + 3(−2) = −2 ⇒ x = +4</span><br><span class="f">C₆H₁₂O₆: 6x + 12(+1) + 6(−2) = 0 ⇒ x = 0</span><br>جرّبها في الآلة المجاورة!</div></details>
+        <details><summary>سؤال: احسب عدد تأكسد الكربون في <span class="f">CO₂ , CO₃²⁻</span></summary><div class="ans"><span class="f">CO₂: x + 2(−2) = 0 ⇒ x = +4</span><br><span class="f">CO₃²⁻: x + 3(−2) = −2 ⇒ x = +4</span><br>جرّبها في الآلة المجاورة!</div></details>
         <details><summary>سؤال: ما عدد التأكسد المتوقع للفلزات في المجموعتين <span class="f">IA / IIA</span>؟</summary><div class="ans">فلزات المجموعة الأولى <span class="f">IA</span> تفقد إلكتروناً واحداً ← <span class="f">+1</span> ، وفلزات المجموعة الثانية <span class="f">IIA</span> تفقد إلكترونين ← <span class="f">+2</span>.</div></details>
       </div>
     </div>
@@ -348,8 +349,8 @@ footer{text-align:center;padding:30px 14px 50px;color:var(--ink2);font-size:.9re
           </g>
         </svg>
         <canvas id="cv3"></canvas>
-        <span class="lbl" style="top:10px;right:10px"><span class="f">2PbO + C</span> (أصفر + أسود)</span>
-        <span class="lbl" style="top:10px;left:10px">ماء الجير</span>
+        <span class="lbl" style="top:21%;left:17%"><span class="f">2PbO + C</span> (أصفر + أسود)</span>
+        <span class="lbl" style="top:20%;left:75%;transform:translateX(-50%)">ماء الجير</span>
       </div>
       <div class="range"><span>🔥 التسخين:</span><input type="range" id="r3" min="0" max="100" value="0"><span id="r3v" class="f">0%</span></div>
       <div class="ctrl"><button class="btn" id="b3go">🔥 أشعل الموقد وسخّن تلقائياً</button><button class="btn gh" id="b3rs">↺ إعادة</button></div>
@@ -357,20 +358,20 @@ footer{text-align:center;padding:30px 14px 50px;color:var(--ink2);font-size:.9re
     </div>
     <div class="card">
       <span class="tag">تتبّع أعداد التأكسد</span>
-      <svg viewBox="0 0 420 210" style="width:100%;direction:ltr" id="onSvg">
-        <style>.t{font:700 22px Arial;fill:#2b1d00}.s{font:700 15px Arial}</style>
-        <path id="arR" d="M48 60 V24 H300 V48" fill="none" stroke="#2a9d5c" stroke-width="3" marker-end="url(#mk)" stroke-dasharray="400" stroke-dashoffset="400"/>
-        <path id="arO" d="M138 140 V182 H382 V150" fill="none" stroke="#e0482f" stroke-width="3" marker-end="url(#mk2)" stroke-dasharray="400" stroke-dashoffset="400"/>
+      <svg viewBox="0 0 420 215" style="width:100%;direction:ltr" id="onSvg">
+        <style>.t{font:700 24px Arial;fill:#2b1d00}.s{font:700 15px Arial}.l{font:800 15px Tajawal,Arial}</style>
         <defs><marker id="mk" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a9d5c"/></marker><marker id="mk2" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0482f"/></marker></defs>
-        <text x="10" y="105" class="t">2PbO + C → 2Pb + CO₂</text>
-        <g class="s" id="onNums" opacity="0">
-          <text x="36" y="80" fill="#2a9d5c">+2</text><text x="78" y="80" fill="#555">−2</text>
-          <text x="140" y="132" fill="#e0482f">0</text>
-          <text x="282" y="80" fill="#2a9d5c">0</text>
-          <text x="355" y="132" fill="#e0482f">+4</text><text x="390" y="80" fill="#555">−2</text>
+        <g class="t" text-anchor="middle"><text x="55" y="112">2PbO</text><text x="112" y="112">+</text><text x="150" y="112">C</text><text x="205" y="112">→</text><text x="262" y="112">2Pb</text><text x="314" y="112">+</text><text x="365" y="112">CO₂</text></g>
+        <path id="arR" d="M48 58 V34 H262 V52" fill="none" stroke="#2a9d5c" stroke-width="3" marker-end="url(#mk)" stroke-dasharray="400" stroke-dashoffset="400"/>
+        <path id="arO" d="M150 150 V176 H360 V158" fill="none" stroke="#e0482f" stroke-width="3" marker-end="url(#mk2)" stroke-dasharray="400" stroke-dashoffset="400"/>
+        <g class="s" id="onNums" opacity="0" text-anchor="middle">
+          <text x="48" y="80" fill="#2a9d5c">+2</text><text x="78" y="80" fill="#777">−2</text>
+          <text x="150" y="140" fill="#e0482f">0</text>
+          <text x="268" y="80" fill="#2a9d5c">0</text>
+          <text x="356" y="140" fill="#e0482f">+4</text><text x="386" y="80" fill="#777">−2</text>
         </g>
-        <text x="150" y="18" class="s" fill="#2a9d5c" id="lbR" opacity="0">اختزال: نقص من +2 إلى 0</text>
-        <text x="190" y="204" class="s" fill="#e0482f" id="lbO" opacity="0">تأكسد: زيادة من 0 إلى +4</text>
+        <text x="155" y="24" class="l" fill="#2a9d5c" id="lbR" opacity="0" text-anchor="middle" direction="rtl">اختزال: من ‎+2‎ إلى 0</text>
+        <text x="255" y="204" class="l" fill="#e0482f" id="lbO" opacity="0" text-anchor="middle" direction="rtl">تأكسد: من 0 إلى ‎+4‎</text>
       </svg>
       <div class="ctrl"><button class="btn dk" id="b3on">أظهر أعداد التأكسد والأسهم</button></div>
       <div class="def o" style="margin-top:12px"><b class="ox">العامل المختزل:</b> المادة التي حدث لها تأكسد وسبّبت اختزال مادة أخرى ← هنا <b class="f">C</b></div>
@@ -379,15 +380,15 @@ footer{text-align:center;padding:30px 14px 50px;color:var(--ink2);font-size:.9re
   </div>
   <div class="card qa">
     <span class="tag">أسئلة النشاط</span>
-    <details><summary>١. احسب أعداد التأكسد لجميع ذرات العناصر في المعادلة قبل التفاعل وبعده.</summary><div class="ans">قبل: في <span class="f">PbO</span>: Pb = +2 ، O = −2 ؛ و <span class="f">C</span> = 0.<br>بعد: <span class="f">Pb</span> = 0 ؛ وفي <span class="f">CO₂</span>: C = +4 ، O = −2.</div></details>
-    <details><summary>٢. كيف تغيّر عدد تأكسد كلٍّ من الرصاص والكربون خلال التفاعل؟</summary><div class="ans">الرصاص: من +2 إلى 0 (نقص). الكربون: من 0 إلى +4 (زاد). أما الأكسجين فبقي −2.</div></details>
-    <details><summary>٣. أيّهما زاد عدد تأكسده وأيّهما قلّ؟</summary><div class="ans">زاد عدد تأكسد <b>الكربون</b>، وقلّ عدد تأكسد <b>الرصاص</b>.</div></details>
-    <details><summary>٤. حدّد المادة التي حدث لها تأكسد والمادة التي حدث لها اختزال.</summary><div class="ans">الكربون <span class="f">C</span> حدث له <b class="ox">تأكسد</b>، وأكسيد الرصاص <span class="f">PbO</span> (الرصاص) حدث له <b class="rd">اختزال</b>.</div></details>
-    <details><summary>٥. أيّ الأسهم في المعادلة يعبّر عن عملية التأكسد، وأيّهما عن الاختزال؟</summary><div class="ans">السهم الذي يصل <span class="f">PbO</span> بـ <span class="f">Pb</span> يعبّر عن <b class="rd">الاختزال</b>، والسهم الذي يصل <span class="f">C</span> بـ <span class="f">CO₂</span> يعبّر عن <b class="ox">التأكسد</b>.</div></details>
-    <details><summary>٦. أكمل: الزيادة في رقم التأكسد تعني حدوث عملية ...... له، بينما النقصان تعني حدوث عملية ...... له.</summary><div class="ans">الزيادة ← <b class="ox">تأكسد</b> ، النقصان ← <b class="rd">اختزال</b>.</div></details>
-    <details><summary>٧. إذا كان تفاعل التأكسد: <span class="f">C → CO₂</span> ، اكتب معادلة تمثّل تفاعل الاختزال.</summary><div class="ans"><span class="f">2PbO → 2Pb</span> &nbsp; أو بدلالة الإلكترونات: <span class="f">Pb²⁺ + 2e⁻ → Pb</span></div></details>
-    <details><summary>٨. ادرس صحة العبارة: «عنصر الكربون فقد إلكترونات وأكسبها لأكسيد الرصاص فكان سبباً في اختزاله، فيُعدّ الكربون عاملاً مختزلاً».</summary><div class="ans">العبارة <b>صحيحة</b>؛ فالكربون تأكسد (فقد إلكترونات) وسبّب اختزال الرصاص، لذا هو عامل مختزل.</div></details>
-    <details><summary>٩. ماذا نسمّي أكسيد الرصاص الذي حدث له اختزال؟</summary><div class="ans"><b>عاملاً مؤكسداً</b>؛ لأنه عمل على أكسدة الكربون.</div></details>
+    <details><summary>1. احسب أعداد التأكسد لجميع ذرات العناصر في المعادلة قبل التفاعل وبعده.</summary><div class="ans">قبل: في <span class="f">PbO</span>: Pb = +2 ، O = −2 ؛ و <span class="f">C</span> = 0.<br>بعد: <span class="f">Pb</span> = 0 ؛ وفي <span class="f">CO₂</span>: C = +4 ، O = −2.</div></details>
+    <details><summary>2. كيف تغيّر عدد تأكسد كلٍّ من الرصاص والكربون خلال التفاعل؟</summary><div class="ans">الرصاص: من +2 إلى 0 (نقص). الكربون: من 0 إلى +4 (زاد). أما الأكسجين فبقي −2.</div></details>
+    <details><summary>3. أيّهما زاد عدد تأكسده وأيّهما قلّ؟</summary><div class="ans">زاد عدد تأكسد <b>الكربون</b>، وقلّ عدد تأكسد <b>الرصاص</b>.</div></details>
+    <details><summary>4. حدّد المادة التي حدث لها تأكسد والمادة التي حدث لها اختزال.</summary><div class="ans">الكربون <span class="f">C</span> حدث له <b class="ox">تأكسد</b>، وأكسيد الرصاص <span class="f">PbO</span> (الرصاص) حدث له <b class="rd">اختزال</b>.</div></details>
+    <details><summary>5. أيّ الأسهم في المعادلة يعبّر عن عملية التأكسد، وأيّهما عن الاختزال؟</summary><div class="ans">السهم الذي يصل <span class="f">PbO</span> بـ <span class="f">Pb</span> يعبّر عن <b class="rd">الاختزال</b>، والسهم الذي يصل <span class="f">C</span> بـ <span class="f">CO₂</span> يعبّر عن <b class="ox">التأكسد</b>.</div></details>
+    <details><summary>6. أكمل: الزيادة في رقم التأكسد تعني حدوث عملية ...... له، بينما النقصان تعني حدوث عملية ...... له.</summary><div class="ans">الزيادة ← <b class="ox">تأكسد</b> ، النقصان ← <b class="rd">اختزال</b>.</div></details>
+    <details><summary>7. إذا كان تفاعل التأكسد: <span class="f">C → CO₂</span> ، اكتب معادلة تمثّل تفاعل الاختزال.</summary><div class="ans"><span class="f">2PbO → 2Pb</span> &nbsp; أو بدلالة الإلكترونات: <span class="f">Pb²⁺ + 2e⁻ → Pb</span></div></details>
+    <details><summary>8. ادرس صحة العبارة: «عنصر الكربون فقد إلكترونات وأكسبها لأكسيد الرصاص فكان سبباً في اختزاله، فيُعدّ الكربون عاملاً مختزلاً».</summary><div class="ans">العبارة <b>صحيحة</b>؛ فالكربون تأكسد (فقد إلكترونات) وسبّب اختزال الرصاص، لذا هو عامل مختزل.</div></details>
+    <details><summary>9. ماذا نسمّي أكسيد الرصاص الذي حدث له اختزال؟</summary><div class="ans"><b>عاملاً مؤكسداً</b>؛ لأنه عمل على أكسدة الكربون.</div></details>
   </div>
   <div class="card">
     <span class="tag">سؤال الرزمة – تدرّب تفاعلياً</span>
@@ -530,54 +531,17 @@ footer{text-align:center;padding:30px 14px 50px;color:var(--ink2);font-size:.9re
     <details><summary>انظر الجلفانوميتر، ماذا تلاحظ؟ علامَ يدلّ ذلك؟</summary><div class="ans">ينحرف مؤشر الجلفانوميتر، مما يدلّ على مرور تيار كهربائي في الدارة، أي تحوّل الطاقة الكيميائية إلى طاقة كهربائية.</div></details>
     <details><summary>١. ماذا يحدث لكلٍّ من صفيحتي الخارصين والنحاس؟</summary><div class="ans">صفيحة الخارصين <b class="ox">تتآكل</b> (تتأكسد ذراتها إلى أيونات <span class="f">Zn²⁺</span> تذوب في المحلول)، بينما يترسّب النحاس البنّي على صفيحة النحاس (تُختزل أيونات <span class="f">Cu²⁺</span>).</div></details>
     <details><summary>٢. اكتب معادلة تبيّن التفاعل الحاصل.</summary><div class="ans">المصعد: <span class="f">Zn → Zn²⁺ + 2e⁻</span><br>المهبط: <span class="f">Cu²⁺ + 2e⁻ → Cu</span><br>الكلية: <span class="f">Zn<sub>(s)</sub> + Cu²⁺<sub>(aq)</sub> → Zn²⁺<sub>(aq)</sub> + Cu<sub>(s)</sub></span></div></details>
-    <details><summary>٣. كيف تتوقع حركة الإلكترونات في السلك الفلزي؟ لماذا؟</summary><div class="ans">تتحرك من صفيحة الخارصين (المصعد، القطب السالب) إلى صفيحة النحاس (المهبط، القطب الموجب)؛ لأن الخارصين أنشط من النحاس فيفقد إلكتروناته بسهولة أكبر (يتأكسد).</div></details>
+    <details><summary>٣. كيف تتوقع حركة الإلكترونات في السلك الفلزي؟ لماذا؟</summary><div class="ans">تتحرك الإلكترونات من <b>المصعد</b> (صفيحة الخارصين) نحو <b>المهبط</b> (صفيحة النحاس)؛ لأن الإلكترونات سالبة تنجذب نحو القطب الموجب.</div></details>
     <details><summary>٤. ماذا تتوقّع أن يحصل لزرقة محلول النحاس مع الزمن؟ فسّر.</summary><div class="ans">تقلّ زرقته تدريجياً؛ لأن أيونات النحاس <span class="f">Cu²⁺</span> المسؤولة عن اللون الأزرق تُستهلك بتحوّلها إلى ذرات نحاس تترسّب على الصفيحة. (حرّك شريط الزمن وراقب المؤشر!)</div></details>
     <details><summary>٥. أيّة من الصفيحتين تزيد كتلتها، وأيّتها تقل مع الزمن؟ فسّر.</summary><div class="ans">تزداد كتلة صفيحة <b>النحاس</b> بسبب ترسّب النحاس عليها، وتقلّ كتلة صفيحة <b>الخارصين</b> لأن ذراتها تتحوّل إلى أيونات تذوب في المحلول.</div></details>
-    <details><summary>٦. كيف تتحرّك أيونات الصوديوم وأيونات الكبريتات في القنطرة الملحية؟ لماذا؟</summary><div class="ans">تتحرك أيونات الصوديوم <span class="f">Na⁺</span> نحو دورق النحاس لتعويض الأيونات الموجبة <span class="f">Cu²⁺</span> المستهلكة، وتتحرك أيونات الكبريتات <span class="f">SO₄²⁻</span> نحو دورق الخارصين لمعادلة الزيادة في أيونات <span class="f">Zn²⁺</span>.</div></details>
+    <details><summary>٦. كيف تتحرّك أيونات الصوديوم وأيونات الكبريتات في القنطرة الملحية؟ لماذا؟</summary><div class="ans">تتجه أيونات الصوديوم الموجبة <span class="f">Na⁺</span> نحو <b>المهبط</b> لتعويض نقص الشحنات الموجبة، وتتجه أيونات الكبريتات <span class="f">SO₄²⁻</span> نحو <b>المصعد</b> لتعويض النقص في الشحنة السالبة.</div></details>
     <details><summary>٧. ما وظيفة القنطرة الملحية؟</summary><div class="ans">تكمل الدارة الكهربائية داخلياً، وتحافظ على التعادل الكهربائي للمحلولين. (جرّب زر «ارفع القنطرة الملحية»: سيعود المؤشر إلى الصفر ويتوقف التيار!)</div></details>
-  </div>
-</section>
-
-<!-- ============ 6 ============ -->
-<section id="s6" class="reveal">
-  <div class="sh"><div class="num">٦</div><h2>٢- الطلاء الكهربائي (الجلفنة)<small>حماية الحديد بطبقة من الخارصين</small></h2></div>
-  <div class="grid2">
-    <div class="card">
-      <div class="stage light" id="st6"><svg viewBox="0 0 800 520" id="svg6">
-        <defs>
-          <linearGradient id="ironG" x1="0" x2="1"><stop offset="0" stop-color="#3b3f44"/><stop offset=".45" stop-color="#8b9096"/><stop offset="1" stop-color="#2f3337"/></linearGradient>
-          <linearGradient id="galvG" x1="0" x2="1"><stop offset="0" stop-color="#9aa3ab"/><stop offset=".45" stop-color="#f4f7f9"/><stop offset=".7" stop-color="#c4ccd3"/><stop offset="1" stop-color="#8a939b"/></linearGradient>
-          <filter id="spangle"><feTurbulence type="turbulence" baseFrequency=".06" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .9 0 0 0 0 .93 0 0 0 0 .96 0 0 0 .5 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-          <clipPath id="b6"><path d="M200 230 v200 a20 20 0 0 0 20 20 h360 a20 20 0 0 0 20 -20 v-200z"/></clipPath>
-        </defs>
-        <g clip-path="url(#b6)"><rect x="190" y="260" width="420" height="200" fill="#dfeef7" opacity=".7"/></g>
-        <rect x="270" y="170" width="40" height="230" fill="url(#znP)"/>
-        <g id="nail"><rect x="480" y="160" width="26" height="230" fill="url(#ironG)"/><path d="M470 160 h46 v-12 h-46z" fill="#55595e"/><path d="M480 390 l13 30 l13 -30z" fill="url(#ironG)"/></g>
-        <g id="coat" opacity="0"><rect x="478" y="160" width="30" height="230" fill="url(#galvG)"/><rect x="478" y="160" width="30" height="230" fill="#fff" filter="url(#spangle)"/><path d="M478 390 l15 32 l15 -32z" fill="url(#galvG)"/></g>
-        <path d="M200 210 v220 a20 20 0 0 0 20 20 h360 a20 20 0 0 0 20 -20 v-220" fill="url(#beakG)" stroke="#9fb3c2" stroke-width="3"/>
-        <!-- battery -->
-        <g transform="translate(400 60)"><rect x="-70" y="-25" width="140" height="50" rx="8" fill="#222"/><rect x="-70" y="-25" width="50" height="50" rx="8" fill="#f5b301"/><rect x="70" y="-8" width="8" height="16" fill="#999"/>
-        <text x="-55" y="8" font-family="Arial" font-weight="900" font-size="20">+</text><text x="45" y="8" font-family="Arial" font-weight="900" font-size="22" fill="#fff">−</text></g>
-        <path d="M290 170 V60 H330" stroke="#b5651d" stroke-width="5" fill="none"/><path d="M493 148 V60 H478" stroke="#b5651d" stroke-width="5" fill="none"/>
-        <g id="p6"></g>
-        <g font-family="Tajawal,Arial" font-weight="800" font-size="17" fill="#2b1d00"><text x="290" y="495" text-anchor="middle">مصعد: خارصين</text><text x="493" y="495" text-anchor="middle">مهبط: قطعة حديد</text></g>
-      </svg></div>
-      <div class="ctrl"><button class="btn" id="b6go">⚡ ابدأ الطلاء</button><button class="btn gh" id="b6rs">↺ إعادة</button></div>
-      <div class="status" id="s6st">قطعة حديد (مهبط) وصفيحة خارصين (مصعد) في محلول كبريتات الخارصين موصولتان ببطارية.</div>
-    </div>
-    <div class="card">
-      <span class="tag">إضاءة من الرزمة 💡</span>
-      <p>تعمل <b>الجلفنة</b> على حفظ الحديد من الصدأ، وتتم بالطلاء الكهربائي له بمادة الخارصين، أو غمسه بالخارصين المصهور.</p>
-      <div class="def o"><b class="ox">عند المصعد (تأكسد):</b> <span class="f">Zn → Zn²⁺ + 2e⁻</span></div>
-      <div class="def r"><b class="rd">عند المهبط (اختزال):</b> <span class="f">Zn²⁺ + 2e⁻ → Zn</span> يترسّب على الحديد</div>
-      <p style="font-size:.95rem;color:var(--ink2)">لاحظ الفرق عن الخلية الجلفانية: هنا نستخدم <b>بطارية</b> (طاقة كهربائية) لإحداث تفاعل التأكسد والاختزال، بينما في الخلية الجلفانية ينتج التفاعل نفسه الكهرباء.</p>
-    </div>
   </div>
 </section>
 
 <!-- ============ 7 ============ -->
 <section id="s7" class="reveal">
-  <div class="sh"><div class="num">٧</div><h2>الأثر الاقتصادي والبيئي: تآكل بعض العناصر الفلزية<small>غرفة التعريض للهواء الجوي – حرّك الزمن وراقب الفلزات</small></h2></div>
+  <div class="sh"><div class="num">٦</div><h2>الأثر الاقتصادي والبيئي: تآكل بعض العناصر الفلزية<small>غرفة التعريض للهواء الجوي – حرّك الزمن وراقب الفلزات</small></h2></div>
   <div class="card">
     <p style="margin-top:0">تختلف سرعة تفاعل الفلزات مع أكسجين الهواء الجوي عندما تتعرّض له، ويتسبّب ذلك في تآكل بعضها. اضغط على أي فلز لقراءة ما يحدث له.</p>
     <div class="metals" id="metals"></div>
@@ -597,7 +561,7 @@ footer{text-align:center;padding:30px 14px 50px;color:var(--ink2);font-size:.9re
   <div class="card qa">
     <details><summary>١. أيّ الفلزات تتفاعل وتتأثر بالهواء الجوي، وأيّها لا تتأثر؟</summary><div class="ans">تتأثر: الألمنيوم، الحديد، الخارصين، النحاس. لا يتأثر: الذهب.</div></details>
     <details><summary>٢. أيّ الفلزات تتآكل بفعل الهواء الجوي، وأيّها لا تتآكل؟</summary><div class="ans">تتآكل: الحديد والنحاس (طبقتهما لا تحميهما). لا تتآكل: الألمنيوم والخارصين (طبقة واقية) والذهب.</div></details>
-    <details><summary>٣. أيّ الفلزات تتأثر بالأكسجين والهواء الجوي فقط، وأيّها تتأثر بثاني أكسيد الكربون إضافة إلى الأكسجين؟</summary><div class="ans">بالأكسجين (والرطوبة) فقط: الألمنيوم والحديد (تتكون أكاسيد). بثاني أكسيد الكربون أيضاً: الخارصين والنحاس (تتكون كربونات قاعدية).</div></details>
+    <details><summary>٣. أيّ الفلزات تتأثر بالأكسجين والهواء الجوي فقط، وأيّها تتأثر بثاني أكسيد الكربون إضافة إلى الأكسجين؟</summary><div class="ans">بالأكسجين (والرطوبة) فقط: الألمنيوم والحديد (تتكون أكاسيد). بثاني أكسيد الكربون: الخارصين والنحاس (تتكون كربونات قاعدية).</div></details>
     <details><summary>٤. ما المخاطر المترتبة على استخدام الأواني النحاسية في تحضير الطعام؟</summary><div class="ans">تتكوّن عليها كربونات النحاس القاعدية <b>السامّة</b> (الطبقة الخضراء) التي قد تنتقل إلى الطعام وتسبّب التسمم، لذا تُبطّن الأواني النحاسية (تُقصدر) قبل استخدامها.</div></details>
     <details><summary>٥. اذكر طريقة نستخدمها في المنازل لحفظ الحديد من التآكل.</summary><div class="ans">الطلاء بالدهان، أو التشحيم بالزيت والشحم، أو استخدام الحديد المجلفن (المطلي بالخارصين)، وإبعاده عن الرطوبة.</div></details>
     <details><summary>٦. لماذا لا يُستخدم الخارصين كأدوات للطهي رغم أنه لا يتآكل بفعل الهواء الجوي؟</summary><div class="ans">لأنه فلز نشط يتفاعل مع الأحماض الموجودة في الأطعمة (كالليمون والطماطم والخل) مكوّناً مركّبات ضارة بالصحة.</div></details>
@@ -606,7 +570,7 @@ footer{text-align:center;padding:30px 14px 50px;color:var(--ink2);font-size:.9re
 
 <!-- ============ 8 ============ -->
 <section id="s8" class="reveal">
-  <div class="sh"><div class="num">٨</div><h2>اختبر نفسك<small>أسئلة الدرس + تحدّيات إضافية</small></h2></div>
+  <div class="sh"><div class="num">٧</div><h2>اختبر نفسك<small>أسئلة الدرس + تحدّيات إضافية</small></h2></div>
   <div class="card">
     <span class="tag">السؤال الأول من الرزمة</span>
     <p style="margin:.2em 0">من التطبيقات المهمّة لتفاعلات التأكسد والاختزال استخلاص بعض الفلزات من خاماتها (الأكاسيد والكبريتيدات):</p>
@@ -715,14 +679,17 @@ async function atomAnim(){const id=++atomRun;const s=$('#atom1');s.innerHTML='';
  const trail=el('path',{d:`M${x0} ${y0}`,stroke:'#f5b301','stroke-width':3,fill:'none','stroke-dasharray':'6 6'},s);
  st.innerHTML='<b class="ox">الصوديوم يفقد إلكتروناً ← تأكسد</b>';
  await tween(2200,k=>{const kk=ease(k);const x=x0+(tx-x0)*kk,y=y0+(ty-y0)*kk-Math.sin(kk*Math.PI)*120;e.setAttribute('cx',x);e.setAttribute('cy',y);trail.setAttribute('d',trail.getAttribute('d')+` L${x} ${y}`)});if(id!==atomRun)return;
- st.innerHTML='<b class="ox">Na → Na⁺ + e⁻ (تأكسد)</b> &nbsp;|&nbsp; <b class="rd">Cl + e⁻ → Cl⁻ (اختزال)</b>';
- cNa.textContent='Na⁺  الشحنة: +1';cNa.setAttribute('fill','#e0482f');cCl.textContent='Cl⁻  الشحنة: −1';cCl.setAttribute('fill','#2a9d5c');
+ st.innerHTML='<b class="ox">تأكسد: <span class="f">Na → Na<sup>+</sup> + e<sup>−</sup></span></b> &nbsp;|&nbsp; <b class="rd">اختزال: <span class="f">Cl + e<sup>−</sup> → Cl<sup>−</sup></span></b>';
+ cNa.textContent='الشحنة: موجبة';cNa.setAttribute('fill','#e0482f');cCl.textContent='الشحنة: سالبة';cCl.setAttribute('fill','#2a9d5c');
+ [[230,'Na','+','#e0482f'],[570,'Cl','−','#2a9d5c']].forEach(([x,sym,sg2,col])=>{const t=el('text',{x,y:95,'text-anchor':'middle',direction:'ltr','font-family':'Arial','font-weight':900,'font-size':30,fill:col},s);t.innerHTML=sym+'<tspan baseline-shift="super" font-size="18">'+sg2+'</tspan>'});
  na.g.querySelectorAll('circle')[2].setAttribute('stroke-opacity',.05);
  await sleep(900);if(id!==atomRun)return;
  // attraction
  const g=el('g',{},s);g.appendChild(na.g);g.appendChild(cl.g);g.appendChild(e);trail.remove();
  await tween(1500,k=>{const d=ease(k)*95;na.g.setAttribute('transform',`translate(${d} 0)`);cl.g.setAttribute('transform',`translate(${-d} 0)`);e.setAttribute('transform',`translate(${-d} 0)`)});if(id!==atomRun)return;
- T(400,470,'تتجاذب الأيونات المختلفة الشحنة لتكوين كلوريد الصوديوم Na⁺Cl⁻','#7a5200',22);
+ T(400,455,'تتجاذب الأيونات المختلفة الشحنة لتكوين كلوريد الصوديوم','#7a5200',22);
+ const eq=el('text',{x:400,y:505,'text-anchor':'middle',direction:'ltr','font-family':'Arial','font-weight':700,'font-size':26,fill:'#2b1d00'},s);
+ eq.innerHTML='Na → Na<tspan baseline-shift="super" font-size="16">+</tspan> + e<tspan baseline-shift="super" font-size="16">−</tspan>   ⚡   Cl + e<tspan baseline-shift="super" font-size="16">−</tspan> → Cl<tspan baseline-shift="super" font-size="16">−</tspan>';
 }
 
 /* ================= 2: Oxidation numbers ================= */
@@ -734,7 +701,6 @@ const CMP=[
  {n:'SO₄²⁻',el:[['S',1,null],['O',4,-2]],ch:-2,t:'S'},
  {n:'CO₂',el:[['C',1,null],['O',2,-2]],ch:0,t:'C'},
  {n:'CO₃²⁻',el:[['C',1,null],['O',3,-2]],ch:-2,t:'C'},
- {n:'C₆H₁₂O₆',el:[['C',6,null],['H',12,1],['O',6,-2]],ch:0,t:'C'},
  {n:'PbO',el:[['Pb',1,null],['O',1,-2]],ch:0,t:'Pb'},
  {n:'Cr₂O₃',el:[['Cr',2,null],['O',3,-2]],ch:0,t:'Cr'},
  {n:'Al₂O₃',el:[['Al',2,null],['O',3,-2]],ch:0,t:'Al'},
@@ -860,20 +826,6 @@ $('#b5rs').onclick=()=>{flowId++;clearInterval(run5);pg.innerHTML='';step5=0;t5=
  $$('#checks button').forEach((b,i)=>{b.classList.remove('done');b.disabled=i>0});$('#b5run').disabled=$('#b5br').disabled=$('#r5').disabled=true;$('#r5').value=0;$('#b5br').textContent='✂️ ارفع القنطرة الملحية';
  $('#needle').style.transform='rotate(0)';readout();$('#mZn').textContent=$('#mCu').textContent='— g';$('#mBlue').textContent='—';$('#cuSol').style.opacity=1;$('#s5st').textContent='ابدأ بتركيب الخلية من قائمة الخطوات ←'};
 
-/* ================= 6: Galvanizing ================= */
-let run6=0;
-$('#b6go').onclick=async()=>{const id=++run6;$('#b6go').disabled=true;const g=$('#p6');g.innerHTML='';
- const mkI=()=>{const c=el('g',{},g);el('circle',{r:9,fill:'#5f6b75'},c);const t=el('text',{'text-anchor':'middle',y:3,'font-size':8,'font-family':'Arial','font-weight':900,fill:'#fff'},c);t.textContent='Zn²⁺';return c};
- const ions=Array.from({length:9},(_,i)=>({g:mkI(),p:i/9,y:270+((i*53)%160)}));
- const es=Array.from({length:6},(_,i)=>{const c=el('circle',{r:6,fill:'#1f6fe0'},g);return{c,p:i/6}});
- const path=[[290,170],[290,60],[478,60],[493,60],[493,148]];
- $('#s6st').innerHTML='تتأكسد ذرات الخارصين في المصعد إلى أيونات <span class="f">Zn²⁺</span> تنتقل عبر المحلول، وتُختزل على سطح الحديد فتترسب طبقة خارصين لامعة.';
- await tween(7000,k=>{if(id!==run6)return;ions.forEach(o=>{o.p=(o.p+.006)%1;o.g.setAttribute('transform',`translate(${312+o.p*162} ${o.y})`);o.g.setAttribute('opacity',Math.sin(o.p*Math.PI))});
-  es.forEach(o=>{o.p=(o.p+.006)%1;const L=[110,188,15,88],T=401;let d=o.p*T,i=0;while(i<L.length&&d>L[i]){d-=L[i];i++}i=Math.min(i,3);const a=path[i],b=path[i+1],q=d/L[i];o.c.setAttribute('cx',a[0]+(b[0]-a[0])*q);o.c.setAttribute('cy',a[1]+(b[1]-a[1])*q)});
-  $('#coat').setAttribute('opacity',ease(k))});if(id!==run6)return;
- g.innerHTML='';$('#s6st').innerHTML='✨ تمّت الجلفنة! أصبحت قطعة الحديد مغطاة بطبقة فضية من الخارصين تحميها من الصدأ.'};
-$('#b6rs').onclick=()=>{run6++;$('#p6').innerHTML='';$('#coat').setAttribute('opacity',0);$('#b6go').disabled=false;$('#s6st').textContent='قطعة حديد (مهبط) وصفيحة خارصين (مصعد) في محلول كبريتات الخارصين موصولتان ببطارية.'};
-
 /* ================= 7: Corrosion ================= */
 const MET=[
  {n:'الألمنيوم',s:'Al',base:['#9aa1a8','#eef1f4','#8c939a'],layer:'#e9e9e6',max:.35,sat:.15,flake:0,
@@ -913,13 +865,12 @@ set7(0);
 
 /* ================= 8: Quiz ================= */
 const QZ=[
- ['في التفاعل Cr₂O₃ + 2Al → 2Cr + Al₂O₃ ما العنصر الذي تم الحصول عليه؟',['الكروم Cr','الألمنيوم Al','الأكسجين O₂'],0],
+ ['في التفاعل <span class="f">Cr₂O₃ + 2Al → 2Cr + Al₂O₃</span> ما العنصر الذي تم الحصول عليه؟',['الكروم Cr','الألمنيوم Al','الأكسجين O₂'],0],
  ['هل تم اختزال الكروم أم أكسدته؟',['اختزال (من +3 إلى 0)','أكسدة (من 0 إلى +3)','لم يتغير عدد تأكسده'],0],
  ['العامل المؤكسد والعامل المختزل في تفاعل الكروم هما:',['المؤكسد Cr₂O₃ والمختزل Al','المؤكسد Al والمختزل Cr₂O₃','المؤكسد Al₂O₃ والمختزل Cr'],0],
  ['التأكسد حسب المفهوم الحديث هو:',['فقد العنصر للإلكترونات','كسب العنصر للإلكترونات','زيادة محتوى المادة من الهيدروجين'],0],
- ['عدد تأكسد الكبريت في SO₄²⁻ يساوي:',['+6','−2','+4'],0],
- ['عدد تأكسد الفسفور في H₃PO₄ يساوي:',['+5','+3','−3'],0],
- ['النقصان في رقم التأكسد للعنصر يعني حدوث عملية:',['اختزال','تأكسد','تعادل'],0],
+ ['عدد تأكسد الكبريت في <span class="f">SO<sub>4</sub><sup>2−</sup></span> يساوي:',['<span class="f">+6</span>','<span class="f">−2</span>','<span class="f">+4</span>'],0],
+ ['عدد تأكسد الفسفور في <span class="f">H₃PO₄</span> يساوي:',['<span class="f">+5</span>','<span class="f">+3</span>','<span class="f">−3</span>'],0],
  ['في الخلية الجلفانية (Zn/Cu) يحدث التأكسد عند:',['صفيحة الخارصين (المصعد)','صفيحة النحاس (المهبط)','القنطرة الملحية'],0],
  ['ماذا يحدث للون محلول كبريتات النحاس مع مرور الزمن في الخلية؟',['تقل زرقته','يزداد زرقة','يتحول إلى الأحمر'],0],
  ['أي الفلزات تتكون عليه طبقة هشة لا تحميه من التآكل؟',['الحديد','الألمنيوم','الخارصين'],0],
@@ -927,8 +878,8 @@ const QZ=[
  ['عمليتا التأكسد والاختزال:',['متلازمتان لا تحدث إحداهما بمعزل عن الأخرى','تحدث كل منهما منفردة','لا تحدثان إلا بوجود الأكسجين'],0]];
 let qi=0,score=0;
 function showQ(){const [q,o,a]=QZ[qi];$('#qn').textContent=`سؤال ${qi+1} من ${QZ.length}`;$('#qs').textContent=`النقاط: ${score}`;$('#qb').style.width=(qi/QZ.length*100)+'%';
- $('#qq').textContent=q;$('#qf').textContent='';$('#qnx').style.display='none';const box=$('#qo');box.innerHTML='';let tried=false;
- o.map((t,j)=>[t,j]).sort(()=>Math.random()-.5).forEach(([t,j])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{
+ $('#qq').innerHTML=q;$('#qf').textContent='';$('#qnx').style.display='none';const box=$('#qo');box.innerHTML='';let tried=false;
+ o.map((t,j)=>[t,j]).sort(()=>Math.random()-.5).forEach(([t,j])=>{const b=document.createElement('button');b.innerHTML=t;b.onclick=()=>{
   if(j===a){b.className='ok';if(!tried)score++;$('#qs').textContent=`النقاط: ${score}`;$('#qf').innerHTML='<span class="rd">✔ إجابة صحيحة!</span>';[...box.children].forEach(x=>x.disabled=true);$('#qnx').style.display=''}
   else{tried=true;b.className='no';b.disabled=true;$('#qf').innerHTML='<span class="ox">✘ حاول مرة أخرى</span>'}};box.appendChild(b)})}
 $('#qnx').onclick=()=>{qi++;if(qi<QZ.length)showQ();else{$('#qb').style.width='100%';const p=Math.round(score/QZ.length*100);
