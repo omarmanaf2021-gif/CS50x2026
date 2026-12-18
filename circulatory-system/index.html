@@ -556,7 +556,7 @@ footer{padding:30px 16px 50px;text-align:center;color:var(--muted);font-size:14p
 
 <!-- ======== E4 CENTRIFUGE ======== -->
 <section class="exp" id="e4">
-  <div class="head"><div class="num">٤</div><div><h2>جهاز الطرد المركزي: فصل مكونات الدم</h2><small>مكونات الدم · بلازما الدم</small></div></div>
+  <div class="head"><div class="num">٤</div><div><h2>جهاز الطرد المركزي: فصل مكونات الدم</h2><small>مكونات الدم · بلازما الدم · مكونات خلوية</small></div></div>
   <p class="lead">إذا احتاج الطبيب إلى معرفة نسبة بعض مكونات الدم فإنه يتم فصل مكوّناته بجهاز الطرد المركزي. ضع عيّنة الدم وشغّل الجهاز!</p>
   <div class="card lab">
     <div>
@@ -687,7 +687,8 @@ footer{padding:30px 16px 50px;text-align:center;color:var(--muted);font-size:14p
   <p class="lead">الدورة الدموية نظام متكامل مسؤول عن نقل الدم إلى أجزاء الجسم كافة من خلال تكامل عمل القلب والأوعية الدموية والدم. راقب الدم يتحوّل من غير مؤكسج (أزرق) إلى مؤكسج (أحمر).</p>
   <div class="grid2" style="align-items:start">
     <div class="card">
-      <svg id="circSvg" viewBox="0 0 400 600"></svg>
+      <svg id="circSvg" viewBox="0 0 400 640"></svg>
+      <div class="legend" style="justify-content:center"><span><i style="background:#3d7bff"></i>دم غير مؤكسج</span><span><i style="background:#e3192f"></i>دم مؤكسج</span><span><i style="background:#6fd6ff"></i>أكسجين O₂</span><span><i style="background:#c9c9c9"></i>ثاني أكسيد الكربون CO₂</span></div>
       <div class="tabs" id="loopTabs" style="justify-content:center;margin-top:12px"><button class="on" data-l="all">الدورتان</button><button class="v" data-l="pul">الدورة الصغرى</button><button data-l="sys">الدورة الكبرى</button></div>
       <div class="row" style="justify-content:center"><button class="btn small" id="cPause">⏸ إيقاف</button><label style="font-size:14px">السرعة <input type="range" id="cSpeed" min="0.3" max="3" step="0.1" value="1" style="width:120px;vertical-align:middle"></label></div>
     </div>
@@ -727,9 +728,8 @@ footer{padding:30px 16px 50px;text-align:center;color:var(--muted);font-size:14p
       </table>
     </div>
     <div>
-      <div class="q"><button>١- كم عدد خلايا الدم الحمراء والبيضاء والصفائح الدموية في دم فارس؟</button><div class="a">الحمراء: ٥٫٦٩ مليون/ملم³ · البيضاء: ٦٫٠٨ ألف (٦٠٨٠)/ملم³ · الصفائح: ٢٥٥ ألف/ملم³.</div></div>
-      <div class="q"><button>٢- كم بلغت نسبة الهيموغلوبين؟</button><div class="a">١٦٫٩ غم/ديسيلتر.</div></div>
-      <div class="q"><button>٣- هل يعاني صاحب هذا التحليل من أيّة حالة مرضية؟ فسّر.</button><div class="a">لا، فجميع القيم تقع ضمن المدى الطبيعي (Ref Range) المكتوب بجانب كل فحص.</div></div>
+            <div class="q"><button>١- كم بلغت نسبة الهيموغلوبين؟</button><div class="a">١٦٫٩ غم/ديسيلتر.</div></div>
+      <div class="q"><button>٢- هل يعاني صاحب هذا التحليل من أيّة حالة مرضية؟ فسّر.</button><div class="a">لا، فجميع القيم تقع ضمن المدى الطبيعي (Ref Range) المكتوب بجانب كل فحص.</div></div>
     </div>
   </div>
 
@@ -1160,57 +1160,124 @@ function drawRBC(ctx,spr,x,y,r,rot,tilt,a){ctx.save();ctx.globalAlpha=a==null?1:
 
 /* ===================== E6 CLOTTING ===================== */
 (function(){
-  const {ctx,w,h}=setup($("#clotCv"));let stage=0,t0=0,T=0,plug=0,fibr=[],esc=[],stuck=[],flow=[],lost=0;
-  const VY1=205,VY2=275,GX1=250,GX2=300;
-  function reset(){stage=0;plug=0;fibr=[];esc=[];stuck=[];lost=0;flow=[...Array(46)].map(()=>({x:rnd(0,560),y:rnd(VY1+8,VY2-8),t:Math.random()<.18?"p":"r",rot:rnd(0,6)}));setInfo();}
+  const cv=$("#clotCv"),{ctx,w,h}=setup(cv);
+  const SURF=70,EPI=98,VT=206,VB=250,WALL=9,CX=272,N=14;
+  // --- seeded random so the wound shape stays the same
+  let seed=7;const sr=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+  const jl=[...Array(N+1)].map((_,i)=>i===0||i===N?0:(sr()-.5)*7),jr=[...Array(N+1)].map((_,i)=>i===0||i===N?0:(sr()-.5)*7);
+  // --- static tissue background (drawn once)
+  const d=Math.min(devicePixelRatio||1,2),bg=document.createElement("canvas");bg.width=w*d;bg.height=h*d;const b=bg.getContext("2d");b.scale(d,d);
+  (function(){
+    let g=b.createLinearGradient(0,0,0,SURF);g.addColorStop(0,"#16050a");g.addColorStop(1,"#3b1119");b.fillStyle=g;b.fillRect(0,0,w,SURF);
+    // dermis
+    g=b.createLinearGradient(0,EPI,0,320);g.addColorStop(0,"#f2b7a8");g.addColorStop(1,"#e0928a");b.fillStyle=g;b.fillRect(0,EPI,w,320-EPI);
+    for(let i=0;i<170;i++){const x=sr()*w,y=EPI+6+sr()*205,l=20+sr()*40;b.strokeStyle="rgba(255,236,230,"+(.18+sr()*.22)+")";b.lineWidth=1+sr()*1.4;b.beginPath();b.moveTo(x,y);b.bezierCurveTo(x+l*.3,y-6,x+l*.6,y+6,x+l,y+(sr()-.5)*6);b.stroke();}
+    // small dermal capillary loops
+    for(let i=0;i<9;i++){const x=20+i*62+sr()*20;b.strokeStyle="rgba(190,30,50,.55)";b.lineWidth=1.6;b.beginPath();b.moveTo(x,170);b.bezierCurveTo(x-4,120,x+14,118,x+10,170);b.stroke();}
+    // fat layer
+    g=b.createLinearGradient(0,320,0,h);g.addColorStop(0,"#f4d58a");g.addColorStop(1,"#e9bf62");b.fillStyle=g;b.fillRect(0,320,w,h-320);
+    for(let y=328;y<h+20;y+=26)for(let x=-10+(y%52?13:0);x<w+20;x+=28){const r=11+sr()*3;const fg=b.createRadialGradient(x-3,y-3,1,x,y,r);fg.addColorStop(0,"#fff3c4");fg.addColorStop(1,"#efc76a");b.fillStyle=fg;b.strokeStyle="#d9a948";b.beginPath();b.ellipse(x,y,r+2,r,0,0,7);b.fill();b.stroke();}
+    // epidermis with layers
+    g=b.createLinearGradient(0,SURF,0,EPI);g.addColorStop(0,"#f6d2b4");g.addColorStop(.5,"#e9b48f");g.addColorStop(1,"#c98466");b.fillStyle=g;
+    b.beginPath();b.moveTo(0,SURF);for(let x=0;x<=w;x+=8)b.lineTo(x,SURF+Math.sin(x*.21)*.8);b.lineTo(w,EPI+4);for(let x=w;x>=0;x-=10)b.lineTo(x,EPI+Math.sin(x*.07)*5);b.fill();
+    for(let k=1;k<4;k++){b.strokeStyle="rgba(150,80,55,.25)";b.lineWidth=1;b.beginPath();for(let x=0;x<=w;x+=6){const y=SURF+k*6+Math.sin(x*.05+k)*1.5;x?b.lineTo(x,y):b.moveTo(x,y);}b.stroke();}
+    b.strokeStyle="rgba(255,240,225,.7)";b.lineWidth=1.5;b.beginPath();b.moveTo(0,SURF);b.lineTo(w,SURF);b.stroke();
+    // hairs
+    [[70,1],[460,-1],[520,1]].forEach(([x,s])=>{b.strokeStyle="#c27a63";b.lineWidth=5;b.beginPath();b.ellipse(x+s*8,150,5,26,s*.3,0,7);b.stroke();b.strokeStyle="#3a2118";b.lineWidth=2.2;b.beginPath();b.moveTo(x+s*10,172);b.quadraticCurveTo(x,SURF,x-s*22,SURF-44);b.stroke();});
+  })();
+  // --- state
+  let stage=0,T=0,cutT=0,open=0,level=VT,spill=0,plug=0,coag=0,lost=0,fibr=[],stuck=[],drops=[],stains=[],jets=[],flow=[],scab=0;
+  function reset(){stage=0;T=0;cutT=0;open=0;level=VT;spill=0;plug=0;coag=0;lost=0;scab=0;fibr=[];stuck=[];drops=[];stains=[];jets=[];
+    flow=[...Array(44)].map(()=>({x:rnd(0,w),y:rnd(VT+8,VB-8),t:Math.random()<.2?"p":"r",rot:rnd(0,6)}));setInfo();}
   const steps=$$("#clotSteps span");
-  const msgs=["<b>الوعاء سليم</b><br>الدم يجري داخل الوعاء الدموي. اضغط «أحدث جرحاً».",
-    "<b>١- نزيف!</b><br>تمزّق جدار الوعاء الدموي فبدأ الدم يخرج من الجرح.",
-    "<b>٢- تجمّع الصفائح الدموية</b><br>تتجمع الصفائح عند مكان الجرح وتلتصق ببعضها مكوّنة سدادة.",
-    "<b>٣- تكوّن الخيوط (الليفين)</b><br>تساعد حبيبات الصفائح على تكوين شبكة من الخيوط تحتجز خلايا الدم.",
-    "<b>٤- تكوّنت الجلطة وتوقف النزيف ✓</b><br>الجلطة تسد الجرح، ثم تجف لتصبح قشرة تحمي الجرح حتى يلتئم."];
+  const msgs=["<b>الجلد سليم</b><br>يجري الدم داخل الوعاء الدموي تحت الجلد. اضغط «أحدث جرحاً».",
+    "<b>١- نزيف!</b><br>قطع الجرحُ الجلدَ وجدار الوعاء الدموي، فاندفع الدم مع كل نبضة قلب وملأ الجرح ثم سال على سطح الجلد.",
+    "<b>٢- تجمّع الصفائح الدموية</b><br>تتجمع الصفائح الدموية عند مكان التمزق وتلتصق ببعضها مكوّنة سدادة، فيقلّ النزيف تدريجياً.",
+    "<b>٣- تكوّن الخيوط (الليفين)</b><br>تساعد حبيبات الصفائح على تكوين شبكة من الخيوط تحتجز خلايا الدم، فيتجلط الدم ويصبح لونه داكناً.",
+    "<b>٤- تكوّنت الجلطة وتوقف النزيف ✓</b><br>جفّت الجلطة على السطح وأصبحت قشرة تحمي الجرح حتى يلتئم الجلد."];
   function setInfo(){$("#clotInfo").innerHTML=msgs[stage];steps.forEach((s,i)=>{s.classList.toggle("on",i+1===stage);s.classList.toggle("past",i+1<stage);});}
-  $("#cut").addEventListener("click",()=>{if(stage)return;stage=1;T=0;setInfo();if(soundOn)thump(0,200,.3);});
+  $("#cut").addEventListener("click",()=>{if(stage)return;stage=1;T=0;cutT=0;setInfo();if(soundOn)thump(0,220,.3);});
   $("#clotReset").addEventListener("click",reset);reset();
-  animate($("#clotCv"),(dt,t)=>{
-    const low=$("#lowPlt").checked;
-    if(stage)T+=dt;
-    if(stage===1&&T>1.4){stage=2;setInfo();}
-    if(stage===2&&plug>(low?.35:.55)){stage=3;setInfo();}
-    if(stage===3&&fibr.length<(low?18:60))fibr.push({a:rnd(0,3.14),x:rnd(GX1-6,GX2+6),y:rnd(VY1-80,VY1+6),l:rnd(25,55)});
-    if(stage===3&&plug>=.98&&fibr.length>=(low?18:60)){stage=4;setInfo();complete("e6","🎉 شاهدت تخثر الدم خطوة بخطوة!");}
-    if(stage===2&&low&&T>9){$("#clotInfo").innerHTML="<b>⚠️ النزيف مستمر!</b><br>عدد الصفائح الدموية قليل جداً فالتخثر بطيء، والشخص معرض لخطر النزيف. (ما زالت الصفائح القليلة تعمل ببطء…)";}
-    // ---- draw layers
-    ctx.fillStyle="#87c5e8";ctx.fillRect(0,0,w,60);
-    const sk=ctx.createLinearGradient(0,60,0,110);sk.addColorStop(0,"#e9b48f");sk.addColorStop(1,"#d79a78");ctx.fillStyle=sk;ctx.fillRect(0,60,w,50);
-    const dm=ctx.createLinearGradient(0,110,0,h);dm.addColorStop(0,"#f0a8a0");dm.addColorStop(1,"#d9817c");ctx.fillStyle=dm;ctx.fillRect(0,110,w,h-110);
-    for(let i=0;i<40;i++){ctx.strokeStyle="rgba(255,255,255,.12)";ctx.beginPath();ctx.moveTo((i*53)%w,120+(i*37)%240);ctx.quadraticCurveTo((i*53)%w+30,130+(i*37)%240,(i*53)%w+60,118+(i*37)%240);ctx.stroke();}
+  // wound geometry
+  const halfAt=f=>lerp(27,8,f)*open;
+  function edges(){const L=[],R=[];for(let i=0;i<=N;i++){const f=i/N,y=SURF+f*(VT-SURF);L.push([CX-halfAt(f)+jl[i]*open,y]);R.push([CX+halfAt(f)+jr[i]*open,y]);}return {L,R};}
+  function woundPath(E){ctx.beginPath();ctx.moveTo(E.L[0][0],E.L[0][1]);E.L.forEach(p=>ctx.lineTo(p[0],p[1]));for(let i=N;i>=0;i--)ctx.lineTo(E.R[i][0],E.R[i][1]);ctx.closePath();}
+  const bloodCol=(a)=>{const k=coag;return [mixColor("e01426","4a0b0e",k),mixColor("8c0614","2a0607",k)][a];};
+  animate(cv,(dt,t)=>{
+    const low=$("#lowPlt").checked,beat=Math.max(0,Math.sin(t*bpm/60*Math.PI*2))**4;
+    if(stage){T+=dt;cutT+=dt;open=clamp(cutT/.45,0,1);open=1-(1-open)**3;}
+    const q=stage>=1&&stage<4&&open>.9?(1-plug)*(40+70*beat)*(low?1.25:1):0; // inflow
+    // stages
+    if(stage===1&&T>3.2){stage=2;setInfo();}
+    if(stage===2&&plug>(low?.3:.5)){stage=3;setInfo();}
+    if(stage>=3&&stage<4){coag=Math.min(1,coag+dt*(low?.05:.16));if(fibr.length<(low?20:55)&&Math.random()<.7){const f=rnd(0,1),y=lerp(level,VT,Math.random()),hw=halfAt((y-SURF)/(VT-SURF));fibr.push({x:CX+rnd(-hw,hw),y,a:rnd(0,3.14),l:rnd(12,34)});}}
+    if(stage===3&&plug>=.99&&coag>=.99){stage=4;setInfo();complete("e6","🎉 شاهدت تخثر الدم خطوة بخطوة!");}
+    if(stage===4)scab=Math.min(1,scab+dt*.6);
+    if(stage>=2&&stage<4)plug=Math.min(1,plug+dt*(low?.006:.035));
+    if(stage===2&&low&&T>10)$("#clotInfo").innerHTML="<b>⚠️ النزيف مستمر!</b><br>عدد الصفائح الدموية قليل جداً فالتخثر بطيء جداً، ويفقد الشخص كمية كبيرة من الدم.";
+    // fluid
+    if(q>0){lost+=q*dt*.012;
+      if(level>SURF+1){const wd=Math.max(6,2*halfAt((level-SURF)/(VT-SURF)));level-=q*dt*34/wd;level=Math.max(SURF,level);}
+      else{spill+=q*dt;if(beat>.7&&Math.random()<.35)drops.push({x:CX+rnd(-8,8),y:SURF-2,vx:rnd(-90,90),vy:rnd(-170,-90),r:rnd(2,4.2)});}
+      if(Math.random()<q*dt*.25)jets.push({x:CX+rnd(-6,6),y:VT+4,vy:rnd(-90,-60),rot:rnd(0,6)});}
+    // ---- draw
+    ctx.drawImage(bg,0,0,w,h);
     // vessel
-    ctx.fillStyle="#9c1b2c";ctx.fillRect(0,VY1-10,w,10);ctx.fillRect(0,VY2,w,10);
-    const lu=ctx.createLinearGradient(0,VY1,0,VY2);lu.addColorStop(0,"#7a0a16");lu.addColorStop(.5,"#b3192b");lu.addColorStop(1,"#7a0a16");ctx.fillStyle=lu;ctx.fillRect(0,VY1,w,VY2-VY1);
-    if(stage){ // wound
-      ctx.fillStyle=stage===4?"#5a0a10":"#8a0d1a";ctx.beginPath();ctx.moveTo(GX1-18,60);ctx.lineTo(GX2+18,60);ctx.lineTo(GX2,VY1);ctx.lineTo(GX1,VY1);ctx.closePath();ctx.fill();
-      ctx.fillStyle="#7a0a16";ctx.fillRect(GX1,VY1-10,GX2-GX1,12);
+    let g=ctx.createLinearGradient(0,VT,0,VB);g.addColorStop(0,"#6e0712");g.addColorStop(.5,"#b5182a");g.addColorStop(1,"#6e0712");ctx.fillStyle=g;ctx.fillRect(0,VT,w,VB-VT);
+    flow.forEach(p=>{p.x+=(p.t==="p"?62:72)*dt;p.rot+=dt;if(p.x>w+10){p.x=-10;p.y=rnd(VT+8,VB-8);p.t=Math.random()<(low?.04:.2)?"p":"r";}
+      if(stage>=2&&stage<4&&p.t==="p"&&Math.abs(p.x-CX)<14&&plug<1){stuck.push({x:CX+rnd(-9,9)*(1-plug*.4),y:VT-rnd(0,7),r:rnd(3,4.6),rot:rnd(0,6)});plug=Math.min(1,plug+(low?.006:.018));p.x=-10;}
+      if(p.t==="r")drawRBC(ctx,RBC,p.x,p.y,8,p.rot,.6,1);else{ctx.fillStyle="#c58bff";ctx.beginPath();ctx.ellipse(p.x,p.y,4,2.6,p.rot,0,7);ctx.fill();}});
+    if(stage>=2&&stage<4&&Math.random()<dt*(low?1:5)){flow.push({x:-10,y:rnd(VT+6,VT+18),t:"p",rot:0});if(flow.length>70)flow.splice(0,1);}
+    const wg=ctx.createLinearGradient(0,VT-WALL,0,VT);wg.addColorStop(0,"#d86a78");wg.addColorStop(1,"#962033");ctx.fillStyle=wg;
+    const gap=open*9*(1-plug*.0);
+    ctx.fillRect(0,VT-WALL,CX-gap,WALL);ctx.fillRect(CX+gap,VT-WALL,w-CX-gap,WALL);
+    const bw=ctx.createLinearGradient(0,VB,0,VB+WALL);bw.addColorStop(0,"#962033");bw.addColorStop(1,"#d86a78");ctx.fillStyle=bw;ctx.fillRect(0,VB,w,WALL);
+    if(open>0){ // torn flaps
+      ctx.fillStyle="#c24a5a";ctx.beginPath();ctx.moveTo(CX-gap,VT-WALL);ctx.lineTo(CX-gap+3,VT-WALL-6*open);ctx.lineTo(CX-gap,VT);ctx.fill();ctx.beginPath();ctx.moveTo(CX+gap,VT-WALL);ctx.lineTo(CX+gap-3,VT-WALL-7*open);ctx.lineTo(CX+gap,VT);ctx.fill();}
+    if(open>0){
+      const E=edges();
+      // raw wound walls
+      ctx.save();woundPath(E);ctx.clip();
+      g=ctx.createLinearGradient(CX-30,0,CX+30,0);g.addColorStop(0,"#8a1d28");g.addColorStop(.5,"#5a0d16");g.addColorStop(1,"#8a1d28");ctx.fillStyle=g;ctx.fillRect(CX-40,SURF-5,80,VT-SURF+10);
+      for(let i=0;i<14;i++){ctx.fillStyle="rgba(255,170,170,.18)";ctx.beginPath();ctx.arc(CX+Math.sin(i*2.1)*20,SURF+10+i*9,2,0,7);ctx.fill();}
+      // blood pool inside the wound
+      if(level<VT){g=ctx.createLinearGradient(0,level,0,VT);g.addColorStop(0,bloodCol(0));g.addColorStop(1,bloodCol(1));ctx.fillStyle=g;
+        ctx.beginPath();ctx.moveTo(CX-40,VT+2);for(let x=CX-40;x<=CX+40;x+=4)ctx.lineTo(x,level+Math.sin(x*.3+t*6)*1.4*(1-coag));ctx.lineTo(CX+40,VT+2);ctx.fill();
+        if(coag<.9){ctx.strokeStyle="rgba(255,190,190,"+(.45*(1-coag))+")";ctx.lineWidth=1.5;ctx.beginPath();for(let x=CX-40;x<=CX+40;x+=4){const y=level+1.5+Math.sin(x*.3+t*6)*1.4;x===CX-40?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}
+        for(let i=0;i<10;i++){const yy=lerp(level+6,VT-4,((i*.37+t*.15*(1-coag))%1));drawRBC(ctx,RBC,CX+Math.sin(i*1.7+t*(1-coag))*10,yy,5,i+t*(1-coag),.65,.9);}}
+      // fibrin
+      ctx.strokeStyle="rgba(255,236,200,.55)";ctx.lineWidth=1.1;fibr.forEach(f=>{ctx.beginPath();ctx.moveTo(f.x-Math.cos(f.a)*f.l/2,f.y-Math.sin(f.a)*f.l/2);ctx.lineTo(f.x+Math.cos(f.a)*f.l/2,f.y+Math.sin(f.a)*f.l/2);ctx.stroke();});
+      ctx.restore();
+      // wound lips (cut skin edges)
+      ctx.strokeStyle="rgba(120,20,30,.9)";ctx.lineWidth=2.2;ctx.beginPath();E.L.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.beginPath();E.R.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+      ctx.strokeStyle="rgba(255,225,205,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(E.L[0][0]-6,SURF+1);ctx.quadraticCurveTo(E.L[0][0]-1,SURF-2,E.L[1][0],E.L[1][1]);ctx.moveTo(E.R[0][0]+6,SURF+1);ctx.quadraticCurveTo(E.R[0][0]+1,SURF-2,E.R[1][0],E.R[1][1]);ctx.stroke();
+      // cells escaping through the tear
+      jets=jets.filter(j=>j.y>level-2);jets.forEach(j=>{j.y+=j.vy*dt;j.rot+=dt*3;drawRBC(ctx,RBC,j.x+Math.sin(j.y*.2)*3,j.y,5,j.rot,.7,1);});
     }
-    // flow
-    const leak=stage>=1&&stage<4?(1-plug):0;
-    flow.forEach(p=>{p.x+=(p.t==="p"?70:80)*dt;p.rot+=dt;if(p.x>w+10){p.x=-10;p.y=rnd(VY1+8,VY2-8);p.t=Math.random()<(low?.04:.18)?"p":"r";}
-      if(stage>=1&&stage<4&&p.x>GX1&&p.x<GX2&&p.y<VY1+30){
-        if(p.t==="p"&&stage>=2&&plug<1){stuck.push({x:rnd(GX1+2,GX2-2),y:VY1-rnd(0,plug*120+8),rot:rnd(0,6)});plug=Math.min(1,plug+(low?.012:.05));p.x=-10;}
-        else if(p.t==="r"&&Math.random()<leak*.5){esc.push({x:p.x,y:VY1,vx:rnd(-40,40),vy:rnd(-230,-150),rot:p.rot});lost++;p.x=-10;}}
-      if(p.t==="r")drawRBC(ctx,RBC,p.x,p.y,8,p.rot,.6,1);else{ctx.fillStyle="#c07ae6";ctx.beginPath();ctx.ellipse(p.x,p.y,4,2.6,p.rot,0,7);ctx.fill();}});
-    if(stage>=2&&stage<4&&Math.random()<dt*(low?1.2:6)){flow.push({x:-10,y:rnd(VY1+6,VY1+20),t:"p",rot:0});if(flow.length>70)flow.splice(0,1);}
-    if(stage>=2)plug=Math.min(1,plug+dt*(low?0.006:0.08));
-    // escaping blood
-    esc=esc.filter(e=>e.y<h+20&&e.x>-20&&e.x<w+20);esc.forEach(e=>{e.vy+=420*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.y>58&&e.vy>0&&(e.x<GX1-20||e.x>GX2+20)){e.y=58;e.vy=0;e.vx=e.vx>0?30:-30;}drawRBC(ctx,RBC,e.x,e.y,7,e.rot,.7,1);});
-    // stuck platelets
-    stuck.forEach(s=>{ctx.fillStyle="#9b4fd0";ctx.beginPath();ctx.ellipse(s.x,s.y,5,3.4,s.rot,0,7);ctx.fill();ctx.strokeStyle="rgba(230,190,255,.7)";ctx.beginPath();ctx.moveTo(s.x-6,s.y);ctx.lineTo(s.x+6,s.y+2);ctx.stroke();});
-    // fibrin
-    ctx.strokeStyle="rgba(255,245,200,.85)";ctx.lineWidth=1.6;fibr.forEach(f=>{ctx.beginPath();ctx.moveTo(f.x-Math.cos(f.a)*f.l/2,f.y-Math.sin(f.a)*f.l/2);ctx.lineTo(f.x+Math.cos(f.a)*f.l/2,f.y+Math.sin(f.a)*f.l/2);ctx.stroke();});ctx.lineWidth=1;
-    if(stage>=3)for(let i=0;i<Math.min(fibr.length,30);i++){const f=fibr[i];drawRBC(ctx,RBC,f.x,f.y,6.5,f.a,.7,.95);}
-    if(stage===4){ctx.fillStyle="rgba(70,10,15,.85)";ctx.beginPath();ctx.ellipse((GX1+GX2)/2,62,46,10,0,0,7);ctx.fill();}
-    ctx.fillStyle="#fff";ctx.font="bold 14px sans-serif";ctx.textAlign="right";ctx.direction="rtl";ctx.fillText("الجلد",w-10,90);ctx.fillText("وعاء دموي",w-10,VY2+30);
-    ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(8,8,150,28);ctx.fillStyle="#ffd5d9";ctx.textAlign="left";ctx.direction="ltr";ctx.fillText("🩸 "+lost+" :الدم المفقود",16,27);
+    // stuck platelets plug at the tear
+    stuck.forEach(s=>{ctx.fillStyle="rgba(170,90,220,.95)";ctx.beginPath();ctx.ellipse(s.x,s.y,s.r,s.r*.7,s.rot,0,7);ctx.fill();ctx.strokeStyle="rgba(235,200,255,.8)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(s.x-s.r-2,s.y);ctx.lineTo(s.x+s.r+2,s.y+1);ctx.stroke();});
+    // stains from spurts
+    stains.forEach(s=>{ctx.fillStyle=mixColor("b30d1e","3f0a0b",Math.min(1,coag+s.age*.02));ctx.beginPath();ctx.ellipse(s.x,SURF-1,s.r*2.2,s.r*.55,0,0,7);ctx.fill();s.age+=dt;});
+    // surface pool (overflow)
+    if(spill>0){const hw=Math.min(250,30+Math.sqrt(spill)*3.4),hh=Math.min(12,3+Math.sqrt(spill)*.5);
+      g=ctx.createLinearGradient(0,SURF-hh,0,SURF);g.addColorStop(0,bloodCol(0));g.addColorStop(1,bloodCol(1));ctx.fillStyle=g;
+      ctx.beginPath();ctx.moveTo(CX-hw,SURF+1);ctx.bezierCurveTo(CX-hw+2,SURF-hh,CX-hw+hh*2,SURF-hh,CX-hw+hh*3,SURF-hh);ctx.lineTo(CX+hw-hh*3,SURF-hh);ctx.bezierCurveTo(CX+hw-hh*2,SURF-hh,CX+hw-2,SURF-hh,CX+hw,SURF+1);ctx.closePath();ctx.fill();
+      if(coag<.85){ctx.strokeStyle="rgba(255,220,220,"+(.55*(1-coag))+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(CX-hw+hh*3,SURF-hh+1.5);ctx.lineTo(CX+hw-hh*3,SURF-hh+1.5);ctx.stroke();
+        ctx.fillStyle="rgba(255,235,235,"+(.5*(1-coag))+")";ctx.beginPath();ctx.ellipse(CX-hw*.4,SURF-hh+2.5,10,1.4,0,0,7);ctx.fill();}}
+    // scab
+    if(scab>0){ctx.globalAlpha=scab;ctx.fillStyle="#3a0a09";ctx.beginPath();ctx.moveTo(CX-36,SURF+2);for(let x=CX-36;x<=CX+36;x+=4)ctx.lineTo(x,SURF-5-Math.abs(Math.sin(x*1.3))*4);ctx.lineTo(CX+36,SURF+2);ctx.lineTo(CX+20,SURF+22);ctx.lineTo(CX-20,SURF+22);ctx.closePath();ctx.fill();
+      for(let i=0;i<26;i++){ctx.fillStyle="rgba(120,40,25,.7)";ctx.beginPath();ctx.arc(CX-30+((i*23)%60),SURF-3+((i*7)%14),1.4,0,7);ctx.fill();}ctx.globalAlpha=1;}
+    // spurt drops
+    drops=drops.filter(p=>{p.vy+=480*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>=SURF-1&&p.vy>0){if(Math.abs(p.x-CX)>20)stains.push({x:p.x,r:p.r,age:0});spill+=4;return false;}
+      ctx.fillStyle=bloodCol(0);ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*1.25,Math.atan2(p.vy,p.vx)+1.57,0,7);ctx.fill();ctx.fillStyle="rgba(255,220,220,.6)";ctx.beginPath();ctx.arc(p.x-p.r*.3,p.y-p.r*.3,p.r*.3,0,7);ctx.fill();return true;});
+    // scalpel
+    if(stage&&cutT<1.1){const k=cutT<.45?cutT/.45:1-(cutT-.45)/.65,y=lerp(SURF-60,VT-6,Math.min(1,k));ctx.save();ctx.translate(CX+6,y);ctx.rotate(-.18);
+      const sg=ctx.createLinearGradient(-6,0,8,0);sg.addColorStop(0,"#f4f6fa");sg.addColorStop(1,"#8d96a6");ctx.fillStyle=sg;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(8,-38);ctx.lineTo(-3,-38);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#5b6372";ctx.fillRect(-4,-110,11,74);ctx.restore();}
+    // labels
+    ctx.font="bold 13px sans-serif";ctx.textAlign="right";ctx.direction="rtl";
+    [["البشرة",SURF+19],["الأدمة",150],["وعاء دموي",VB+26],["طبقة دهنية",360]].forEach(([s,y])=>{const tw=ctx.measureText(s).width;ctx.fillStyle="rgba(0,0,0,.45)";ctx.fillRect(w-tw-16,y-14,tw+10,19);ctx.fillStyle="#fff";ctx.fillText(s,w-10,y);});
+    ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(8,8,170,26);ctx.fillStyle="#ffd5d9";ctx.fillText("🩸 الدم المفقود ≈ "+lost.toFixed(1)+" مل",16,26);
   });
 })();
 
@@ -1234,52 +1301,82 @@ function drawRBC(ctx,spr,x,y,r,rot,tilt,a){ctx.save();ctx.globalAlpha=a==null?1:
 (function(){
   const svg=$("#circSvg"),NS="http://www.w3.org/2000/svg";
   const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
-  const defs=el("defs",{});defs.innerHTML='<radialGradient id="lungG" cx="45%" cy="40%"><stop offset="0" stop-color="#ffc0c8"/><stop offset="1" stop-color="#d9707f"/></radialGradient><radialGradient id="bodyG"><stop offset="0" stop-color="#f4c4a8"/><stop offset="1" stop-color="#b87a62"/></radialGradient><linearGradient id="chR" x1="0" x2="1"><stop offset="0" stop-color="#b3101f"/><stop offset="1" stop-color="#e3192f"/></linearGradient><linearGradient id="chB" x1="0" x2="1"><stop offset="0" stop-color="#1f47b0"/><stop offset="1" stop-color="#3d7bff"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+  el("defs",{}).innerHTML=
+   '<radialGradient id="lungG" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd3da"/><stop offset=".6" stop-color="#f0a0ae"/><stop offset="1" stop-color="#c76478"/></radialGradient>'+
+   '<radialGradient id="myoG" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#e06070"/><stop offset=".6" stop-color="#b52a3c"/><stop offset="1" stop-color="#6d0f1c"/></radialGradient>'+
+   '<radialGradient id="rBlood" cx="40%" cy="35%"><stop offset="0" stop-color="#ff5a68"/><stop offset="1" stop-color="#a00a1c"/></radialGradient>'+
+   '<radialGradient id="bBlood" cx="40%" cy="35%"><stop offset="0" stop-color="#7aa6ff"/><stop offset="1" stop-color="#1d3f9e"/></radialGradient>'+
+   '<radialGradient id="bodyG" cx="50%" cy="40%"><stop offset="0" stop-color="#5a2433"/><stop offset="1" stop-color="#2a0a14" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="capL" gradientUnits="userSpaceOnUse" x1="120" x2="280" y1="0" y2="0"><stop offset="0" stop-color="#2f62e0"/><stop offset=".5" stop-color="#9b3fb0"/><stop offset="1" stop-color="#e01a30"/></linearGradient>'+
+   '<linearGradient id="capB" gradientUnits="userSpaceOnUse" x1="270" x2="130" y1="0" y2="0"><stop offset="0" stop-color="#e01a30"/><stop offset=".5" stop-color="#9b3fb0"/><stop offset="1" stop-color="#2f62e0"/></linearGradient>'+
+   '<filter id="soft"><feGaussianBlur stdDeviation="1.6"/></filter>';
   // lungs
   const gL=el("g",{"class":"vsl","data-l":"pul"});
-  el("path",{d:"M190 40 C150 20 95 40 92 90 C90 130 120 140 150 132 C175 126 190 110 190 85Z",fill:"url(#lungG)",opacity:.9},gL);
-  el("path",{d:"M210 40 C250 20 305 40 308 90 C310 130 280 140 250 132 C225 126 210 110 210 85Z",fill:"url(#lungG)",opacity:.9},gL);
-  el("path",{d:"M200 10 L200 45 M200 45 C190 55 180 60 170 70 M200 45 C210 55 220 60 230 70",stroke:"#e8d3d6",fill:"none","stroke-width":5,"stroke-linecap":"round"},gL);
-  for(let i=0;i<14;i++){const x=110+i*13;el("path",{d:"M"+x+" "+(70+(i%3)*8)+" q 6 10 0 20 q -6 10 0 20",stroke:i<7?"#7d5ab8":"#c2407a",fill:"none","stroke-width":1.6,opacity:.8},gL);}
-  el("text",{x:200,y:150,"text-anchor":"middle",fill:"#ffd0d6","font-size":15},gL).textContent="الرئتان";
-  // body
+  el("path",{d:"M200 14 L200 58 M200 58 Q186 66 172 84 M200 58 Q214 66 228 84",stroke:"#f1e4e6","stroke-width":7,fill:"none","stroke-linecap":"round"},gL);
+  for(let i=0;i<6;i++)el("path",{d:"M193 "+(20+i*7)+" h14",stroke:"#cbb7ba","stroke-width":1.5},gL);
+  el("path",{d:"M188 70 C160 40 112 46 96 88 C84 122 92 158 118 166 C150 174 186 160 190 128 Z",fill:"url(#lungG)",opacity:.95},gL);
+  el("path",{d:"M212 70 C240 40 288 46 304 88 C316 122 308 158 282 166 C250 174 214 160 210 128 Z",fill:"url(#lungG)",opacity:.95},gL);
+  for(let i=0;i<34;i++){const L=i<17,a=i%17,x=(L?112:216)+(a%6)*12+(a>11?6:0),y=82+Math.floor(a/6)*24;el("circle",{cx:x,cy:y,r:6,fill:"#ffe3e8",stroke:"#e7a1ae","stroke-width":1,opacity:.8},gL);}
+  // capillary network in lungs
+  const mesh=(gid,x1,x2,yc,amp,par,l)=>{for(let k=0;k<7;k++){let d="M"+x1+" "+(yc+(k-3)*amp*.55);for(let x=x1;x<=x2;x+=10)d+=" L"+x+" "+(yc+(k-3)*amp*.55+Math.sin(x*.18+k*1.7)*5);el("path",{d,stroke:"url(#"+gid+")","stroke-width":1.6,fill:"none",opacity:.85},par);}};
+  mesh("capL",120,280,118,9,gL);
+  el("text",{x:200,y:186,"text-anchor":"middle",fill:"#ffd0d6","font-size":14},gL).textContent="الرئتان";
+  // body tissues
   const gB=el("g",{"class":"vsl","data-l":"sys"});
-  el("ellipse",{cx:200,cy:520,rx:150,ry:50,fill:"url(#bodyG)",opacity:.92},gB);
-  for(let i=0;i<20;i++){el("circle",{cx:70+i*13.5,cy:510+((i*7)%30)-10,r:6,fill:"#e8b090",stroke:"#9c5f4a","stroke-width":.8},gB);}
-  el("text",{x:200,y:592,"text-anchor":"middle",fill:"#ffd0d6","font-size":15},gB).textContent="خلايا أجزاء الجسم";
-  // segments
+  el("ellipse",{cx:200,cy:520,rx:160,ry:60,fill:"url(#bodyG)"},gB);
+  mesh("capB",130,270,512,10,gB);
+  // human silhouette like the book figure
+  el("circle",{cx:200,cy:552,r:9,fill:"#fff"},gB);
+  el("path",{d:"M200 566 L200 600 M200 570 L183 596 M200 570 L217 596 M200 600 L190 630 M200 600 L210 630",stroke:"#fff","stroke-width":8,"stroke-linecap":"round",fill:"none"},gB);
+  el("text",{x:330,y:600,"text-anchor":"middle",fill:"#ffd0d6","font-size":13},gB).textContent="خلايا الجسم";
+  // vessel segments (particle route)
   const S=[
-    {id:"A",d:"M160 300 L160 362",c:"b",l:"h"},
-    {id:"B",d:"M160 362 C120 362 112 330 112 290 L112 130 C112 100 125 92 140 90",c:"b",l:"pul"},
-    {id:"C",d:"M140 90 C165 60 180 120 200 90 C220 60 235 120 260 90",c:"br",l:"pul"},
-    {id:"D",d:"M260 90 C278 92 288 104 288 130 L288 260 C288 290 270 300 240 300",c:"r",l:"pul"},
-    {id:"E",d:"M240 300 L240 362",c:"r",l:"h"},
-    {id:"F",d:"M240 362 C290 362 322 380 322 420 L322 470 C322 495 300 510 280 512",c:"r",l:"sys"},
-    {id:"G",d:"M280 512 C255 545 230 480 200 512 C170 545 150 480 120 512",c:"rb",l:"sys"},
-    {id:"H",d:"M120 512 C95 510 78 495 78 470 L78 330 C78 305 115 300 160 300",c:"b",l:"sys"}
+    {d:"M160 302 L166 364 L188 300",c:"b",l:"h"},
+    {d:"M188 300 C186 252 124 246 108 206 C94 172 102 134 124 118",c:"b",l:"pul"},
+    {d:"M124 118 C150 92 175 146 200 118 C225 92 250 146 276 118",c:"br",l:"pul"},
+    {d:"M276 118 C300 134 314 172 300 208 C288 240 252 254 238 300",c:"r",l:"pul"},
+    {d:"M238 300 L236 366 L212 300",c:"r",l:"h"},
+    {d:"M212 300 C214 246 282 232 326 272 C368 312 360 420 318 468 C302 488 284 498 268 506",c:"r",l:"sys"},
+    {d:"M268 506 C244 540 226 478 200 512 C174 546 158 480 132 506",c:"rb",l:"sys"},
+    {d:"M132 506 C96 476 66 410 76 342 C84 296 122 290 160 302",c:"b",l:"sys"}
   ];
-  const vg=el("g",{});
-  S.forEach(s=>{const col=s.c==="b"?"#2f5fd0":s.c==="r"?"#c8142a":"#8a2a8a";
-    if(s.l!=="h"){s.o=el("path",{d:s.d,stroke:col,"stroke-width":16,fill:"none","stroke-linecap":"round",opacity:.9,"class":"vsl","data-l":s.l},vg);
-      el("path",{d:s.d,stroke:"#fff","stroke-width":4,fill:"none","stroke-linecap":"round",opacity:.15,"class":"vsl","data-l":s.l},vg);}
-    s.p=el("path",{d:s.d,fill:"none",stroke:"none"},vg);s.len=s.p.getTotalLength();});
-  // heart
+  const tubes=el("g",{}),streaks=[];
+  const draw=s=>{if(s.l==="h")return;const cap=s.c.length>1,col=s.c==="b"?"#2f62e0":s.c==="r"?"#d4142a":null,dark=s.c==="b"?"#0b1f5c":s.c==="r"?"#55040e":"#3a1040",lite=s.c==="b"?"#8fb2ff":"#ff7a88";
+    const g=el("g",{"class":"vsl","data-l":s.l},tubes);
+    el("path",{d:s.d,stroke:dark,"stroke-width":cap?11:21,fill:"none","stroke-linecap":"round"},g);
+    el("path",{d:s.d,stroke:cap?"url(#"+(s.c==="br"?"capL":"capB")+")":col,"stroke-width":cap?8:16,fill:"none","stroke-linecap":"round"},g);
+    if(!cap)el("path",{d:s.d,stroke:lite,"stroke-width":6,fill:"none","stroke-linecap":"round",opacity:.45},g);
+    el("path",{d:s.d,stroke:"#fff","stroke-width":2,fill:"none",opacity:.35,"stroke-linecap":"round",transform:"translate(-2 -2)"},g);
+    streaks.push(el("path",{d:s.d,stroke:"#fff","stroke-width":2.2,fill:"none","stroke-dasharray":"2 20","stroke-linecap":"round",opacity:.6},g));};
+  // draw order: pulmonary vein under the aorta (they cross like the book figure)
+  [1,2,3,7,6,5].forEach(i=>draw(S[i]));
+  S.forEach(s=>{s.p=el("path",{d:s.d,fill:"none",stroke:"none"});s.len=s.p.getTotalLength();});
+  // heart (frontal section)
   const hg=el("g",{id:"cheart"});
-  el("path",{d:"M125 270 Q120 262 135 262 L195 262 L195 332 L125 332Z",fill:"url(#chB)",stroke:"#0d1f55","stroke-width":2,"class":"vsl","data-l":"sys"},hg);
-  el("path",{d:"M125 332 L195 332 L195 410 Q160 420 140 395 Q125 370 125 332Z",fill:"url(#chB)",stroke:"#0d1f55","stroke-width":2,"class":"vsl","data-l":"pul"},hg);
-  el("path",{d:"M205 262 L265 262 Q280 262 275 270 L275 332 L205 332Z",fill:"url(#chR)",stroke:"#4a050c","stroke-width":2,"class":"vsl","data-l":"pul"},hg);
-  el("path",{d:"M205 332 L275 332 Q275 370 260 395 Q240 425 205 410Z",fill:"url(#chR)",stroke:"#4a050c","stroke-width":2,"class":"vsl","data-l":"sys"},hg);
-  el("path",{d:"M215 262 C230 250 250 250 262 262",stroke:"#e8b84a","stroke-width":3,fill:"none"},hg);
-  [["أذين أيمن",160,300],["بطين أيمن",160,372],["أذين أيسر",240,300],["بطين أيسر",240,372]].forEach(([t,x,y])=>{el("text",{x,y:y+18,"text-anchor":"middle",fill:"#fff","font-size":11.5},hg).textContent=t;});
-  const lbl=(t,x,y,col,l,anchor)=>{const e=el("text",{x,y,"text-anchor":anchor||"middle",fill:col,"font-size":12.5,"class":"vsl","data-l":l});e.textContent=t;return e;};
-  lbl("الشريان الرئوي",60,215,"#8fb3ff","pul");lbl("الأوردة الرئوية",345,210,"#ff8a98","pul");lbl("الأبهر",360,440,"#ff8a98","sys");lbl("الوريدان",32,410,"#8fb3ff","sys");lbl("الأجوفان",32,426,"#8fb3ff","sys");
-  el("text",{x:252,y:248,"text-anchor":"middle",fill:"#ffd36b","font-size":10.5}).textContent="الشريان التاجي";
-  // particles
-  const total=S.reduce((a,s)=>a+s.len,0);const N=46;const parts=[];
-  for(let i=0;i<N;i++){const e=el("ellipse",{rx:5.5,ry:3.6,filter:"url(#glow)"});parts.push({s:i/N*total,e});}
-  let filter="all",run=true,seen=new Set();
-  const infos={all:"<b>الدورتان معاً</b><br>ينتقل الدم داخل الجسم من خلال دورتين: <span style='color:#8fb3ff'>الصغرى (الرئوية)</span> و<span style='color:#ff8a98'>الكبرى (الجهازية)</span>. لاحظ تغيّر لون الدم في الرئتين وعند خلايا الجسم.",
-    pul:"<b style='color:#8fb3ff'>الدورة الدموية الصغرى (الرئوية)</b><br>البطين الأيمن ← الشريان الرئوي (دم غير مؤكسج) ← الرئتان: يتخلص الدم من CO₂ ويأخذ O₂ ← الأوردة الرئوية (دم مؤكسج) ← الأذين الأيسر.",
+  el("path",{d:"M128 292 C126 264 160 258 200 266 C240 258 276 264 274 294 C280 344 258 392 204 424 C150 394 122 346 128 292Z",fill:"url(#myoG)",stroke:"#4a0610","stroke-width":2},hg);
+  el("path",{d:"M140 286 C140 274 160 272 192 276 L194 330 L142 330 Z",fill:"url(#bBlood)","class":"vsl","data-l":"sys"},hg);
+  el("path",{d:"M142 338 L194 338 L196 404 C170 392 146 368 142 338Z",fill:"url(#bBlood)","class":"vsl","data-l":"pul"},hg);
+  el("path",{d:"M208 276 C240 272 262 274 262 286 L260 330 L208 330 Z",fill:"url(#rBlood)","class":"vsl","data-l":"pul"},hg);
+  el("path",{d:"M208 338 L260 338 C258 370 236 396 208 410 Z",fill:"url(#rBlood)","class":"vsl","data-l":"sys"},hg);
+  el("path",{d:"M150 334 l14 6 l14 -6 M216 334 l11 6 l11 -6",stroke:"#fff","stroke-width":2.4,fill:"none","stroke-linecap":"round"},hg);
+  el("path",{d:"M214 282 C238 270 262 286 266 318",stroke:"#ffcc66","stroke-width":2.4,fill:"none"},hg);
+  [["أذين أيمن",167,312],["بطين أيمن",170,368],["أذين أيسر",234,312],["بطين أيسر",232,368]].forEach(([t,x,y])=>{el("text",{x,y,"text-anchor":"middle",fill:"#fff","font-size":10.5,"paint-order":"stroke",stroke:"rgba(0,0,0,.35)","stroke-width":2},hg).textContent=t;});
+  // labels
+  const lbl=(t,x,y,col,l,fs)=>{const e=el("text",{x,y,"text-anchor":"middle",fill:col,"font-size":fs||12,"class":"vsl","data-l":l,"paint-order":"stroke",stroke:"#14040a","stroke-width":3});e.textContent=t;};
+  lbl("الشريان الرئوي",52,262,"#9dbcff","pul");lbl("الأوردة الرئوية",352,200,"#ff8a98","pul");
+  lbl("الشريان",376,382,"#ff8a98","sys");lbl("الأبهر",376,397,"#ff8a98","sys");
+  lbl("الوريدان",34,396,"#9dbcff","sys");lbl("الأجوفان",34,411,"#9dbcff","sys");
+  lbl("الدورة الصغرى (الرئوية)",200,218,"#c9b8ff","pul",12.5);lbl("الدورة الكبرى (الجهازية)",200,452,"#ffc0c8","sys",12.5);
+  el("text",{x:292,y:432,"text-anchor":"middle",fill:"#ffd36b","font-size":10,"paint-order":"stroke",stroke:"#14040a","stroke-width":3}).textContent="الشريان التاجي";
+  // gas exchange bubbles
+  const gas=[];const gasG=el("g",{});
+  for(let i=0;i<22;i++){const lung=i<11;const c=el("circle",{r:2.8,"class":"vsl","data-l":lung?"pul":"sys"},gasG);gas.push({c,lung,o2:i%2===0,t:Math.random()});}
+  // blood cells
+  const total=S.reduce((a,s)=>a+s.len,0),N=54,parts=[];
+  for(let i=0;i<N;i++){const g=el("g",{}),e=el("ellipse",{rx:6,ry:4,stroke:"rgba(0,0,0,.35)","stroke-width":.6},g);el("ellipse",{rx:2.6,ry:1.6,fill:"#000",opacity:.28},g);parts.push({s:i/N*total+rnd(0,8),g,e});}
+  let filter="all",run=true,seen=new Set(),dash=0;
+  const infos={all:"<b>الدورتان معاً</b><br>ينتقل الدم داخل الجسم من خلال دورتين: <span style='color:#9dbcff'>الصغرى (الرئوية)</span> و<span style='color:#ff8a98'>الكبرى (الجهازية)</span>. راقب خلايا الدم تتحول من اللون الأزرق (غير مؤكسج) إلى الأحمر (مؤكسج) في الرئتين، والعكس عند خلايا الجسم.",
+    pul:"<b style='color:#9dbcff'>الدورة الدموية الصغرى (الرئوية)</b><br>البطين الأيمن ← الشريان الرئوي (دم غير مؤكسج) ← الرئتان: يتخلص الدم من CO₂ ويأخذ O₂ ← الأوردة الرئوية (دم مؤكسج) ← الأذين الأيسر.",
     sys:"<b style='color:#ff8a98'>الدورة الدموية الكبرى (الجهازية)</b><br>البطين الأيسر ← الشريان الأبهر (دم مؤكسج) ← الشعيرات الدموية في أنسجة الجسم: تبادل المواد الغذائية والغازات ← الوريدان الأجوفان (دم غير مؤكسج) ← الأذين الأيمن."};
   function setF(f){filter=f;$("#loopInfo").innerHTML=infos[f];$$("#circSvg .vsl").forEach(e=>e.classList.toggle("dim",f!=="all"&&e.dataset.l!==f));seen.add(f);if(seen.has("pul")&&seen.has("sys"))complete("e8","🎉 تتبّعت الدورتين الدمويتين!");}
   $$("#loopTabs button").forEach(b=>b.addEventListener("click",()=>{$$("#loopTabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");setF(b.dataset.l);}));
@@ -1287,12 +1384,16 @@ function drawRBC(ctx,spr,x,y,r,rot,tilt,a){ctx.save();ctx.globalAlpha=a==null?1:
   $("#cPause").onclick=()=>{run=!run;$("#cPause").textContent=run?"⏸ إيقاف":"▶ تشغيل";};
   const B="2f6fff",R="e3192f";
   animate(svg,(dt,t)=>{
-    const sp=+$("#cSpeed").value;const beat=1+0.03*Math.max(0,Math.sin(t*bpm/60*Math.PI*2))**6;
-    $("#cheart").setAttribute("transform","translate(200 336) scale("+beat+") translate(-200 -336)");
-    parts.forEach(p=>{if(run)p.s=(p.s+dt*70*sp*(0.85+0.3*beat))%total;let s=p.s,i=0;while(s>S[i].len){s-=S[i].len;i++;}const seg=S[i],f=s/seg.len,pt=seg.p.getPointAtLength(s),pt2=seg.p.getPointAtLength(Math.min(seg.len,s+1));
+    const sp=+$("#cSpeed").value,beat=Math.max(0,Math.sin(t*bpm/60*Math.PI*2))**6,step=run?dt*sp:0;
+    $("#cheart").setAttribute("transform","translate(200 340) scale("+(1+.045*beat)+") translate(-200 -340)");
+    dash-=step*60*(0.8+0.6*beat);streaks.forEach(s=>s.setAttribute("stroke-dashoffset",dash));
+    parts.forEach(p=>{p.s=(p.s+step*62*(0.75+0.6*beat))%total;let s=p.s,i=0;while(s>S[i].len){s-=S[i].len;i++;}
+      const seg=S[i],f=s/seg.len,pt=seg.p.getPointAtLength(s),pt2=seg.p.getPointAtLength(Math.min(seg.len,s+1));
       const col=seg.c==="b"?"#"+B:seg.c==="r"?"#"+R:seg.c==="br"?mixColor(B,R,f):mixColor(R,B,f);
-      const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*57.3;p.e.setAttribute("transform","translate("+pt.x+" "+pt.y+") rotate("+ang+")");p.e.setAttribute("fill",col);
-      const vis=filter==="all"||seg.l===filter||seg.l==="h";p.e.setAttribute("opacity",vis?1:.12);});
+      p.g.setAttribute("transform","translate("+pt.x.toFixed(1)+" "+pt.y.toFixed(1)+") rotate("+(Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*57.3).toFixed(0)+")");p.e.setAttribute("fill",col);
+      p.g.setAttribute("opacity",filter==="all"||seg.l===filter||seg.l==="h"?1:.12);});
+    gas.forEach((g,k)=>{g.t=(g.t+step*.5)%1;const x=(g.lung?130:140)+((k*37)%130),yc=g.lung?118:512,into=g.lung?g.o2:!g.o2,dy=(g.lung?-1:1)*(into?(1-g.t):g.t)*26;
+      g.c.setAttribute("cx",x);g.c.setAttribute("cy",yc+dy+(k%2?4:-4));g.c.setAttribute("fill",g.o2?"#6fd6ff":"#c9c9c9");g.c.setAttribute("opacity",(Math.sin(g.t*Math.PI)).toFixed(2));});
   });
 })();
 
