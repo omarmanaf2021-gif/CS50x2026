@@ -3,6 +3,7 @@ const { app, BrowserWindow, protocol, shell, Menu, dialog } = require('electron'
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const OBF = Buffer.from('__OBF__', 'hex');
 const MASK = Buffer.from('__MASK__', 'hex');
@@ -37,7 +38,7 @@ function decrypt(rel) {
   const d = crypto.createDecipheriv('aes-256-cbc', key, all.subarray(0, 16));
   const out = Buffer.concat([d.update(all.subarray(16)), d.final()]);
   key.fill(0);
-  return out;
+  return zlib.gunzipSync(out);
 }
 
 function createWindow() {

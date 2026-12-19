@@ -1,7 +1,7 @@
 {
   "name": "gaza-interactive-lab",
   "productName": "المختبر التفاعلي غزة",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "المختبر التفاعلي غزة - تجارب علوم تفاعلية",
   "author": "Gaza Interactive Lab",
   "main": "dist/main.js",

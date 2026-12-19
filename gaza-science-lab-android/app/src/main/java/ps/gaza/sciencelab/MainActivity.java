@@ -59,7 +59,12 @@ public class MainActivity extends Activity {
         Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");
         c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(iv));
         Arrays.fill(key, (byte) 0);
-        return c.doFinal(all, 16, all.length - 16);
+        byte[] plain = c.doFinal(all, 16, all.length - 16);
+        java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(new ByteArrayInputStream(plain));
+        ByteArrayOutputStream out = new ByteArrayOutputStream(plain.length * 2);
+        while ((r = gz.read(buf)) > 0) out.write(buf, 0, r);
+        gz.close();
+        return out.toByteArray();
     }
 
     private static String mimeFor(String p) {

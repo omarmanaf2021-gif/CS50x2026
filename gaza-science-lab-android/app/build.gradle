@@ -26,7 +26,9 @@ tasks.register('encryptWebAssets') {
             byte[] iv = new byte[16]; rnd.nextBytes(iv)
             def c = javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding')
             c.init(javax.crypto.Cipher.ENCRYPT_MODE, spec, new javax.crypto.spec.IvParameterSpec(iv))
-            def enc = c.doFinal(f.bytes)
+            def bo = new ByteArrayOutputStream()
+            def gz = new java.util.zip.GZIPOutputStream(bo); gz.write(f.bytes); gz.close()
+            def enc = c.doFinal(bo.toByteArray())
             out.withOutputStream { it.write(iv); it.write(enc) }
             n++
         }
@@ -42,8 +44,8 @@ android {
         applicationId 'ps.gaza.sciencelab'
         minSdk 21
         targetSdk 35
-        versionCode 9
-        versionName '3.0'
+        versionCode 10
+        versionName '3.0.1'
     }
     signingConfigs {
         release {

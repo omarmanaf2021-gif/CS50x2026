@@ -1,3 +1,4 @@
 apk/release.keystore
 apk/مفتاح-التوقيع-معلومات.txt
 apk/*.exe
+apk/exe-parts/

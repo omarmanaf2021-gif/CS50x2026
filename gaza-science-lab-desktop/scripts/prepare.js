@@ -14,7 +14,7 @@ let n = 0;
     const rel = path.relative(SRC, p), o = path.join(OUT, rel);
     fs.mkdirSync(path.dirname(o), { recursive: true });
     const iv = crypto.randomBytes(16), c = crypto.createCipheriv('aes-256-cbc', key, iv);
-    fs.writeFileSync(o, Buffer.concat([iv, c.update(fs.readFileSync(p)), c.final()]));
+    fs.writeFileSync(o, Buffer.concat([iv, c.update(require('zlib').gzipSync(fs.readFileSync(p), { level: 9 })), c.final()]));
     n++;
   }
 })(SRC);
