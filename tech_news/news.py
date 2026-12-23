@@ -77,7 +77,8 @@ def parse_feed(data, source):
 def same_story(a, b):
     """True when two sets of title words mostly overlap."""
     shared = len(a & b)
-    return shared >= 3 and shared / min(len(a), len(b)) >= 0.6
+    overlap = shared / max(1, min(len(a), len(b)))
+    return (shared >= 3 and overlap >= 0.6) or (shared >= 4 and overlap >= 0.5)
 
 
 def rank(articles, model, now):

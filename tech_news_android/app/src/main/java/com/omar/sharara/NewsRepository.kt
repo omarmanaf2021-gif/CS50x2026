@@ -1,0 +1,209 @@
+package com.omar.sharara
+
+import android.app.Application
+import android.content.ContentValues
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import androidx.work.Configuration
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+
+const val TICK = 3_000L // one source is checked per tick
+
+data class NewsState(
+    val top: List<Story> = emptyList(),
+    val today: List<Story> = emptyList(),
+    /** The last seven days, oldest first. */
+    val week: List<Pair<LocalDate, List<Story>>> = emptyList(),
+    val now: Long = System.currentTimeMillis(),
+    val lastChecked: String? = null,
+    val failed: Set<String> = emptySet(),
+) {
+    val offline get() = failed.size == SOURCES.size
+}
+
+class NewsRepository(context: Context) {
+    private val db = Database(context)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val articles = ConcurrentHashMap<String, Article>()
+    private val validators = ConcurrentHashMap<String, Map<String, String>>()
+    private val busy = ConcurrentHashMap.newKeySet<String>()
+    private val publishing = Mutex()
+    private var rankedAt = 0L
+    private val model by lazy {
+        ImportanceModel(ImportanceModel.parse(
+            context.assets.open("training_data.csv").bufferedReader().use { it.readText() }))
+    }
+    private val _state = MutableStateFlow(NewsState())
+    val state = _state.asStateFlow()
+
+    private val ready = scope.async {
+        db.load(weekStart()).forEach { articles[it.link] = it }
+        publish(changed = true)
+    }
+
+    /** Check every source at once, then one more every [TICK] until cancelled. */
+    suspend fun live(): Unit = coroutineScope {
+        refreshAll()
+        while (true) for (source in SOURCES) {
+            delay(TICK)
+            launch { check(source) }
+        }
+    }
+
+    suspend fun refreshAll() = coroutineScope { SOURCES.map { launch { check(it) } }.joinAll() }
+
+    private suspend fun check(source: Source) = withContext(Dispatchers.IO) {
+        if (!busy.add(source.name)) return@withContext // still waiting for a slow site
+        try {
+            ready.await()
+            val new = try {
+                val found = download(source)
+                _state.update { it.copy(failed = it.failed - source.name) }
+                found.filter { it.time >= weekStart() && articles.putIfAbsent(it.link, it) == null }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // one broken site must not stop the others
+                _state.update { it.copy(failed = it.failed + source.name) }
+                emptyList()
+            }
+            if (new.isNotEmpty()) db.save(new, weekStart())
+            _state.update { it.copy(lastChecked = source.name) }
+            publish(new.isNotEmpty())
+        } finally {
+            busy.remove(source.name)
+        }
+    }
+
+    private fun download(source: Source): List<Article> {
+        val connection = URL(source.url).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.setRequestProperty("User-Agent", "Sharara/1.0")
+            validators[source.name]?.forEach(connection::setRequestProperty)
+            if (connection.responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) return emptyList()
+            val found = connection.inputStream.use { parseFeed(it, source.name, System.currentTimeMillis()) }
+            validators[source.name] = buildMap {
+                connection.getHeaderField("ETag")?.let { put("If-None-Match", it) }
+                connection.getHeaderField("Last-Modified")?.let { put("If-Modified-Since", it) }
+            }
+            return found
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private suspend fun publish(changed: Boolean) = publishing.withLock {
+        val now = System.currentTimeMillis()
+        // Ranking is the costly part, so repeat it only for new articles or once a minute.
+        if (!changed && now - rankedAt < 60_000) {
+            _state.update { it.copy(now = now) }
+            return@withLock
+        }
+        withContext(Dispatchers.Default) {
+            val start = weekStart()
+            articles.values.removeAll { it.time < start }
+            val all = articles.values.toList()
+            val recent = score(all.filter { now - it.time <= DAY }, model, now)
+            val days = all.groupBy { it.time.toDate() }
+            val today = LocalDate.now()
+            val week = (6L downTo 0L).map { back ->
+                val day = today.minusDays(back)
+                day to score(days[day].orEmpty(), model, null).top(10)
+            }
+            rankedAt = now
+            _state.update { old ->
+                old.copy(
+                    top = recent.top(20),
+                    today = recent.filter { it.importance > 0.55 || it.coverage > 1 }
+                        .sortedByDescending { it.article.time },
+                    week = week, now = now,
+                )
+            }
+        }
+    }
+
+    private fun weekStart() =
+        LocalDate.now().minusDays(6).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+}
+
+fun Long.toDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
+
+private class Database(context: Context) : SQLiteOpenHelper(context, "news.db", null, 1) {
+    override fun onCreate(db: SQLiteDatabase) = db.execSQL(
+        "CREATE TABLE articles (link TEXT PRIMARY KEY, title TEXT NOT NULL, source TEXT NOT NULL, time INTEGER NOT NULL)")
+
+    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) = Unit
+
+    fun load(since: Long): List<Article> = readableDatabase.rawQuery(
+        "SELECT title, link, source, time FROM articles WHERE time >= $since", null).use { row ->
+        buildList {
+            while (row.moveToNext())
+                add(Article(row.getString(0), row.getString(1), row.getString(2), row.getLong(3)))
+        }
+    }
+
+    fun save(articles: List<Article>, since: Long) = with(writableDatabase) {
+        beginTransaction()
+        try {
+            for (a in articles) insertWithOnConflict("articles", null, ContentValues().apply {
+                put("link", a.link); put("title", a.title); put("source", a.source); put("time", a.time)
+            }, SQLiteDatabase.CONFLICT_IGNORE)
+            delete("articles", "time < $since", null)
+            setTransactionSuccessful()
+        } finally {
+            endTransaction()
+        }
+    }
+}
+
+class App : Application(), Configuration.Provider {
+    override val workManagerConfiguration get() = Configuration.Builder().build()
+    val repository by lazy { NewsRepository(this) }
+}
+
+/** Collects news while the app is closed, so the week has no gaps. */
+class CollectWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        (applicationContext as App).repository.refreshAll()
+        return Result.success()
+    }
+
+    companion object {
+        fun schedule(context: Context) {
+            val request = PeriodicWorkRequestBuilder<CollectWorker>(3, TimeUnit.HOURS)
+                .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED)).build()
+            WorkManager.getInstance(context)
+                .enqueueUniquePeriodicWork("collect", ExistingPeriodicWorkPolicy.KEEP, request)
+        }
+    }
+}
