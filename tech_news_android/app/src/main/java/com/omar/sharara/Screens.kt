@@ -75,8 +75,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.format.TextStyle
+import java.util.Date
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
@@ -84,6 +86,8 @@ import kotlin.math.sin
 
 private val TABS = listOf(
     "أهم 20" to R.drawable.ic_top, "اليوم" to R.drawable.ic_today, "الأسبوع" to R.drawable.ic_week)
+
+private val CLOCK = SimpleDateFormat("h:mm:ss", Locale.US)
 
 @Composable
 fun NewsApp(state: NewsState, startTab: Int = 0) {
@@ -111,13 +115,13 @@ private fun Header(state: NewsState) {
             Alignment.CenterVertically) {
             val status = when {
                 state.offline -> "لا يوجد اتصال"
-                state.lastChecked == null -> "جارٍ جمع الأخبار"
-                else -> "فُحص ${state.lastChecked}"
+                state.updated == null -> "جارٍ جمع الأخبار"
+                else -> "تحدّث ${CLOCK.format(Date(state.updated))}"
             }
             AnimatedContent(status, label = "status", transitionSpec = {
                 (slideInVertically { it } + fadeIn()) togetherWith (slideOutVertically { -it } + fadeOut())
             }) { Text(it, color = Soft, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            // Flashes each time a source has been checked.
+            // Flashes on every update.
             val flash = remember { Animatable(1f) }
             LaunchedEffect(state.now) {
                 flash.snapTo(2f)
@@ -199,7 +203,7 @@ private fun Empty(state: NewsState, message: String? = null) {
     Box(Modifier.fillMaxSize().padding(40.dp), Alignment.Center) {
         Text(when {
             state.offline -> "تعذّر الوصول إلى الأخبار. تأكد من اتصالك بالإنترنت، وسنحاول تلقائيًا."
-            state.lastChecked == null -> "نجمع لك الأخبار الآن…"
+            state.updated == null -> "نجمع لك الأخبار الآن…"
             else -> message ?: "لا توجد أخبار مهمة بعد."
         }, color = Soft, fontSize = 16.sp, lineHeight = 28.sp, textAlign = TextAlign.Center)
     }
@@ -225,10 +229,6 @@ private fun StoryList(
                 if (hero && i == 0) HeroCard(story, state.now)
                 else StoryRow(story, state.now, if (ranked) i + 1 else null)
             }
-        }
-        if (state.failed.isNotEmpty() && !state.offline) item("failed") {
-            Text("لا تستجيب الآن: ${state.failed.joinToString("، ")}", Modifier.padding(top = 16.dp),
-                Soft, 12.sp, lineHeight = 20.sp)
         }
     }
 }
@@ -305,7 +305,7 @@ private fun StoryRow(story: Story, now: Long, rank: Int?) {
 
 /** The leading mark keeps the line right to left even when the source name is English. */
 private fun Story.details(now: Long) = buildString {
-    append('\u200f').append(article.source).append(" · ").append(ago(now - article.time))
+    append('\u200f').append("المصدر: ").append(article.source).append(" · ").append(ago(now - article.time))
     if (coverage > 1) append(" · عدد المصادر: ").append(coverage)
 }
 

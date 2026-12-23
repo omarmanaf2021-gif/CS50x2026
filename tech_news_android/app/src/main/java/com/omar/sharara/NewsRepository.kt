@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.os.SystemClock
 import androidx.work.Configuration
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -36,19 +37,16 @@ import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
-const val TICK = 3_000L // one source is checked per tick
-
 data class NewsState(
     val top: List<Story> = emptyList(),
     val today: List<Story> = emptyList(),
     /** The last seven days, oldest first. */
     val week: List<Pair<LocalDate, List<Story>>> = emptyList(),
     val now: Long = System.currentTimeMillis(),
-    val lastChecked: String? = null,
-    val failed: Set<String> = emptySet(),
-) {
-    val offline get() = failed.size == SOURCES.size
-}
+    /** When a source last answered, or null before the first answer. */
+    val updated: Long? = null,
+    val offline: Boolean = false,
+)
 
 class NewsRepository(context: Context) {
     private val db = Database(context)
@@ -57,7 +55,8 @@ class NewsRepository(context: Context) {
     private val validators = ConcurrentHashMap<String, Map<String, String>>()
     private val busy = ConcurrentHashMap.newKeySet<String>()
     private val publishing = Mutex()
-    private var rankedAt = 0L
+    private val nextCheck = ConcurrentHashMap<String, Long>()
+    private val unreachable = ConcurrentHashMap.newKeySet<String>()
     private val model by lazy {
         ImportanceModel(ImportanceModel.parse(
             context.assets.open("training_data.csv").bufferedReader().use { it.readText() }))
@@ -67,15 +66,16 @@ class NewsRepository(context: Context) {
 
     private val ready = scope.async {
         db.load(weekStart()).forEach { articles[it.link] = it }
-        publish(changed = true)
+        publish()
     }
 
-    /** Check every source at once, then one more every [TICK] until cancelled. */
+    /** Every [TICK]: ask each source that is due, and rank everything on screen again. */
     suspend fun live(): Unit = coroutineScope {
-        refreshAll()
-        while (true) for (source in SOURCES) {
+        while (true) {
+            val now = SystemClock.elapsedRealtime()
+            SOURCES.filter { now >= (nextCheck[it.name] ?: 0) }.forEach { launch { check(it) } }
+            launch { publish() }
             delay(TICK)
-            launch { check(source) }
         }
     }
 
@@ -85,19 +85,25 @@ class NewsRepository(context: Context) {
         if (!busy.add(source.name)) return@withContext // still waiting for a slow site
         try {
             ready.await()
+            val asked = SystemClock.elapsedRealtime()
             val new = try {
                 val found = download(source)
-                _state.update { it.copy(failed = it.failed - source.name) }
+                nextCheck[source.name] = asked + source.every - TICK / 2
+                unreachable -= source.name
+                _state.update { it.copy(updated = System.currentTimeMillis(), offline = false) }
                 found.filter { it.time >= weekStart() && articles.putIfAbsent(it.link, it) == null }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) { // one broken site must not stop the others
-                _state.update { it.copy(failed = it.failed + source.name) }
+                // A site that refuses gets a rest. Without a connection, try again on the next tick.
+                if (e is RefusedException) nextCheck[source.name] = asked + 5 * 60_000L
+                unreachable += source.name
+                val offline = SOURCES.filter { it.every == TICK }.all { it.name in unreachable }
+                _state.update { it.copy(offline = offline) }
                 emptyList()
             }
             if (new.isNotEmpty()) db.save(new, weekStart())
-            _state.update { it.copy(lastChecked = source.name) }
-            publish(new.isNotEmpty())
+            publish()
         } finally {
             busy.remove(source.name)
         }
@@ -111,6 +117,7 @@ class NewsRepository(context: Context) {
             connection.setRequestProperty("User-Agent", "Sharara/1.0")
             validators[source.name]?.forEach(connection::setRequestProperty)
             if (connection.responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) return emptyList()
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) throw RefusedException()
             val found = connection.inputStream.use { parseFeed(it, source.name, System.currentTimeMillis()) }
             validators[source.name] = buildMap {
                 connection.getHeaderField("ETag")?.let { put("If-None-Match", it) }
@@ -122,29 +129,27 @@ class NewsRepository(context: Context) {
         }
     }
 
-    private suspend fun publish(changed: Boolean) = publishing.withLock {
+    private suspend fun publish() = publishing.withLock {
         val now = System.currentTimeMillis()
-        // Ranking is the costly part, so repeat it only for new articles or once a minute.
-        if (!changed && now - rankedAt < 60_000) {
-            _state.update { it.copy(now = now) }
-            return@withLock
-        }
         withContext(Dispatchers.Default) {
             val start = weekStart()
             articles.values.removeAll { it.time < start }
             val all = articles.values.toList()
             val recent = score(all.filter { now - it.time <= DAY }, model, now)
+            // Important stories from the last three days come before minor ones from today.
+            val (important, minor) = score(all.filter { now - it.time <= 3 * DAY }, model, now)
+                .partition { it.isImportant }
+            val top = important.top(20).let { it + minor.top(20 - it.size) }
             val days = all.groupBy { it.time.toDate() }
             val today = LocalDate.now()
             val week = (6L downTo 0L).map { back ->
                 val day = today.minusDays(back)
                 day to score(days[day].orEmpty(), model, null).top(10)
             }
-            rankedAt = now
             _state.update { old ->
                 old.copy(
-                    top = recent.top(20),
-                    today = recent.filter { it.importance > 0.55 || it.coverage > 1 }
+                    top = top,
+                    today = recent.filter { it.isImportant }
                         .sortedByDescending { it.article.time },
                     week = week, now = now,
                 )
@@ -156,13 +161,19 @@ class NewsRepository(context: Context) {
         LocalDate.now().minusDays(6).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 }
 
+private class RefusedException : Exception()
+
 fun Long.toDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
 
-private class Database(context: Context) : SQLiteOpenHelper(context, "news.db", null, 1) {
+private class Database(context: Context) : SQLiteOpenHelper(context, "news.db", null, 2) {
     override fun onCreate(db: SQLiteDatabase) = db.execSQL(
         "CREATE TABLE articles (link TEXT PRIMARY KEY, title TEXT NOT NULL, source TEXT NOT NULL, time INTEGER NOT NULL)")
 
-    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) = Unit
+    /** Version 1 held unfiltered and English articles. */
+    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
+        db.execSQL("DROP TABLE articles")
+        onCreate(db)
+    }
 
     fun load(since: Long): List<Article> = readableDatabase.rawQuery(
         "SELECT title, link, source, time FROM articles WHERE time >= $since", null).use { row ->

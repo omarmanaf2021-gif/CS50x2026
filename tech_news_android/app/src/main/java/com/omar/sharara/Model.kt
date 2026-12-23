@@ -1,7 +1,7 @@
 package com.omar.sharara
 
 import kotlin.math.exp
-import kotlin.math.ln
+import kotlin.math.sqrt
 
 private val STOP = ("a an the to of in on for and with is are at by its it as from your you " +
     "في من على الى عن مع هذا هذه التي الذي ان او").split(" ").toSet()
@@ -17,26 +17,40 @@ fun tokenize(text: String): Set<String> {
         .filter { it.length > 1 && it !in STOP }.toSet()
 }
 
-/** Naive Bayes: how likely is a headline to be major news? Trained on the device in milliseconds. */
+private const val ROUNDS = 60
+private const val STEP = 0.3
+private const val SHRINK = 0.3 // pulls weights towards zero, so rare words cannot dominate
+
+/** Logistic regression: how likely is a headline to be major news? Trained on the device. */
 class ImportanceModel(rows: List<Pair<Boolean, String>>) {
-    private val major = HashMap<String, Int>()
-    private val minor = HashMap<String, Int>()
-    private val majorDocs = rows.count { it.first }
-    private val minorDocs = rows.size - majorDocs
+    private val weights = HashMap<String, Double>()
+    private var bias = 0.0
 
     init {
-        for ((isMajor, title) in rows) for (word in tokenize(title))
-            (if (isMajor) major else minor).merge(word, 1, Int::plus)
+        val examples = rows.map { (major, title) -> major to tokenize(title) }.filter { it.second.isNotEmpty() }
+        val majors = examples.count { it.first }
+        // Both kinds count equally, although minor news is far more common.
+        val majorShare = examples.size / 2.0 / majors
+        val minorShare = examples.size / 2.0 / (examples.size - majors)
+        repeat(ROUNDS) {
+            val change = HashMap<String, Double>()
+            var biasChange = 0.0
+            for ((major, words) in examples) {
+                val error = if (major) majorShare * (1 - predict(words)) else -minorShare * predict(words)
+                biasChange += error
+                for (word in words) change.merge(word, error / sqrt(words.size.toDouble()), Double::plus)
+            }
+            for ((word, amount) in change) {
+                val old = weights[word] ?: 0.0
+                weights[word] = old + STEP * (amount - SHRINK * old)
+            }
+            bias += STEP * biasChange / examples.size
+        }
     }
 
     fun predict(words: Set<String>): Double {
-        var logOdds = ln(majorDocs.toDouble() / minorDocs)
-        for (word in words) {
-            if (word !in major && word !in minor) continue
-            logOdds += ln((major.getOrDefault(word, 0) + 1.0) / (majorDocs + 2))
-            logOdds -= ln((minor.getOrDefault(word, 0) + 1.0) / (minorDocs + 2))
-        }
-        return 1 / (1 + exp(-logOdds))
+        val sum = words.sumOf { weights[it] ?: 0.0 } / sqrt(words.size.coerceAtLeast(1).toDouble())
+        return 1 / (1 + exp(-(bias + sum)))
     }
 
     companion object {

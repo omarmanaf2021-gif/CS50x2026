@@ -55,8 +55,13 @@ class AppTest {
         Thread.sleep(12_000)
         rule.waitForIdle()
         val state = repository.state.value
-        println("LIVE failed=${state.failed} top=${state.top.size} today=${state.today.size} week=${state.week.map { it.second.size }}")
-        state.top.forEach { println("LIVE %.2f %s | %s".format(it.score, it.article.source, it.article.title)) }
+        println("LIVE top=${state.top.size} today=${state.today.size} week=${state.week.map { it.second.size }}")
+        state.top.forEach { println("LIVE TOP %.2f x%d %s | %s".format(it.score, it.coverage, it.article.source, it.article.title)) }
+        state.today.forEach { println("LIVE DAY %.2f %s | %s".format(it.importance, it.article.source, it.article.title)) }
+        for (story in state.top + state.today + state.week.flatMap { it.second }) {
+            assertTrue(story.article.title, isAcceptable(story.article.title))
+            assertTrue(story.article.source, story.article.source.isArabic())
+        }
         assertEquals(20, state.top.size)
         shot("top")
         rule.onNode(hasText("اليوم")).performClick()
@@ -65,16 +70,23 @@ class AppTest {
         rule.onNode(hasText("الأسبوع")).performClick()
         rule.waitForIdle()
         shot("week")
-        // One more source is checked for every 3 seconds on the clock.
-        for (source in SOURCES.take(3)) {
+        // Every 3 seconds the sources answer again and the screens are refreshed.
+        repeat(3) {
+            val before = repository.state.value
+            Thread.sleep(3_000)
             shadowOf(Looper.getMainLooper()).idleFor(3, TimeUnit.SECONDS)
-            Thread.sleep(4_000)
-            assertEquals(source.name, repository.state.value.lastChecked)
+            // The clock above is simulated but the network is real, so allow for a slow reply.
+            val deadline = System.nanoTime() + 10_000_000_000
+            while (repository.state.value.let { it.updated == before.updated || it.now == before.now } &&
+                System.nanoTime() < deadline) Thread.sleep(100)
+            val after = repository.state.value
+            assertTrue("no source answered", after.updated!! > before.updated!!)
+            assertTrue("screens not refreshed", after.now > before.now)
         }
         // A fresh start shows the saved week before anything is downloaded.
         val reopened = NewsRepository(rule.activity)
         Thread.sleep(2_000)
         assertEquals(20, reopened.state.value.top.size)
-        assertEquals(null, reopened.state.value.lastChecked)
+        assertEquals(null, reopened.state.value.updated)
     }
 }

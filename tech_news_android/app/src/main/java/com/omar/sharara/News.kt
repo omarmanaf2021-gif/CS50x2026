@@ -9,21 +9,24 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.exp
 
-data class Source(val name: String, val url: String)
+/** A feed and how often it may be asked for news, in milliseconds. */
+data class Source(val name: String, val url: String, val every: Long)
 
+private fun googleNews(country: String) =
+    "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ar&gl=$country&ceid=$country:ar"
+
+// The first two answer "nothing new" with an empty reply, so they are asked on every tick.
+// Google blocks apps that ask too often, and Sky News only renews its feed every two minutes.
 val SOURCES = listOf(
-    Source("TechCrunch", "https://techcrunch.com/feed/"),
-    Source("عالم التقنية", "https://www.tech-wd.com/wd/feed/"),
-    Source("The Verge", "https://www.theverge.com/rss/index.xml"),
-    Source("BBC", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
-    Source("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
-    Source("البوابة التقنية", "https://aitnews.com/feed/"),
-    Source("Wired", "https://www.wired.com/feed/rss"),
-    Source("Engadget", "https://www.engadget.com/rss.xml"),
-    Source("The Guardian", "https://www.theguardian.com/technology/rss"),
-    Source("Hacker News", "https://news.ycombinator.com/rss"),
+    Source("عالم التقنية", "https://www.tech-wd.com/wd/feed/", TICK),
+    Source("عرب هاردوير", "https://arabhardware.net/feed", TICK),
+    Source("أخبار جوجل مصر", googleNews("EG"), 60_000),
+    Source("أخبار جوجل السعودية", googleNews("SA"), 60_000),
+    Source("أخبار جوجل الإمارات", googleNews("AE"), 60_000),
+    Source("سكاي نيوز عربية", "https://www.skynewsarabia.com/rss/technology.xml", 120_000),
 )
 
+const val TICK = 3_000L
 const val HOUR = 3_600_000L
 const val DAY = 24 * HOUR
 private const val MAX_PER_SOURCE = 4 // keep one busy site from filling a list
@@ -33,7 +36,9 @@ data class Article(val title: String, val link: String, val source: String, val 
     val words by lazy { tokenize(title) }
 }
 
-data class Story(val article: Article, val importance: Double, val score: Double, val coverage: Int)
+data class Story(val article: Article, val importance: Double, val score: Double, val coverage: Int) {
+    val isImportant get() = importance > 0.5 || coverage > 1
+}
 
 fun parseDate(text: String?): Long? {
     val clean = text?.trim().orEmpty()
@@ -45,7 +50,7 @@ fun parseDate(text: String?): Long? {
         }.getOrNull()
 }
 
-/** Read an RSS or Atom document. Undated articles get [now], the time they were first seen. */
+/** Read the acceptable articles in an RSS or Atom document. Undated articles get [now], the time they were first seen. */
 fun parseFeed(input: InputStream, source: String, now: Long): List<Article> {
     val xml = Xml.newPullParser().apply {
         setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
@@ -55,17 +60,19 @@ fun parseFeed(input: InputStream, source: String, now: Long): List<Article> {
     var inside = false
     var itemDepth = 0
     var title = ""; var link = ""; var published: String? = null; var updated: String? = null
+    var publisher = ""
     while (xml.next() != XmlPullParser.END_DOCUMENT) {
         val name = xml.name
         if (xml.eventType == XmlPullParser.START_TAG) {
             if (name == "item" || name == "entry") {
                 inside = true; itemDepth = xml.depth
-                title = ""; link = ""; published = null; updated = null
+                title = ""; link = ""; published = null; updated = null; publisher = ""
             } else if (inside && xml.depth == itemDepth + 1 &&
                 (xml.namespace.isNullOrEmpty() || xml.namespace == "http://www.w3.org/2005/Atom")
             ) when (name) {
                 "title" -> title = xml.allText()
                 "pubDate", "published" -> published = xml.allText()
+                "source" -> publisher = xml.allText().trim() // Google News names the newspaper here
                 "updated" -> updated = xml.allText()
                 "link" -> {
                     val href = xml.getAttributeValue(null, "href")
@@ -77,9 +84,10 @@ fun parseFeed(input: InputStream, source: String, now: Long): List<Article> {
         } else if (xml.eventType == XmlPullParser.END_TAG && inside && xml.depth == itemDepth) {
             inside = false
             val clean = Html.fromHtml(title, Html.FROM_HTML_MODE_COMPACT).toString()
-                .replace(Regex("\\s+"), " ").trim()
-            if (clean.isNotEmpty() && (link.startsWith("https://") || link.startsWith("http://")))
-                articles += Article(clean, link, source, minOf(parseDate(published ?: updated) ?: now, now))
+                .replace(Regex("\\s+"), " ").trim().removeSuffix(" - $publisher")
+            val name = if (publisher.isEmpty()) source else arabicName(publisher)
+            if (name != null && isAcceptable(clean) && (link.startsWith("https://") || link.startsWith("http://")))
+                articles += Article(clean, link, name, minOf(parseDate(published ?: updated) ?: now, now))
         }
     }
     return articles
