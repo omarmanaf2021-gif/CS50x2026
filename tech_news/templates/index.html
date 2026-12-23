@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>أهم أخبار التكنولوجيا</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>أهم أخبار التكنولوجيا</h1>
+      <p>أهم 20 خبر خلال آخر 24 ساعة</p>
+      <p id="status" class="meta">جارٍ التحميل…</p>
+    </header>
+    <ol id="news"></ol>
+    <p id="problems" class="meta"></p>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
