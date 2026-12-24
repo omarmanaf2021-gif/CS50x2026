@@ -1,5 +1,5 @@
 <resources>
-    <color name="ground">#06231F</color>
+    <color name="ground">#090D18</color>
     <style name="Theme.Sharara" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>
     </style>

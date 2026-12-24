@@ -24,7 +24,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -72,14 +71,19 @@ class NewsRepository(context: Context) {
     /** Every [TICK]: ask each source that is due, and rank everything on screen again. */
     suspend fun live(): Unit = coroutineScope {
         while (true) {
-            val now = SystemClock.elapsedRealtime()
-            SOURCES.filter { now >= (nextCheck[it.name] ?: 0) }.forEach { launch { check(it) } }
+            val due = SOURCES.filter { SystemClock.elapsedRealtime() >= (nextCheck[it.name] ?: 0) }
+            val (google, direct) = due.partition { it.isGoogle }
+            for (source in direct + google.take(1)) launch { check(source) }
             launch { publish() }
             delay(TICK)
         }
     }
 
-    suspend fun refreshAll() = coroutineScope { SOURCES.map { launch { check(it) } }.joinAll() }
+    suspend fun refreshAll() = coroutineScope {
+        val (google, direct) = SOURCES.partition { it.isGoogle }
+        for (source in direct) launch { check(source) }
+        for (source in google) { check(source); delay(TICK) }
+    }
 
     private suspend fun check(source: Source) = withContext(Dispatchers.IO) {
         if (!busy.add(source.name)) return@withContext // still waiting for a slow site
@@ -130,31 +134,36 @@ class NewsRepository(context: Context) {
     }
 
     private suspend fun publish() = publishing.withLock {
-        val now = System.currentTimeMillis()
         withContext(Dispatchers.Default) {
+            val now = System.currentTimeMillis()
             val start = weekStart()
             articles.values.removeAll { it.time < start }
             val all = articles.values.toList()
-            val recent = score(all.filter { now - it.time <= DAY }, model, now)
-            // Important stories from the last three days come before minor ones from today.
-            val (important, minor) = score(all.filter { now - it.time <= 3 * DAY }, model, now)
-                .partition { it.isImportant }
-            val top = important.top(20).let { it + minor.top(20 - it.size) }
+            // Grouping is the costly part, so repeat it only when a list has changed.
+            val recent = stories("recent", all.filter { now - it.time <= DAY })
+                .filter { now - it.article.time <= DAY }
             val days = all.groupBy { it.time.toDate() }
             val today = LocalDate.now()
             val week = (6L downTo 0L).map { back ->
                 val day = today.minusDays(back)
-                day to score(days[day].orEmpty(), model, null).top(10)
+                day to stories(day.toString(), days[day].orEmpty()).top(10)
             }
             _state.update { old ->
                 old.copy(
-                    top = top,
-                    today = recent.filter { it.isImportant }
-                        .sortedByDescending { it.article.time },
+                    top = recent.top(20, now),
+                    today = recent.filter { it.isImportant }.sortedByDescending { it.article.time },
                     week = week, now = now,
                 )
             }
         }
+    }
+
+    private val grouped = HashMap<String, Pair<Set<Article>, List<Story>>>()
+
+    private fun stories(key: String, articles: List<Article>): List<Story> {
+        val input = articles.toSet()
+        grouped[key]?.let { (before, stories) -> if (before == input) return stories }
+        return toStories(articles, model).also { grouped[key] = input to it }
     }
 
     private fun weekStart() =
@@ -165,11 +174,11 @@ private class RefusedException : Exception()
 
 fun Long.toDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
 
-private class Database(context: Context) : SQLiteOpenHelper(context, "news.db", null, 2) {
+private class Database(context: Context) : SQLiteOpenHelper(context, "news.db", null, 3) {
     override fun onCreate(db: SQLiteDatabase) = db.execSQL(
         "CREATE TABLE articles (link TEXT PRIMARY KEY, title TEXT NOT NULL, source TEXT NOT NULL, time INTEGER NOT NULL)")
 
-    /** Version 1 held unfiltered and English articles. */
+    /** Old versions held articles from sources that are no longer used. */
     override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
         db.execSQL("DROP TABLE articles")
         onCreate(db)

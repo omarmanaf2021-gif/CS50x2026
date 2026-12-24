@@ -4,40 +4,66 @@ import android.text.Html
 import android.util.Xml
 import org.xmlpull.v1.XmlPullParser
 import java.io.InputStream
+import java.net.URLEncoder
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.exp
+import kotlin.math.ln
 
 /** A feed and how often it may be asked for news, in milliseconds. */
-data class Source(val name: String, val url: String, val every: Long)
+data class Source(val name: String, val url: String, val every: Long) {
+    /** Google blocks apps that ask too often, so its feeds take turns: one per tick. */
+    val isGoogle get() = "news.google.com" in url
+}
 
-private fun googleNews(country: String) =
-    "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ar&gl=$country&ceid=$country:ar"
+private const val GOOGLE_NEWS = "https://news.google.com/rss/"
+
+private fun topic(country: String) = Source("جوجل $country",
+    GOOGLE_NEWS + "headlines/section/topic/TECHNOLOGY?hl=ar&gl=$country&ceid=$country:ar", 2 * MINUTE)
+
+private fun search(words: String, period: String = "1d", every: Long = 2 * MINUTE) = Source("جوجل $words $period",
+    GOOGLE_NEWS + "search?hl=ar&gl=EG&ceid=EG:ar&q=" + URLEncoder.encode("$words when:$period", "UTF-8"), every)
 
 // The first two answer "nothing new" with an empty reply, so they are asked on every tick.
-// Google blocks apps that ask too often, and Sky News only renews its feed every two minutes.
 val SOURCES = listOf(
     Source("عالم التقنية", "https://www.tech-wd.com/wd/feed/", TICK),
     Source("عرب هاردوير", "https://arabhardware.net/feed", TICK),
-    Source("أخبار جوجل مصر", googleNews("EG"), 60_000),
-    Source("أخبار جوجل السعودية", googleNews("SA"), 60_000),
-    Source("أخبار جوجل الإمارات", googleNews("AE"), 60_000),
-    Source("سكاي نيوز عربية", "https://www.skynewsarabia.com/rss/technology.xml", 120_000),
+    Source("سكاي نيوز عربية", "https://www.skynewsarabia.com/rss/technology.xml", 2 * MINUTE),
+    search("الذكاء الاصطناعي"),
+    search("جوجل OR غوغل OR آبل OR مايكروسوفت OR ميتا OR أمازون"),
+    search("إنفيديا OR رقائق OR إنتل OR OpenAI"),
+    search("هجوم سيبراني OR اختراق OR ثغرة"),
+    search("سبيس إكس OR ماسك OR تسلا"),
+    search("هاتف OR هواتف OR آيفون OR سامسونج"),
+    search("واتساب OR تيك توك OR إنستغرام OR يوتيوب"),
+    topic("EG"), topic("SA"), topic("AE"),
+    search("الذكاء الاصطناعي OR هجوم سيبراني OR جوجل OR آبل", "7d", 6 * HOUR), // fills the week on first use
 )
 
 const val TICK = 3_000L
-const val HOUR = 3_600_000L
+private const val MINUTE = 60_000L
+const val HOUR = 60 * MINUTE
 const val DAY = 24 * HOUR
 private const val MAX_PER_SOURCE = 4 // keep one busy site from filling a list
 
 /** [time] is in milliseconds. */
 data class Article(val title: String, val link: String, val source: String, val time: Long) {
     val words by lazy { tokenize(title) }
+    val roots by lazy { words.map(::root).toSet() }
 }
 
-data class Story(val article: Article, val importance: Double, val score: Double, val coverage: Int) {
-    val isImportant get() = importance > 0.5 || coverage > 1
+/** One story: the article shown for it, and how many publishers reported it. */
+data class Story(val article: Article, val importance: Double, val coverage: Int) {
+    /** Reported by a known publisher or by several, and either major or widely covered. */
+    val isImportant get() = (isEstablished(article.source) || coverage > 1) && (importance > 0.45 || coverage > 2)
+
+    /** Pass [now] to favour fresh news. */
+    fun score(now: Long?): Double {
+        val spread = minOf(1.0, ln(coverage.toDouble()) / ln(10.0))
+        val fresh = if (now == null) 0.0 else exp(-(now - article.time).toDouble() / (DAY / 2))
+        return 0.4 * importance + 0.45 * spread + 0.15 * fresh
+    }
 }
 
 fun parseDate(text: String?): Long? {
@@ -104,31 +130,18 @@ private fun XmlPullParser.allText(): String {
     return text.toString()
 }
 
-private fun sameStory(a: Set<String>, b: Set<String>): Boolean {
-    val shared = a.count { it in b }
-    val smaller = minOf(a.size, b.size)
-    return shared >= 3 && shared >= 0.6 * smaller || shared >= 4 && shared >= 0.5 * smaller
-}
-
-/** Merge reports of the same story and score each one. Pass [now] to favour fresh news. */
-fun score(articles: List<Article>, model: ImportanceModel, now: Long?): List<Story> {
-    val groups = mutableListOf<Pair<Article, MutableSet<String>>>()
-    for (article in articles.sortedByDescending { it.time }) {
-        val match = groups.firstOrNull { sameStory(it.first.words, article.words) }
-        if (match != null) match.second += article.source
-        else groups += article to mutableSetOf(article.source)
+/** Turn articles into stories, merging every report of the same event. */
+fun toStories(articles: List<Article>, model: ImportanceModel): List<Story> =
+    groupReports(articles).map { reports ->
+        // Show the newest report from a known publisher when there is one.
+        val lead = reports.filter { isEstablished(it.source) }.ifEmpty { reports }.maxBy { it.time }
+        Story(lead, reports.maxOf { model.predict(it.words) }, reports.distinctBy { it.source }.size)
     }
-    return groups.map { (article, sources) ->
-        val importance = model.predict(article.words)
-        val coverage = minOf(sources.size - 1, 3) / 3.0
-        val fresh = if (now == null) 0.0 else exp(-(now - article.time).toDouble() / (DAY / 2))
-        Story(article, importance, 0.5 * importance + 0.3 * coverage + 0.2 * fresh, sources.size)
-    }.sortedByDescending { it.score }
-}
 
 /** The best [count] stories, going past the per-source limit only when there are too few. */
-fun List<Story>.top(count: Int): List<Story> {
+fun List<Story>.top(count: Int, now: Long? = null): List<Story> {
     val used = HashMap<String, Int>()
-    val (within, extra) = partition { used.merge(it.article.source, 1, Int::plus)!! <= MAX_PER_SOURCE }
-    return (within + extra).take(count).sortedByDescending { it.score }
+    val ranked = sortedWith(compareByDescending<Story> { it.isImportant }.thenByDescending { it.score(now) })
+    val (within, extra) = ranked.partition { used.merge(it.article.source, 1, Int::plus)!! <= MAX_PER_SOURCE }
+    return (within + extra).take(count).sortedByDescending { it.score(now) }
 }

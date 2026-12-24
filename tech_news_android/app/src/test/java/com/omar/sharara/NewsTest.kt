@@ -48,22 +48,35 @@ class NewsTest {
             parseFeed(atom.byteInputStream(), "A", now))
     }
 
+    private val filler = (0 until 20).map { article("كلمة$it عنوان$it موضوع$it", "م$it") }
+
     @Test fun mergesTheSameStory() {
-        val stories = score(listOf(article("Google buys chip startup Foo", "A"),
-            article("Google buys the chip startup Foo", "B")), model, now)
-        assertEquals(listOf(2), stories.map { it.coverage })
+        val reports = listOf(
+            article("هولندا تحظر بيع نظارات «ميتا» بسبب الخصوصية", "مدونة"),
+            article("محكمة هولندية تأمر ميتا بوقف بيع نظاراتها الذكية", "الجزيرة نت", 2 * HOUR),
+            article("القضاء الهولندي يوقف مبيعات نظارات «ميتا» الذكية", "عكاظ", 3 * HOUR),
+        )
+        val story = toStories(reports + filler, model).maxBy { it.coverage }
+        assertEquals(3, story.coverage)
+        assertEquals("a known publisher is shown", "الجزيرة نت", story.article.source)
+    }
+
+    @Test fun keepsDifferentStoriesApart() {
+        val stories = toStories(filler + article("سبيس إكس تشتري رقائق إنفيديا") +
+            article("سنغافورة تتهم ميغاسبيد بتهريب رقائق إلى الصين"), model)
+        assertEquals(22, stories.size)
     }
 
     @Test fun topTwentyLimitsEachSource() {
-        val top = score((0 until 60).map { article("unique$it word$it thing$it", "S${it % 6}") }, model, now).top(20)
+        val top = (0 until 60).map { Story(article("خبر $it", "S${it % 6}"), 0.9, 1) }.top(20)
         assertEquals(20, top.size)
         assertTrue(top.groupBy { it.article.source }.values.all { it.size <= 4 })
     }
 
-    @Test fun majorNewsBeatsDeals() {
-        val first = score(listOf(article("كوبونات وأكواد خصم حصرية"),
-            article("اختراق يسرب بيانات ملايين المستخدمين", age = HOUR)), model, now).first()
-        assertTrue("اختراق" in first.article.title)
+    @Test fun widelyCoveredNewsComesFirst() {
+        val wide = Story(article("أ", "العربية", 5 * HOUR), 0.6, 10)
+        val single = Story(article("ب", "العربية"), 0.8, 1)
+        assertEquals(wide, listOf(single, wide).top(20, now).first())
     }
 
     @Test fun keepsConfirmedTechnologyNews() {
@@ -82,6 +95,8 @@ class NewsTest {
             "تسريبات تكشف تصميم الكاميرات الخلفية لهاتف iPhone Duo 2 القابل للطي",
             "هل تطلق سامسونج Galaxy S27 FE قريبًا؟",
             "حقيقى ولا AI.. فيديو لتيس ينطح زوجان يثير ضجة على السوشيال ميديا",
+            "وفاة الزعيم القبلي راوني أشهر المدافعين عن غابات الأمازون البرازيلية",
+            "«مواي تاي إكس» الأولى للمحترفين في «سبيس 42 أرينا» 3 يناير",
             "OpenAI launches a new model",
         )) assertTrue(title, !isAcceptable(title))
     }

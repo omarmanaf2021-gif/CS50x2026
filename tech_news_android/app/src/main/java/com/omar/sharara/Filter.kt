@@ -25,7 +25,7 @@ private val MAYBE_TECH = """
 
 /** Health, war, sport and arts stories that slip into technology feeds. */
 private val OFF_TOPIC = """
-    سوشيال ادويه ازياء بركان جامعات جامعه جراحه جيش حوثي حوثيه حوثيين خلايا دواء دوري ذهب زفاف
+    غابات مواي ارينا كف يتزوج سوشيال ادويه ازياء بركان جامعات جامعه جراحه جيش حوثي حوثيه حوثيين خلايا دواء دوري ذهب زفاف
     زهايمر سرطان سكري صاروخيه صواريخ طبيه عارضات غذائيه فنان فنانه فيروس فيلم قمر قهوه كاس
     كورونا لاعب لقاح لقاحات مباراه محاضره مخطوطه مرض مرضي مرمي مستشفي مسيرات مسيره مغني منير
     نوويه
@@ -40,12 +40,29 @@ private val UNRELIABLE = """
 private val ARABIC_NAMES = mapOf(
     "CNN Arabic" to "سي إن إن بالعربية",
     "BBC" to "بي بي سي",
+    "BBC Arabic" to "بي بي سي",
+    "Euronews.com" to "يورونيوز",
+    "annahar.com" to "النهار",
+    "Alsumaria" to "السومرية",
+    "Arageek" to "أراجيك",
     "DW.com" to "دويتشه فيله",
     "Forbes Middle East" to "فوربس الشرق الأوسط",
     "Masrawy" to "مصراوي",
     "Argaam" to "أرقام",
     "اقتصاد سكاي نيوز عربية" to "سكاي نيوز عربية",
 )
+
+private val ESTABLISHED = listOf(
+    "الجزيرة", "سكاي نيوز", "بلومبرغ", "الشرق الأوسط", "بي بي سي", "سي إن إن", "فرانس 24", "مونت كارلو",
+    "دويتشه فيله", "يورونيوز", "رويترز", "فوربس", "إندبندنت", "اندبندنت", "العربي الجديد", "القدس العربي",
+    "الأهرام", "الشروق", "المصري اليوم", "اليوم السابع", "البيان", "الخليج", "الإمارات اليوم", "الاتحاد",
+    "عكاظ", "سبق", "الاقتصادية", "أرقام", "الحرة", "النهار", "عالم التقنية", "البوابة التقنية",
+    "عرب هاردوير", "أراجيك",
+)
+
+/** Well-known newspapers, channels and technology sites. */
+fun isEstablished(publisher: String) =
+    publisher == "العربية" || publisher == "الشرق" || ESTABLISHED.any { it in publisher }
 
 /** The Arabic name of a publisher, or null when there is none to show. */
 fun arabicName(publisher: String): String? =

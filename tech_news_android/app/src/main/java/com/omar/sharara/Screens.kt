@@ -19,14 +19,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -46,7 +48,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,138 +62,153 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.time.LocalDate
-import java.time.format.TextStyle
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
-private val TABS = listOf(
-    "أهم 20" to R.drawable.ic_top, "اليوم" to R.drawable.ic_today, "الأسبوع" to R.drawable.ic_week)
-
+private val TABS = listOf("أهم 20", "اليوم", "الأسبوع")
+private val ARABIC = Locale.forLanguageTag("ar-u-nu-latn")
 private val CLOCK = SimpleDateFormat("h:mm:ss", Locale.US)
+private val HOURS = SimpleDateFormat("H:mm", Locale.US)
+private val FULL_DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", ARABIC)
+private val DAY_NAME = DateTimeFormatter.ofPattern("EEEE", ARABIC)
+private val Gilded = TextStyle(brush = GoldLeaf, fontFamily = Display, textDirection = TextDirection.Rtl)
 
 @Composable
-fun NewsApp(state: NewsState, startTab: Int = 0) {
-    val pager = rememberPagerState(startTab) { TABS.size }
+fun NewsApp(state: NewsState) {
+    val pager = rememberPagerState { TABS.size }
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().background(Ground).statusBarsPadding()) {
-        Header(state)
-        HorizontalPager(pager, Modifier.weight(1f)) { page ->
-            when (page) {
-                0 -> TopScreen(state)
-                1 -> TodayScreen(state)
-                else -> WeekScreen(state)
+    Box(Modifier.fillMaxSize().background(Sky)) {
+        Column(Modifier.statusBarsPadding()) {
+            Header(state)
+            HorizontalPager(pager, Modifier.weight(1f)) { page ->
+                when (page) {
+                    0 -> TopScreen(state)
+                    1 -> TodayScreen(state)
+                    else -> WeekScreen(state)
+                }
             }
         }
-        TabBar(pager.targetPage) { scope.launch { pager.animateScrollToPage(it) } }
+        // Stories fade out beneath the floating tab bar.
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Night)))
+            .navigationBarsPadding().padding(24.dp, 28.dp, 24.dp, 14.dp)) {
+            TabBar(pager.targetPage, { pager.currentPage + pager.currentPageOffsetFraction }) {
+                scope.launch { pager.animateScrollToPage(it) }
+            }
+        }
     }
 }
 
 @Composable
 private fun Header(state: NewsState) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+    Row(Modifier.fillMaxWidth().padding(24.dp, 12.dp, 24.dp, 14.dp),
         Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        Text("شرارة", color = Spark, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-        Row(Modifier.weight(1f).padding(start = 16.dp), Arrangement.spacedBy(8.dp, Alignment.End),
-            Alignment.CenterVertically) {
-            val status = when {
+        Column {
+            Text("شرارة", fontSize = 30.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold, style = Gilded)
+            Text(FULL_DATE.format(state.now.toDate()), color = Mist, fontSize = 13.sp)
+        }
+        Row(Modifier.border(1.dp, Hairline, CircleShape).padding(14.dp, 8.dp),
+            Arrangement.spacedBy(9.dp), Alignment.CenterVertically) {
+            // A ring spreads from the dot on every update.
+            val pulse = remember { Animatable(1f) }
+            LaunchedEffect(state.now) {
+                pulse.snapTo(0f)
+                pulse.animateTo(1f, tween(1400))
+            }
+            Box(Modifier.size(7.dp).drawBehind {
+                if (!state.offline) drawCircle(Gold, size.minDimension * (0.5f + 1.3f * pulse.value), alpha = 0.6f * (1 - pulse.value))
+                drawCircle(if (state.offline) Mist else Gold)
+            })
+            Text(when {
                 state.offline -> "لا يوجد اتصال"
                 state.updated == null -> "جارٍ جمع الأخبار"
                 else -> "تحدّث ${CLOCK.format(Date(state.updated))}"
-            }
-            AnimatedContent(status, label = "status", transitionSpec = {
-                (slideInVertically { it } + fadeIn()) togetherWith (slideOutVertically { -it } + fadeOut())
-            }) { Text(it, color = Soft, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            // Flashes on every update.
-            val flash = remember { Animatable(1f) }
-            LaunchedEffect(state.now) {
-                flash.snapTo(2f)
-                flash.animateTo(1f, tween(900))
-            }
-            Box(Modifier.size(9.dp).graphicsLayer { scaleX = flash.value; scaleY = flash.value }
-                .background(if (state.offline) Soft else Ember, CircleShape))
+            }, color = Mist, fontSize = 12.sp, maxLines = 1)
         }
     }
 }
 
 @Composable
-private fun TabBar(selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Surface).navigationBarsPadding().padding(10.dp),
-        Arrangement.spacedBy(6.dp)) {
-        TABS.forEachIndexed { i, (label, icon) ->
-            val on = i == selected
-            val fill by animateColorAsState(if (on) Spark else Surface, label = "fill")
-            val ink by animateColorAsState(if (on) Ground else Soft, label = "ink")
-            val turn by animateFloatAsState(if (on) 0f else -45f, spring(0.4f), label = "turn")
-            Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp)).background(fill)
-                .selectable(on, role = Role.Tab) { onSelect(i) },
-                Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                Icon(painterResource(icon), null,
-                    Modifier.size(20.dp).graphicsLayer { if (i == 0) rotationZ = turn }, ink)
-                Text(label, color = ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+private fun TabBar(selected: Int, position: () -> Float, onSelect: (Int) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(60.dp).clip(CircleShape).background(Panel)
+        .border(1.dp, Hairline, CircleShape).padding(5.dp)) {
+        val width = maxWidth / TABS.size
+        // The gold pill follows the finger while swiping between pages.
+        Box(Modifier.offset(x = width * position()).width(width).fillMaxHeight().background(GoldLeaf, CircleShape))
+        Row {
+            TABS.forEachIndexed { i, label ->
+                val ink by animateColorAsState(if (i == selected) Night else Mist, tween(250), label = "ink")
+                Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
+                    .selectable(i == selected, role = Role.Tab) { onSelect(i) }, Alignment.Center) {
+                    Text(label, color = ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun TopScreen(state: NewsState) = StoryList(state.top, state, "أهم 20 خبر", hero = true, ranked = true)
+private fun TopScreen(state: NewsState) = StoryList(state.top, state, "أهم 20 خبر اليوم") { i, story ->
+    if (i == 0) HeroCard(story, state.now) else RankedCard(story, state.now, i + 1)
+}
 
 @Composable
 private fun TodayScreen(state: NewsState) =
-    StoryList(state.today, state, "كل الأخبار المهمة اليوم", note = "${state.today.size} خبر في آخر 24 ساعة، الأحدث أولًا")
+    StoryList(state.today, state, "كل أخبار اليوم المهمة", "${state.today.size} خبر في آخر 24 ساعة، الأحدث أولًا") { _, story ->
+        TimelineRow(story, state.now)
+    }
 
 @Composable
 private fun WeekScreen(state: NewsState) {
     if (state.week.isEmpty()) return Empty(state)
     var day by rememberSaveable { mutableIntStateOf(6) }
     Column {
-        DayPicker(state.week, day) { day = it }
+        DayPicker(state.week.map { it.first }, day) { day = it }
         AnimatedContent(day, label = "day", transitionSpec = {
-            (slideInVertically(tween(350)) { it / 8 } + fadeIn(tween(350))) togetherWith fadeOut(tween(150))
+            (slideInVertically(tween(400)) { it / 10 } + fadeIn(tween(400))) togetherWith fadeOut(tween(150))
         }) { shown ->
             val (date, stories) = state.week[shown]
-            StoryList(stories, state, if (shown == 6) "أهم أخبار اليوم" else "أهم أخبار ${date.dayName()}",
-                ranked = true, empty = "لم تُجمع أخبار لهذا اليوم. يمتلئ السجل يومًا بعد يوم.")
+            StoryList(stories, state, "أهم أخبار ${DAY_NAME.format(date)}",
+                empty = "لم تُجمع أخبار لهذا اليوم. يمتلئ السجل يومًا بعد يوم.") { i, story ->
+                RankedCard(story, state.now, i + 1)
+            }
         }
     }
 }
 
-fun LocalDate.dayName(): String = dayOfWeek.getDisplayName(TextStyle.FULL, Locale.forLanguageTag("ar"))
-
 @Composable
-private fun DayPicker(week: List<Pair<LocalDate, List<Story>>>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(124.dp).padding(horizontal = 12.dp)) {
-        week.forEachIndexed { i, (date, stories) ->
+private fun DayPicker(days: List<LocalDate>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(20.dp, 0.dp, 20.dp, 14.dp), Arrangement.spacedBy(5.dp)) {
+        days.forEachIndexed { i, date ->
             val on = i == selected
-            val height by animateFloatAsState(0.12f + 0.88f * stories.size / 10f, spring(0.55f, 120f), label = "bar")
-            val color by animateColorAsState(if (on) Spark else Moss, label = "color")
-            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
-                .selectable(on, role = Role.Tab) { onSelect(i) }.padding(vertical = 6.dp),
-                Arrangement.Bottom, Alignment.CenterHorizontally) {
-                Box(Modifier.weight(1f), Alignment.BottomCenter) {
-                    Box(Modifier.width(20.dp).fillMaxHeight(height).background(color, RoundedCornerShape(10.dp)))
-                }
-                Text(date.dayName().removePrefix("ال"), Modifier.padding(top = 6.dp), if (on) Spark else Soft,
-                    11.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+            val gold by animateFloatAsState(if (on) 1f else 0f, tween(300), label = "gold")
+            val ink by animateColorAsState(if (on) Night else Ivory, label = "ink")
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Panel)
+                .drawBehind { drawRect(GoldLeaf, alpha = gold) }
+                .border(1.dp, Hairline, RoundedCornerShape(16.dp))
+                .selectable(on, role = Role.Tab) { onSelect(i) }.padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(DAY_NAME.format(date).removePrefix("ال"), color = if (on) Night else Mist, fontSize = 11.sp,
+                    maxLines = 1, softWrap = false)
+                Text("${date.dayOfMonth}", color = ink, fontSize = 19.sp, fontFamily = Display, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -200,65 +216,62 @@ private fun DayPicker(week: List<Pair<LocalDate, List<Story>>>, selected: Int, o
 
 @Composable
 private fun Empty(state: NewsState, message: String? = null) {
-    Box(Modifier.fillMaxSize().padding(40.dp), Alignment.Center) {
+    Column(Modifier.fillMaxSize().padding(40.dp, 20.dp, 40.dp, 120.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+        Rings(Modifier.size(150.dp))
         Text(when {
             state.offline -> "تعذّر الوصول إلى الأخبار. تأكد من اتصالك بالإنترنت، وسنحاول تلقائيًا."
-            state.updated == null -> "نجمع لك الأخبار الآن…"
+            state.updated == null -> "نجمع لك أخبار اليوم…"
             else -> message ?: "لا توجد أخبار مهمة بعد."
-        }, color = Soft, fontSize = 16.sp, lineHeight = 28.sp, textAlign = TextAlign.Center)
+        }, Modifier.padding(top = 28.dp), Mist, 16.sp, lineHeight = 28.sp, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun StoryList(
-    stories: List<Story>, state: NewsState, title: String, note: String? = null,
-    hero: Boolean = false, ranked: Boolean = false, empty: String? = null,
+    stories: List<Story>, state: NewsState, title: String, note: String? = null, empty: String? = null,
+    row: @Composable (Int, Story) -> Unit,
 ) {
     if (stories.isEmpty()) return Empty(state, empty)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 6.dp, 20.dp, 24.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 4.dp, 20.dp, 130.dp)) {
         item("title") {
-            Column(Modifier.padding(bottom = 12.dp)) {
-                Text(title, fontSize = 24.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-                if (note != null) Text(note, Modifier.padding(top = 10.dp), color = Soft, fontSize = 13.sp, lineHeight = 22.sp)
+            Column(Modifier.padding(4.dp, 0.dp, 4.dp, 16.dp)) {
+                Text(title, fontFamily = Display, fontSize = 25.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
+                if (note != null) Text(note, color = Mist, fontSize = 13.sp)
             }
         }
         itemsIndexed(stories, key = { _, story -> story.article.link }) { i, story ->
-            // Rows glide to their new rank when the order changes.
-            Box(Modifier.animateItem(placementSpec = spring(0.7f, 200f)).entrance(i)) {
-                if (hero && i == 0) HeroCard(story, state.now)
-                else StoryRow(story, state.now, if (ranked) i + 1 else null)
-            }
+            // Stories glide to their new place when the order changes.
+            Box(Modifier.animateItem(placementSpec = spring(0.8f, 180f)).entrance(i)) { row(i, story) }
         }
     }
 }
 
-/** The first rows rise into place one after another, once. */
+/** The first stories rise into place one after another, once. */
 @Composable
 private fun Modifier.entrance(index: Int): Modifier {
-    var seen by rememberSaveable { mutableStateOf(index > 9) }
+    var seen by rememberSaveable { mutableStateOf(index > 7) }
     val shown = remember { Animatable(if (seen) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (!seen) {
             seen = true
-            delay(index * 55L)
-            shown.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
+            delay(index * 70L)
+            shown.animateTo(1f, tween(600, easing = FastOutSlowInEasing))
         }
     }
     return graphicsLayer {
         alpha = shown.value
-        translationY = (1 - shown.value) * 48.dp.toPx()
+        translationY = (1 - shown.value) * 36.dp.toPx()
     }
 }
 
 @Composable
-private fun Modifier.opens(story: Story): Modifier {
+private fun Modifier.opens(story: Story, corner: Int): Modifier {
     val context = LocalContext.current
     val touch = remember { MutableInteractionSource() }
     val pressed by touch.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(0.5f, 500f), label = "press")
+    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, spring(0.6f, 500f), label = "press")
     return graphicsLayer { scaleX = scale; scaleY = scale }
-        .clip(RoundedCornerShape(20.dp))
+        .clip(RoundedCornerShape(corner.dp))
         .clickable(touch, null, role = Role.Button) { context.open(story.article.link) }
 }
 
@@ -270,43 +283,69 @@ private fun Context.open(link: String) = try {
 
 @Composable
 private fun HeroCard(story: Story, now: Long) {
-    val turn by rememberInfiniteTransition(label = "hero")
-        .animateFloat(0f, 360f, infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "hero")
-    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).opens(story).background(Spark).drawBehind {
-        val middle = Offset(size.width * 0.1f, size.height * 0.08f)
-        rotate(turn, middle) {
-            for (i in 0 until 16) {
-                val angle = 2 * PI * i / 16
-                val ray = Offset(cos(angle).toFloat(), sin(angle).toFloat())
-                drawLine(Ember, middle + ray * 26.dp.toPx(),
-                    middle + ray * (if (i % 2 == 0) 92 else 62).dp.toPx(), 9.dp.toPx(), StrokeCap.Round)
-            }
+    // A band of light crosses the card, then rests.
+    val light by rememberInfiniteTransition(label = "light")
+        .animateFloat(-0.5f, 4f, infiniteRepeatable(tween(9_000, easing = LinearEasing)), label = "light")
+    Box(Modifier.padding(bottom = 12.dp).fillMaxWidth().opens(story, 28)
+        .background(Brush.linearGradient(listOf(Dusk, Panel)))
+        .border(1.dp, GoldLeaf, RoundedCornerShape(28.dp))
+        .drawWithContent {
+            drawContent()
+            val x = size.width * light
+            val band = size.width * 0.3f
+            drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.09f), Color.Transparent),
+                Offset(x - band, 0f), Offset(x + band, band)))
+        }) {
+        Rings(Modifier.align(Alignment.TopEnd).offset(x = 34.dp, y = (-34).dp).size(190.dp).graphicsLayer { alpha = 0.7f })
+        Column(Modifier.padding(24.dp, 14.dp, 24.dp, 24.dp)) {
+            Text("1", fontSize = 76.sp, lineHeight = 96.sp, fontWeight = FontWeight.Bold, style = Gilded)
+            Text(story.article.title, Modifier.fillMaxWidth().padding(top = 26.dp), fontFamily = Display, fontSize = 25.sp,
+                lineHeight = 40.sp, fontWeight = FontWeight.Bold)
+            Details(story, now)
         }
-    }.padding(22.dp)) {
-        Text("1", color = Ground, fontSize = 72.sp, lineHeight = 80.sp, fontWeight = FontWeight.ExtraBold)
-        Text(story.article.title, Modifier.fillMaxWidth().padding(top = 20.dp), Ground, 23.sp,
-            lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold, style = headlineStyle(story.article.title))
-        Text(story.details(now), Modifier.padding(top = 12.dp), Ground, 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
-private fun StoryRow(story: Story, now: Long, rank: Int?) {
-    Row(Modifier.fillMaxWidth().opens(story).padding(vertical = 14.dp)) {
-        if (rank != null) Text("$rank", Modifier.width(52.dp), if (rank <= 3) Ember else Spark,
-            28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+private fun RankedCard(story: Story, now: Long, rank: Int) {
+    Row(Modifier.padding(bottom = 10.dp).fillMaxWidth().opens(story, 22).background(Panel.copy(alpha = 0.8f))
+        .border(1.dp, Hairline, RoundedCornerShape(22.dp)).padding(18.dp, 16.dp)) {
+        Text("$rank", Modifier.width(46.dp), fontSize = 29.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, style = Gilded)
         Column(Modifier.weight(1f)) {
-            Text(story.article.title, Modifier.fillMaxWidth(), fontSize = 16.sp, lineHeight = 26.sp,
-                fontWeight = FontWeight.SemiBold, style = headlineStyle(story.article.title))
-            Text(story.details(now), Modifier.padding(top = 6.dp), Soft, 12.sp)
+            Text(story.article.title, fontSize = 16.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
+            Details(story, now)
         }
     }
 }
 
-/** The leading mark keeps the line right to left even when the source name is English. */
-private fun Story.details(now: Long) = buildString {
-    append('\u200f').append("المصدر: ").append(article.source).append(" · ").append(ago(now - article.time))
-    if (coverage > 1) append(" · عدد المصادر: ").append(coverage)
+@Composable
+private fun TimelineRow(story: Story, now: Long) {
+    Row(Modifier.fillMaxWidth().opens(story, 14).drawBehind {
+        val x = size.width - 62.dp.toPx()
+        drawLine(Hairline, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+        val dot = Offset(x, 25.dp.toPx())
+        // Widely covered stories shine.
+        if (story.coverage > 2) drawCircle(Gold, 9.dp.toPx(), dot, 0.22f)
+        drawCircle(if (story.coverage > 2) Gold else Dusk, 4.dp.toPx(), dot)
+    }.padding(4.dp, 12.dp)) {
+        Text(HOURS.format(Date(story.article.time)), Modifier.width(76.dp), Gold, 13.sp, lineHeight = 27.sp)
+        Column(Modifier.weight(1f)) {
+            Text(story.article.title, fontSize = 16.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
+            Details(story, now)
+        }
+    }
+}
+
+@Composable
+private fun Details(story: Story, now: Long) {
+    val coverage = when (val n = story.coverage) {
+        1 -> ""
+        2 -> " · نشره مصدران"
+        in 3..10 -> " · نشرته $n مصادر"
+        else -> " · نشره $n مصدرًا"
+    }
+    Text("المصدر: ${story.article.source} · ${ago(now - story.article.time)}$coverage",
+        Modifier.padding(top = 8.dp), Mist, 12.sp, lineHeight = 20.sp)
 }
 
 fun ago(elapsed: Long): String {
