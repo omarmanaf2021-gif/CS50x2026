@@ -1,0 +1,6 @@
+fonts/
+tmp/
+*.pt
+*.onnx
+view.jpg
+__pycache__/

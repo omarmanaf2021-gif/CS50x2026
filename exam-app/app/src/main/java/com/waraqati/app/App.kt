@@ -1,0 +1,173 @@
+package com.waraqati.app
+
+import android.app.Application
+import android.content.Context
+import android.graphics.Typeface
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.util.Base64
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.res.ResourcesCompat
+import com.waraqati.app.core.*
+import com.waraqati.app.export.DocxWriter
+import com.waraqati.app.export.PageRenderer
+import com.waraqati.app.offline.ModelSpec
+import com.waraqati.app.offline.ModelStore
+import com.waraqati.app.offline.OfflineReader
+import com.waraqati.app.offline.PagePrep
+import com.waraqati.app.online.ClaudeReader
+import com.waraqati.app.online.KeyVault
+import kotlinx.coroutines.*
+import java.io.File
+import java.io.OutputStream
+
+class App : Application() {
+    lateinit var state: AppState private set
+    override fun onCreate() { super.onCreate(); state = AppState(this) }
+}
+
+val Context.state get() = (applicationContext as App).state
+
+enum class Engine { OFFLINE, ONLINE }
+
+sealed interface Work {
+    data object Idle : Work
+    data class Reading(val step: String, val page: Int, val pages: Int, val progress: Float, val text: String) : Work
+    data class Downloading(val model: ModelSpec, val done: Long, val verifying: Boolean = false) : Work
+    data class Failed(val message: String, val offerOffline: Boolean = false) : Work
+}
+
+/** Everything the screens show. Long jobs run here, not in the activity, so rotating or leaving the screen never loses work. */
+class AppState(private val app: Application) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    val models = ModelStore(app)
+    val vault = KeyVault(app)
+    val library = Library(File(app.filesDir, "exams"))
+
+    val pages = mutableStateListOf<File>()
+    var work by mutableStateOf<Work>(Work.Idle); private set
+    var exam by mutableStateOf<Exam?>(null); private set
+    var examId by mutableStateOf<String?>(null); private set
+    var saved by mutableStateOf(library.list()); private set
+    /** Bumped when model files or the key change, so screens re-check them. */
+    var assetsVersion by mutableStateOf(0); private set
+    var engine by mutableStateOf(runCatching { Engine.valueOf(prefs.getString("engine", "")!!) }.getOrDefault(Engine.OFFLINE)); private set
+    var style by mutableStateOf(Style(prefs.getBoolean("eastern", false), prefs.getInt("size", 14), prefs.getBoolean("frame", true), prefs.getString("school", "")!!)); private set
+    private var job: Job? = null
+
+    fun choose(e: Engine) { engine = e; prefs.edit().putString("engine", e.name).apply() }
+    fun restyle(s: Style) {
+        style = s
+        prefs.edit().putBoolean("eastern", s.easternDigits).putInt("size", s.fontSize).putBoolean("frame", s.frame).putString("school", s.school).apply()
+    }
+
+    // ---- photos -------------------------------------------------------------------------------------------------
+
+    fun newPhotoFile(): File = File(File(app.cacheDir, "shared").apply { mkdirs() }, "photo_${System.currentTimeMillis()}.jpg")
+    fun addPhoto(f: File) { if (f.length() > 0) pages += f }
+    fun addUris(uris: List<Uri>) {
+        scope.launch {
+            for (u in uris) withContext(Dispatchers.IO) {
+                runCatching { newPhotoFile().also { f -> app.contentResolver.openInputStream(u)!!.use { i -> f.outputStream().use { i.copyTo(it) } } } }.getOrNull()
+            }?.let(::addPhoto)
+        }
+    }
+    fun removePhoto(f: File) { pages -= f; f.delete() }
+
+    // ---- jobs ---------------------------------------------------------------------------------------------------
+
+    val online: Boolean get() {
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        return cm.getNetworkCapabilities(cm.activeNetwork ?: return false)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }
+
+    fun convert() {
+        val files = pages.toList(); if (files.isEmpty()) return
+        val e = engine
+        if (e == Engine.OFFLINE && models.active == null) { work = Work.Failed("نزّل نموذج القراءة مرة واحدة أولًا، وبعدها يعمل التطبيق بلا إنترنت."); return }
+        if (e == Engine.ONLINE && !vault.available) { work = Work.Failed("القراءة عبر الإنترنت غير مفعّلة. استخدم القراءة بلا إنترنت.", true); return }
+        if (e == Engine.ONLINE && !online) { work = Work.Failed("لا يوجد اتصال بالإنترنت. يمكنك القراءة بلا إنترنت.", true); return }
+        launchJob(Work.Reading("تجهيز الصفحات", 1, files.size, 0f, "")) {
+            val parts = if (e == Engine.OFFLINE) readOffline(files) else readOnline(files)
+            val result = withContext(Dispatchers.Default) { ExamParser.parse(parts) }
+            if (result.blocks.none { it.kind != Kind.FIGURE }) throw ClaudeReader.Failure("لم أجد كتابة واضحة في الصورة. أعد التصوير من الأعلى وبإضاءة جيدة.")
+            exam = result; examId = library.newId(); persist()
+            pages.clear()
+        }
+    }
+
+    private suspend fun readOffline(files: List<File>): List<ExamParser.Part> {
+        val spec = models.active!!
+        report("تجهيز النموذج", 0, files.size, 0f, "")
+        return OfflineReader(app, models.file(spec.parts[0]), models.file(spec.parts[1]), spec.pixels).use { reader ->
+            files.flatMapIndexed { i, f -> reader.read(f) { step, p, text -> report(step, i, files.size, p, text) } }
+        }
+    }
+
+    private suspend fun readOnline(files: List<File>): List<ExamParser.Part> = withContext(Dispatchers.IO) {
+        ClaudeReader(vault.key() ?: throw ClaudeReader.Failure("القراءة عبر الإنترنت غير مفعّلة.")).use { reader ->
+            files.flatMapIndexed { i, f ->
+                report("تقويم الصفحة وتنقيتها", i, files.size, .05f, "")
+                val page = PagePrep(app).use { it.prepare(f) }
+                report("Claude يقرأ الصفحة", i, files.size, .2f, "")
+                val me = coroutineContext
+                val text = reader.read(Base64.encodeToString(page.jpeg(), Base64.NO_WRAP), { !me.isActive }) { t -> report("Claude يقرأ الصفحة", i, files.size, .2f + .75f * (t.length / 1500f).coerceAtMost(1f), t) }
+                page.interleave(ExamParser.Part.Text(text))
+            }
+        }
+    }
+
+    private fun report(step: String, page: Int, n: Int, p: Float, text: String) { scope.launch { if (job?.isActive == true) work = Work.Reading(step, page + 1, n, (page + p) / n, text) } }
+
+    fun download(m: ModelSpec) = launchJob(Work.Downloading(m, 0)) {
+        models.download(m) { d -> scope.launch { if (job?.isActive == true) work = Work.Downloading(m, d, d >= m.totalBytes - 2_000_000) } }
+        assetsVersion++
+    }
+
+    fun importModel(uris: List<Uri>) = launchJob(Work.Downloading(models.recommended, 0)) {
+        val m = models.recommended
+        models.import(uris) { d -> scope.launch { if (job?.isActive == true) work = Work.Downloading(m, d.coerceAtMost(m.totalBytes)) } }
+        assetsVersion++
+    }
+
+    fun deleteModel(m: ModelSpec) { models.delete(m); assetsVersion++ }
+    fun keyChanged() { assetsVersion++ }
+
+    private fun launchJob(first: Work, block: suspend () -> Unit) {
+        val previous = job
+        if (previous?.isActive == true) return
+        work = first
+        WorkService.start(app)
+        scope.launch(start = CoroutineStart.LAZY) {
+            var end: Work = Work.Idle
+            try { previous?.join(); block() } catch (e: CancellationException) {
+            } catch (e: ClaudeReader.Failure) { end = Work.Failed(e.message!!, true)
+            } catch (e: OutOfMemoryError) { end = Work.Failed("ذاكرة الجوال لا تكفي لهذا النموذج. نزّل النموذج الخفيف من الإعدادات.")
+            } catch (e: Exception) { android.util.Log.e("waraqati", "job failed", e); end = Work.Failed(e.message?.takeIf { m -> m.any { it in '\u0600'..'\u06FF' } } ?: "حدث خطأ غير متوقع. أعد المحاولة.")
+            } finally { if (job === coroutineContext[Job]) { work = end; WorkService.stop(app) } }
+        }.also { job = it }
+        job?.start()
+    }
+
+    fun cancel() { job?.cancel(); work = Work.Idle }
+    fun dismissError() { if (work is Work.Failed) work = Work.Idle }
+
+    // ---- the exam -----------------------------------------------------------------------------------------------
+
+    fun edit(change: (List<Block>) -> List<Block>) { exam = exam?.let { Exam(change(it.blocks)) }; persist() }
+    fun open(id: String) { exam = library.load(id); examId = id }
+    fun close() { exam = null; examId = null }
+    fun remove(id: String) { library.delete(id); saved = library.list() }
+    private fun persist() { val e = exam ?: return; examId?.let { library.save(it, e); saved = library.list() } }
+
+    fun renderer(e: Exam, s: Style) = PageRenderer(e, s, ResourcesCompat.getFont(app, R.font.amiri_regular)!!, ResourcesCompat.getFont(app, R.font.amiri_bold) ?: Typeface.DEFAULT_BOLD)
+    fun writePdf(out: OutputStream) = renderer(exam!!, style).writePdf(out)
+    fun writeDocx(out: OutputStream) = DocxWriter(exam!!, style).write(out)
+    fun fileName(ext: String) = exam!!.title.replace(Regex("""[\\/:*?"<>|\n]"""), " ").trim().take(60).ifEmpty { "امتحان" } + ".$ext"
+    fun shareFile(ext: String): File = File(File(app.cacheDir, "shared").apply { mkdirs() }, fileName(ext)).also { f -> f.outputStream().use { if (ext == "pdf") writePdf(it) else writeDocx(it) } }
+}

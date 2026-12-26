@@ -1,0 +1,147 @@
+package com.waraqati.app.ui
+
+import android.content.Intent
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import com.waraqati.app.AppState
+import com.waraqati.app.core.Block
+import com.waraqati.app.core.Kind
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+@Composable
+fun ReviewScreen(state: AppState) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var export by remember { mutableStateOf(false) }
+    val exam = state.exam ?: return
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+        Row(Modifier.padding(start = 4.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(state::close) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع") }
+            Text(exam.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Button({ export = true }, contentPadding = PaddingValues(horizontal = 16.dp)) { Icon(Icons.Rounded.IosShare, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("تصدير") }
+        }
+        TabRow(tab, containerColor = Color.Transparent) {
+            Tab(tab == 0, { tab = 0 }, text = { Text("المعاينة") }); Tab(tab == 1, { tab = 1 }, text = { Text("المراجعة والتعديل") })
+        }
+        if (tab == 0) Preview(state) else Editor(state)
+    }
+    if (export) ExportSheet(state) { export = false }
+}
+
+@Composable
+private fun Preview(state: AppState) {
+    val exam = state.exam ?: return; val style = state.style
+    val pages by produceState<List<ImageBitmap>>(emptyList(), exam, style) {
+        value = withContext(Dispatchers.Default) { val r = state.renderer(exam, style); List(r.pageCount) { r.bitmap(it, 1100).asImageBitmap() } }
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        itemsIndexed(pages) { i, p -> Image(p, "صفحة ${i + 1}", Modifier.fillMaxWidth().aspectRatio(595f / 842f).shadow(3.dp).background(Color.White)) }
+        item { StyleControls(state) }
+    }
+}
+
+@Composable
+private fun Editor(state: AppState) {
+    val blocks = state.exam?.blocks ?: return
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { Text("قارن كل فقرة بورقتك قبل الطباعة. الكلمات المظلّلة لم يكن التطبيق واثقًا من قراءتها، وقد توجد أخطاء في غيرها أيضًا. الفقرات التي صحّحها التطبيق تعرض النص كما قُرئ من الورقة.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        itemsIndexed(blocks, key = { _, b -> b.id }) { i, b -> BlockCard(state, i, b, blocks.size) }
+        item { OutlinedButton({ state.edit { it + Block(Kind.ITEM, "") } }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text("إضافة فقرة") } }
+    }
+}
+
+@Composable
+private fun BlockCard(state: AppState, i: Int, b: Block, n: Int) {
+    fun set(nb: Block) = state.edit { l -> l.map { if (it.id == b.id) nb else it } }
+    fun move(d: Int) = state.edit { l -> l.toMutableList().apply { add(i + d, removeAt(i)) } }
+    var menu by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White).padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                TextButton({ menu = true }, contentPadding = PaddingValues(horizontal = 4.dp), enabled = b.kind != Kind.FIGURE) { Text(b.kind.label); if (b.kind != Kind.FIGURE) Icon(Icons.Rounded.ArrowDropDown, "تغيير النوع") }
+                DropdownMenu(menu, { menu = false }) { Kind.entries.filter { it != Kind.FIGURE }.forEach { k -> DropdownMenuItem({ Text(k.label) }, { menu = false; set(b.copy(kind = k, text = if (k == Kind.ANSWER) "2" else b.text)) }) } }
+            }
+            Spacer(Modifier.weight(1f))
+            IconButton({ move(-1) }, enabled = i > 0) { Icon(Icons.Rounded.KeyboardArrowUp, "نقل لأعلى") }
+            IconButton({ move(1) }, enabled = i < n - 1) { Icon(Icons.Rounded.KeyboardArrowDown, "نقل لأسفل") }
+            IconButton({ state.edit { l -> l.filter { it.id != b.id } } }) { Icon(Icons.Rounded.DeleteOutline, "حذف الفقرة") }
+        }
+        if (b.kind == Kind.FIGURE) b.image?.let { png -> remember(b.id) { BitmapFactory.decodeByteArray(png, 0, png.size)?.asImageBitmap() }?.let { Image(it, "رسم من الورقة", Modifier.fillMaxWidth().heightIn(max = 220.dp)) } }
+        else {
+            var text by remember(b.id, b.kind) { mutableStateOf(b.text) }
+            OutlinedTextField(text, { text = it; set(b.copy(text = it)) }, Modifier.fillMaxWidth(), visualTransformation = remember(b.doubts) { Highlight(b) }, supportingText = when (b.kind) {
+                Kind.OPTIONS, Kind.INFO -> ({ Text("كل سطر خيار أو بيان مستقل") }); Kind.TABLE -> ({ Text("افصل بين الخانات بالرمز |") }); Kind.ANSWER -> ({ Text("عدد السطور") }); else -> null })
+            if (b.kind == Kind.QUESTION) { var marks by remember(b.id) { mutableStateOf(b.marks) }
+                OutlinedTextField(marks, { marks = it; set(b.copy(marks = it)) }, Modifier.width(180.dp), label = { Text("الدرجة") }, singleLine = true) }
+        }
+        val unsure = b.doubtful().map { b.text.substring(it) }.distinct()
+        if (unsure.isNotEmpty()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("تأكّد من: " + unsure.joinToString("، "), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = Amber)
+            TextButton({ set(b.copy(doubts = emptySet())) }) { Text("صحيحة") }
+        }
+        b.original?.let { Text("في الورقة: $it", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = Amber) }
+    }
+}
+
+/** Shades the words the reader was unsure of while the text stays editable. */
+private class Highlight(private val b: Block) : VisualTransformation {
+    override fun filter(text: AnnotatedString) = TransformedText(AnnotatedString(text.text, b.doubtful(text.text).map { AnnotatedString.Range(SpanStyle(background = Color(0xFFFFE2A8)), it.first, it.last + 1) }), OffsetMapping.Identity)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExportSheet(state: AppState, close: () -> Unit) {
+    val ctx = LocalContext.current; val scope = rememberCoroutineScope()
+    var message by remember { mutableStateOf<String?>(null) }
+    fun save(uri: android.net.Uri?, pdf: Boolean) { if (uri != null) scope.launch {
+        val ok = withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { if (pdf) state.writePdf(it) else state.writeDocx(it) } }.isSuccess }
+        message = if (ok) "حُفظ الملف." else "تعذّر الحفظ في هذا المكان. اختر مجلدًا آخر."
+    } }
+    val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { save(it, true) }
+    val saveDocx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(DOCX)) { save(it, false) }
+    fun share(ext: String) = scope.launch {
+        val f = withContext(Dispatchers.IO) { state.shareFile(ext) }
+        val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(if (ext == "pdf") "application/pdf" else DOCX).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
+    }
+    ModalBottomSheet(close) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            for ((name, note, ext) in listOf(Triple("PDF", "جاهز للطباعة مباشرة", "pdf"), Triple("Word", "قابل للتعديل على الكمبيوتر", "docx"))) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text(name, style = MaterialTheme.typography.titleMedium); Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                OutlinedButton({ if (ext == "pdf") savePdf.launch(state.fileName(ext)) else saveDocx.launch(state.fileName(ext)) }) { Text("حفظ") }
+                Spacer(Modifier.width(8.dp)); Button({ share(ext) }) { Text("مشاركة") }
+            }
+            message?.let { Text(it, color = Leaf) }
+        }
+    }
+}

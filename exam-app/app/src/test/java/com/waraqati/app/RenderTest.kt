@@ -1,0 +1,109 @@
+package com.waraqati.app
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import androidx.core.content.res.ResourcesCompat
+import androidx.test.core.app.ApplicationProvider
+import com.waraqati.app.core.*
+import com.waraqati.app.export.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.ByteArrayOutputStream
+import java.io.File
+
+/** Typesets sample exams with the real Android text engine and saves them for inspection in build/out. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = android.app.Application::class)
+class RenderTest {
+    private val out = File("build/out").apply { mkdirs() }
+
+    private fun triangle(): ByteArray {
+        val b = Bitmap.createBitmap(420, 300, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(Color.WHITE)
+        val p = Paint().apply { strokeWidth = 5f; color = Color.BLACK }
+        c.drawLine(40f, 260f, 380f, 260f, p); c.drawLine(40f, 260f, 200f, 30f, p); c.drawLine(200f, 30f, 380f, 260f, p)
+        return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    private fun save(name: String, exam: Exam, style: Style): PageRenderer {
+        val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val r = PageRenderer(exam, style, ResourcesCompat.getFont(ctx, R.font.amiri_regular)!!, ResourcesCompat.getFont(ctx, R.font.amiri_bold)!!)
+        repeat(r.pageCount) { i -> File(out, "$name-$i.png").outputStream().use { r.bitmap(i, 1190).compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        File(out, "$name.docx").outputStream().use { DocxWriter(exam, style).write(it) }
+        return r
+    }
+
+    @Test fun science() {
+        val parts = listOf(ExamParser.Part.Text(Samples.science), ExamParser.Part.Figure(triangle()), ExamParser.Part.Text(Samples.scienceEnd))
+        val r = save("science", ExamParser.parse(parts), Style(school = "الجمهورية اليمنية\nوزارة التربية والتعليم\nمدرسة النور الأساسية"))
+        assertEquals(2, r.pageCount)
+    }
+    @Test fun math() { save("math", ExamParser.parse(Samples.math), Style(easternDigits = true)) }
+    @Test fun english() { save("english", ExamParser.parse(Samples.english), Style()) }
+}
+
+object Samples {
+    val science = """
+        بسم الله الرحمن الرحيم
+        اختبار مادة العلوم    الصف: الثامن
+        الزمن: ساعة ونصف    الدرجة: 30
+        الاسم: ........................
+        السؤال الأول: ضع علامة (✓) أو (✗) أمام العبارات التالية: (10 درجات)
+        1- تتكون الذرة من نواة وإلكترونات تدور حولها. (    )
+        2- الماء مركب كيميائي رمزه H2O. (    )
+        3- تقاس القوة بوحدة الجول. (    )
+        السؤال الثاني: اختر الإجابة الصحيحة: (10 درجات)
+        1- وحدة قياس شدة التيار الكهربائي هي:
+        أ- الفولت    ب- الأمبير    ج- الأوم    د- الواط
+        2- عند انتقال الضوء من الهواء إلى الماء فإنه:
+        أ- ينكسر مقتربًا من العمود المقام    ب- ينكسر مبتعدًا عن العمود    ج- ينعكس كليًا    د- لا يتأثر
+        السؤال الثالث: قارن بين العناصر في الجدول التالي: (4 درجات)
+        | وجه المقارنة | الفلزات | اللافلزات |
+        |---|---|---|
+        | التوصيل الكهربائي |  |  |
+        | اللمعان |  |  |
+        السؤال الرابع: اكتب البيانات على الرسم التالي: (3 درجات)
+    """.trimIndent()
+    val scienceEnd = """
+        السؤال الخامس: علل لما يأتي: (3 درجات)
+        1- يطفو الخشب على سطح الماء.
+        ....................................
+        ....................................
+        2- تصدأ المسامير الحديدية عند تعرضها للهواء الرطب لفترة طويلة خصوصًا في المناطق الساحلية القريبة من البحر.
+        ....................................
+        مع تمنياتي لكم بالنجاح      معلم المادة: أحمد سالم
+    """.trimIndent()
+    val math = """
+        اختبار الرياضيات للصف التاسع
+        س1: أوجد ناتج ما يلي: (6 درجات)
+        أ) 3x + 5 = 20
+        ب) 125 - 48 = ........
+        ج) 2/3 + 1/4 = ........
+        س2: أكمل الفراغات التالية: (8 درجات)
+        1) مساحة المستطيل = الطول × ........
+        2) مجموع زوايا المثلث يساوي ........ درجة
+        س3: حل المعادلة: x² - 5x + 6 = 0 (6 درجات)
+        س4: مستطيل طوله 12 سم وعرضه 7 سم، احسب محيطه ومساحته. (10 درجات)
+        انتهت الأسئلة
+    """.trimIndent()
+    val english = """
+        English Exam - Grade 7
+        Time: 1 hour      Marks: 20
+        Name: ...............
+        Q1: Choose the correct answer: (8 marks)
+        1- She ....... to school every day.
+        a) go    b) goes    c) going    d) gone
+        Q2: Put (T) or (F): (6 marks)
+        1- The sun rises in the west. (    )
+        Q3: Write a short paragraph about your family. (6 marks)
+        ..............................
+        ..............................
+        Good luck
+    """.trimIndent()
+}
