@@ -30,7 +30,7 @@ if __name__ == "__main__":
         def run(x): return [s for r in p.imap(work, chunks(x, 2000)) for s in r]
         sets = {"base": run(base), "msa": run(msa), "extra": run(extra), "news": run(news), "val": run(val)}
     for k, v in sets.items(): print(k, len(v), "نافذة", sum(map(len, v)), "وحدة")
-    train = sets["base"] + sets["msa"]*3 + sets["extra"] + sets["news"]
+    train = sets["base"] + sets["msa"]*3 + sets["extra"] + sets["news"]*2
     cnt = collections.Counter(w for s in train for w, _, x in s if x)
     vocab = [w for w, c in cnt.most_common(60000) if c >= 4]; V = {w: i+2 for i, w in enumerate(vocab)}
     json.dump(vocab, open(out+".vocab.json", "w"), ensure_ascii=False); print("vocab", len(vocab))
