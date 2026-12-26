@@ -1,4 +1,4 @@
-"""python prepare.py <data_dir> <out.npz> : يبني المصفوفات من تشكيلة + shakkelha + النصوص الحديثة"""
+"""python prepare.py <data_dir> <out_prefix> [distilled.txt] : يبني المصفوفات من تشكيلة + shakkelha + النصوص الحديثة"""
 import sys, glob, random, collections, multiprocessing as mp, numpy as np, os, json
 from common import *
 W = 48                                  # طول النافذة بالكلمات
@@ -18,9 +18,9 @@ def work(lines):
             if ok(c): out.append(c)
     return out
 def chunks(l, n): return [l[i:i+n] for i in range(0, len(l), n)]
+def rd(p): return open(p, encoding="utf-8", errors="ignore").read().split("\n")
 if __name__ == "__main__":
-    D, out = sys.argv[1:3]; random.seed(7)
-    rd = lambda p: open(p, encoding="utf-8", errors="ignore").read().split("\n")
+    D, out = sys.argv[1:3]; news = rd(sys.argv[3]) if len(sys.argv) > 3 else []; random.seed(7)
     val, test = rd(D+"/val.txt"), rd(D+"/test.txt"); held = set(x.strip() for x in val+test)
     base = rd(D+"/train.txt"); extra = [x for x in rd(D+"/ex/extra_train.txt") if x.strip() not in held]
     random.shuffle(extra); extra = extra[:int(os.environ.get("EXTRA", 330000))]
@@ -28,11 +28,11 @@ if __name__ == "__main__":
     msa = list(dict.fromkeys(msa))
     with mp.Pool(4) as p:
         def run(x): return [s for r in p.imap(work, chunks(x, 2000)) for s in r]
-        sets = {"base": run(base), "msa": run(msa), "extra": run(extra), "val": run(val)}
+        sets = {"base": run(base), "msa": run(msa), "extra": run(extra), "news": run(news), "val": run(val)}
     for k, v in sets.items(): print(k, len(v), "نافذة", sum(map(len, v)), "وحدة")
-    train = sets["base"] + sets["msa"]*4 + sets["extra"]
+    train = sets["base"] + sets["msa"]*3 + sets["extra"] + sets["news"]
     cnt = collections.Counter(w for s in train for w, _, x in s if x)
-    vocab = [w for w, c in cnt.most_common(48000) if c >= 4]; V = {w: i+2 for i, w in enumerate(vocab)}
+    vocab = [w for w, c in cnt.most_common(60000) if c >= 4]; V = {w: i+2 for i, w in enumerate(vocab)}
     json.dump(vocab, open(out+".vocab.json", "w"), ensure_ascii=False); print("vocab", len(vocab))
     def pack(ss):
         n = sum(map(len, ss)); C = np.zeros((n, MAXC), np.uint8); L = np.full((n, MAXC), 255, np.uint8); I = np.ones(n, np.int32)
