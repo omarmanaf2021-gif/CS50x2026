@@ -35,7 +35,7 @@ class DeviceTest {
         MediaExtractor().apply { setDataSource(f.path) }.let { val m = it.getTrackFormat(0); log("m4a ${m.getLong(MediaFormat.KEY_DURATION) / 1000}ms"); assertTrue(m.getLong(MediaFormat.KEY_DURATION) > 1_000_000) }
     }
 
-    @Test fun d_player() { val lib = (ctx as FasihApp).library; val t = listOf("$line $line"); val d = lib.add("t", "نص", t, null); Reader.open(d, t); Reader.voice(VOICES[0]); Reader.play()
+    @Test fun d_player() { val lib = (ctx.applicationContext as FasihApp).library; val t = listOf("$line $line"); val d = lib.add("t", "نص", t, null); Reader.open(d, t); Reader.voice(VOICES[0]); Reader.play()
         val t0 = System.currentTimeMillis(); while (Reader.state.value.playing && System.currentTimeMillis() - t0 < 1_800_000) Thread.sleep(200)
         val s = Reader.state.value; log("player $s"); assertNull(s.error); assertFalse(s.playing); assertEquals(1, s.index); lib.delete(d.id) }
 }

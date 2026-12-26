@@ -87,7 +87,7 @@ object Reader {
 
     private fun newTrack(rate: Int) = AudioTrack.Builder().setAudioAttributes(attrs)
         .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-        .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT), rate)).build()
+        .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT), rate) / 4 * 4 + 4).build()   // لا بد أن يقبل القسمة على 4
 
     private suspend fun write(t: AudioTrack, x: FloatArray) { var p = 0; while (p < x.size) { currentCoroutineContext().ensureActive(); val n = t.write(x, p, minOf(2048, x.size - p), AudioTrack.WRITE_BLOCKING); if (n <= 0) return; p += n } }
 
