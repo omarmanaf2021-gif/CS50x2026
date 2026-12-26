@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">فصيح</string>
+    <color name="ink">#0F3D3E</color>
+    <style name="Theme.Fasih" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FBF7EF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>

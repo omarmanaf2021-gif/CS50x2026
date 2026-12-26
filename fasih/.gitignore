@@ -1,0 +1,9 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+app/libs/*.aar
+app/src/main/assets/kareem/
+app/src/main/assets/multi/
+__pycache__/
+*.apk

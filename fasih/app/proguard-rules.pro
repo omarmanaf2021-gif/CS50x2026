@@ -1,0 +1,4 @@
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-keep class ai.onnxruntime.** { *; }
+-dontwarn com.gemalto.jp2.**
+-dontwarn org.slf4j.**
