@@ -9,7 +9,7 @@ import kotlin.math.*
  */
 class Decoder(private val chars: String, words: List<String>, private val o: Options = Options()) {
     /** [lm] weight of word frequency, [unknown] + [perLetter] price of an unknown word, [space] bonus for a gap. */
-    class Options(val lm: Float = .5f, val unknown: Float = -6f, val perLetter: Float = -.6f, val space: Float = 0f, val beam: Int = 24, val top: Int = 9, val gate: Float = 6f)
+    class Options(val lm: Float = .3f, val unknown: Float = -4f, val perLetter: Float = -.5f, val space: Float = 0f, val beam: Int = 24, val top: Int = 9, val gate: Float = 6f)
 
     /** Known words from their last letter to the first, because the network reads the paper from left to right. */
     private var next = IntArray(1 shl 18); private var child = IntArray(1 shl 18); private var letter = CharArray(1 shl 18)

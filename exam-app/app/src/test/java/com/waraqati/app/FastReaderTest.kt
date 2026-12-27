@@ -30,6 +30,13 @@ class FastReaderTest {
         assertNull(lex.fix("الدرة", .95f)); assertNull(lex.fix("والماء", .3f)); assertNull(lex.fix("زرافة", .3f))
     }
 
+    @Test fun examMarksArePutRight() {
+        assertEquals("1- تدور حولها، (    )", com.waraqati.app.offline.Habits.fix("1- تدور حولها، ) )"))
+        assertEquals("أ- الفولت ب- الأمبير ج- الأوم", com.waraqati.app.offline.Habits.fix("أ- الفولت بد الأمبير ج- الأوم"))
+        assertEquals("أ- الزهرة ب- الأرض ج- عطارد", com.waraqati.app.offline.Habits.fix("أ- الزهرة ب الأرض ج- عطارد"))
+        for (same in listOf("f(x) = (2)", "ضع علامة (✓) أو (✗)", "أ- الفولت    ب- الأمبير    ج- الأوم")) assertEquals(same, com.waraqati.app.offline.Habits.fix(same))
+    }
+
     @Test fun findsLines() {
         val p = DoubleArray(400) { if (it in 60..340 && it % 30 < 14) 60.0 else 0.0 }
         assertEquals(30, LineCutter.pitch(p)); assertEquals(10, LineCutter.peaks(p, 30).size)

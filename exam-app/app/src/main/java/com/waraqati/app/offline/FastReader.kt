@@ -77,7 +77,7 @@ class FastReader(context: Context, private val load: (File) -> Mat = PagePrep::l
             if (w.p < SURE || f != null) t.split(EDGE).filterTo(doubts) { it.isNotEmpty() }
             out.append(t); prev = w
         }
-        return out.toString()
+        return Habits.fix(out.toString())
     }
 
     /** Widest empty stretch, in pixels, between two places on the line. */
@@ -91,6 +91,17 @@ class FastReader(context: Context, private val load: (File) -> Mat = PagePrep::l
     override fun close() = prep.close()
 
     private companion object { const val SURE = .6f; val BRACKETS = setOf("(", ")", "[", "]"); val EDGE = Regex("""[^\p{L}\p{N}\p{M}]+""") }
+}
+
+/** Marks every exam uses, put right when one stroke of them was misread. */
+object Habits {
+    private val blank = Regex("""[()]\s*[()]\s*$"""); private val second = Regex("""(?<=\s)ب[دذر]?[-.)]?(?=\s+[\u0621-\u064A0-9])""")
+    fun fix(line: String): String {
+        val s = line.replace(blank, "(    )"); val a = s.indexOf("أ-"); val c = s.indexOf(" ج-")
+        if (a != 0 || c < 0) return s
+        val b = second.find(s, 2)?.takeIf { it.range.first < c } ?: return s
+        return s.replaceRange(b.range, "ب-")
+    }
 }
 
 interface PageReader : AutoCloseable {

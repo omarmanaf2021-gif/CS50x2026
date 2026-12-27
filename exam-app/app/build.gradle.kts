@@ -37,8 +37,8 @@ android {
         applicationId = "com.waraqati.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         buildConfigField("String", "K1", "\"${keyParts.first}\"")
         buildConfigField("String", "K2", "\"${keyParts.second}\"")
         ndk { abiFilters += providers.gradleProperty("abis").getOrElse("arm64-v8a,armeabi-v7a").split(",") }

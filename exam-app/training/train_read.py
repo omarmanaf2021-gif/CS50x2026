@@ -48,6 +48,11 @@ def jitter(b,R):
         if R.random()<.5:a=cv2.resize(a,(max(24,int(a.shape[1]*R.uniform(.88,1.14))),L.H),interpolation=cv2.INTER_LINEAR)
         if R.random()<.4:a=cv2.warpAffine(a,np.float32([[1,R.uniform(-.15,.15),0],[0,R.uniform(.9,1.08),R.uniform(-2,3)]]),(a.shape[1],L.H))
         if R.random()<.3:a=np.clip(a.astype('f')*R.uniform(.7,1.3)+np.random.normal(0,R.uniform(0,14),a.shape),0,255).astype('u1')
+        if R.random()<.5:   # uneven letters: a smooth random displacement
+            h,w=a.shape;n=max(2,w//R.randint(14,40));g=np.random.normal(0,1,(2,4,n)).astype('f')
+            d=[cv2.resize(q,(w,h),interpolation=cv2.INTER_CUBIC)*R.uniform(.5,2.4) for q in g]
+            y,x=np.mgrid[0:h,0:w].astype('f');a=cv2.remap(a,x+d[0],y+d[1],cv2.INTER_LINEAR)
+        if R.random()<.12:a=(cv2.dilate if R.random()<.6 else cv2.erode)(a,np.ones((2,2),'u1'))
         o.append((a,l))
     return o
 if __name__=="__main__":
