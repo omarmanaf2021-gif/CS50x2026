@@ -1,16 +1,22 @@
 """Synthetic notebook-page generator. Classes: 0 desk, 1 paper(+rules), 2 writing, 3 drawing."""
-import cv2,numpy as np,glob,random,os
+import cv2,numpy as np,glob,random,os,pickle
 from PIL import Image,ImageDraw,ImageFont
 FD=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fonts')
 AR=glob.glob(FD+'/*-arabic-400*.ttf');LA=[f for f in glob.glob(FD+'/*-latin-400*.ttf') if any(k in f for k in('caveat','patrick','kalam','playpen'))]
 W_AR="السؤال الأول الثاني الثالث اختر الإجابة الصحيحة ضع علامة أمام العبارة أكمل الفراغ علل لما يأتي عرف قارن بين احسب درجات الزمن ساعة الصف الاسم المادة اختبار الخلية النبات الماء الهواء الطاقة القوة المثلث المستطيل مساحة محيط الجملة الفعل الفاعل إعراب التاريخ دولة عاصمة نهر جبل معركة رسم الشكل المقابل وضح اذكر ثلاثة من أهم أسباب نتائج وحدة قياس العدد حيث أن إذا كان فإن هي هو على إلى في مع كل يساوي مجموع زوايا".split()
 W_LA="the exam choose correct answer true false time marks question she goes school every day write about read name grade unit complete with words city H2O CO2 F=ma 3x+5 = 20 12 48 125 x 1/2 ( ) .... + - y sun water".split()
+RW=os.path.join(os.path.dirname(os.path.abspath(__file__)),'realwords.pkl');RW=pickle.load(open(RW,'rb')) if os.path.exists(RW) else []   # real handwritten words, see recompose.py
 C={}
 def font(p,s):
     if (p,s) not in C: C[p,s]=ImageFont.truetype(p,s,layout_engine=ImageFont.Layout.RAQM)
     return C[p,s]
-def text_mask(m,x,y,s,ar,R,thick):
+def text_mask(m,x,y,s,ar,R,thick,real=False):
     """draws one jittered word, returns width"""
+    if real and ar and R.random()<.9:
+        a=R.choice(RW);k=s*R.uniform(1.15,1.5)/48;a=cv2.resize(a,None,fx=k,fy=k,interpolation=cv2.INTER_AREA);hh,ww=a.shape;yy=int(y-hh/2);xx=int(x-ww);H,W=m.shape
+        if thick>1:a=cv2.dilate(a,np.ones((2,2)))
+        if yy<0 or xx<0 or yy+hh>=H or xx+ww>=W:return ww
+        m[yy:yy+hh,xx:xx+ww]=np.maximum(m[yy:yy+hh,xx:xx+ww],a);return ww
     w=R.choice(W_AR if ar else W_LA)
     if ar and R.random()<.12: w=R.choice(["(   )","1-","2-","3-","أ-","ب-","........","؟","(10)","."])
     f=font(R.choice(AR) if ar else R.choice(LA),s);b=f.getbbox(w);ww,hh=b[2]-b[0]+12,b[3]-b[1]+12
@@ -71,13 +77,13 @@ def page(R,H=896,W=672):
             for x in range(R.randint(0,30),pw,g):cv2.line(pap,(x,0),(x,ph),rc[0],rt,cv2.LINE_AA)
         if R.random()<.5:
             for q in R.choice([(80,),(820,),(812,820),(60,68)]):cv2.line(pap,(q,0),(q+R.randint(-6,6),ph),rc[1],rt,cv2.LINE_AA)
-    ar=R.random()<.78;y=R.randint(40,110);end=ph-R.randint(40,700) if R.random()<.5 else ph-50;th=R.choice([0,0,1,1,2]);lines=[]
+    ar=R.random()<.78;y=R.randint(40,110);end=ph-R.randint(40,700) if R.random()<.5 else ph-50;th=R.choice([0,0,1,1,2]);real=bool(RW) and R.random()<.65
     while y<end:
         if R.random()<.07 and y<ph-330:
             dw,dh=R.randint(120,380),R.randint(100,270);dx=R.randint(50,pw-dw-50);drawing(drw,dx,y,dw,dh,R);y+=dh+gap;continue
         n=R.choice([1,3,5,7,9,12]);x=pw-R.randint(35,110) if ar else R.randint(35,110);s0=R.uniform(-.03,.03);x0=x
         for _ in range(n):
-            a=ar if R.random()<.93 else not ar;ww=text_mask(txt,x,y+s0*(x-x0)+R.gauss(0,2),max(16,ts+R.randint(-3,3)) if a or not ar else ts-4,ar and a,R,th) if a or not ar else 0
+            a=ar if R.random()<.93 else not ar;ww=text_mask(txt,x,y+s0*(x-x0)+R.gauss(0,2),max(16,ts+R.randint(-3,3)) if a or not ar else ts-4,ar and a,R,th,real) if a or not ar else 0
             x+=(-1 if ar else 1)*(ww+R.randint(6,24)+(R.randint(50,150) if R.random()<.08 else 0))
             if x<120 or x>pw-120:break
         y+=int(gap*R.uniform(.9,1.15))
@@ -85,8 +91,9 @@ def page(R,H=896,W=672):
         ty=R.randint(100,800);wob(txt,[(80,ty),(820,ty),(820,ty+300),(80,ty+300)],2,R,True)
         for i in(1,2):wob(txt,[(80,ty+100*i),(820,ty+100*i)],2,R);wob(txt,[(80+245*i,ty),(80+245*i,ty+300)],2,R)
     drw[txt>0]=0;base=R.choice([(140,50,25),(60,35,20),(35,35,35),(110,70,50),(40,40,190),(95,95,95)])
+    faint=R.uniform(.35,.8) if R.random()<.3 else 1
     for m in(txt,drw):
-        col=np.float32(R.choice([base,base,base,(40,40,200),(40,40,40),(60,120,30)]));A=(m.astype('f')/255*R.uniform(.6,1)*(.75+.25*noise(ph,pw,8,R)))[...,None];pap=pap*(1-A)+col*A
+        col=np.float32(R.choice([base,base,base,(40,40,200),(40,40,40),(60,120,30)]));A=(m.astype('f')/255*faint*R.uniform(.6,1)*(.75+.25*noise(ph,pw,8,R)))[...,None];pap=pap*(1-A)+col*A
     if R.random()<.35:  # show-through / smudges
         gst=cv2.GaussianBlur(cv2.flip(txt,1),(0,0),2).astype('f')/255;pap-=gst[...,None]*R.uniform(8,28)
     lab=np.ones((ph,pw),'u1');lab[txt>70]=2;lab[drw>70]=3

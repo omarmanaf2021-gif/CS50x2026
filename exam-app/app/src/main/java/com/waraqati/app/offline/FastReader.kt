@@ -16,7 +16,8 @@ class FastReader(context: Context, private val load: (File) -> Mat = PagePrep::l
     private val prep = PagePrep(context)
     private val net = context.assets.open("readnet.onnx").use { Dnn.readNetFromONNX(MatOfByte(*it.readBytes())) }
     private val chars = context.assets.open("readnet.txt").use { it.readBytes().toString(Charsets.UTF_8) }
-    private val words = context.assets.open("words.txt").use { Lexicon(it.bufferedReader().readLines()) }
+    private val list = context.assets.open("words.txt").use { it.bufferedReader().readLines() }
+    private val words = Lexicon(list); private val decoder = Decoder(chars, list)
 
     override suspend fun read(photo: File, report: (String, Float, String) -> Unit): List<ExamParser.Part> = withContext(Dispatchers.Default) {
         report("تقويم الصفحة وتنقيتها", .03f, "")
@@ -52,15 +53,13 @@ class FastReader(context: Context, private val load: (File) -> Mat = PagePrep::l
         val o = net.forward(); val n = chars.length + 1; val t = (o.total() / n).toInt()
         val v = FloatArray(n * t); o.reshape(1, 1).get(0, 0, v)
         x.release(); blob.release(); o.release()
-        val out = ArrayList<Glyph>(); var last = 0
-        for (i in 0 until min(t, (line.ink.cols() + 3) / 4)) {
-            var b = 0; for (c in 1 until n) if (v[c * t + i] > v[b * t + i]) b = c
-            var s = 0.0; for (c in 0 until n) s += exp((v[c * t + i] - v[b * t + i]).toDouble())
-            val p = (1 / s).toFloat()
-            if (b != 0) { if (b != last) out += Glyph(chars[b - 1], i, p) else if (out.isNotEmpty() && p > out.last().p) out[out.size - 1] = Glyph(chars[b - 1], out.last().at, p) }
-            last = b
+        val used = min(t, (line.ink.cols() + 3) / 4); val lp = FloatArray(n * used)
+        for (i in 0 until used) {
+            var top = v[i]; for (c in 1 until n) top = max(top, v[c * t + i])
+            var sum = 0.0; for (c in 0 until n) sum += exp((v[c * t + i] - top).toDouble())
+            val z = top + ln(sum).toFloat(); for (c in 0 until n) lp[c * used + i] = v[c * t + i] - z
         }
-        return out
+        return decoder.decode(lp, used)
     }
 
     private fun compose(g: List<Glyph>, line: LineCutter.Line, rtl: Boolean, doubts: MutableSet<String>): String {

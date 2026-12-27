@@ -2,6 +2,7 @@ Waraqati includes third-party software:
 
 Qwen3.5 (downloaded by the user) - Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
 OpenCV, AndroidX, Kotlin, OkHttp - Apache License 2.0
+ReadNet was trained in part on the SAQR dataset (Kasem et al., 2026) - CC BY 4.0 - https://doi.org/10.5281/zenodo.21800019
 Known-word list derived from wordfreq (Robyn Speer) - CC BY-SA 4.0 - https://github.com/rspeer/wordfreq
 Amiri, Cairo fonts - SIL Open Font License 1.1 - https://openfontlicense.org
 

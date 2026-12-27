@@ -50,15 +50,15 @@ cp secrets.properties.example secrets.properties   # اختياري: مفتاح 
 
 النموذج الكبير على صفحات من المجموعة نفسها: القوي 5.6% إلى 7.4%، والخفيف 12.6% إلى 35.5%.
 
-توقّع خطأ أعلى مع خطوط المعلمين الحقيقية، فلم يُقَس عليها بعد. تلزم مراجعة الورقة قبل الطباعة. نقاط فراغ الإجابة الباهتة قد تسقط من بعض الأسطر.
+**على خط يد حقيقي** (مجموعة اختبار SAQR، كتّاب لم يرهم النموذج، 340 سطرًا): كان الخطأ 43% قبل التدريب على خط حقيقي، ونحو 19% بعد المرحلة الأولى منه. الجدول أعلاه قيس قبل هذه المرحلة. بعض نصوص الاختبار تتكرر في التدريب بخط كتّاب آخرين. تلزم مراجعة الورقة قبل الطباعة. نقاط فراغ الإجابة الباهتة قد تسقط من بعض الأسطر.
 
 جُرّب المسار كاملًا (صورة، قراءة، مراجعة، حفظ PDF و Word) في محاكي أندرويد 7 بنظام 32 بت. لم يُجرَّب على جوال حقيقي.
 
 ## التدريب
 
 - InkNet: `training/get_fonts.sh` ثم `training/train.py`. البيانات مولّدة في `synth.py`.
-- ReadNet: `pregen.py` يولّد أسطرًا تشبه خط اليد، ثم `train_read.py`، ثم `export_read.py` لإنتاج ملفات `app/src/main/assets`. يلزم `pip install torch onnx opencv-python wordfreq pillow fonttools brotli`.
+- ReadNet: `pregen.py` يولّد أسطرًا تشبه خط اليد، ثم `train_read.py`، ثم `real_lines.py` و`recompose.py` و`train_mix.py` للتدريب على خط حقيقي من SAQR، ثم `export_read.py` لإنتاج ملفات `app/src/main/assets`. يلزم `pip install torch onnx opencv-python wordfreq pillow fonttools brotli`.
 
 ## الرخص
 
-قائمة الكلمات من wordfreq: CC BY-SA 4.0 · Qwen3.5: Apache-2.0 · llama.cpp: MIT · OpenCV: Apache-2.0 · anthropic-java: MIT · خطّا Amiri و Cairo: OFL-1.1
+بيانات SAQR (doi 10.5281/zenodo.21800019): CC BY 4.0 · قائمة الكلمات من wordfreq: CC BY-SA 4.0 · Qwen3.5: Apache-2.0 · llama.cpp: MIT · OpenCV: Apache-2.0 · anthropic-java: MIT · خطّا Amiri و Cairo: OFL-1.1

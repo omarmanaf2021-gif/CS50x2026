@@ -92,7 +92,7 @@ android {
         isIncludeAndroidResources = true
         // -Pe2e.libs=<dir with host builds of libexamllm and libopencv_java4> -Pe2e.model= -Pe2e.vision= -Pe2e.photos= (see README)
         all { t ->
-            listOf("e2e.model", "e2e.vision", "e2e.photos", "e2e.pixels").forEach { k -> providers.gradleProperty(k).orNull?.let { v -> t.systemProperty(k, v) } }
+            listOf("e2e.model", "e2e.vision", "e2e.photos", "e2e.pixels", "e2e.beam").forEach { k -> providers.gradleProperty(k).orNull?.let { v -> t.systemProperty(k, v) } }
             providers.gradleProperty("e2e.libs").orNull?.let { v -> t.jvmArgs("-Djava.library.path=$v"); t.maxHeapSize = "2g" }
             t.outputs.upToDateWhen { false }
         }

@@ -1,4 +1,4 @@
-"""Trains InkNet (desk / paper / writing / drawing) on endless synthetic notebook photos. Usage: python train.py <minutes>"""
+"""Trains InkNet (desk / paper / writing / drawing) on endless synthetic notebook photos. Usage: python train.py <minutes> [resume.pt] [learning rate]"""
 import torch,torch.nn as nn,torch.nn.functional as F,numpy as np,random,time,sys,os,cv2
 sys.path.insert(0,os.path.dirname(__file__));from synth import page
 from multiprocessing import Pool
@@ -29,11 +29,13 @@ def iou(m,D):
 if __name__=="__main__":
     mins=float(sys.argv[1]);torch.set_num_threads(3);torch.manual_seed(0)
     with Pool(4) as p:val=p.map(gen,range(10**6,10**6+32),chunksize=4)
-    m=InkNet().to(memory_format=torch.channels_last);print(sum(p.numel() for p in m.parameters()),'params',flush=True)
+    m=InkNet()
+    if len(sys.argv)>2:m.load_state_dict(torch.load(sys.argv[2]))
+    LR=float(sys.argv[3]) if len(sys.argv)>3 else 3e-3;m=m.to(memory_format=torch.channels_last);print(sum(p.numel() for p in m.parameters()),'params',flush=True)
     opt=torch.optim.AdamW(m.parameters(),3e-3,weight_decay=1e-4);w=torch.tensor([1.,1.,3.,6.]);t0=time.time();it=0;run=0
     pool=Pool(1);src=pool.imap(gen,range(10**6*5),chunksize=1);buf=[next(src) for _ in range(60)]
     while (e:=time.time()-t0)<mins*60:
-        for g in opt.param_groups:g['lr']=3e-3*(min(1,it/50))*(.5*(1+np.cos(np.pi*min(1,e/mins/60))))+1e-5
+        for g in opt.param_groups:g['lr']=LR*(min(1,it/50))*(.5*(1+np.cos(np.pi*min(1,e/mins/60))))+1e-5
         while True:   # replay buffer: fresh pages as fast as workers deliver
             try:buf.append(src.next(timeout=.001))
             except Exception:break
