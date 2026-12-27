@@ -3,6 +3,12 @@ project(examllm LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_BUILD_TYPE Release)
 
+# The large models need a 64-bit phone. Others use ReadNet, which runs on OpenCV alone.
+if(NOT ANDROID_ABI STREQUAL "arm64-v8a")
+    add_library(examllm SHARED unsupported.cpp)
+    return()
+endif()
+
 set(LLAMA_COMMIT 358311e5fea241d3d7ab045218a7d758f88ca475)
 if(NOT LLAMA_DIR)
     include(FetchContent)

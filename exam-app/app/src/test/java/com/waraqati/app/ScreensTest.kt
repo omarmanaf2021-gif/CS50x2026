@@ -2,8 +2,11 @@ package com.waraqati.app
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
 import com.waraqati.app.core.ExamParser
 import org.junit.Rule
 import org.junit.Test
@@ -37,5 +40,17 @@ class ScreensTest {
         rule.onNodeWithText("المراجعة والتعديل").performClick(); shot("edit")
         rule.runOnUiThread { st.close() }; rule.waitForIdle()
         rule.onNodeWithContentDescription("الإعدادات").performClick(); shot("settings")
+    }
+
+    @Test fun working() {
+        val photo = File.createTempFile("page", ".png").also { f -> Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFFF3EEDD.toInt()); Canvas(this).drawText("ورقة", 200f, 100f, android.graphics.Paint().apply { textSize = 40f }) }.compress(Bitmap.CompressFormat.PNG, 100, f.outputStream()) }
+        rule.runOnUiThread { rule.activity.setContent { com.waraqati.app.ui.WaraqatiTheme { com.waraqati.app.ui.WorkingScreen(Work.Reading("قراءة السطر 8 من 17", 1, 1, .6f, "اختبار مادة العلوم\nالسؤال الأول: ضع علامة", photo)) {} } } }
+        rule.waitUntil(8000) { rule.onAllNodesWithContentDescription("الورقة أثناء قراءتها").fetchSemanticsNodes().isNotEmpty() }
+        shot("working")
+    }
+
+    @Test fun openingPicture() {
+        rule.runOnUiThread { rule.activity.setContent { androidx.compose.foundation.layout.Column { for (t in listOf(.25f, .58f, .85f)) com.waraqati.app.ui.HandToPrint(androidx.compose.ui.Modifier.fillMaxWidth().height(260.dp).padding(12.dp), t) } } }
+        shot("opening")
     }
 }

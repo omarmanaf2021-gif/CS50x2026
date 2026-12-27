@@ -28,7 +28,10 @@ class PagePrep(context: Context) : AutoCloseable {
     class Figure(val png: ByteArray, val above: Double)
 
     /** [image] is BGR, with the drawings taken out. Everything is in reading order. */
-    class Page(val image: Mat, private val left: Int, private val right: Int, val texts: List<Lines>, val figures: List<Figure>) {
+    class Page(val image: Mat, private val left: Int, private val right: Int, val texts: List<Lines>, val figures: List<Figure>, private val writing: Array<BooleanArray>, private val scale: Double) {
+        /** The written lines, straightened, for the small reader. */
+        fun lines() = LineCutter.cut(image, writing, scale)
+
         /** Cuts one strip, scaled so that it costs about [pixels] pixels. */
         fun strip(t: Lines, pixels: Double): Strip {
             val src = image.submat(t.top, t.bottom, left, right)
@@ -152,6 +155,7 @@ class PagePrep(context: Context) : AutoCloseable {
         val figures = figures(seg)
         val ink = mask(c) { it >= 2 }
         for (f in figures) Imgproc.rectangle(ink, f.tl(), f.br(), Scalar(0.0), -1)
+        val faint = ink.clone() // still has the dots of answer lines
         Imgproc.morphologyEx(ink, ink, Imgproc.MORPH_OPEN, Mat.ones(2, 2, CvType.CV_8U))
         val rows = IntArray(h); var x0 = w; var x1 = 0; val line = ByteArray(w); val cols = IntArray(w)
         for (y in 0 until h) { ink.get(y, 0, line); for (x in 0 until w) if (line[x].toInt() != 0) { rows[y]++; cols[x]++ } }
@@ -171,7 +175,7 @@ class PagePrep(context: Context) : AutoCloseable {
         val drawings = cut.map { (r, above) -> Figure(cleanDrawing(im.submat(r)), above) }
         // The reader must not see the drawings, or their labels end up between the questions.
         for ((r, _) in cut) Imgproc.rectangle(im, r.tl(), r.br(), Scalar(245.0, 245.0, 245.0), -1)
-        return Page(im, (x0 * k).toInt(), min(im.cols(), (x1 * k).toInt()), texts, drawings)
+        return Page(im, (x0 * k).toInt(), min(im.cols(), (x1 * k).toInt()), texts, drawings, Array(h) { y -> faint.get(y, 0, line); BooleanArray(w) { line[it].toInt() != 0 } }, seg.scale)
     }
 
     private fun figures(seg: Seg): List<Rect> {

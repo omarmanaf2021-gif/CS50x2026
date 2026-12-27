@@ -20,7 +20,7 @@ import kotlin.coroutines.coroutineContext
 enum class ModelSpec(val key: String, val title: String, val note: String, val minRamGb: Double, /** Image size this model reads best, measured. */ val pixels: Double, private val weights: Pair<String, Long>, private val vision: Pair<String, Long>) {
     STRONG("4b", "النموذج القوي", "الأدق في قراءة خط اليد. يحتاج جوالًا بذاكرة 8 جيجا أو أكثر.", 7.0, 2.6e6,
         "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4" to 2740937888L, "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864" to 672423616L),
-    LIGHT("2b", "النموذج الخفيف", "أسرع وأصغر، للجوالات ذات ذاكرة 4 إلى 6 جيجا.", 3.4, 2.0e6,
+    LIGHT("2b", "النموذج الخفيف", "أسرع وأصغر، للجوالات ذات ذاكرة 6 جيجا.", 5.2, 2.0e6,
         "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223" to 1280835840L, "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7" to 668227264L);
 
     class Part(val fileName: String, val sha256: String, val size: Long)
@@ -40,9 +40,11 @@ class ModelStore(private val context: Context) {
         (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(mi)
         mi.totalMem / 1e9
     }
-    val recommended get() = if (ramGb >= ModelSpec.STRONG.minRamGb) ModelSpec.STRONG else ModelSpec.LIGHT
+    /** These models need a 64-bit system; many low-cost phones run a 32-bit one. */
+    fun fits(m: ModelSpec) = android.os.Process.is64Bit() && android.os.Build.SUPPORTED_ABIS[0] == "arm64-v8a" && ramGb >= m.minRamGb
+    val recommended get() = ModelSpec.entries.firstOrNull(::fits)
     /** The best installed model that fits this phone. */
-    val active get() = ModelSpec.entries.filter { ready(it) }.let { r -> r.firstOrNull { ramGb >= it.minRamGb } ?: r.lastOrNull() }
+    val active get() = ModelSpec.entries.firstOrNull { fits(it) && ready(it) }
 
     /** Downloads what is missing. Interrupted downloads continue where they stopped. */
     suspend fun download(m: ModelSpec, onProgress: (Long) -> Unit) = withContext(Dispatchers.IO) {

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -53,7 +54,7 @@ fun ReviewScreen(state: AppState) {
         TabRow(tab, containerColor = Color.Transparent) {
             Tab(tab == 0, { tab = 0 }, text = { Text("المعاينة") }); Tab(tab == 1, { tab = 1 }, text = { Text("المراجعة والتعديل") })
         }
-        if (tab == 0) Preview(state) else Editor(state)
+        AnimatedContent(tab, transitionSpec = { turn(targetState > initialState) }, label = "tab") { if (it == 0) Preview(state) else Editor(state) }
     }
     if (export) ExportSheet(state) { export = false }
 }
@@ -65,7 +66,7 @@ private fun Preview(state: AppState) {
         value = withContext(Dispatchers.Default) { val r = state.renderer(exam, style); List(r.pageCount) { r.bitmap(it, 1100).asImageBitmap() } }
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        itemsIndexed(pages) { i, p -> Image(p, "صفحة ${i + 1}", Modifier.fillMaxWidth().aspectRatio(595f / 842f).shadow(3.dp).background(Color.White)) }
+        itemsIndexed(pages) { i, p -> Image(p, "صفحة ${i + 1}", Modifier.printed(i).fillMaxWidth().aspectRatio(595f / 842f).shadow(3.dp).background(Color.White)) }
         item { StyleControls(state) }
     }
 }
@@ -75,7 +76,7 @@ private fun Editor(state: AppState) {
     val blocks = state.exam?.blocks ?: return
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Text("قارن كل فقرة بورقتك قبل الطباعة. الكلمات المظلّلة لم يكن التطبيق واثقًا من قراءتها، وقد توجد أخطاء في غيرها أيضًا. الفقرات التي صحّحها التطبيق تعرض النص كما قُرئ من الورقة.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        itemsIndexed(blocks, key = { _, b -> b.id }) { i, b -> BlockCard(state, i, b, blocks.size) }
+        itemsIndexed(blocks, key = { _, b -> b.id }) { i, b -> Box(Modifier.animateItem()) { BlockCard(state, i, b, blocks.size) } }
         item { OutlinedButton({ state.edit { it + Block(Kind.ITEM, "") } }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text("إضافة فقرة") } }
     }
 }
@@ -122,10 +123,10 @@ private class Highlight(private val b: Block) : VisualTransformation {
 @Composable
 private fun ExportSheet(state: AppState, close: () -> Unit) {
     val ctx = LocalContext.current; val scope = rememberCoroutineScope()
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     fun save(uri: android.net.Uri?, pdf: Boolean) { if (uri != null) scope.launch {
         val ok = withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { if (pdf) state.writePdf(it) else state.writeDocx(it) } }.isSuccess }
-        message = if (ok) "حُفظ الملف." else "تعذّر الحفظ في هذا المكان. اختر مجلدًا آخر."
+        message = (if (ok) "حُفظ الملف." else "تعذّر الحفظ في هذا المكان. اختر مجلدًا آخر.") to ok
     } }
     val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { save(it, true) }
     val saveDocx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(DOCX)) { save(it, false) }
@@ -141,7 +142,7 @@ private fun ExportSheet(state: AppState, close: () -> Unit) {
                 OutlinedButton({ if (ext == "pdf") savePdf.launch(state.fileName(ext)) else saveDocx.launch(state.fileName(ext)) }) { Text("حفظ") }
                 Spacer(Modifier.width(8.dp)); Button({ share(ext) }) { Text("مشاركة") }
             }
-            message?.let { Text(it, color = Leaf) }
+            message?.let { (text, ok) -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { if (ok) Tick(Modifier.size(28.dp)); Text(text, color = if (ok) Leaf else Amber) } }
         }
     }
 }

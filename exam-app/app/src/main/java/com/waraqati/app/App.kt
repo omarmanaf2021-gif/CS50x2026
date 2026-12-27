@@ -15,10 +15,12 @@ import androidx.core.content.res.ResourcesCompat
 import com.waraqati.app.core.*
 import com.waraqati.app.export.DocxWriter
 import com.waraqati.app.export.PageRenderer
+import com.waraqati.app.offline.FastReader
 import com.waraqati.app.offline.ModelSpec
 import com.waraqati.app.offline.ModelStore
 import com.waraqati.app.offline.OfflineReader
 import com.waraqati.app.offline.PagePrep
+import com.waraqati.app.offline.PageReader
 import com.waraqati.app.online.ClaudeReader
 import com.waraqati.app.online.KeyVault
 import kotlinx.coroutines.*
@@ -36,7 +38,7 @@ enum class Engine { OFFLINE, ONLINE }
 
 sealed interface Work {
     data object Idle : Work
-    data class Reading(val step: String, val page: Int, val pages: Int, val progress: Float, val text: String) : Work
+    data class Reading(val step: String, val page: Int, val pages: Int, val progress: Float, val text: String, val photo: File? = null) : Work
     data class Downloading(val model: ModelSpec, val done: Long, val verifying: Boolean = false) : Work
     data class Failed(val message: String, val offerOffline: Boolean = false) : Work
 }
@@ -59,6 +61,11 @@ class AppState(private val app: Application) {
     var engine by mutableStateOf(runCatching { Engine.valueOf(prefs.getString("engine", "")!!) }.getOrDefault(Engine.OFFLINE)); private set
     var style by mutableStateOf(Style(prefs.getBoolean("eastern", false), prefs.getInt("size", 14), prefs.getBoolean("frame", true), prefs.getString("school", "")!!)); private set
     private var job: Job? = null
+
+    /** The big model reads offline pages when it is installed, unless the user prefers the quick reader. */
+    var useBig by mutableStateOf(prefs.getBoolean("big", true)); private set
+    fun chooseBig(on: Boolean) { useBig = on; prefs.edit().putBoolean("big", on).apply() }
+    val careful get() = assetsVersion.let { useBig && models.active != null }
 
     fun choose(e: Engine) { engine = e; prefs.edit().putString("engine", e.name).apply() }
     fun restyle(s: Style) {
@@ -89,10 +96,10 @@ class AppState(private val app: Application) {
     fun convert() {
         val files = pages.toList(); if (files.isEmpty()) return
         val e = engine
-        if (e == Engine.OFFLINE && models.active == null) { work = Work.Failed("نزّل نموذج القراءة مرة واحدة أولًا، وبعدها يعمل التطبيق بلا إنترنت."); return }
+        if (e == Engine.ONLINE && android.os.Build.VERSION.SDK_INT < 26) { work = Work.Failed("القراءة عبر Claude تحتاج إلى أندرويد 8 أو أحدث. استخدم القراءة بلا إنترنت.", true); return } // the SDK's JSON library needs it
         if (e == Engine.ONLINE && !vault.available) { work = Work.Failed("القراءة عبر الإنترنت غير مفعّلة. استخدم القراءة بلا إنترنت.", true); return }
         if (e == Engine.ONLINE && !online) { work = Work.Failed("لا يوجد اتصال بالإنترنت. يمكنك القراءة بلا إنترنت.", true); return }
-        launchJob(Work.Reading("تجهيز الصفحات", 1, files.size, 0f, "")) {
+        launchJob(Work.Reading("تجهيز الصفحات", 1, files.size, 0f, "", files[0])) {
             val parts = if (e == Engine.OFFLINE) readOffline(files) else readOnline(files)
             val result = withContext(Dispatchers.Default) { ExamParser.parse(parts) }
             if (result.blocks.none { it.kind != Kind.FIGURE }) throw ClaudeReader.Failure("لم أجد كتابة واضحة في الصورة. أعد التصوير من الأعلى وبإضاءة جيدة.")
@@ -102,35 +109,35 @@ class AppState(private val app: Application) {
     }
 
     private suspend fun readOffline(files: List<File>): List<ExamParser.Part> {
-        val spec = models.active!!
-        report("تجهيز النموذج", 0, files.size, 0f, "")
-        return OfflineReader(app, models.file(spec.parts[0]), models.file(spec.parts[1]), spec.pixels).use { reader ->
-            files.flatMapIndexed { i, f -> reader.read(f) { step, p, text -> report(step, i, files.size, p, text) } }
+        val spec = if (careful) models.active else null
+        val open: () -> PageReader = { if (spec == null) FastReader(app) else OfflineReader(app, models.file(spec.parts[0]), models.file(spec.parts[1]), spec.pixels) }
+        return withContext(Dispatchers.Default) { open() }.use { reader ->
+            files.flatMapIndexed { i, f -> reader.read(f) { step, p, text -> report(step, i, files, p, text) } }
         }
     }
 
     private suspend fun readOnline(files: List<File>): List<ExamParser.Part> = withContext(Dispatchers.IO) {
         ClaudeReader(vault.key() ?: throw ClaudeReader.Failure("القراءة عبر الإنترنت غير مفعّلة.")).use { reader ->
             files.flatMapIndexed { i, f ->
-                report("تقويم الصفحة وتنقيتها", i, files.size, .05f, "")
+                report("تقويم الصفحة وتنقيتها", i, files, .05f, "")
                 val page = PagePrep(app).use { it.prepare(f) }
-                report("Claude يقرأ الصفحة", i, files.size, .2f, "")
+                report("Claude يقرأ الصفحة", i, files, .2f, "")
                 val me = coroutineContext
-                val text = reader.read(Base64.encodeToString(page.jpeg(), Base64.NO_WRAP), { !me.isActive }) { t -> report("Claude يقرأ الصفحة", i, files.size, .2f + .75f * (t.length / 1500f).coerceAtMost(1f), t) }
+                val text = reader.read(Base64.encodeToString(page.jpeg(), Base64.NO_WRAP), { !me.isActive }) { t -> report("Claude يقرأ الصفحة", i, files, .2f + .75f * (t.length / 1500f).coerceAtMost(1f), t) }
                 page.interleave(ExamParser.Part.Text(text))
             }
         }
     }
 
-    private fun report(step: String, page: Int, n: Int, p: Float, text: String) { scope.launch { if (job?.isActive == true) work = Work.Reading(step, page + 1, n, (page + p) / n, text) } }
+    private fun report(step: String, page: Int, files: List<File>, p: Float, text: String) { scope.launch { if (job?.isActive == true) work = Work.Reading(step, page + 1, files.size, (page + p) / files.size, text, files[page]) } }
 
     fun download(m: ModelSpec) = launchJob(Work.Downloading(m, 0)) {
         models.download(m) { d -> scope.launch { if (job?.isActive == true) work = Work.Downloading(m, d, d >= m.totalBytes - 2_000_000) } }
         assetsVersion++
     }
 
-    fun importModel(uris: List<Uri>) = launchJob(Work.Downloading(models.recommended, 0)) {
-        val m = models.recommended
+    fun importModel(uris: List<Uri>) = launchJob(Work.Downloading(models.recommended ?: ModelSpec.LIGHT, 0)) {
+        val m = models.recommended ?: ModelSpec.LIGHT
         models.import(uris) { d -> scope.launch { if (job?.isActive == true) work = Work.Downloading(m, d.coerceAtMost(m.totalBytes)) } }
         assetsVersion++
     }
@@ -147,7 +154,8 @@ class AppState(private val app: Application) {
             var end: Work = Work.Idle
             try { previous?.join(); block() } catch (e: CancellationException) {
             } catch (e: ClaudeReader.Failure) { end = Work.Failed(e.message!!, true)
-            } catch (e: OutOfMemoryError) { end = Work.Failed("ذاكرة الجوال لا تكفي لهذا النموذج. نزّل النموذج الخفيف من الإعدادات.")
+            } catch (e: OutOfMemoryError) { end = Work.Failed("ذاكرة الجوال لا تكفي الآن. أغلق التطبيقات الأخرى، أو أوقف «النموذج الكبير» من الإعدادات.")
+            } catch (e: LinkageError) { android.util.Log.e("waraqati", "unsupported", e); end = Work.Failed("هذه الطريقة لا تعمل على إصدار أندرويد في جوالك. جرّب القراءة بلا إنترنت.", true)
             } catch (e: Exception) { android.util.Log.e("waraqati", "job failed", e); end = Work.Failed(e.message?.takeIf { m -> m.any { it in '\u0600'..'\u06FF' } } ?: "حدث خطأ غير متوقع. أعد المحاولة.")
             } finally { if (job === coroutineContext[Job]) { work = end; WorkService.stop(app) } }
         }.also { job = it }

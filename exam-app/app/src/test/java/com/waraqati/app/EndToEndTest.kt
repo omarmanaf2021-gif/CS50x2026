@@ -5,6 +5,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.test.core.app.ApplicationProvider
 import com.waraqati.app.core.*
 import com.waraqati.app.export.*
+import com.waraqati.app.offline.FastReader
 import com.waraqati.app.offline.OfflineReader
 import com.waraqati.app.offline.PagePrep
 import kotlinx.coroutines.runBlocking
@@ -26,7 +27,9 @@ class EndToEndTest {
         val photos = System.getProperty("e2e.photos"); assumeTrue(photos != null)
         val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
         val out = File("build/out").apply { mkdirs() }
-        OfflineReader(ctx, File(System.getProperty("e2e.model")!!), File(System.getProperty("e2e.vision")!!), (System.getProperty("e2e.pixels") ?: "2.6e6").toDouble()) { PagePrep.run { Imgcodecs.imread(it.path) } }.use { r ->
+        val load = { f: File -> PagePrep.run { Imgcodecs.imread(f.path) } }
+        val reader = System.getProperty("e2e.model")?.let { OfflineReader(ctx, File(it), File(System.getProperty("e2e.vision")!!), (System.getProperty("e2e.pixels") ?: "2.6e6").toDouble(), load) } ?: FastReader(ctx, load)
+        reader.use { r ->
             for (p in photos!!.split(',').map(::File)) {
                 val t = System.currentTimeMillis()
                 val parts = r.read(p) { _, _, _ -> }

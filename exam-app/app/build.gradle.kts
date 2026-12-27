@@ -35,13 +35,13 @@ android {
 
     defaultConfig {
         applicationId = "com.waraqati.app"
-        minSdk = 28
+        minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         buildConfigField("String", "K1", "\"${keyParts.first}\"")
         buildConfigField("String", "K2", "\"${keyParts.second}\"")
-        ndk { abiFilters += providers.gradleProperty("abis").getOrElse("arm64-v8a").split(",") }
+        ndk { abiFilters += providers.gradleProperty("abis").getOrElse("arm64-v8a,armeabi-v7a").split(",") }
         externalNativeBuild {
             cmake {
                 arguments += listOf("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
@@ -72,6 +72,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true // java.time and streams on Android 7
     }
     buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += "onnx" }
@@ -79,7 +80,7 @@ android {
     applicationVariants.all {
         val variant = name.replaceFirstChar { it.uppercase() }
         tasks.matching { it.name == "strip${variant}DebugSymbols" }.configureEach {
-            doLast { check(outputs.files.asFileTree.any { it.name.startsWith("libggml-cpu") }) { "ggml-cpu backends are missing from the APK" } }
+            doLast { val large = android.defaultConfig.ndk.abiFilters.contains("arm64-v8a"); check(!large || outputs.files.asFileTree.any { it.name.startsWith("libggml-cpu") }) { "ggml-cpu backends are missing from the APK" } }
         }
     }
     packaging {
@@ -112,6 +113,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.opencv:opencv:4.14.0")
     implementation("com.anthropic:anthropic-java:3.27.0")
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16")

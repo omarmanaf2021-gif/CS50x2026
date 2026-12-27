@@ -15,9 +15,9 @@ class WorkService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(NotificationChannel("work", getString(R.string.channel), NotificationManager.IMPORTANCE_LOW))
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("work", getString(R.string.channel), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val n = Notification.Builder(this, "work").setSmallIcon(R.drawable.ic_stat).setContentTitle(getString(R.string.working)).setContentIntent(open).setOngoing(true).build()
+        val n = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "work") else @Suppress("DEPRECATION") Notification.Builder(this)).setSmallIcon(R.drawable.ic_stat).setContentTitle(getString(R.string.working)).setContentIntent(open).setOngoing(true).build()
         runCatching {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(1, n)
         }
@@ -29,7 +29,7 @@ class WorkService : Service() {
     override fun onDestroy() { lock?.takeIf { it.isHeld }?.release(); super.onDestroy() }
 
     companion object {
-        fun start(c: Context) { runCatching { c.startForegroundService(Intent(c, WorkService::class.java)) } }
+        fun start(c: Context) { runCatching { androidx.core.content.ContextCompat.startForegroundService(c, Intent(c, WorkService::class.java)) } }
         fun stop(c: Context) { c.stopService(Intent(c, WorkService::class.java)) }
     }
 }

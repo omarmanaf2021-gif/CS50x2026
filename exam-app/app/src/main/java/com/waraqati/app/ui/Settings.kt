@@ -36,8 +36,15 @@ fun SettingsScreen(state: AppState, back: () -> Unit) {
         }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("القراءة بلا إنترنت", style = MaterialTheme.typography.titleMedium)
-            Text("يُنزّل النموذج مرة واحدة فقط (يُفضّل عبر Wi‑Fi)، ثم يعمل دائمًا بلا إنترنت.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            ModelSpec.entries.forEach { ModelCard(state, it) }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) { Text("القارئ السريع", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium); Tick(Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text("جاهز", color = Leaf, style = MaterialTheme.typography.labelLarge) }
+                Text("مدمج في التطبيق ولا يحتاج إلى تنزيل. يناسب كل الجوالات.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            val big = ModelSpec.entries.filter { state.models.fits(it) || state.models.ready(it) }
+            if (big.isNotEmpty()) {
+            Text("لجوالك أيضًا نموذج أكبر اختياري، أدق وأبطأ. يُنزّل مرة واحدة عبر Wi‑Fi.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            big.forEach { ModelCard(state, it) }
+            if (state.assetsVersion.let { state.models.active } != null) Toggle("استخدم النموذج الكبير", state.useBig, state::chooseBig)
             val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) state.importModel(it) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ pick.launch(arrayOf("*/*")) }, enabled = state.work !is Work.Downloading) { Text("تركيب من ملفات") }
@@ -47,6 +54,7 @@ fun SettingsScreen(state: AppState, back: () -> Unit) {
                         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND_MULTIPLE).setType("application/octet-stream").putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
                     }) { Text("إرسال لجوال آخر") }
                 }
+            }
             }
             HorizontalDivider()
             Text("شكل الامتحان", style = MaterialTheme.typography.titleMedium)

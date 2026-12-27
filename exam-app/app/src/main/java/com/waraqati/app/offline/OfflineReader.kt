@@ -9,13 +9,12 @@ import java.io.File
 import kotlin.math.min
 
 /** Reads pages with the on-device model. Nothing leaves the phone. */
-class OfflineReader(private val context: Context, private val model: File, private val vision: File, private val pixels: Double = ModelSpec.STRONG.pixels, private val load: (File) -> org.opencv.core.Mat = PagePrep::load) : AutoCloseable {
+class OfflineReader(private val context: Context, private val model: File, private val vision: File, private val pixels: Double = ModelSpec.STRONG.pixels, private val load: (File) -> org.opencv.core.Mat = PagePrep::load) : PageReader {
     private val prep by lazy { PagePrep(context) }
     private var handle = 0L
 
-    /** [report] receives the step, the progress of this page (0..1) and the text read so far. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    suspend fun read(photo: File, report: (String, Float, String) -> Unit): List<ExamParser.Part> = coroutineScope {
+    override suspend fun read(photo: File, report: (String, Float, String) -> Unit): List<ExamParser.Part> = coroutineScope {
         val job = coroutineContext.job
         val watcher = launch(Dispatchers.Default) { try { awaitCancellation() } finally { val h = handle; if (h != 0L) LlmNative.cancel(h) } }
         val parts = withContext(thread) {
