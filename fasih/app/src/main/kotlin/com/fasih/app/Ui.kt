@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.core.content.FileProvider
 import com.fasih.core.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 val Amiri = FontFamily(Font(R.font.amiri))
@@ -51,6 +53,8 @@ private fun Int.ar() = String.format(java.util.Locale.US, "%,d", this)
 @Composable fun Root(vm: MainModel) {
     val ctx = LocalContext.current; val snack = remember { SnackbarHostState() }
     vm.message?.let { AlertDialog({ vm.message = null }, { TextButton({ vm.message = null }) { Text("حسنا") } }, text = { Text(it, style = MaterialTheme.typography.bodyLarge) }) }
+    vm.crash?.let { c -> AlertDialog({ vm.crash = null }, { TextButton({ vm.crash = null }) { Text("متابعة") } }, dismissButton = { TextButton({ ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("فصيح", c)); vm.crash = null }) { Text("نسخ التفاصيل") } },
+        title = { Text("توقف التطبيق في المرة السابقة") }, text = { Text("هذه تفاصيل الخطأ. انسخها وأرسلها للمطوّر إن تكرر:\n\n${c.take(600)}") }) }
     vm.saved?.let { s -> LaunchedEffect(s) { val r = snack.showSnackbar(if (s.inDownloads) "حُفظ في التنزيلات ← فصيح" else "الملف جاهز للمشاركة", "مشاركة", withDismissAction = true, duration = SnackbarDuration.Long); vm.saved = null
         if (r == SnackbarResult.ActionPerformed) { val u = FileProvider.getUriForFile(ctx, "com.fasih.app.files", s.file)
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(s.mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) } } }
@@ -73,16 +77,19 @@ private fun Int.ar() = String.format(java.util.Locale.US, "%,d", this)
 }
 
 @Composable private fun Home(vm: MainModel) {
-    var target by remember { mutableIntStateOf(0) }; var paste by remember { mutableStateOf(false) }; var del by remember { mutableStateOf<DocMeta?>(null) }
+    var target by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }; var paste by remember { mutableStateOf(false) }; var del by remember { mutableStateOf<DocMeta?>(null) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { u -> vm.import(u, target) } }
+    val pick2 = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { it?.let { u -> vm.import(u, target) } }
+    // بعض الهواتف بلا منتقي المستندات القياسي أو عُطّل فيها
+    val choose = { tab: Int -> target = tab; try { pick.launch(MIMES) } catch (e: android.content.ActivityNotFoundException) { try { pick2.launch("*/*") } catch (e: android.content.ActivityNotFoundException) { vm.message = "لا يوجد في هاتفك تطبيق لاختيار الملفات. افتح الملف من مدير الملفات واختر «فصيح»." } } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = WindowInsets.systemBars.asPaddingValues()) {
         item { Column(Modifier.padding(horizontal = 20.dp)) {
             Text("فَصِيح", Modifier.padding(top = 20.dp), fontFamily = Amiri, fontSize = 46.sp, lineHeight = 70.sp, color = MaterialTheme.colorScheme.primary)
             Text("شكّل كتبك واستمع إليها، دون إنترنت", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(24.dp))
-            Big("تشكيل ملف", "Word أو PDF أو نص، مع الحفاظ على تنسيق Word", "ضَ", Ink, Color(0xFFFBF7EF), Gold) { target = 0; pick.launch(MIMES) }
+            Big("تشكيل ملف", "Word أو PDF أو نص، مع الحفاظ على تنسيق Word", "ضَ", Ink, Color(0xFFFBF7EF), Gold) { choose(0) }
             Spacer(Modifier.height(12.dp))
-            Big("قراءة ملف بصوت", "سبعة أصوات عربية، وتستمر والشاشة مطفأة", null, Gold, Color(0xFF2A1C00), Ink) { target = 1; pick.launch(MIMES) }
+            Big("قراءة ملف بصوت", "سبعة أصوات عربية، وتستمر والشاشة مطفأة", null, Gold, Color(0xFF2A1C00), Ink) { choose(1) }
             Spacer(Modifier.height(8.dp))
             TextButton({ paste = true }) { Icon(Icons.Rounded.EditNote, null); Spacer(Modifier.width(8.dp)); Text("أو اكتب نصا أو الصقه") }
         } }
@@ -121,10 +128,9 @@ private class Sel(val par: Int, val start: Int, val end: Int, val word: String)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun DocScreen(vm: MainModel) {
     val d = vm.doc!!; val rs by Reader.state.collectAsState(); BackHandler { vm.back() }
-    LaunchedEffect(d.id, vm.texts) { Reader.open(d, vm.texts) }
+    LaunchedEffect(d.id, vm.texts) { val t = vm.texts; val u = withContext(Dispatchers.Default) { SpeechText.split(t) }; Reader.open(d, t, u) }
     var sel by remember { mutableStateOf<Sel?>(null) }; var exp by remember { mutableStateOf(false) }; var voices by remember { mutableStateOf(false) }
     val list = rememberLazyListState(); var size by rememberSaveableFloat(22f)
-    val shown = remember(vm.texts, vm.mode, vm.tab) { if (vm.tab == 0 && vm.mode != TashkeelMode.FULL) vm.texts.map { Arabic.applyMode(it, vm.mode) } else vm.texts }
     val rows = remember(vm.texts) { vm.texts.indices.filter { vm.texts[it].isNotBlank() } }
     val cur = if (vm.tab == 1 && rs.doc?.id == d.id) rs.items.getOrNull(rs.index) else null
     LaunchedEffect(cur?.paragraph, vm.tab) { cur?.let { c -> val i = rows.indexOf(c.paragraph); if (i >= 0) list.animateScrollToItem(i, -160) } }
@@ -134,7 +140,7 @@ private class Sel(val par: Int, val start: Int, val end: Int, val word: String)
         bottomBar = { if (vm.tab == 1) Player(rs) { voices = true } else Modes(vm) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), list, contentPadding = PaddingValues(20.dp, 16.dp)) {
             items(rows, { it }) { i ->
-                val text = shown[i]; var lay by remember { mutableStateOf<TextLayoutResult?>(null) }
+                val full = vm.texts[i]; val text = remember(full, vm.mode, vm.tab) { if (vm.tab == 0) Arabic.applyMode(full, vm.mode) else full }; var lay by remember { mutableStateOf<TextLayoutResult?>(null) }
                 val hl = MaterialTheme.colorScheme.secondaryContainer; val hf = MaterialTheme.colorScheme.onSecondaryContainer
                 val s = remember(text, cur, hl) { if (cur?.paragraph == i && cur.end <= text.length) buildAnnotatedString { append(text); addStyle(SpanStyle(background = hl, color = hf), cur.start, cur.end) } else AnnotatedString(text) }
                 val itemsNow by rememberUpdatedState(rs.items)

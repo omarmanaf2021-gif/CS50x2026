@@ -1,6 +1,9 @@
 package com.fasih.app
 
+import android.app.ActivityManager
 import android.app.Application
+import android.app.ApplicationExitInfo
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -16,7 +19,27 @@ import com.fasih.core.*
 import kotlinx.coroutines.*
 import java.io.File
 
-class FasihApp : Application() { val library by lazy { Library(this) }; override fun onCreate() { super.onCreate(); Reader.init(this) } }
+class FasihApp : Application() { val library by lazy { Library(this) }; override fun onCreate() { super.onCreate(); Crash.init(this); Reader.init(this) } }
+
+/** يحفظ سبب آخر توقف مفاجئ ليُعرض عند الفتح التالي؛ يبقى على الجهاز ولا يُرسل إلى أحد. */
+object Crash {
+    private lateinit var file: File
+    fun init(c: Context) {
+        file = File(c.filesDir, "crash.txt"); val old = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e -> runCatching { file.writeText(e.stackTraceToString().take(4000)) }; old?.uncaughtException(t, e) }
+    }
+    /** يُستدعى مرة عند فتح التطبيق: نص السبب أو null. */
+    fun take(c: Context): String? = runCatching {
+        val java = file.takeIf { it.exists() }?.readText(); file.delete()
+        val p = c.getSharedPreferences("crash", 0); val first = !p.contains("seen"); var info: String? = null
+        if (Build.VERSION.SDK_INT >= 30) c.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null, 0, 1).firstOrNull()?.let { x ->
+            val kind = when (x.reason) { ApplicationExitInfo.REASON_CRASH_NATIVE -> "native"; ApplicationExitInfo.REASON_CRASH -> "java"; ApplicationExitInfo.REASON_ANR -> "anr"; else -> null }
+            if (kind != null && !first && x.timestamp > p.getLong("seen", 0)) info = "$kind signal=${x.status} ${x.description ?: ""} rss=${x.rss / 1024}MB"
+        }
+        p.edit().putLong("seen", System.currentTimeMillis()).apply()
+        if (java == null && info == null) null else "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${Build.SUPPORTED_ABIS.joinToString()}\n${info ?: ""}\n${java ?: ""}".trim()
+    }.getOrNull()
+}
 
 class Busy(val title: String, val progress: Float?)
 class Saved(val file: File, val mime: String, val inDownloads: Boolean)
@@ -31,6 +54,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
     var busy by mutableStateOf<Busy?>(null); private set
     var message by mutableStateOf<String?>(null)
     var saved by mutableStateOf<Saved?>(null)
+    var crash by mutableStateOf(Crash.take(app))
     private var job: Job? = null
 
     init { refresh() }
@@ -43,7 +67,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
             try { block() } catch (e: java.util.concurrent.CancellationException) { }
             catch (e: UserError) { message = e.message }
             catch (e: OutOfMemoryError) { message = "الملف أكبر من ذاكرة الجهاز. جرّب تقسيمه." }
-            catch (e: Exception) { android.util.Log.e("Fasih", title, e); message = "حدث خطأ غير متوقع: ${e.message}" }
+            catch (e: Throwable) { android.util.Log.e("Fasih", title, e); message = "حدث خطأ غير متوقع:\n${e.javaClass.simpleName}: ${e.message}" }
             finally { busy = null }
         }
     }

@@ -39,7 +39,7 @@ class Library(private val ctx: Context) {
     fun delete(id: String) = dir(id).deleteRecursively()
 
     /** كتابة آمنة: ملف مؤقت ثم إعادة تسمية، فلا يتلف المستند إن أُغلق التطبيق فجأة. */
-    private fun write(f: File, s: String) { f.parentFile?.mkdirs(); val t = File(f.path + ".tmp"); t.writeText(s); if (!t.renameTo(f)) { f.delete(); t.renameTo(f) } }
+    @Synchronized private fun write(f: File, s: String) { f.parentFile?.mkdirs(); val t = File(f.path + ".tmp"); t.writeText(s); if (!t.renameTo(f)) { f.delete(); t.renameTo(f) } }
 
     fun add(title: String, kind: String, texts: List<String>, docx: ByteArray?): DocMeta {
         val m = DocMeta(java.util.UUID.randomUUID().toString(), title, kind, texts.sumOf { t -> t.split(' ', '\n').count { it.isNotBlank() } }, 0, 0, System.currentTimeMillis())

@@ -31,9 +31,10 @@ object Reader {
         state.value = ReaderState(voice = VOICES.firstOrNull { it.id == prefs.getString("voice", "") } ?: VOICES[0], speed = prefs.getFloat("speed", 1f))
     }
 
-    fun open(d: DocMeta, t: List<String>) {
+    /** [items] تقسيم النص، يُحسب خارج خيط الواجهة لأن الكتب طويلة. */
+    fun open(d: DocMeta, t: List<String>, items: List<Utterance> = SpeechText.split(t)) {
         if (state.value.doc?.id != d.id) pause()
-        val it = SpeechText.split(t); val same = state.value.doc?.id == d.id; val playing = state.value.playing
+        val it = items; val same = state.value.doc?.id == d.id; val playing = state.value.playing
         if (same && t == texts) return
         if (playing) pause()
         texts = t; synchronized(cache) { cache.clear() }
@@ -50,7 +51,7 @@ object Reader {
     fun close() { pause(); state.update { it.copy(doc = null, items = emptyList(), index = 0) } }
     private fun stopJob() { job?.cancel(); job = null }
     private fun persist() { val s = state.value; val d = s.doc ?: return; val lib = (app as FasihApp).library
-        scope.launch(Dispatchers.IO) { runCatching { lib.save(lib.meta(d.id).copy(pos = s.index, total = s.items.size)) } } }
+        scope.launch(Dispatchers.IO) { runCatching { synchronized(lib) { lib.save(lib.meta(d.id).copy(pos = s.index, total = s.items.size)) } } } }
 
     private fun pcm(i: Int, s: ReaderState, t: List<String>): Pcm {
         val key = "${s.voice.id}|${s.speed}|$i"; synchronized(cache) { cache[key] }?.let { return it }
