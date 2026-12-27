@@ -88,7 +88,17 @@ object ExamParser {
                 out += item(line, tfMode)
             }
         }
-        return Exam(number(out))
+        return Exam(number(plainPage(out)))
+    }
+
+    /** A page with neither a title nor a question is plain writing, so its lines do not belong in the heading. */
+    private fun plainPage(out: List<Block>): List<Block> {
+        if (out.any { it.kind == Kind.TITLE || it.kind == Kind.QUESTION }) return out
+        return out.flatMap { b ->
+            if (b.kind != Kind.INFO) return@flatMap listOf(b)
+            val (fields, lines) = b.text.lines().partition { infoKey.containsMatchIn(it) }
+            (if (fields.isEmpty()) emptyList() else listOf(b.copy(text = fields.joinToString("\n")))) + lines.map { Block(Kind.ITEM, it) }
+        }
     }
 
     // ---- questions ----------------------------------------------------------------------------------------------

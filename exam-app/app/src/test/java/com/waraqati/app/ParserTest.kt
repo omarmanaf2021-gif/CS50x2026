@@ -147,4 +147,10 @@ class ParserTest {
         assertEquals("الزمن: ساعة ونصف\nالاسم: ........", b[1].text)
         assertEquals("1- الماء رمزه H₂O", b[3].text); assertEquals("معلم المادة أحمد سالم", b[4].text); assertEquals(Kind.FOOTER, b[4].kind)
     }
+
+    @Test fun plainWritingIsNotAHeading() {
+        val e = ExamParser.parse(listOf(ExamParser.Part.Text("الاسم: ........\nتتكون الورقة من سطح أخضر عريض\nيرتبط بالساق بعرق صغير")))
+        assertEquals(listOf(Kind.INFO, Kind.ITEM, Kind.ITEM), e.blocks.map { it.kind })
+        assertTrue(e.blocks[1].text.contains("سطح أخضر عريض"))
+    }
 }

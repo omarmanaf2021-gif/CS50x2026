@@ -106,7 +106,8 @@ object LineCutter {
         val slope = slope(xs, ys, x0, x1, pitch)
         val r = DoubleArray(xs.size) { ys[it] - slope * (xs[it] - x0) }.also { it.sort() }
         fun q(p: Double) = r[((r.size - 1) * p).roundToInt()]
-        val top = q(.003) - 2; val s = HEIGHT / (q(.997) + 3 - top)
+        // Stray ink far above or below the row must not shrink the writing.
+        val top = max(q(.003), q(.5) - .8 * pitch) - 2; val s = HEIGHT / (min(q(.997), q(.5) + .8 * pitch) + 3 - top)
         val ow = ((x1 - x0 + 2 * pad) * s).toInt().coerceIn(24, 1600)
 
         val mx = Mat(HEIGHT, ow, CvType.CV_32F); val my = Mat(HEIGHT, ow, CvType.CV_32F); val px = Mat(HEIGHT, ow, CvType.CV_32F); val py = Mat(HEIGHT, ow, CvType.CV_32F)
