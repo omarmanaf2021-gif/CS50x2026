@@ -27,8 +27,6 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.core.content.FileProvider
 import com.fasih.core.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 val Amiri = FontFamily(Font(R.font.amiri))
@@ -128,15 +126,16 @@ private class Sel(val par: Int, val start: Int, val end: Int, val word: String)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun DocScreen(vm: MainModel) {
     val d = vm.doc!!; val rs by Reader.state.collectAsState(); BackHandler { vm.back() }
-    LaunchedEffect(d.id, vm.texts) { val t = vm.texts; val u = withContext(Dispatchers.Default) { SpeechText.split(t) }; Reader.open(d, t, u) }
     var sel by remember { mutableStateOf<Sel?>(null) }; var exp by remember { mutableStateOf(false) }; var voices by remember { mutableStateOf(false) }
     val list = rememberLazyListState(); var size by rememberSaveableFloat(22f)
     val rows = remember(vm.texts) { vm.texts.indices.filter { vm.texts[it].isNotBlank() } }
+    LaunchedEffect(d.id, vm.tab) { if (vm.tab == 0) snapshotFlow { list.firstVisibleItemIndex }.collect { k -> rows.getOrNull(k)?.let { Book.focus = it } } }
     val cur = if (vm.tab == 1 && rs.doc?.id == d.id) rs.items.getOrNull(rs.index) else null
     LaunchedEffect(cur?.paragraph, vm.tab) { cur?.let { c -> val i = rows.indexOf(c.paragraph); if (i >= 0) list.animateScrollToItem(i, -160) } }
     Scaffold(topBar = { Column { TopAppBar({ Text(d.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { IconButton(vm::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع") } },
             actions = { IconButton({ size = if (size >= 34f) 18f else size + 4f }) { Icon(Icons.Rounded.FormatSize, "حجم الخط") }; IconButton({ exp = true }) { Icon(Icons.Rounded.IosShare, "حفظ ومشاركة") } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
-            PrimaryTabRow(vm.tab, containerColor = MaterialTheme.colorScheme.background) { listOf("التشكيل", "القراءة").forEachIndexed { i, t -> Tab(vm.tab == i, { vm.tab = i }, text = { Text(t, style = MaterialTheme.typography.titleMedium) }) } } } },
+            PrimaryTabRow(vm.tab, containerColor = MaterialTheme.colorScheme.background) { listOf("التشكيل", "القراءة").forEachIndexed { i, t -> Tab(vm.tab == i, { vm.tab = i }, text = { Text(t, style = MaterialTheme.typography.titleMedium) }) } }
+            vm.pending?.let { p -> Row(Modifier.fillMaxWidth().padding(20.dp, 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Text("التشكيل يكتمل في الخلفية", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant); LinearProgressIndicator({ p }, Modifier.weight(1f)); Text("${(p * 100).toInt()}٪", style = MaterialTheme.typography.bodySmall) } } } },
         bottomBar = { if (vm.tab == 1) Player(rs) { voices = true } else Modes(vm) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), list, contentPadding = PaddingValues(20.dp, 16.dp)) {
             items(rows, { it }) { i ->
@@ -173,6 +172,7 @@ private class Sel(val par: Int, val start: Int, val end: Int, val word: String)
 
 @Composable private fun Player(rs: ReaderState, voices: () -> Unit) = Surface(color = MaterialTheme.colorScheme.surfaceContainer) { Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp, 8.dp)) {
     rs.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+    if (rs.slow) Row(verticalAlignment = Alignment.CenterVertically) { Text("صوت ${rs.voice.name} أثقل من قدرة هاتفك، فقد يتوقف بين الجمل", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant); TextButton({ Reader.voice(VOICES[0]) }) { Text("استعمل كريم") } }
     val n = maxOf(1, rs.items.size - 1); var drag by remember { mutableStateOf<Float?>(null) }
     Slider(drag ?: (rs.index.toFloat() / n), { drag = it }, onValueChangeFinished = { drag?.let { Reader.seek((it * n).roundToInt()) }; drag = null }, modifier = Modifier.semantics { contentDescription = "موضع القراءة" })
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {

@@ -15,8 +15,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
+import java.util.BitSet
 
 data class DocMeta(val id: String, val title: String, val kind: String, val words: Int, val pos: Int, val total: Int, val time: Long)
+
+/** نص الكتاب وما شُكّل منه. next: أول صفحة PDF لم تُستخرج بعد، أو -1. */
+class Stored(val texts: List<String>, val done: BitSet, val next: Int = -1, val carry: String = "")
 
 /** خطأ برسالة تُعرض للمستخدم كما هي. */
 class UserError(m: String) : Exception(m)
@@ -33,39 +37,61 @@ class Library(private val ctx: Context) {
 
     fun save(m: DocMeta) = write(File(dir(m.id), "meta.json"), JSONObject().put("title", m.title).put("kind", m.kind).put("words", m.words).put("pos", m.pos).put("total", m.total).put("time", m.time).toString())
 
-    fun texts(id: String): List<String> = JSONArray(File(dir(id), "text.json").readText()).let { a -> List(a.length()) { a.getString(it) } }
-    fun saveTexts(id: String, t: List<String>) = write(File(dir(id), "text.json"), JSONArray(t).toString())
+    @Synchronized fun edit(id: String, f: (DocMeta) -> DocMeta) { runCatching { save(f(meta(id))) } }
+
+    private fun list(a: JSONArray) = List(a.length()) { a.getString(it) }
+    fun load(id: String): Stored { val s = File(dir(id), "text.json").readText()
+        if (s.startsWith("[")) return list(JSONArray(s)).let { Stored(it, all(it.size)) }           // صيغة 1.0
+        val o = JSONObject(s); val t = list(o.getJSONArray("t")); val d = o.getString("d")
+        return Stored(t, BitSet().apply { d.forEachIndexed { i, c -> if (c == '1') set(i) } }, o.getInt("next"), o.getString("carry")) }
+    fun store(id: String, s: Stored) { if (dir(id).exists()) write(File(dir(id), "text.json"), JSONObject().put("t", JSONArray(s.texts)).put("d", String(CharArray(s.texts.size) { if (s.done[it]) '1' else '0' })).put("next", s.next).put("carry", s.carry).toString()) }
+    private fun all(n: Int) = BitSet().apply { set(0, n) }
+    fun pdf(id: String) = File(dir(id), "source.pdf")
     fun source(id: String) = File(dir(id), "source.docx")
     fun delete(id: String) = dir(id).deleteRecursively()
 
     /** كتابة آمنة: ملف مؤقت ثم إعادة تسمية، فلا يتلف المستند إن أُغلق التطبيق فجأة. */
     @Synchronized private fun write(f: File, s: String) { f.parentFile?.mkdirs(); val t = File(f.path + ".tmp"); t.writeText(s); if (!t.renameTo(f)) { f.delete(); t.renameTo(f) } }
 
-    fun add(title: String, kind: String, texts: List<String>, docx: ByteArray?): DocMeta {
-        val m = DocMeta(java.util.UUID.randomUUID().toString(), title, kind, texts.sumOf { t -> t.split(' ', '\n').count { it.isNotBlank() } }, 0, 0, System.currentTimeMillis())
-        saveTexts(m.id, texts); if (docx != null) source(m.id).writeBytes(docx); save(m); return m
+    /** نص مشكول جاهز. */
+    fun add(title: String, kind: String, texts: List<String>, docx: ByteArray?) = add(title, kind, Stored(texts, all(texts.size)), docx)
+    fun add(title: String, kind: String, s: Stored, docx: ByteArray?): DocMeta {
+        val m = DocMeta(java.util.UUID.randomUUID().toString(), title, kind, Book.count(s.texts), 0, 0, System.currentTimeMillis())
+        dir(m.id).mkdirs(); store(m.id, s); if (docx != null) source(m.id).writeBytes(docx); save(m); return m
     }
 
     class Imported(val title: String, val kind: String, val paragraphs: List<String>, val docx: ByteArray?)
 
-    fun read(uri: Uri): Imported {
+    /** يضيف الملف إلى المكتبة فورا دون انتظار تشكيله؛ ومن PDF يكتفي بأول صفحات فيها نص. */
+    fun import(uri: Uri): DocMeta { val (name, data) = read(uri); return import(name, data) }
+    fun import(name: String, data: ByteArray): DocMeta {
+        if (!isPdf(data)) return parse(name, data.inputStream()).let { add(it.title, it.kind, Stored(it.paragraphs, BitSet().plus(0, it.paragraphs)), it.docx) }
+        PdfText(ctx, data).use { p -> var n = 0; val t = ArrayList<String>()
+            while (n < p.pages && t.none(Arabic::hasArabic)) { t += p.read(n, n + 2); n += 2 }
+            if (t.none(Arabic::hasArabic)) throw UserError(SCANNED)
+            val more = n < p.pages; val m = add(name.substringBeforeLast('.'), "PDF", Stored(t, BitSet().plus(0, t), if (more) n else -1, p.carry), null)
+            if (more) pdf(m.id).writeBytes(data); return m }
+    }
+    private fun isPdf(d: ByteArray) = d.size > 4 && String(d, 0, 4, Charsets.ISO_8859_1) == "%PDF"
+
+    private fun read(uri: Uri): Pair<String, ByteArray> {
         var name = "مستند"
         if (uri.scheme == "content") ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0)?.let { n -> name = n } }
         else uri.lastPathSegment?.let { name = it }
         val s = ctx.contentResolver.openInputStream(uri) ?: throw UserError("تعذر فتح الملف")
-        return s.use { parse(name, it) }
+        return name to s.use { it.readBytes() }
     }
 
     fun parse(name: String, input: InputStream): Imported {
         val title = name.substringBeforeLast('.'); val data = input.readBytes()
         fun sig(vararg b: Int) = data.size > b.size && b.indices.all { data[it] == b[it].toByte() }
         val r = when {
-            sig(0x25, 0x50, 0x44, 0x46) -> Imported(title, "PDF", pdf(data), null)
+            isPdf(data) -> Imported(title, "PDF", PdfText(ctx, data).use { p -> (0 until p.pages step 2).flatMap { p.read(it, it + 2) } }, null)
             sig(0x50, 0x4B, 0x03, 0x04) -> Imported(title, "Word", try { Docx.open(data.inputStream()).paragraphs } catch (e: IllegalArgumentException) { throw UserError("هذا الملف ليس مستند Word (docx)") }, data)
             sig(0xD0, 0xCF, 0x11, 0xE0) -> throw UserError("صيغة Word القديمة (doc) غير مدعومة. افتح الملف واحفظه بصيغة docx ثم أعد المحاولة.")
             else -> Imported(title, "نص", decode(data).replace("\r", "").split('\n'), null)
         }
-        if (r.paragraphs.none(Arabic::hasArabic)) throw UserError(if (r.kind == "PDF") "لم أجد نصا عربيا في هذا الـ PDF. غالبا هو صفحات مصورة (سكانر)، والتطبيق يقرأ الملفات النصية فقط." else "لم أجد نصا عربيا في هذا الملف.")
+        if (r.paragraphs.none(Arabic::hasArabic)) throw UserError(if (r.kind == "PDF") SCANNED else "لم أجد نصا عربيا في هذا الملف.")
         return r
     }
 
@@ -75,12 +101,25 @@ class Library(private val ctx: Context) {
         else -> try { Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(b)).toString() } catch (e: java.nio.charset.CharacterCodingException) { String(b, charset("windows-1256")) }
     }.removePrefix("\uFEFF")
 
-    private fun pdf(b: ByteArray): List<String> {
-        PDFBoxResourceLoader.init(ctx)
-        val doc = try { PDDocument.load(b, "", null, null, MemoryUsageSetting.setupMixed(64L shl 20).setTempDir(ctx.cacheDir)) }
-        catch (e: com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException) { throw UserError("هذا الـ PDF محمي بكلمة مرور.") }
-        return doc.use { d -> Arabic.mergeLines(Arabic.cleanExtracted(ArabicStripper().apply { sortByPosition = true }.getText(d))) }
+    private companion object { const val SCANNED = "لم أجد نصا عربيا في هذا الـ PDF. غالبا هو صفحات مصورة (سكانر)، والتطبيق يقرأ الملفات النصية فقط." }
+}
+
+/** يستخرج فقرات PDF على دفعات من الصفحات. [carry] فقرة لم تنته بعدُ في آخر دفعة، تُوصل بأول التالية. */
+class PdfText(ctx: Context, b: ByteArray, var carry: String = "") : java.io.Closeable {
+    private val doc: PDDocument; private var reversed = false
+    init { PDFBoxResourceLoader.init(ctx)
+        doc = try { PDDocument.load(b, "", null, null, MemoryUsageSetting.setupMixed(64L shl 20).setTempDir(ctx.cacheDir)) }
+        catch (e: com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException) { throw UserError("هذا الـ PDF محمي بكلمة مرور.") } }
+    val pages get() = doc.numberOfPages
+    fun read(from: Int, until: Int): List<String> {
+        val raw = ArabicStripper().apply { sortByPosition = true; startPage = from + 1; endPage = minOf(until, pages) }.getText(doc)
+        if (!reversed) reversed = Arabic.looksReversed(Arabic.cleanExtracted(raw).let { if (Arabic.looksReversed(raw)) raw else it })
+        val t = Arabic.mergeLines(Arabic.cleanExtracted(raw, reversed)).toMutableList()
+        if (carry.isNotEmpty()) { if (t.isEmpty()) t.add(carry) else t[0] = carry + " " + t[0]; carry = "" }
+        if (until < pages && t.isNotEmpty() && t.last().length > 40 && t.last().last() !in ".؟?!:") carry = t.removeAt(t.lastIndex)
+        return t
     }
+    override fun close() = doc.close()
 }
 
 /**

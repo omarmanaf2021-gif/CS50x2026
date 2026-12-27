@@ -38,6 +38,15 @@ object SpeechText {
         return out
     }
 
+    /** يقسم أول جملة تُنطق إلى مقطع قصير وبقية، فيبدأ الصوت دون انتظار الجملة كلها. */
+    fun quickStart(s: String): List<String> {
+        var n = 0; var space = -1
+        for (i in s.indices) { val c = s[i]; if (!Arabic.isMark(c)) n++
+            if (c in "،," && n in 15..60) return listOf(s.substring(0, i + 1), s.substring(i + 1))
+            if (c == ' ' && space < 0 && n >= 38) space = i }
+        return if (space > 0 && n > 70) listOf(s.substring(0, space) + "،", s.substring(space)) else listOf(s)
+    }
+
     private val waqf = Regex("(\u0651?)[\u064C-\u0650\u0652]+(?=\\s*(?:[.،,؟?!:؛»)\\]\"]|$))")
     private val hamza = Regex("([أإءؤئ])[\u064B-\u0650\u0652]")
     private val num = Regex("[0-9\u0660-\u0669]+(?:[.,٫][0-9\u0660-\u0669]+)?")

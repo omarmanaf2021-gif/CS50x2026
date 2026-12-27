@@ -48,6 +48,14 @@ class CoreTest {
         assertEquals(2, Arabic.mergeLines("هذا سطر طويل من فقرة أولى يمتد حتى نهاية السطر\nويكمل هنا.\n\n12\nفقرة ثانية").size)
     }
 
+    /** القارئ يستبدل النص بنصه المشكول أثناء القراءة، فلا بد أن تبقى حدود الجمل نفسها. */
+    @Test fun splitIgnoresMarks() {
+        val raw = File("core/src/test/parity.tsv").readLines().map { it.split("\t")[0] }.let { it + it.chunked(5).map { x -> x.joinToString(" ") } }; val full = engine.diacritize(raw)
+        val cut = { t: List<String> -> SpeechText.split(t).map { Triple(it.paragraph, Arabic.strip(t[it.paragraph].substring(it.start, it.end)), it.pauseMs) } }
+        assertEquals(cut(raw), cut(full))
+        val q = SpeechText.quickStart(raw.maxBy { it.length }); assertEquals(2, q.size); assertTrue(q[0].length < 75)
+    }
+
     @Test fun speech() {
         val p = listOf("ذَهَبَ الْوَلَدُ إِلَى الْبَيْتِ. ثُمَّ نَامَ!", "", "كلمة ".repeat(120))
         val u = SpeechText.split(p); assertEquals("ذَهَبَ الْوَلَدُ إِلَى الْبَيْتِ.", p[0].substring(u[0].start, u[0].end)); assertTrue(u.filter { it.paragraph == 2 }.size >= 3); assertTrue(u.all { it.end - it.start < 400 })

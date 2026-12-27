@@ -40,10 +40,10 @@ object Arabic {
     private val invisible = Regex("[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00AD]")
 
     /** تنظيف نص مستخرج من PDF: أشكال العرض، الرموز الخفية، واتجاه الحروف المعكوس. */
-    fun cleanExtracted(text: String): String {
+    fun cleanExtracted(text: String, reversed: Boolean = false): String {
         var t = if (text.any { it in '\uFB50'..'\uFDFF' || it in '\uFE70'..'\uFEFE' }) Normalizer.normalize(isolatedMarks(text), Normalizer.Form.NFKC) else text
         t = invisible.replace(t, "").replace('\u06CC', 'ي').replace('\u06A9', 'ك').replace('\u00A0', ' ')
-        if (looksReversed(t)) t = t.split('\n').joinToString("\n", transform = ::reverseLine)
+        if (reversed || looksReversed(t)) t = t.split('\n').joinToString("\n", transform = ::reverseLine)
         return t
     }
 

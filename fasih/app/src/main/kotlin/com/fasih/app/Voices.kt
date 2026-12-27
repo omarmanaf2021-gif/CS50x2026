@@ -1,13 +1,14 @@
 package com.fasih.app
 
 import android.content.Context
+import android.os.Process
 import com.k2fsa.sherpa.onnx.*
 import java.io.File
 
 data class Voice(val id: String, val name: String, val desc: String, val female: Boolean, val sid: Int)   // sid = -1: محرك كريم
 
 val VOICES = listOf(
-    Voice("kareem", "كريم", "رصين، نطق دقيق", false, -1),
+    Voice("kareem", "كريم", "الأسرع: يبدأ فورا، ونطقه دقيق", false, -1),
     Voice("salma", "سلمى", "هادئة، للكتب", true, 4),
     Voice("noor", "نور", "مشرقة وواضحة", true, 3),
     Voice("layla", "ليلى", "دافئة، للقصص", true, 1),
@@ -24,12 +25,36 @@ object Synth {
     private var kareem = false
     private val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
 
+    /** بديل للاختبار على سطح المكتب حيث لا توجد مكتبة النطق. */
+    internal var fake: ((String) -> Pcm)? = null
+
+    /** يولّد صوتا الآن؛ يتوقف التشكيل الخلفي أثناء ذلك. */
+    @Volatile var active = false; private set
+    /** زمن التوليد ÷ زمن الصوت للأصوات الستة على هذا الهاتف (0: لم يُقس). فوق 1 لا يلحق الهاتف بالقراءة. */
+    @Volatile var load = 0f; private set
+    val slow get() = load > .95f
+
+    /** يحمّل المحرك مبكرا كي تبدأ أول قراءة دون انتظار. */
+    fun warm(ctx: Context, v: Voice) { runCatching { engine(ctx, v.sid < 0) }.onFailure { android.util.Log.w("Fasih", "warm", it) } }
+
+    @Synchronized private fun engine(ctx: Context, k: Boolean) = tts?.takeIf { kareem == k } ?: run {
+        tts?.release(); tts = null
+        // خيوط المحرك ترث أولوية الخيط الذي أنشأها، فنرفعها أثناء التحميل
+        val old = runCatching { Process.getThreadPriority(0) }.getOrDefault(0); runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY) }
+        try { load(ctx, k).also { tts = it; kareem = k } } finally { runCatching { Process.setThreadPriority(old) } } }
+
     @Synchronized
     fun speak(ctx: Context, text: String, v: Voice, speed: Float): Pcm {
+        fake?.let { return it(text) }
         val k = v.sid < 0
-        val t = tts?.takeIf { kareem == k } ?: run { tts?.release(); tts = null; load(ctx, k).also { tts = it; kareem = k } }
-        val a = if (k) t.generate(text, 0, speed)
-        else t.generateWithConfig(text, GenerationConfig(speed = speed, sid = v.sid, numSteps = 6, extra = mapOf("lang" to "ar")))
+        active = true
+        val a = try { val t = engine(ctx, k); val t0 = System.nanoTime()
+            if (k) t.generate(text, 0, speed) else {
+                val steps = if (load > .7f) 4 else 6                                   // أقل من 4 يفسد النطق
+                t.generateWithConfig(text, GenerationConfig(speed = speed, sid = v.sid, numSteps = steps, extra = mapOf("lang" to "ar"))).also { a ->
+                    val sec = a.samples.size.toFloat() / a.sampleRate
+                    if (sec > .8f) { val r = (System.nanoTime() - t0) / 1e9f / sec * (if (steps == 4) 1.35f else 1f); load = if (load == 0f) r else load * .7f + r * .3f } }
+            } } finally { active = false }
         return Pcm(polish(a.samples, a.sampleRate), a.sampleRate)
     }
 
