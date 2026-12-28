@@ -1,7 +1,6 @@
 package com.home.routerguard
 
 import android.content.Context
-import android.net.ConnectivityManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,9 +35,7 @@ object Engine {
 
     private suspend fun detect(ctx: Context): ScanResult? {
         val s = Repo.now.settings
-        val lan = LanScanner.findLan(ctx) ?: return ScanResult(Status.NO_WIFI)
-        // الراوتر بلا إنترنت؟ أندرويد يحوّل التطبيقات للبيانات، فنثبّت أنفسنا على الواي فاي.
-        ctx.getSystemService(ConnectivityManager::class.java).bindProcessToNetwork(lan.network)
+        val lan = LanScanner.bindToLan(ctx) ?: return ScanResult(Status.NO_WIFI)
         if (s.source == Source.PAGE) {
             if (!Subnet.contains(lan.ownIp, lan.prefix, s.routerIp)) return ScanResult(Status.OTHER_NETWORK)
             val macs = RouterPage.read(refresh = true).filter { it != s.homeRouterMac }

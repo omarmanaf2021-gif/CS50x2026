@@ -78,6 +78,21 @@ class CoreTest {
         assertTrue(s.alarm.isEmpty); assertEquals(1, Guard.countOf(s.state.present.values, known))
     }
 
+    @Test fun selfWithFlickeringMacIsCountedOnce() {
+        var st = GuardState()
+        // ماك ظاهر، ثم مخفي، ثم ظاهر، ثم المستخدم اختار اسماً آخر لهاتفه
+        for ((i, self) in listOf(mac(1), Guard.SELF_UNKNOWN, mac(1), mac(3), Guard.SELF_UNKNOWN).withIndex()) {
+            val r = Guard.step(st, mapOf(self to "me", mac(2) to "x"), self, t0 + i * min, known, Rules(), true)
+            st = r.state
+            assertEquals("scan $i", 2, st.present.size)
+            assertEquals(1, st.present.values.count { it.self })
+            assertEquals(if (i == 0) 2 else 0, r.joined.size)
+        }
+        assertTrue(mac(3) in st.present)
+        val first = Guard.step(GuardState(), mapOf(Guard.SELF_UNKNOWN to "me"), Guard.SELF_UNKNOWN, t0, known, Rules(), true).state
+        assertEquals(setOf(mac(1)), Guard.step(first, mapOf(mac(1) to "me"), mac(1), t0 + min, known, Rules(), true).state.present.keys)
+    }
+
     @Test fun leavesOnlyAfterThreeMissesAndGapResets() {
         val r = run(setOf(1, 2), setOf(1), setOf(1), setOf(1))
         assertEquals(listOf(0, 0, 0, 1), r.map { it.left.size })

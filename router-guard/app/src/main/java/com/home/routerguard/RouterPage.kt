@@ -33,6 +33,7 @@ object RouterPage {
     val crashed = MutableStateFlow(false)
 
     fun attach(act: Activity, routerIp: String): WebView {
+        LanScanner.bindToLan(act)
         val w = web ?: create(act.applicationContext).also { web = it }
         activity = act
         crashed.value = false
@@ -50,7 +51,13 @@ object RouterPage {
         activity = null
     }
 
-    fun open(url: String) { web?.loadUrl(url) }
+    fun open(ctx: Context, url: String) {
+        LanScanner.bindToLan(ctx)
+        web?.loadUrl(url)
+    }
+
+    /** يعود خطوة داخل صفحات الراوتر. false: لا صفحة سابقة. */
+    fun back(): Boolean = web?.takeIf { it.canGoBack() }?.goBack() != null
 
     /** يقرأ الماكات من الصفحة المفتوحة. refresh يحدّث الصفحة أولاً إن لم تكن معروضة أمام المستخدم. */
     suspend fun read(refresh: Boolean): List<String> = withContext(Dispatchers.Main) {

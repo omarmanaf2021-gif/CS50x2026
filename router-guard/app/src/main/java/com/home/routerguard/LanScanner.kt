@@ -30,11 +30,18 @@ class ScanResult(val status: Status, val found: Map<String, String> = emptyMap()
  * كل جهاز متصل يرد على هذا السؤال حتى لو حجب ping، ثم نقرأ الماك من جدول الجيران.
  */
 object LanScanner {
-    private const val SELF_UNKNOWN = "SELF"
     private const val AF_NETLINK = 16
     private const val NETLINK_ROUTE = 0
 
-    fun findLan(ctx: Context): Lan? {
+    /**
+     * يثبّت التطبيق على الواي فاي الحالي: إن كان الراوتر بلا إنترنت يحوّل أندرويد التطبيقات لبيانات الجوال.
+     * يُستدعى قبل كل فحص وفتح صفحة، لأن الربط بشبكة انقطعت يُفشل كل اتصال بعدها.
+     */
+    fun bindToLan(ctx: Context): Lan? = findLan(ctx).also {
+        ctx.getSystemService(ConnectivityManager::class.java).bindProcessToNetwork(it?.network)
+    }
+
+    private fun findLan(ctx: Context): Lan? {
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
         @Suppress("DEPRECATION")
         for (n in cm.allNetworks) {
@@ -83,7 +90,7 @@ object LanScanner {
         val routerMacs = (lan.gateways + routerIp).mapNotNull { alive[it] }.toSet()
         val found = LinkedHashMap<String, String>()
         // هاتفنا لا يظهر في جدول جيرانه، فنضيفه بأنفسنا كي يدخل في العدد.
-        val self = chosenSelfMac ?: lan.ownMac ?: SELF_UNKNOWN
+        val self = chosenSelfMac ?: lan.ownMac ?: Guard.SELF_UNKNOWN
         found[self] = lan.ownIp
         for ((ip, mac) in alive) if (mac !in routerMacs) found.getOrPut(mac) { ip }
         ScanResult(Status.OK, found, routerMac, self)

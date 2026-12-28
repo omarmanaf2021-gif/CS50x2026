@@ -56,7 +56,7 @@ private fun Root(act: MainActivity) {
             when (tab) {
                 Tab.NOW -> NowScreen(act, st, maxOf(now, st.guard.lastStep), { editing = it }, { tab = Tab.ROUTER })
                 Tab.DEVICES -> DevicesScreen(st) { editing = it }
-                Tab.ROUTER -> RouterScreen(act, st) { editing = it }
+                Tab.ROUTER -> RouterScreen(act, st, { tab = Tab.NOW }) { editing = it }
                 Tab.LOG -> LogScreen(st)
                 Tab.SETTINGS -> SettingsScreen(act, st)
             }

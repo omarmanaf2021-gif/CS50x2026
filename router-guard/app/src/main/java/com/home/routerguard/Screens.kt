@@ -14,6 +14,7 @@ import android.os.PowerManager
 import android.provider.Settings as Sys
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -76,7 +77,7 @@ fun NowScreen(act: Activity, st: AppState, now: Long, edit: (Edit) -> Unit, open
         item { Problems(act, st, openRouter) }
         section("غرباء", strangers.size)
         items(strangers, { it.mac }) { SeenRow(st, it, now, true) { edit(Edit(it.mac, null)) } }
-        section("نشط الآن", active.size)
+        section(if (st.live) "نشط الآن" else "كان نشطاً", active.size, always = true)
         if (active.isEmpty()) item {
             Hint(if (st.guard.lastStep == 0L) "اضغط «افحص الآن» لترى الأجهزة المتصلة. يستغرق الفحص نحو 13 ثانية." else "لا يوجد جهاز معروف متصل.")
         }
@@ -96,14 +97,14 @@ private fun CountCard(st: AppState, now: Long) {
     val limit = st.settings.limit
     val count = st.count
     val over = count > limit
-    Surface(shape = RoundedCornerShape(28.dp), color = if (over) Alert else Color(0xFF14323A), contentColor = Color.White) {
+    Surface(shape = RoundedCornerShape(28.dp), color = when { !st.live -> Color(0xFF55676A); over -> Alert; else -> Color(0xFF14323A) }, contentColor = Color.White) {
         Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("$count", fontSize = 84.sp, lineHeight = 84.sp, fontWeight = FontWeight.Black)
                 Column {
                     Text(activeWord(count), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        when { over -> "تجاوز الحد ($limit)"; count == limit -> "وصل الحد، والتالي يرنّ"; else -> "المنبه يرن فوق $limit" },
+                        when { !st.live -> "آخر عدد معروف، وليس الآن"; over -> "تجاوز الحد ($limit)"; count == limit -> "وصل الحد، والتالي يرنّ"; else -> "المنبه يرن فوق $limit" },
                         color = Color.White.copy(alpha = .85f),
                     )
                 }
@@ -268,7 +269,8 @@ fun EditDialog(st: AppState, e: Edit, close: () -> Unit) {
 // ───────────────────────── الراوتر ─────────────────────────
 
 @Composable
-fun RouterScreen(act: Activity, st: AppState, edit: (Edit) -> Unit) {
+fun RouterScreen(act: Activity, st: AppState, leave: () -> Unit, edit: (Edit) -> Unit) {
+    BackHandler { if (!RouterPage.back()) leave() }
     val scope = rememberCoroutineScope()
     var read by remember { mutableStateOf<List<String>?>(null) }
     val pageMode = st.settings.source == Source.PAGE
@@ -281,7 +283,7 @@ fun RouterScreen(act: Activity, st: AppState, edit: (Edit) -> Unit) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button({ scope.launch { read = RouterPage.read(refresh = false) } }, Modifier.weight(1f)) { Text("اقرأ الأجهزة") }
-                OutlinedButton({ RouterPage.open("http://${st.settings.routerIp}/") }, Modifier.weight(1f)) { Text("ارجع للبداية") }
+                OutlinedButton({ RouterPage.open(act, "http://${st.settings.routerIp}/") }, Modifier.weight(1f)) { Text("ارجع للبداية") }
             }
         }
         val crashed by RouterPage.crashed.collectAsStateWithLifecycle()
@@ -429,8 +431,8 @@ fun SettingsScreen(act: Activity, st: AppState) {
 
 // ───────────────────────── عناصر مشتركة ─────────────────────────
 
-private fun LazyListScope.section(title: String, n: Int) {
-    if (n > 0 || title == "نشط الآن") item(key = title) {
+private fun LazyListScope.section(title: String, n: Int, always: Boolean = false) {
+    if (n > 0 || always) item(key = title) {
         Text("$title ($n)", Modifier.padding(top = 8.dp), fontWeight = FontWeight.Bold, fontSize = 18.sp)
     }
 }

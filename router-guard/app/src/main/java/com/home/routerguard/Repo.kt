@@ -44,6 +44,8 @@ data class AppState(
     val ringing: AlarmReason? = null,
 ) {
     val byMac: Map<String, Device> by lazy { devices.associateBy { it.mac } }
+    /** هل العدد المعروض حيّ، أم آخر ما عرفناه قبل انقطاع الشبكة؟ */
+    val live get() = status.ok || status == Status.NEVER
     val count get() = Guard.countOf(guard.present.values, byMac)
     fun nameOf(s: Seen) = byMac[s.mac]?.name ?: if (s.self) "هذا الهاتف" else "جهاز غريب"
 }

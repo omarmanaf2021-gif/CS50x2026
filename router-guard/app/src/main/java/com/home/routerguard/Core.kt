@@ -189,13 +189,26 @@ object Guard {
 
     fun isStranger(s: Seen, devices: Map<String, Device>) = !s.self && s.mac !in devices
 
+    /** مفتاح هاتفنا حين لا يكشف أندرويد ماكه. */
+    const val SELF_UNKNOWN = "SELF"
+
     fun step(
-        old: GuardState, found: Map<String, String>, selfMac: String?, now: Long,
+        old: GuardState, seen: Map<String, String>, reportedSelf: String?, now: Long,
         devices: Map<String, Device>, rules: Rules, alarms: Boolean,
     ): StepResult {
         // بعد انقطاع طويل (خرجنا من البيت أو توقفت المراقبة) نبدأ حضوراً جديداً بدل بيانات قديمة.
         val gap = now - old.lastStep > maxOf(10 * 60_000L, rules.intervalMs * 3) || now < old.lastStep
-        val before = if (gap) emptyMap() else old.present
+        // أندرويد قد يكشف ماك هاتفنا في فحص ويخفيه في التالي؛ هو جهاز واحد فلا نعدّه مرتين.
+        val oldSelf = if (gap) null else old.present.values.firstOrNull { it.self }
+        val hidden = reportedSelf == SELF_UNKNOWN && oldSelf != null
+        val selfMac = if (hidden) oldSelf!!.mac else reportedSelf
+        val found = if (hidden) seen.entries.associate { (if (it.key == SELF_UNKNOWN) selfMac!! else it.key) to it.value } else seen
+        val before = when {
+            gap -> emptyMap()
+            selfMac == null -> old.present
+            else -> old.present.values.sortedBy { !it.self }
+                .map { if (it.self) it.copy(mac = selfMac) else it }.distinctBy { it.mac }.associateBy { it.mac }
+        }
 
         val present = LinkedHashMap<String, Seen>()
         val joined = ArrayList<Seen>()

@@ -48,7 +48,7 @@ object Notify {
 
     fun monitor(ctx: Context, st: AppState): Notification {
         val names = st.guard.present.values.joinToString("، ") { st.nameOf(it) }
-        val title = if (st.status.ok || st.status == Status.NEVER) "${st.count} نشط الآن (الحد ${st.settings.limit})" else "المراقبة لا ترى الشبكة"
+        val title = if (st.live) "${st.count} نشط الآن (الحد ${st.settings.limit})" else "المراقبة لا ترى الشبكة"
         val text = if (st.status.ok) names else statusText(st)
         return NotificationCompat.Builder(ctx, MONITOR)
             .setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
