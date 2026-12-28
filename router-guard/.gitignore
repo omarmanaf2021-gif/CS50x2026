@@ -1,0 +1,6 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+# أسماء وعناوين أجهزة العائلة ومفتاح التوقيع: لا تُرفع أبداً
+private/

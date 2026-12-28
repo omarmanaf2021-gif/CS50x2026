@@ -1,0 +1,147 @@
+package com.home.routerguard
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class CoreTest {
+    private fun mac(i: Int) = "24:00:00:00:00:%02X".format(i)
+    private val known = (1..9).associate { mac(it) to Device(mac(it), "d$it") }
+    private val min = 60_000L
+    private val t0 = 1_800_000_000_000L
+
+    /** يحاكي سلسلة فحوص بفاصل دقيقة ويعيد نتيجة كل فحص. */
+    private fun run(vararg scans: Set<Int>, rules: Rules = Rules(), devices: Map<String, Device> = known, alarms: Boolean = true): List<StepResult> {
+        var st = GuardState()
+        return scans.mapIndexed { i, s ->
+            Guard.step(st, s.associate { mac(it) to "192.168.0.$it" }, null, t0 + i * min, devices, rules, alarms).also { st = it.state }
+        }
+    }
+    private fun set(r: IntRange) = r.toSet()
+
+    @Test fun sevenIsQuietEightRingsOnce() {
+        val r = run(set(1..7), set(1..8), set(1..8), set(1..8))
+        assertTrue(r[0].alarm.isEmpty)
+        assertEquals(8, r[1].alarm.overCount)
+        assertTrue(r[2].alarm.isEmpty); assertTrue(r[3].alarm.isEmpty)
+    }
+
+    @Test fun swapDoesNotRing() {
+        // 7 غادر و8 دخل: العدد الحقيقي ما زال 7
+        val swapped = set(1..6) + 8
+        assertTrue(run(set(1..7), swapped, swapped, swapped, swapped, swapped).all { it.alarm.isEmpty })
+    }
+
+    @Test fun flickeringSleepersStillRing() {
+        // ثمانية موجودون فعلاً لكن واحداً مختلفاً نائم في كل فحص
+        val r = run(set(1..7), set(2..8), set(1..8) - 3, set(1..8) - 4, set(1..8) - 5, set(1..8) - 6)
+        assertEquals(1, r.count { it.alarm.overCount > 0 })
+    }
+
+    @Test fun rearmsAfterFiveMinutesBelowLimit() {
+        val low = Array(9) { set(1..6) }
+        val r = run(set(1..8), *low, set(1..8))
+        assertEquals(8, r.last().alarm.overCount)
+        val soon = run(set(1..8), set(1..6), set(1..6), set(1..6), set(1..8))
+        assertTrue(soon.last().alarm.isEmpty)
+    }
+
+    @Test fun repeatReminder() {
+        val r = run(*Array(11) { set(1..8) }, rules = Rules(repeatMin = 5))
+        assertEquals(listOf(0, 5, 10), r.indices.filter { r[it].alarm.overCount > 0 })
+    }
+
+    @Test fun strangerRingsOnceAndAgainAfterLongAbsence() {
+        val r = run(setOf(1), setOf(1, 200), setOf(1, 200), setOf(1), setOf(1, 200))
+        assertEquals(listOf(mac(200)), r[1].alarm.strangers.map { it.mac })
+        assertEquals(1, r.count { !it.alarm.isEmpty })
+        val long = run(setOf(1, 200), *Array(31) { setOf(1) }, setOf(1, 200))
+        assertEquals(1, long.last().alarm.strangers.size)
+    }
+
+    @Test fun uncountedAndSwitches() {
+        val d = known + (mac(8) to Device(mac(8), "tv", counted = false))
+        assertTrue(run(set(1..8), devices = d).single().alarm.isEmpty)
+        assertEquals(8, run(set(1..9), devices = d).single().alarm.overCount)
+        assertTrue(run(set(1..8) + 200, rules = Rules(limitAlarm = false, strangerAlarm = false)).single().alarm.isEmpty)
+        assertEquals(8, run(set(1..7) + 200).single().alarm.overCount) // الغريب يُحسب
+    }
+
+    @Test fun manualScanNeverConsumesAlarm() {
+        val r = run(set(1..8) + 200, alarms = false)
+        assertTrue(r[0].alarm.isEmpty)
+        val n = Guard.step(r[0].state, (set(1..8) + 200).associate { mac(it) to "" }, null, t0 + min, known, Rules(), true)
+        assertEquals(9, n.alarm.overCount); assertEquals(1, n.alarm.strangers.size)
+    }
+
+    @Test fun selfIsNeverStranger() {
+        val s = Guard.step(GuardState(), mapOf(mac(99) to "x"), mac(99), t0, known, Rules(), true)
+        assertTrue(s.alarm.isEmpty); assertEquals(1, Guard.countOf(s.state.present.values, known))
+    }
+
+    @Test fun leavesOnlyAfterThreeMissesAndGapResets() {
+        val r = run(setOf(1, 2), setOf(1), setOf(1), setOf(1))
+        assertEquals(listOf(0, 0, 0, 1), r.map { it.left.size })
+        val g = Guard.step(r[0].state, mapOf(mac(1) to ""), null, t0 + 3_600_000, known, Rules(), true)
+        assertEquals(setOf(mac(1)), g.state.present.keys); assertTrue(g.left.isEmpty())
+    }
+
+    @Test fun parsesNeighborTable() {
+        val n = NeighborParser.parseIpNeigh(
+            """
+            192.168.0.1 dev wlan0 lladdr 50:c7:bf:00:00:01 router REACHABLE
+            192.168.0.7 dev wlan0 lladdr e4:1a:2b:3c:4d:04 STALE
+            192.168.0.8 dev wlan0  FAILED
+            192.168.0.9 dev wlan0 lladdr 00:1A:2B:00:00:01 used 0/0/0 probes 1 PROBE
+            fe80::1 dev wlan0 lladdr 50:c7:bf:00:00:01 REACHABLE
+            Cannot bind netlink socket: Permission denied
+            """.trimIndent()
+        )
+        assertEquals(4, n.size)
+        assertEquals(Neighbor("192.168.0.1", "50:C7:BF:00:00:01", NeighState.REACHABLE), n[0])
+        assertEquals(listOf(NeighState.WAITING, NeighState.DEAD, NeighState.WAITING), n.drop(1).map { it.state })
+    }
+
+    @Test fun parsesNetlinkReply() {
+        fun msg(ifIndex: Int, state: Int, ip: List<Int>, mac: List<Int>?): ByteArray {
+            val b = java.nio.ByteBuffer.allocate(28 + 8 + if (mac == null) 0 else 12).order(java.nio.ByteOrder.nativeOrder())
+            b.putInt(b.capacity()).putShort(28).putShort(2).putInt(1).putInt(0)
+            b.put(2).put(0).putShort(0).putInt(ifIndex).putShort(state.toShort()).put(0).put(1)
+            b.putShort(8).putShort(1); ip.forEach { b.put(it.toByte()) }
+            if (mac != null) { b.putShort(10).putShort(2); mac.forEach { b.put(it.toByte()) } }
+            return b.array()
+        }
+        val m = listOf(0xE4, 0x1A, 0x2B, 0x3C, 0x4D, 0x04)
+        val done = java.nio.ByteBuffer.allocate(20).order(java.nio.ByteOrder.nativeOrder()).putInt(20).putShort(3).array()
+        val data = msg(7, 2, listOf(192, 168, 0, 5), m) + msg(7, 4, listOf(192, 168, 0, 6), m) +
+            msg(7, 0x20, listOf(192, 168, 0, 7), null) + msg(3, 2, listOf(10, 0, 0, 1), m) + done
+        val r = NeighborNetlink.parse(data, data.size, 7)
+        assertTrue(r.finished)
+        assertEquals(listOf("192.168.0.5" to NeighState.REACHABLE, "192.168.0.6" to NeighState.WAITING, "192.168.0.7" to NeighState.DEAD), r.neighbors.map { it.ip to it.state })
+        assertEquals("E4:1A:2B:3C:4D:04", r.neighbors[0].mac)
+        assertFalse(NeighborNetlink.parse(data, 50, 7).finished) // رسالة مبتورة لا تُسقط التطبيق
+    }
+
+    @Test fun macExtraction() {
+        assertEquals("00:1A:2B:3C:4D:03", Mac.normalize(" 00-1a-2b-3c-4d-03 "))
+        assertNull(Mac.normalize("00:1a:2b:3c:4d")); assertNull(Mac.normalize("ff:ff:ff:ff:ff:ff"))
+        assertEquals(
+            listOf("00:1A:2B:3C:4D:03", "E4:1A:2B:3C:4D:04"),
+            Mac.findAll("<td>00:1a:2b:3c:4d:03</td> x E4-1A-2B-3C-4D-04,00-1A-2B-3C-4D-03 00:00:00:00:00:00 1:22:33 2024-10-11"),
+        )
+        assertTrue(Mac.isRandom("DA:11:22:33:44:55")); assertFalse(Mac.isRandom("E4:1A:2B:3C:4D:04"))
+    }
+
+    @Test fun deviceListAcceptsTwoLineAndOneLineFormats() {
+        val l = DeviceList.parse("00:1A:2B:00:00:01\nأحمد\n00:1A:2B:00:00:02 \nسالم\n00:1a:2b:3c:4d:03 نورة\n00:1A:2B:00:00:05 لابتوب [لا يُحسب]")
+        assertEquals(listOf("أحمد", "سالم", "نورة", "لابتوب"), l.map { it.name })
+        assertEquals(listOf(true, true, true, false), l.map { it.counted })
+        assertEquals(l, DeviceList.parse(DeviceList.format(l)))
+    }
+
+    @Test fun subnet() {
+        val h = Subnet.hosts("192.168.0.20", 24)
+        assertEquals(253, h.size); assertTrue("192.168.0.1" in h); assertFalse("192.168.0.20" in h); assertFalse("192.168.0.255" in h)
+        assertEquals(253, Subnet.hosts("10.0.5.9", 16).size)
+        assertTrue(Subnet.contains("192.168.0.20", 24, "192.168.0.1")); assertFalse(Subnet.contains("192.168.1.20", 24, "192.168.0.1"))
+    }
+}

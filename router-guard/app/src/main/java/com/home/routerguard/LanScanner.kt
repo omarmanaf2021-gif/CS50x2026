@@ -1,0 +1,139 @@
+package com.home.routerguard
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.SystemClock
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructPollfd
+import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.NetworkInterface
+
+class Lan(val network: Network, val iface: String, val ownIp: String, val prefix: Int, val gateways: Set<String>, val ownMac: String?)
+
+/** found: ماك ← IP لكل جهاز ردّ الآن. routerMac: ماك الراوتر نفسه إن ردّ. */
+class ScanResult(val status: Status, val found: Map<String, String> = emptyMap(), val routerMac: String? = null, val selfMac: String? = null)
+
+/**
+ * يوقظ كل عنوان في الشبكة بحزمة صغيرة، فيضطر نظام لينكس في الهاتف لسؤال "من صاحب هذا العنوان؟" (ARP).
+ * كل جهاز متصل يرد على هذا السؤال حتى لو حجب ping، ثم نقرأ الماك من جدول الجيران.
+ */
+object LanScanner {
+    private const val SELF_UNKNOWN = "SELF"
+    private const val AF_NETLINK = 16
+    private const val NETLINK_ROUTE = 0
+
+    fun findLan(ctx: Context): Lan? {
+        val cm = ctx.getSystemService(ConnectivityManager::class.java)
+        @Suppress("DEPRECATION")
+        for (n in cm.allNetworks) {
+            val caps = cm.getNetworkCapabilities(n) ?: continue
+            val local = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+            if (!local || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
+            val lp: LinkProperties = cm.getLinkProperties(n) ?: continue
+            val iface = lp.interfaceName ?: continue
+            val v4 = lp.linkAddresses.firstOrNull { it.address is Inet4Address } ?: continue
+            val gateways = lp.routes.filter { it.isDefaultRoute }.mapNotNull { (it.gateway as? Inet4Address)?.hostAddress }.toSet()
+            val mac = runCatching {
+                NetworkInterface.getByName(iface)?.hardwareAddress?.joinToString(":") { "%02X".format(it) }?.let(Mac::normalize)
+            }.getOrNull()
+            return Lan(n, iface, v4.address.hostAddress!!, v4.prefixLength, gateways, mac)
+        }
+        return null
+    }
+
+    suspend fun scan(lan: Lan, routerIp: String, chosenSelfMac: String?): ScanResult = withContext(Dispatchers.IO) {
+        if (!Subnet.contains(lan.ownIp, lan.prefix, routerIp)) return@withContext ScanResult(Status.OTHER_NETWORK)
+        val hosts = Subnet.hosts(lan.ownIp, lan.prefix)
+        val alive = LinkedHashMap<String, String>() // ip -> mac
+        var readable = false
+
+        DatagramSocket().use { socket ->
+            runCatching { lan.network.bindSocket(socket) }
+            val start = SystemClock.elapsedRealtime()
+            // ثلاث جولات: الجوال النائم يفوّت غالباً السؤال الأول ويرد على ما بعده.
+            val kicks = ArrayDeque(listOf(0L, 4_000L, 8_500L))
+            while (true) {
+                val t = SystemClock.elapsedRealtime() - start
+                if (kicks.isNotEmpty() && t >= kicks.first()) {
+                    kicks.removeFirst()
+                    for (ip in hosts) if (ip !in alive) { kick(socket, ip); delay(2) }
+                }
+                delay(1_200)
+                val table = readTable(lan.iface)
+                if (table.isNotEmpty()) readable = true
+                for (n in table) if (n.state == NeighState.REACHABLE && n.mac != null) alive[n.ip] = n.mac
+                if (kicks.isEmpty() && SystemClock.elapsedRealtime() - start > 12_500) break
+            }
+        }
+
+        if (!readable) return@withContext ScanResult(Status.BLOCKED)
+        val routerMac = alive[routerIp] ?: return@withContext ScanResult(Status.ROUTER_SILENT)
+        val routerMacs = (lan.gateways + routerIp).mapNotNull { alive[it] }.toSet()
+        val found = LinkedHashMap<String, String>()
+        // هاتفنا لا يظهر في جدول جيرانه، فنضيفه بأنفسنا كي يدخل في العدد.
+        val self = chosenSelfMac ?: lan.ownMac ?: SELF_UNKNOWN
+        found[self] = lan.ownIp
+        for ((ip, mac) in alive) if (mac !in routerMacs) found.getOrPut(mac) { ip }
+        ScanResult(Status.OK, found, routerMac, self)
+    }
+
+    private fun kick(socket: DatagramSocket, ip: String) {
+        runCatching { socket.send(DatagramPacket(ByteArray(1), 1, InetAddress.getByName(ip), 9)) }
+    }
+
+    /**
+     * نسأل النواة مباشرة. أمر `ip` يستدعي bind() وهو ممنوع على التطبيقات في أندرويد الحديث،
+     * أما الإرسال بلا bind فمسموح ما دام targetSdk ≤ 30.
+     */
+    private fun readKernel(iface: String): List<Neighbor> {
+        val index = NetworkInterface.getByName(iface)?.index ?: return emptyList()
+        val fd = Os.socket(AF_NETLINK, OsConstants.SOCK_DGRAM, NETLINK_ROUTE)
+        try {
+            val req = NeighborNetlink.request()
+            Os.write(fd, req, 0, req.size)
+            val out = ArrayList<Neighbor>()
+            val buf = ByteArray(64 * 1024)
+            val poll = StructPollfd().apply { this.fd = fd; events = OsConstants.POLLIN.toShort() }
+            while (Os.poll(arrayOf(poll), 2_000) > 0) {
+                val n = Os.read(fd, buf, 0, buf.size)
+                if (n <= 0) break
+                val reply = NeighborNetlink.parse(buf, n, index)
+                out += reply.neighbors
+                if (reply.finished) break
+            }
+            return out
+        } finally {
+            Os.close(fd)
+        }
+    }
+
+    private fun readTable(iface: String): List<Neighbor> {
+        val direct = runCatching { readKernel(iface) }.onFailure { Log.w("Guard", "netlink: $it") }.getOrDefault(emptyList())
+        if (direct.isNotEmpty()) return direct
+        val viaIp = runCatching {
+            val p = ProcessBuilder("/system/bin/ip", "neigh", "show", "dev", iface).redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().use { it.readText() }
+            p.waitFor()
+            NeighborParser.parseIpNeigh(out)
+        }.getOrDefault(emptyList())
+        if (viaIp.isNotEmpty()) return viaIp
+        // هواتف قديمة بلا أمر ip
+        return runCatching {
+            File("/proc/net/arp").readLines().drop(1).map { it.trim().split(Regex("\\s+")) }
+                .filter { it.size >= 6 && it[5] == iface }
+                .map { Neighbor(it[0], Mac.normalize(it[3]), if (it[2] == "0x2") NeighState.REACHABLE else NeighState.DEAD) }
+        }.getOrDefault(emptyList())
+    }
+}
