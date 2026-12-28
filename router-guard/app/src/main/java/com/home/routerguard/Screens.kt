@@ -129,6 +129,10 @@ private fun Problems(act: Activity, st: AppState, openRouter: () -> Unit) {
     LifecycleResumeEffect(Unit) { tick++; onPauseOrDispose { } }
     val pkg = Uri.parse("package:${act.packageName}")
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (st.devices.isEmpty()) {
+            if (st.guard.present.isEmpty()) Notice("لم تسجّل أي جهاز بعد", "اضغط «افحص الآن»، ثم سجّل أجهزة بيتك. بعدها يرن المنبه لأي جهاز غريب.", null) {}
+            else Notice("هل كل هذه الأجهزة لبيتك؟", "سجّلها كلها بضغطة، ثم سمِّها من تبويب «الأجهزة». إن كان بينها غريب فعرّف أجهزتك واحداً واحداً.", "سجّلها كلها", Repo::registerAllPresent)
+        }
         when (st.status) {
             Status.OK, Status.NEVER -> Unit
             Status.OTHER_ROUTER -> Notice(statusText(st), "لا يرن المنبه خارج البيت. إن كنت غيّرت الراوتر فاعتمد الجديد.", "هذا راوتر بيتي") {
@@ -145,11 +149,11 @@ private fun Problems(act: Activity, st: AppState, openRouter: () -> Unit) {
                     open(act, if (Build.VERSION.SDK_INT >= 26) Intent(Sys.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Sys.EXTRA_APP_PACKAGE, act.packageName)
                     else Intent(Sys.ACTION_APPLICATION_DETAILS_SETTINGS, pkg))
                 }
-            if (!act.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(act.packageName))
+            if (Build.VERSION.SDK_INT >= 23 && !act.service<PowerManager>().isIgnoringBatteryOptimizations(act.packageName))
                 Notice("توفير البطارية قد يوقف المراقبة", "اسمح للتطبيق بالعمل في الخلفية كي يرن والشاشة مطفأة.", "اسمح بالعمل") {
                     open(act, Intent(Sys.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg))
                 }
-            if (Build.VERSION.SDK_INT >= 34 && !act.getSystemService(NotificationManager::class.java).canUseFullScreenIntent())
+            if (Build.VERSION.SDK_INT >= 34 && !act.service<NotificationManager>().canUseFullScreenIntent())
                 Notice("شاشة المنبه الكاملة غير مسموحة", "الصوت سيعمل، لكن الشاشة لن تضيء وحدها.", "اسمح بها") {
                     open(act, Intent(Sys.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg))
                 }
@@ -283,7 +287,7 @@ fun RouterScreen(act: Activity, st: AppState, leave: () -> Unit, edit: (Edit) ->
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button({ scope.launch { read = RouterPage.read(refresh = false) } }, Modifier.weight(1f)) { Text("اقرأ الأجهزة") }
-                OutlinedButton({ RouterPage.open(act, "http://${st.settings.routerIp}/") }, Modifier.weight(1f)) { Text("ارجع للبداية") }
+                OutlinedButton({ RouterPage.openHome(act) }, Modifier.weight(1f)) { Text("ارجع للبداية") }
             }
         }
         val crashed by RouterPage.crashed.collectAsStateWithLifecycle()
@@ -291,7 +295,7 @@ fun RouterScreen(act: Activity, st: AppState, leave: () -> Unit, edit: (Edit) ->
         if (crashed) Box(Modifier.padding(16.dp)) {
             Notice("توقفت الصفحة عن العمل", "أعد فتحها ثم سجّل الدخول من جديد.", "أعد فتح الصفحة") { RouterPage.crashed.value = false; attempt++ }
         } else key(attempt) { AndroidView(
-            factory = { FrameLayout(it).apply { addView(RouterPage.attach(act, st.settings.routerIp), FrameLayout.LayoutParams(-1, -1)) } },
+            factory = { FrameLayout(it).apply { addView(RouterPage.attach(act), FrameLayout.LayoutParams(-1, -1)) } },
             onRelease = { RouterPage.detach(act) },
             modifier = Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(Color.White),
         ) }
@@ -401,9 +405,10 @@ fun SettingsScreen(act: Activity, st: AppState) {
             OutlinedTextField(
                 ip, {
                     ip = it.trim()
-                    if (Subnet.toInt(ip) != null && ip != Repo.now.settings.routerIp) Repo.settings { o -> o.copy(routerIp = ip, homeRouterMac = null) }
+                    if ((ip.isEmpty() || Subnet.toInt(ip) != null) && ip != Repo.now.settings.routerIp) Repo.settings { o -> o.copy(routerIp = ip, homeRouterMac = null) }
                 },
-                Modifier.fillMaxWidth(), label = { Text("عنوان الراوتر") }, singleLine = true, isError = Subnet.toInt(ip) == null,
+                Modifier.fillMaxWidth(), label = { Text("عنوان الراوتر") }, singleLine = true, isError = ip.isNotEmpty() && Subnet.toInt(ip) == null,
+                placeholder = { Text("تلقائي") }, supportingText = { Text("اتركه فارغاً ليتعرف عليه التطبيق وحده") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
             Text(
@@ -412,7 +417,7 @@ fun SettingsScreen(act: Activity, st: AppState) {
             )
         }
         Group("نسخة احتياطية من الأجهزة") {
-            val clip = act.getSystemService(ClipboardManager::class.java)
+            val clip = act.service<ClipboardManager>()
             Text("انسخ القائمة واحفظها حيث تشاء، أو الصق قائمة فيها «ماك ثم اسم».", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton({

@@ -31,7 +31,7 @@ object Notify {
 
     fun createChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
-        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val nm = ctx.service<NotificationManager>()
         nm.createNotificationChannel(NotificationChannel(MONITOR, "حالة المراقبة", NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(ALARM, "المنبه", NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(null, null) // الصوت يشغّله المنبه نفسه على قناة صوت المنبهات
@@ -85,7 +85,7 @@ object Alarm {
         if (prev == null) {
             sound(app, st.settings)
             vibrate(app)
-            wake = app.getSystemService(PowerManager::class.java)
+            wake = app.service<PowerManager>()
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "guard:alarm").apply { acquire(MAX_RING_MS + 10_000) }
         }
         autoStop?.let(main::removeCallbacks)
@@ -113,7 +113,7 @@ object Alarm {
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
         tone?.release(); tone = null
-        savedVolume?.let { runCatching { app.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, it, 0) } }
+        savedVolume?.let { runCatching { app.service<AudioManager>().setStreamVolume(AudioManager.STREAM_ALARM, it, 0) } }
         savedVolume = null
         vibrator(app).cancel()
         wake?.let { if (it.isHeld) it.release() }
@@ -123,7 +123,7 @@ object Alarm {
     }
 
     private fun sound(app: Context, s: Settings) {
-        val am = app.getSystemService(AudioManager::class.java)
+        val am = app.service<AudioManager>()
         if (s.maxVolume) runCatching {
             savedVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)
             am.setStreamVolume(AudioManager.STREAM_ALARM, am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)

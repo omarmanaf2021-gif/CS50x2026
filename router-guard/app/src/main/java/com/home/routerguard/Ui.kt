@@ -61,3 +61,6 @@ fun ago(t: Long, now: Long): String {
 
 fun clock(t: Long): String = SimpleDateFormat("HH:mm", Locale.ENGLISH).format(Date(t))
 fun day(t: Long): String = SimpleDateFormat("EEEE d MMMM", Locale("ar")).format(Date(t))
+
+/** ‏getSystemService(Class) غير موجودة قبل أندرويد 6. */
+inline fun <reified T : Any> android.content.Context.service(): T = androidx.core.content.ContextCompat.getSystemService(this, T::class.java)!!

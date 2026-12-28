@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.Build
 import android.os.SystemClock
 import android.system.Os
 import android.system.OsConstants
@@ -20,7 +21,10 @@ import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.NetworkInterface
 
-class Lan(val network: Network, val iface: String, val ownIp: String, val prefix: Int, val gateways: Set<String>, val ownMac: String?)
+class Lan(val network: Network, val iface: String, val ownIp: String, val prefix: Int, val gateways: Set<String>, val ownMac: String?) {
+    /** العنوان الذي كتبه المستخدم، وإلا فبوابة الشبكة. */
+    fun routerIp(chosen: String) = chosen.ifEmpty { gateways.firstOrNull() ?: "" }
+}
 
 /** found: ماك ← IP لكل جهاز ردّ الآن. routerMac: ماك الراوتر نفسه إن ردّ. */
 class ScanResult(val status: Status, val found: Map<String, String> = emptyMap(), val routerMac: String? = null, val selfMac: String? = null)
@@ -38,11 +42,12 @@ object LanScanner {
      * يُستدعى قبل كل فحص وفتح صفحة، لأن الربط بشبكة انقطعت يُفشل كل اتصال بعدها.
      */
     fun bindToLan(ctx: Context): Lan? = findLan(ctx).also {
-        ctx.getSystemService(ConnectivityManager::class.java).bindProcessToNetwork(it?.network)
+        if (Build.VERSION.SDK_INT >= 23) ctx.service<ConnectivityManager>().bindProcessToNetwork(it?.network)
+        else @Suppress("DEPRECATION") ConnectivityManager.setProcessDefaultNetwork(it?.network)
     }
 
     private fun findLan(ctx: Context): Lan? {
-        val cm = ctx.getSystemService(ConnectivityManager::class.java)
+        val cm = ctx.service<ConnectivityManager>()
         @Suppress("DEPRECATION")
         for (n in cm.allNetworks) {
             val caps = cm.getNetworkCapabilities(n) ?: continue
@@ -67,7 +72,7 @@ object LanScanner {
         var readable = false
 
         DatagramSocket().use { socket ->
-            runCatching { lan.network.bindSocket(socket) }
+            if (Build.VERSION.SDK_INT >= 22) runCatching { lan.network.bindSocket(socket) }
             val start = SystemClock.elapsedRealtime()
             // ثلاث جولات: الجوال النائم يفوّت غالباً السؤال الأول ويرد على ما بعده.
             val kicks = ArrayDeque(listOf(0L, 4_000L, 8_500L))

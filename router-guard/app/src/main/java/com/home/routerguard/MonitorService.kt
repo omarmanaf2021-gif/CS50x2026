@@ -16,6 +16,7 @@ import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.app.AlarmManagerCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,11 +54,11 @@ class MonitorService : Service() {
 
     @SuppressLint("WakelockTimeout")
     private fun begin() {
-        cpu = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "guard:scan").apply { acquire() }
+        cpu = service<PowerManager>().newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "guard:scan").apply { acquire() }
         @Suppress("DEPRECATION")
         wifi = (applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager)
             .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "guard:wifi").apply { acquire() }
-        getSystemService(ConnectivityManager::class.java).registerNetworkCallback(
+        service<ConnectivityManager>().registerNetworkCallback(
             NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), onWifi,
         )
         loop = scope.launch {
@@ -75,14 +76,14 @@ class MonitorService : Service() {
         scope.launch {
             Repo.state.map { Triple(it.guard.present.keys, it.status, it.settings.limit to it.devices) }.distinctUntilChanged().collect {
                 if (Repo.now.settings.monitoring)
-                    getSystemService(NotificationManager::class.java).notify(Notify.MONITOR_ID, Notify.monitor(this@MonitorService, Repo.now))
+                    service<NotificationManager>().notify(Notify.MONITOR_ID, Notify.monitor(this@MonitorService, Repo.now))
             }
         }
     }
 
     override fun onDestroy() {
         scope.cancel()
-        if (loop != null) runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(onWifi) }
+        if (loop != null) runCatching { service<ConnectivityManager>().unregisterNetworkCallback(onWifi) }
         cpu?.let { if (it.isHeld) it.release() }
         wifi?.let { if (it.isHeld) it.release() }
         super.onDestroy()
@@ -108,10 +109,11 @@ object Watchdog {
         ctx, 9, Intent(ctx, WakeReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    fun schedule(ctx: Context) = ctx.getSystemService(AlarmManager::class.java)
-        .setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 15 * 60_000L, intent(ctx))
+    fun schedule(ctx: Context) = AlarmManagerCompat.setAndAllowWhileIdle(
+        ctx.service(), AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 15 * 60_000L, intent(ctx),
+    )
 
-    fun cancel(ctx: Context) = ctx.getSystemService(AlarmManager::class.java).cancel(intent(ctx))
+    fun cancel(ctx: Context) = ctx.service<AlarmManager>().cancel(intent(ctx))
 }
 
 /** بعد إعادة تشغيل الهاتف، أو تحديث التطبيق، أو نبضة الحارس. */

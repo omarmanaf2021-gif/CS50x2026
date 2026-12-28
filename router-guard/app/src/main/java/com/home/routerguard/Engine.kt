@@ -36,14 +36,15 @@ object Engine {
     private suspend fun detect(ctx: Context): ScanResult? {
         val s = Repo.now.settings
         val lan = LanScanner.bindToLan(ctx) ?: return ScanResult(Status.NO_WIFI)
+        val routerIp = lan.routerIp(s.routerIp)
         if (s.source == Source.PAGE) {
-            if (!Subnet.contains(lan.ownIp, lan.prefix, s.routerIp)) return ScanResult(Status.OTHER_NETWORK)
+            if (!Subnet.contains(lan.ownIp, lan.prefix, routerIp)) return ScanResult(Status.OTHER_NETWORK)
             val macs = RouterPage.read(refresh = true).filter { it != s.homeRouterMac }
             if (macs.isEmpty()) return if (++emptyPageReads >= 2) ScanResult(Status.PAGE_EMPTY) else null
             emptyPageReads = 0
             return ScanResult(Status.OK, macs.associateWith { "" }, selfMac = s.selfMac ?: lan.ownMac)
         }
-        val r = LanScanner.scan(lan, s.routerIp, s.selfMac)
+        val r = LanScanner.scan(lan, routerIp, s.selfMac)
         if (r.status.ok) {
             if (s.homeRouterMac == null) Repo.settings { it.copy(homeRouterMac = r.routerMac) }
             // شبكة أخرى تستخدم العنوان نفسه (مقهى مثلاً): كل من فيها "غرباء"، فلا نرنّ.
@@ -54,7 +55,7 @@ object Engine {
 
     private fun apply(ctx: Context, r: ScanResult) {
         val st = Repo.now
-        val step = Guard.step(st.guard, r.found, r.selfMac, System.currentTimeMillis(), st.byMac, st.settings.rules, st.settings.monitoring)
+        val step = Guard.step(st.guard, r.found, r.selfMac, System.currentTimeMillis(), st.byMac, st.rules, st.settings.monitoring)
         Repo.update { it.copy(guard = step.state) }
         val cur = Repo.now
         step.joined.forEach { Repo.log(LogKind.JOIN, "اتصل ${label(cur, it)}") }
@@ -82,9 +83,9 @@ fun statusText(st: AppState) = when (st.status) {
     Status.NEVER -> "لم يُفحص بعد"
     Status.OK -> "متصل بالراوتر"
     Status.NO_WIFI -> "الهاتف غير متصل بالواي فاي"
-    Status.OTHER_NETWORK -> "الهاتف على شبكة ليس فيها ${st.settings.routerIp}"
+    Status.OTHER_NETWORK -> if (st.settings.routerIp.isEmpty()) "لا يوجد راوتر على هذه الشبكة" else "الهاتف على شبكة ليس فيها ${st.settings.routerIp}"
     Status.OTHER_ROUTER -> "هذه شبكة أخرى، ليست راوتر البيت المحفوظ"
-    Status.ROUTER_SILENT -> "الراوتر ${st.settings.routerIp} لا يرد"
+    Status.ROUTER_SILENT -> "الراوتر ${st.settings.routerIp} لا يرد".replace("  ", " ")
     Status.BLOCKED -> "هذا الهاتف يمنع قراءة الماكات من الشبكة"
     Status.PAGE_EMPTY -> "لا توجد ماكات في صفحة الراوتر، غالباً انتهت الجلسة"
 }

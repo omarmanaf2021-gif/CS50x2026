@@ -32,14 +32,23 @@ object RouterPage {
     /** انهار محرك الويب؛ الشاشة تعرض زراً لإعادة الفتح بدل فراغ أبيض. */
     val crashed = MutableStateFlow(false)
 
-    fun attach(act: Activity, routerIp: String): WebView {
-        LanScanner.bindToLan(act)
+    private var host = ""
+
+    /** يربطنا بالواي فاي ويعيد عنوان صفحة الراوتر. */
+    private fun home(ctx: Context): String {
+        val chosen = Repo.now.settings.routerIp
+        host = (LanScanner.bindToLan(ctx)?.routerIp(chosen) ?: chosen).ifEmpty { "192.168.1.1" }
+        return "http://$host/"
+    }
+
+    fun attach(act: Activity): WebView {
+        val home = home(act)
         val w = web ?: create(act.applicationContext).also { web = it }
         activity = act
         crashed.value = false
         (w.context as MutableContextWrapper).baseContext = act
         (w.parent as? ViewGroup)?.removeView(w)
-        if (w.url == null) w.loadUrl("http://$routerIp/")
+        if (w.url == null) w.loadUrl(home)
         return w
     }
 
@@ -51,9 +60,9 @@ object RouterPage {
         activity = null
     }
 
-    fun open(ctx: Context, url: String) {
-        LanScanner.bindToLan(ctx)
-        web?.loadUrl(url)
+    fun openHome(ctx: Context) {
+        val home = home(ctx)
+        web?.loadUrl(home)
     }
 
     /** يعود خطوة داخل صفحات الراوتر. false: لا صفحة سابقة. */
@@ -97,8 +106,8 @@ object RouterPage {
             @SuppressLint("WebViewClientOnReceivedSslError")
             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                 // شهادات الراوتر المنزلي موقّعة ذاتياً دائماً؛ نقبلها لعنوان الراوتر وحده.
-                val host = runCatching { android.net.Uri.parse(error.url).host }.getOrNull()
-                if (host == Repo.now.settings.routerIp) handler.proceed() else handler.cancel()
+                val from = runCatching { android.net.Uri.parse(error.url).host }.getOrNull()
+                if (from == host) handler.proceed() else handler.cancel()
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {

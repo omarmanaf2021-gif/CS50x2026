@@ -12,7 +12,8 @@ enum class Source { SCAN, PAGE }
 
 data class Settings(
     val monitoring: Boolean = false,
-    val routerIp: String = "192.168.0.1",
+    /** فارغ = تلقائي: بوابة شبكة الواي فاي الحالية. */
+    val routerIp: String = "",
     val homeRouterMac: String? = null,
     val source: Source = Source.SCAN,
     val limit: Int = 7,
@@ -44,6 +45,9 @@ data class AppState(
     val ringing: AlarmReason? = null,
 ) {
     val byMac: Map<String, Device> by lazy { devices.associateBy { it.mac } }
+    /** قبل تسجيل أي جهاز يكون الجميع "غرباء"، فلا معنى للرنين بعد. */
+    val rules get() = settings.rules.let { if (devices.isEmpty()) it.copy(strangerAlarm = false) else it }
+
     /** هل العدد المعروض حيّ، أم آخر ما عرفناه قبل انقطاع الشبكة؟ */
     val live get() = status.ok || status == Status.NEVER
     val count get() = Guard.countOf(guard.present.values, byMac)
@@ -60,14 +64,16 @@ object Repo {
     fun init(ctx: Context) {
         prefs = ctx.getSharedPreferences("guard", Context.MODE_PRIVATE)
         val devices = prefs.getString("devices", null)?.let { DeviceList.parse(it) }
-            ?: runCatching { ctx.assets.open("devices.txt").bufferedReader().use { DeviceList.parse(it.readText()) } }.getOrDefault(emptyList())
+            ?: asset(ctx, "devices.txt")?.let { DeviceList.parse(it) } ?: emptyList()
         flow.value = AppState(
-            settings = runCatching { readSettings() }.getOrDefault(Settings()),
+            settings = runCatching { readSettings() }.getOrNull() ?: Settings(routerIp = asset(ctx, "router.txt")?.trim() ?: ""),
             devices = devices,
             guard = runCatching { readGuard() }.getOrDefault(GuardState()),
             log = runCatching { readLog() }.getOrDefault(emptyList()),
         )
     }
+
+    private fun asset(ctx: Context, name: String) = runCatching { ctx.assets.open(name).bufferedReader().use { it.readText() } }.getOrNull()
 
     fun update(change: (AppState) -> AppState) {
         flow.update(change)
@@ -81,6 +87,14 @@ object Repo {
         val i = st.devices.indexOfFirst { it.mac == key }
         val rest = st.devices.filter { it.mac != key && it.mac != d.mac }
         st.copy(devices = if (i < 0) rest + d else rest.toMutableList().apply { add(i.coerceAtMost(size), d) })
+    }
+
+    /** أول استخدام: يسجّل كل المتصلين الآن معروفين، ثم يعيد المستخدم تسميتهم. */
+    fun registerAllPresent() = update { st ->
+        val new = st.guard.present.values.filter { it.mac !in st.byMac && Mac.normalize(it.mac) != null }
+        st.copy(devices = st.devices + new.mapIndexed { i, s ->
+            Device(s.mac, if (s.self) "هاتفي" else "جهاز ${st.devices.size + i + 1}")
+        })
     }
 
     fun removeDevice(mac: String) = update { st -> st.copy(devices = st.devices.filter { it.mac != mac }) }
@@ -118,8 +132,8 @@ object Repo {
             .apply()
     }
 
-    private fun readSettings(): Settings {
-        val j = JSONObject(prefs.getString("settings", null) ?: return Settings())
+    private fun readSettings(): Settings? {
+        val j = JSONObject(prefs.getString("settings", null) ?: return null)
         val d = Settings()
         return Settings(
             j.optBoolean("monitoring"), j.optString("routerIp", d.routerIp), j.optString("homeRouterMac").ifEmpty { null },
