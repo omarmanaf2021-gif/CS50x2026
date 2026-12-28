@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -37,6 +38,7 @@ class AlarmActivity : ComponentActivity() {
             GuardTheme {
                 val st by Repo.state.collectAsStateWithLifecycle()
                 val a = st.ringing
+                BackHandler { } // الإيقاف بالزر فقط، كي لا يُسكت المنبه بالخطأ
                 LaunchedEffect(a == null) { if (a == null) finish() }
                 if (a != null) Column(
                     Modifier.fillMaxSize().background(Alert).safeDrawingPadding().padding(24.dp),
@@ -83,7 +85,4 @@ class AlarmActivity : ComponentActivity() {
             }
         }
     }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() = Unit // الإيقاف بالزر فقط، كي لا يُسكت المنبه بالخطأ
 }
