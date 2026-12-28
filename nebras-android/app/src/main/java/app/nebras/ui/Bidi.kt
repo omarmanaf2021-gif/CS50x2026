@@ -12,7 +12,8 @@ private val OPERATOR = Regex("[+*/=<>≤≥≠≈×÷·^→−√-]")
 
 /** Isolates formulas written inside Arabic text; prose and lone numbers pass through untouched. */
 fun isolateFormulas(s: String): String = FORMULA.replace(s) { m ->
-    val core = m.value.trimEnd(' ', '.', ',')
+    // A run of dots is a blank to fill in and belongs to the formula; a single one ends the sentence.
+    val core = m.value.trimEnd().let { if (it.endsWith("..")) it else it.trimEnd('.', ',') }
     if (core.length < 3 || !OPERATOR.containsMatchIn(core) || core.none { it.isLetterOrDigit() }) m.value
     else ltr(core) + m.value.substring(core.length)
 }

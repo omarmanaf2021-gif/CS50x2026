@@ -98,11 +98,8 @@ class Claude(private val vault: Vault, private val imageFile: (String) -> File) 
                 m.image == null -> b.addUserMessage(m.text)
                 else -> b.addUserMessageOfContentBlockParams(buildList {
                     val f = imageFile(m.image)
-                    if (f.exists()) add(BetaContentBlockParam.ofImage(BetaImageBlockParam.builder().source(
-                        BetaBase64ImageSource.builder().mediaType(BetaBase64ImageSource.MediaType.IMAGE_JPEG)
-                            .data(Base64.getEncoder().encodeToString(f.readBytes())).build()).build()))
-                    add(BetaContentBlockParam.ofText(BetaTextBlockParam.builder()
-                        .text(m.text.ifBlank { "انظر إلى الصورة وساعدني فيها." }).build()))
+                    if (f.exists()) add(picture(f))
+                    add(words(m.text.ifBlank { "انظر إلى الصورة وساعدني فيها." }))
                 })
             }
         }
@@ -149,13 +146,19 @@ class Claude(private val vault: Vault, private val imageFile: (String) -> File) 
         Reply(full.toString().trim(), sources.values.toList(), note)
     }
 
+    private fun words(s: String) = BetaContentBlockParam.ofText(BetaTextBlockParam.builder().text(s).build())
+    private fun picture(f: File) = BetaContentBlockParam.ofImage(BetaImageBlockParam.builder().source(
+        BetaBase64ImageSource.builder().mediaType(BetaBase64ImageSource.MediaType.IMAGE_JPEG)
+            .data(Base64.getEncoder().encodeToString(f.readBytes())).build()).build())
+
     /** Asks for JSON matching [schema] and returns it. Tries twice when the output is unusable. */
-    fun json(system: String, prompt: String, schema: Map<String, Any>, effort: BetaOutputConfig.Effort,
+    fun json(system: String, photos: List<File>, prompt: String, schema: Map<String, Any>,
              live: () -> Boolean, onText: (String) -> Unit = {}): String = guarded {
+        val content = photos.flatMapIndexed { i, f -> listOf(words("صفحة ${i + 1}:"), picture(f)) } + words(prompt)
         var stop: BetaStopReason? = null
         repeat(2) {
             val sb = StringBuilder()
-            val m = stream(base(effort, system, schema).addUserMessage(prompt).build(), live) { e ->
+            val m = stream(base(BetaOutputConfig.Effort.HIGH, system, schema).addUserMessageOfContentBlockParams(content).build(), live) { e ->
                 e.contentBlockDelta().flatMap { it.delta().text() }.ifPresent { sb.append(it.text()); onText(sb.toString()) }
             }
             stop = m.stopReason().orElse(null)
@@ -163,9 +166,9 @@ class Claude(private val vault: Vault, private val imageFile: (String) -> File) 
                 m.content().mapNotNull { it.text().orElse(null)?.text() }.lastOrNull()?.let { return@guarded it }
             }
             if (stop == BetaStopReason.REFUSAL)
-                throw ClaudeProblem("لا أستطيع إعداد امتحان في هذا الموضوع. جرّب موضوعًا آخر.", "refusal")
+                throw ClaudeProblem("لم أستطع معالجة هذه الورقة. جرّب صورة أخرى.", "refusal")
         }
-        throw ClaudeProblem("لم يكتمل الإعداد. أعد المحاولة.", "stop_reason: $stop")
+        throw ClaudeProblem("لم تكتمل المعالجة. أعد المحاولة.", "stop_reason: $stop")
     }
 
     /** One tiny real request, for the owner's connection check. */
@@ -195,7 +198,7 @@ class Claude(private val vault: Vault, private val imageFile: (String) -> File) 
             val text = when (e) {
                 is UnauthorizedException, is PermissionDeniedException, is PaymentRequiredException, is NotFoundException -> NOT_READY
                 is RateLimitException -> "الطلبات كثيرة الآن. انتظر دقيقة ثم أعد المحاولة."
-                is BadRequestException -> if ("credit" in e.message.orEmpty()) NOT_READY else "تعذّر إرسال هذه الرسالة. جرّب محادثة جديدة."
+                is BadRequestException -> if ("credit" in e.message.orEmpty()) NOT_READY else "تعذّر إرسال هذا الطلب. جرّب من جديد."
                 is InternalServerException -> "الخدمة مزدحمة الآن. أعد المحاولة بعد قليل."
                 is AnthropicServiceException -> "حدث خطأ في الخدمة. أعد المحاولة."
                 is AnthropicIoException -> "لا يوجد اتصال بالإنترنت. تحقّق من الشبكة ثم أعد المحاولة."
@@ -211,7 +214,7 @@ class Claude(private val vault: Vault, private val imageFile: (String) -> File) 
         }
 
         private fun chatSystem() = """
-            أنت «نبراس»، مساعد ذكي داخل تطبيق هاتف، يعتمد على نموذج Claude من Anthropic. تاريخ اليوم ${LocalDate.now()}.
+            أنت «نبراس»، مساعد للمعلمين داخل تطبيق هاتف يحوّل الامتحانات المكتوبة بخط اليد إلى امتحانات مطبوعة. تساعد في أي سؤال، و يعتمد على نموذج Claude من Anthropic. تاريخ اليوم ${LocalDate.now()}.
 
             الدقة أهم ما يُنتظر منك:
             - ميّز بين ما تعرفه يقينًا وما تستنتجه، وقل «لا أعرف» أو «لست متأكدًا» حين يكون ذلك هو الصحيح. لا تختلق مرجعًا أو رقمًا أو اقتباسًا.

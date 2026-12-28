@@ -100,7 +100,7 @@ fun LockLayer(vm: NebrasVm) {
                 Spacer(Modifier.height(28.dp))
                 Column(Modifier.graphicsLayer { alpha = words.value; translationY = (1 - words.value) * 60f }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("نبراس", style = MaterialTheme.typography.displayLarge, color = Ink.Cream)
-                    Text("اسأل عن أي شيء، واختبر نفسك في أي موضوع.", Modifier.padding(top = 6.dp).widthIn(max = 300.dp),
+                    Text("صوّر امتحانك المكتوب، واطبعه جاهزًا.", Modifier.padding(top = 6.dp).widthIn(max = 300.dp),
                         style = MaterialTheme.typography.bodyLarge, color = Ink.Mist, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(56.dp))
                     Pill("ابدأ", { stage = "pin" }, Modifier.widthIn(min = 220.dp), enabled = words.value > .5f)
@@ -137,7 +137,7 @@ private fun EnterPin(vm: NebrasVm) {
     if (forgot) AlertDialog(
         onDismissRequest = { forgot = false },
         title = { Text("البدء من جديد") },
-        text = { Text("لا يمكن استعادة الرمز. يمكنك تعيين رمز جديد، لكن ستُحذف كل المحادثات والامتحانات من هذا الجهاز نهائيًا.") },
+        text = { Text("لا يمكن استعادة الرمز. يمكنك تعيين رمز جديد، لكن ستُحذف كل الامتحانات والمحادثات من هذا الجهاز نهائيًا.") },
         confirmButton = { TextButton({ forgot = false; vm.wipeAll() }) { Text("احذف وابدأ من جديد", color = Ink.Clay) } },
         dismissButton = { TextButton({ forgot = false }) { Text("إلغاء") } },
     )

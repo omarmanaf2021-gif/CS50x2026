@@ -30,8 +30,8 @@ android {
         applicationId = "app.nebras"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
         buildConfigField("String", "SEED_A", "\"${b64(pad)}\"")
         buildConfigField("String", "SEED_B", "\"${b64(masked)}\"")
         buildConfigField("String", "BASE_URL", "\"$testBaseUrl\"")

@@ -1,7 +1,6 @@
 package app.nebras.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,8 +35,11 @@ import androidx.compose.ui.unit.sp
 import app.nebras.NebrasVm
 import app.nebras.Screen
 import app.nebras.data.Chat
-import app.nebras.data.Exam
+import app.nebras.data.Paper
+import java.text.DateFormat
 import java.time.LocalTime
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun HomeScreen(vm: NebrasVm) {
@@ -59,19 +61,19 @@ fun HomeScreen(vm: NebrasVm) {
                     IconBtn(Icons.Gear, "الإعدادات", { vm.go(Screen.Settings) })
                 }
                 Text(greeting(), Modifier.padding(top = 26.dp), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, lineHeight = 48.sp))
+                ScanDoor(vm)
                 Row(
-                    Modifier.padding(top = 16.dp).fillMaxWidth().press { vm.openChat(null) }.clip(RoundedCornerShape(22.dp))
+                    Modifier.padding(top = 14.dp).fillMaxWidth().press { vm.openChat(null) }.clip(RoundedCornerShape(22.dp))
                         .background(Ink.Cream).height(68.dp).padding(start = 20.dp, end = 10.dp),
                     Arrangement.SpaceBetween, Alignment.CenterVertically,
                 ) {
                     Text("اسأل نبراس…", style = MaterialTheme.typography.bodyLarge, color = Ink.Deep.copy(alpha = .72f))
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(Ink.Saffron), Alignment.Center) { Icon(Icons.Send, null, tint = Ink.Deep) }
                 }
-                ExamDoor(vm)
             }
-            if (vm.exams.isNotEmpty()) {
-                item { Heading("امتحاناتك") }
-                items(vm.exams.take(12), key = { "e" + it.id }) { e -> ExamRow(e, { vm.openExam(e) }, { doomed = e }, Modifier.animateItem()) }
+            if (vm.papers.isNotEmpty()) {
+                item { Heading("امتحاناتك المطبوعة") }
+                items(vm.papers, key = { "p" + it.id }) { p -> PaperRow(vm, p, { vm.openPaper(p) }, { doomed = p }, Modifier.animateItem()) }
             }
             if (vm.chats.isNotEmpty()) {
                 item { Heading("محادثاتك") }
@@ -83,8 +85,8 @@ fun HomeScreen(vm: NebrasVm) {
         AlertDialog(
             onDismissRequest = { doomed = null },
             title = { Text(if (d is Chat) "حذف المحادثة؟" else "حذف الامتحان؟") },
-            text = { Text("«${if (d is Chat) d.title else (d as Exam).title}» سيُحذف نهائيًا من هذا الجهاز.") },
-            confirmButton = { TextButton({ if (d is Chat) vm.delete(d) else vm.delete(d as Exam); doomed = null }) { Text("حذف", color = Ink.Clay) } },
+            text = { Text("«${if (d is Chat) d.title else (d as Paper).title}» سيُحذف نهائيًا من هذا الجهاز.") },
+            confirmButton = { TextButton({ if (d is Chat) vm.delete(d) else vm.delete(d as Paper); doomed = null }) { Text("حذف", color = Ink.Clay) } },
             dismissButton = { TextButton({ doomed = null }) { Text("إلغاء") } },
         )
     }
@@ -95,17 +97,16 @@ private fun greeting() = when (LocalTime.now().hour) {
     else -> "مساء الخير"
 }
 
-/** Wears the look of the next exam, so this card is different after every one. */
 @Composable
-private fun ExamDoor(vm: NebrasVm) {
-    val w = World.entries[vm.nextWorld]
-    Box(Modifier.padding(top = 14.dp).fillMaxWidth().height(172.dp).press { vm.go(Screen.ExamSetup) }.clip(RoundedCornerShape(22.dp))) {
-        WorldScene(w, seed = 7)
-        Column(Modifier.fillMaxSize().padding(20.dp)) {
-            Text("امتحان جديد", style = MaterialTheme.typography.headlineLarge.copy(fontFamily = w.font, fontSize = 32.sp, lineHeight = 48.sp), color = w.ink)
-            Text(if (vm.examStep != null) "امتحانك قيد الإعداد…" else "طابع هذه المرة: ${w.label}", style = MaterialTheme.typography.labelLarge, color = w.ink)
-        }
+private fun ScanDoor(vm: NebrasVm) = Row(
+    Modifier.padding(top = 16.dp).fillMaxWidth().press { vm.go(Screen.Scan) }.clip(RoundedCornerShape(22.dp)).background(Ink.Saffron).padding(20.dp),
+    Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
+        Text("صوّر امتحانك", style = MaterialTheme.typography.headlineLarge, color = Ink.Deep)
+        Text(if (vm.step != null) "أعمل على ورقتك الآن…" else "من خط يدك إلى ورقة مطبوعة", style = MaterialTheme.typography.bodyLarge, color = Ink.Deep)
     }
+    SheetArt(Modifier.size(92.dp, 118.dp))
 }
 
 @Composable
@@ -125,21 +126,16 @@ private fun ChatRow(c: Chat, open: () -> Unit, del: () -> Unit, m: Modifier) = R
 }
 
 @Composable
-private fun ExamRow(e: Exam, open: () -> Unit, del: () -> Unit, m: Modifier) {
-    val w = World.entries[e.world]
-    Row(
-        m.padding(vertical = 4.dp).fillMaxWidth().press(onClick = open).clip(RoundedCornerShape(16.dp)).background(Ink.Panel).padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(50.dp).clip(RoundedCornerShape(12.dp)).background(w.ground).border(1.dp, w.ink.copy(alpha = .3f), RoundedCornerShape(12.dp)), Alignment.Center) {
-            Text(if (e.done) "${e.score}" else "…", color = w.ink, fontFamily = w.font, fontSize = 22.sp)
-        }
-        Column(Modifier.weight(1f)) {
-            Text(e.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
-            Text(if (e.done) "${e.score} من ${e.questions.size}" else "أكمل من السؤال ${(e.picks.size + 1).coerceAtMost(e.questions.size)}", style = MaterialTheme.typography.bodyMedium, color = Ink.Mist)
-        }
-        IconBtn(Icons.Trash, "حذف الامتحان ${e.title}", del, tint = Ink.Mist)
+private fun PaperRow(vm: NebrasVm, p: Paper, open: () -> Unit, del: () -> Unit, m: Modifier) = Row(
+    m.padding(vertical = 4.dp).fillMaxWidth().press(onClick = open).clip(RoundedCornerShape(16.dp)).background(Ink.Panel).padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+    Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+) {
+    p.pages.firstOrNull()?.let { Photo(vm, it, Modifier.size(44.dp, 56.dp).clip(RoundedCornerShape(8.dp))) }
+    Column(Modifier.weight(1f)) {
+        Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+        Text(DateFormat.getDateInstance(DateFormat.MEDIUM, Locale("ar")).format(Date(p.at)), style = MaterialTheme.typography.bodyMedium, color = Ink.Mist)
     }
+    IconBtn(Icons.Trash, "حذف الامتحان ${p.title}", del, tint = Ink.Mist)
 }
 
 @Composable

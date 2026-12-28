@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -70,9 +71,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private val Starters = listOf(
-    "اشرح لي فكرة صعبة بمثال من الحياة اليومية",
-    "ساعدني في كتابة رسالة مهذبة وواضحة",
-    "ضع لي خطة مذاكرة لأسبوع واحد",
+    "اقترح خمسة أسئلة مقالية في درس سأخبرك به",
+    "اكتب نموذج إجابة مختصرًا لسؤال سألصقه لك",
+    "اشرح لي فكرة صعبة بمثال يناسب طلابي",
 )
 
 @Composable
@@ -112,7 +113,7 @@ fun ChatScreen(vm: NebrasVm) {
 }
 
 @Composable
-private fun Empty(ask: (String) -> Unit) = Column(Modifier.fillMaxSize().padding(24.dp), Arrangement.Bottom) {
+private fun Empty(ask: (String) -> Unit) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(), reverseScrolling = true).padding(24.dp), Arrangement.Bottom) {
     val draw = remember { Animatable(0f) }
     LaunchedEffect(Unit) { draw.animateTo(1f, androidx.compose.animation.core.tween(1600)) }
     Rosette({ draw.value }, Modifier.size(120.dp))
@@ -173,7 +174,7 @@ private fun Live(p: Phase, text: String, copy: (String) -> Unit) = Column(Modifi
 }
 
 @Composable
-private fun Photo(vm: NebrasVm, name: String, modifier: Modifier) {
+fun Photo(vm: NebrasVm, name: String, modifier: Modifier) {
     val bmp by produceState<ImageBitmap?>(null, name) {
         value = withContext(Dispatchers.IO) {
             BitmapFactory.decodeFile(vm.store.image(name).path, BitmapFactory.Options().apply { inSampleSize = 2 })?.asImageBitmap()

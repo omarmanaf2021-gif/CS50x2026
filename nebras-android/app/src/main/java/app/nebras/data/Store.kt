@@ -2,10 +2,14 @@ package app.nebras.data
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.net.Uri
+import androidx.core.content.FileProvider
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 
@@ -25,24 +29,7 @@ data class Msg(
 
 data class Chat(val id: String = newId(), val title: String, val at: Long, val msgs: List<Msg>)
 
-enum class Kind { Choice, TrueFalse, Order }
-
-/** [options] are in display order; [answer] holds the right index, or the right sequence for [Kind.Order]. */
-data class Question(
-    val kind: Kind, val prompt: String, val options: List<String>, val answer: List<Int>, val why: String,
-)
-
-data class Exam(
-    val id: String = newId(), val topic: String, val title: String, val world: Int, val seed: Int, val at: Long,
-    val instant: Boolean, val dropped: Int, val questions: List<Question>, val picks: Map<Int, List<Int>> = emptyMap(),
-    val done: Boolean = false,
-) {
-    fun right(i: Int) = picks[i] == questions[i].answer
-    val score get() = questions.indices.count(::right)
-}
-
 private fun <T> JSONArray.map(f: (Int) -> T) = (0 until length()).map(f)
-private fun JSONArray.ints() = map { getInt(it) }
 
 object Codec {
     fun chat(c: Chat): JSONObject = JSONObject().put("id", c.id).put("title", c.title).put("at", c.at)
@@ -62,32 +49,9 @@ object Codec {
                     s.map { s.getJSONObject(it).run { Source(getString("t"), getString("u")) } }, m.getBoolean("error"))
             }
         })
-
-    fun exam(e: Exam): JSONObject = JSONObject().put("id", e.id).put("topic", e.topic).put("title", e.title)
-        .put("world", e.world).put("seed", e.seed).put("at", e.at).put("instant", e.instant)
-        .put("dropped", e.dropped).put("done", e.done)
-        .put("questions", JSONArray(e.questions.map { q ->
-            JSONObject().put("kind", q.kind.name).put("prompt", q.prompt).put("why", q.why)
-                .put("options", JSONArray(q.options)).put("answer", JSONArray(q.answer))
-        }))
-        .put("picks", JSONObject().also { o -> e.picks.forEach { (k, v) -> o.put("$k", JSONArray(v)) } })
-
-    fun exam(o: JSONObject): Exam {
-        val qs = o.getJSONArray("questions")
-        val p = o.getJSONObject("picks")
-        return Exam(o.getString("id"), o.getString("topic"), o.getString("title"), o.getInt("world"), o.getInt("seed"),
-            o.getLong("at"), o.getBoolean("instant"), o.getInt("dropped"),
-            qs.map { i ->
-                val q = qs.getJSONObject(i)
-                val opts = q.getJSONArray("options")
-                Question(Kind.valueOf(q.getString("kind")), q.getString("prompt"), opts.map { opts.getString(it) },
-                    q.getJSONArray("answer").ints(), q.getString("why"))
-            },
-            p.keys().asSequence().associate { it.toInt() to p.getJSONArray(it).ints() }, o.getBoolean("done"))
-    }
 }
 
-/** One JSON file per chat and per exam, in app-private storage. */
+/** One JSON file per chat and per printed exam, in app-private storage. */
 class Store(private val ctx: Context) {
     private fun dir(n: String) = File(ctx.filesDir, n).apply { mkdirs() }
 
@@ -102,27 +66,85 @@ class Store(private val ctx: Context) {
     }
 
     fun chats() = load("chats") { Codec.chat(it) }.sortedByDescending { it.at }
-    fun exams() = load("exams") { Codec.exam(it) }.sortedByDescending { it.at }
+    fun papers() = load("papers") { Doc.decode(it) }.sortedByDescending { it.at }
     fun save(c: Chat) = write("chats", c.id, Codec.chat(c))
-    fun save(e: Exam) = write("exams", e.id, Codec.exam(e))
-    fun delete(e: Exam) { File(dir("exams"), "${e.id}.json").delete() }
+    fun save(p: Paper) = write("papers", p.id, Doc.encode(p))
+    fun delete(p: Paper) { File(dir("papers"), "${p.id}.json").delete(); p.pages.forEach { image(it).delete() } }
     fun delete(c: Chat) {
         File(dir("chats"), "${c.id}.json").delete()
         c.msgs.forEach { m -> m.image?.let { image(it).delete() } }
     }
-    fun wipe() = listOf("chats", "exams", "img").forEach { dir(it).deleteRecursively() }
+    fun wipe() = listOf("chats", "papers", "exams", "img").forEach { dir(it).deleteRecursively() }
 
     fun image(name: String) = File(dir("img"), name)
 
-    /** Copies a picked photo, upright and at most 1568 px on its long side. */
+    /** Copies a photo upright, at the largest size Claude can read, so its coordinates match ours. */
     fun importImage(uri: Uri): String {
         val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            val k = 1568f / maxOf(info.size.width, info.size.height)
-            if (k < 1) d.setTargetSize((info.size.width * k).toInt().coerceAtLeast(1), (info.size.height * k).toInt().coerceAtLeast(1))
+            val (w, h) = visionSize(info.size.width, info.size.height)
+            d.setTargetSize(w, h)
         }
         val name = newId() + ".jpg"
-        image(name).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 86, it) }
+        image(name).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
         return name
+    }
+
+    fun size(name: String): Pair<Int, Int> = BitmapFactory.Options().run {
+        inJustDecodeBounds = true
+        BitmapFactory.decodeFile(image(name).path, this)
+        outWidth to outHeight
+    }
+
+    /** Where the camera app writes; the copy in [importImage] is what we keep. */
+    fun shotUri(): Uri = File(ctx.cacheDir, "shots").run {
+        mkdirs()
+        FileProvider.getUriForFile(ctx, ctx.packageName + ".files", File(this, "shot.jpg"))
+    }
+
+    /** Cuts a drawing out of a page and lifts it off the paper: even white behind, dark strokes in front. */
+    fun figure(page: String, x0: Int, y0: Int, x1: Int, y1: Int): ByteArray? {
+        val full = BitmapFactory.decodeFile(image(page).path) ?: return null
+        val l = x0.coerceIn(0, full.width - 1); val t = y0.coerceIn(0, full.height - 1)
+        val cut = Bitmap.createBitmap(full, l, t, (x1 - l).coerceIn(1, full.width - l), (y1 - t).coerceIn(1, full.height - t))
+        val w = cut.width; val h = cut.height
+        val a = IntArray(w * h).also { cut.getPixels(it, 0, w, 0, 0, w, h) }
+        for (i in a.indices) a[i] = (Color.red(a[i]) * 3 + Color.green(a[i]) * 6 + Color.blue(a[i])) / 10
+        whiten(a, w, h)
+        for (i in a.indices) a[i] = Color.rgb(a[i], a[i], a[i])
+        val out = Bitmap.createBitmap(a, w, h, Bitmap.Config.ARGB_8888)
+        return ByteArrayOutputStream().also { out.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+}
+
+/**
+ * Turns photographed paper white and keeps the strokes, in place, on brightness values 0..255.
+ * The paper's own brightness is read per tile from its lighter pixels, so neither ink nor shadows count as paper.
+ */
+fun whiten(px: IntArray, w: Int, h: Int, tile: Int = 24) {
+    val tw = (w + tile - 1) / tile; val th = (h + tile - 1) / tile
+    val raw = IntArray(tw * th)
+    for (ty in 0 until th) for (tx in 0 until tw) {
+        val hist = IntArray(256); var n = 0
+        for (y in ty * tile until minOf(h, (ty + 1) * tile)) for (x in tx * tile until minOf(w, (tx + 1) * tile)) { hist[px[y * w + x]]++; n++ }
+        var left = n / 5; var v = 255
+        while (v > 0 && hist[v] <= left) { left -= hist[v]; v-- }
+        raw[ty * tw + tx] = v
+    }
+    // A tile may be mostly ink; its brightest neighbour knows better.
+    val paper = IntArray(tw * th) { i ->
+        var m = 1
+        for (y in maxOf(0, i / tw - 1)..minOf(th - 1, i / tw + 1)) for (x in maxOf(0, i % tw - 1)..minOf(tw - 1, i % tw + 1)) m = maxOf(m, raw[y * tw + x])
+        m
+    }
+    for (y in 0 until h) {
+        val fy = ((y + .5f) / tile - .5f).coerceIn(0f, th - 1f); val y0 = fy.toInt(); val y1 = minOf(y0 + 1, th - 1); val dy = fy - y0
+        for (x in 0 until w) {
+            val fx = ((x + .5f) / tile - .5f).coerceIn(0f, tw - 1f); val x0 = fx.toInt(); val x1 = minOf(x0 + 1, tw - 1); val dx = fx - x0
+            val top = paper[y0 * tw + x0] * (1 - dx) + paper[y0 * tw + x1] * dx
+            val low = paper[y1 * tw + x0] * (1 - dx) + paper[y1 * tw + x1] * dx
+            val i = y * w + x
+            px[i] = ((px[i] / (top * (1 - dy) + low * dy) - .5f) / .38f * 255).toInt().coerceIn(0, 255)
+        }
     }
 }

@@ -113,9 +113,9 @@ class Vault(ctx: Context) {
     var web: Boolean
         get() = prefs.getBoolean("web", true)
         set(v) = prefs.edit().putBoolean("web", v).apply()
-    var lastWorlds: List<Int>
-        get() = prefs.getString("worlds", "").orEmpty().split(',').mapNotNull { it.toIntOrNull() }
-        set(v) = prefs.edit().putString("worlds", v.joinToString(",")).apply()
+    var lastStyle: Int
+        get() = prefs.getInt("style", -1)
+        set(v) = prefs.edit().putInt("style", v).apply()
 
     /** Removes the PIN and its counters; the owner's key and model stay. */
     fun forgetPin() = prefs.edit().remove("pin").remove("fails").remove("until").commit()

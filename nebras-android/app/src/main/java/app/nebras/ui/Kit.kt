@@ -1,6 +1,5 @@
 package app.nebras.ui
 
-import android.app.Activity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -23,7 +22,6 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,11 +34,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -56,7 +52,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import app.nebras.R
 
 object Ink {
@@ -78,11 +73,6 @@ private fun variable(res: Int, vararg weights: Int) = FontFamily(weights.map {
 object Fonts {
     val Body = variable(R.font.alexandria, 300, 400, 500, 600, 700)
     val Kufi = variable(R.font.reem_kufi, 400, 600, 700)
-    val Marhey = variable(R.font.marhey, 400, 600)
-    val Changa = variable(R.font.changa, 500, 700)
-    val Ruqaa = FontFamily(Font(R.font.aref_ruqaa))
-    val Lalezar = FontFamily(Font(R.font.lalezar))
-    val Rakkas = FontFamily(Font(R.font.rakkas))
 }
 
 @Composable
@@ -126,6 +116,9 @@ object Icons {
     val Retry = icon("retry", "M19 12 a7 7 0 1 1 -2.2 -5.1", "M19 4 V8 H15")
     val Trash = icon("trash", "M5 7 H19", "M9 7 V4 H15 V7", "M7 7 L8 20 H16 L17 7")
     val Gear = icon("tune", "M4 7 H13", "M17 7 H20", "M15 5 V9", "M4 17 H7", "M11 17 H20", "M9 15 V19")
+    val Camera = icon("camera", "M4 8 H8 L10 5 H14 L16 8 H20 V19 H4 Z", "M12 9.5 a3.8 3.8 0 1 0 0.01 0 Z")
+    val Print = icon("print", "M7 9 V4 H17 V9", "M7 17 H4 V9 H20 V17 H17", "M7 14 H17 V20 H7 Z")
+    val Undo = icon("undo", "M8 5 L4 9 L8 13", "M4 9 H14 a5 5 0 0 1 0 10 H9")
     val Plus = icon("plus", "M12 5 V19", "M5 12 H19")
     val Check = icon("check", "M5 12.5 L10 17.5 L19 7")
     val Cross = icon("cross", "M6 6 L18 18", "M18 6 L6 18")
@@ -162,18 +155,5 @@ fun IconBtn(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Mod
     modifier.size(size).semantics { contentDescription = label }.press(enabled, onClick = onClick).clip(RoundedCornerShape(14.dp)).background(fill),
     Alignment.Center,
 ) { Icon(icon, null, Modifier.size(22.dp), tint = if (enabled) tint else tint.copy(alpha = .4f)) }
-
-/** Dark system icons while a light screen is showing, light ones again when it leaves. */
-@Composable
-fun SystemIcons(ground: Color) {
-    val view = LocalView.current
-    DisposableEffect(ground) {
-        val bars = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
-        val light = ground.luminance() > .4f
-        bars?.isAppearanceLightStatusBars = light
-        bars?.isAppearanceLightNavigationBars = light
-        onDispose { bars?.isAppearanceLightStatusBars = false; bars?.isAppearanceLightNavigationBars = false }
-    }
-}
 
 val screenPad = PaddingValues(horizontal = 20.dp)

@@ -12,33 +12,38 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.nebras.ai.Claude
 import app.nebras.ai.ClaudeProblem
-import app.nebras.ai.ExamAsk
-import app.nebras.ai.ExamMaker
-import app.nebras.ai.ExamStep
+import app.nebras.ai.PaperReader
+import app.nebras.ai.PaperStep
 import app.nebras.ai.Phase
 import app.nebras.data.Chat
-import app.nebras.data.Exam
+import app.nebras.data.Doc
+import app.nebras.data.Issue
+import app.nebras.data.Look
 import app.nebras.data.Msg
+import app.nebras.data.Paper
 import app.nebras.data.PinCheck
 import app.nebras.data.Store
 import app.nebras.data.Vault
-import app.nebras.data.newId
-import app.nebras.ui.World
+import app.nebras.data.follow
+import app.nebras.ui.PaperStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONException
+import org.json.JSONObject
+
+const val MAX_PAGES = 8
 
 class NebrasApp : Application()
 
 sealed interface Screen {
     data object Home : Screen
     data object ChatView : Screen
-    data object ExamSetup : Screen
-    data object ExamPlay : Screen
-    data object ExamResult : Screen
+    data object Scan : Screen
+    data object PaperView : Screen
     data object Settings : Screen
     data object ChangePin : Screen
     data object Owner : Screen
@@ -48,7 +53,7 @@ class NebrasVm(app: Application) : AndroidViewModel(app) {
     val vault = Vault(app)
     val store = Store(app)
     private val claude = Claude(vault, store::image)
-    private val maker = ExamMaker(claude)
+    private val reader = PaperReader(claude)
     /** One writer at a time, so an older save can never land on top of a newer one. */
     private val disk = Dispatchers.IO.limitedParallelism(1)
 
@@ -68,9 +73,9 @@ class NebrasVm(app: Application) : AndroidViewModel(app) {
     fun returned() { if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt > RELOCK_MS) unlocked = false }
 
     fun wipeAll() {
-        stopChat(); examJob?.cancel(); examStep = null
+        stopChat(); cancelScan(); cancelEdit()
         vault.forgetPin()
-        chats.clear(); exams.clear(); stack.clear(); stack.add(Screen.Home); chat = null; exam = null
+        chats.clear(); papers.clear(); draft.clear(); past.clear(); stack.clear(); stack.add(Screen.Home); chat = null; paper = null
         viewModelScope.launch(disk) { store.wipe() }
         hasPin = false; unlocked = false
     }
@@ -100,12 +105,12 @@ class NebrasVm(app: Application) : AndroidViewModel(app) {
     }
     fun detach() { photo = null }
 
-    fun send(text: String, title: String = text) {
+    fun send(text: String) {
         val body = text.trim()
         if (phase != null || (body.isEmpty() && photo == null)) return
         val m = Msg(mine = true, text = body, image = photo)
         photo = null
-        val c = chat ?: Chat(title = title.trim().lineSequence().first().take(48).ifBlank { "صورة" }, at = 0, msgs = emptyList())
+        val c = chat ?: Chat(title = body.lineSequence().first().take(48).ifBlank { "صورة" }, at = 0, msgs = emptyList())
         update(c.copy(msgs = c.msgs + m, at = System.currentTimeMillis()))
         run()
     }
@@ -178,90 +183,130 @@ class NebrasVm(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(disk) { store.delete(c) }
     }
 
-    // --- Exams ---
-    val exams = mutableStateListOf<Exam>()
-    var exam by mutableStateOf<Exam?>(null); private set
-    var examStep by mutableStateOf<ExamStep?>(null); private set
-    var examError by mutableStateOf<String?>(null)
-    var nextWorld by mutableIntStateOf(0); private set
-    private var examJob: Job? = null
+    // --- Paper exams ---
+    val papers = mutableStateListOf<Paper>()
+    val draft = mutableStateListOf<String>()
+    var paper by mutableStateOf<Paper?>(null); private set
+    var step by mutableStateOf<PaperStep?>(null); private set
+    var written by mutableIntStateOf(0); private set
+    var importing by mutableStateOf(false); private set
+    var revising by mutableStateOf(false); private set
+    var paperError by mutableStateOf<String?>(null)
+    val past = mutableStateListOf<Paper>()
+    private var scanJob: Job? = null
+    private var editJob: Job? = null
 
-    /** The least recently used look, so no two exams in a row share one. */
-    private fun rollWorld() {
-        val recent = vault.lastWorlds
-        nextWorld = (World.entries.indices - recent.toSet()).randomOrNull() ?: recent.first()
+    fun addPages(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        importing = true; paperError = null
+        viewModelScope.launch {
+            for (u in uris.take(MAX_PAGES - draft.size)) {
+                val n = withContext(Dispatchers.IO) { runCatching { store.importImage(u) }.onFailure { android.util.Log.w("Nebras", "photo import failed", it) }.getOrNull() }
+                if (n != null) draft.add(n) else paperError = "تعذّر فتح إحدى الصور."
+            }
+            importing = false
+        }
     }
+    fun dropPage(n: String) { draft.remove(n); viewModelScope.launch(disk) { store.image(n).delete() } }
 
-    fun makeExam(ask: ExamAsk) {
-        examError = null
-        examStep = ExamStep.Writing(0, ask.count)
-        val seen = exams.filter { it.topic == ask.topic }.sortedBy { it.at }.flatMap { e -> e.questions.map { it.prompt } }
-        val world = nextWorld
-        examJob = viewModelScope.launch {
+    fun convert() {
+        if (draft.isEmpty() || step != null) return
+        val pages = draft.toList()
+        paperError = null; written = 0; step = PaperStep.Reading
+        scanJob = viewModelScope.launch {
             val job = coroutineContext[Job]!!
             try {
-                val e = withContext(Dispatchers.IO) {
-                    maker.make(ask, seen, world, { job.isActive }) { s ->
-                        viewModelScope.launch { if (job.isActive && examStep != null) examStep = s }
-                    }
+                val photos = pages.map(store::image)
+                val sizes = withContext(Dispatchers.IO) { pages.map(store::size) }
+                val doc = withContext(Dispatchers.IO) {
+                    reader.read(photos, sizes, { job.isActive }) { n -> viewModelScope.launch { if (job.isActive) written = n } }
                 }
-                vault.lastWorlds = (vault.lastWorlds - world + world).takeLast(World.entries.size - 1)
-                rollWorld()
-                keep(e)
-                // Leave the user where they are if they walked away while it was being written.
-                if (stack.last() == Screen.ExamSetup) { back(); go(Screen.ExamPlay) }
+                step = PaperStep.Checking
+                // A failed review must not cost the teacher a finished transcription.
+                val issues = try {
+                    withContext(Dispatchers.IO) { reader.check(photos, doc) { job.isActive } }
+                } catch (e: ClaudeProblem) { null } catch (e: JSONException) { null }
+                val style = (vault.lastStyle + 1) % PaperStyle.entries.size
+                vault.lastStyle = style
+                draft.clear()
+                val made = Paper(at = System.currentTimeMillis(), pages = pages, doc = doc, issues = issues.orEmpty(), reviewed = issues != null, look = Look(style = style))
+                record(made)
+                // Do not pull the teacher out of whatever they opened meanwhile; it waits in the list.
+                if (stack.last() == Screen.Scan) { back(); openPaper(made) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ClaudeProblem) {
-                examError = e.message
-            } catch (e: org.json.JSONException) {
-                examError = "لم يكتمل الإعداد. أعد المحاولة."
+                paperError = e.message
+            } catch (e: JSONException) {
+                paperError = "لم تكتمل المعالجة. أعد المحاولة."
             } finally {
-                if (examJob === job) examStep = null
+                if (scanJob === job) step = null
             }
         }
     }
-    fun cancelExam() { examJob?.cancel(); examJob = null; examStep = null }
+    fun cancelScan() { scanJob?.cancel(); scanJob = null; step = null }
+    fun cancelEdit() { editJob?.cancel(); editJob = null; revising = false }
 
-    private fun keep(e: Exam) {
-        exam = e
-        val i = exams.indexOfFirst { it.id == e.id }
-        if (i < 0) exams.add(0, e) else exams[i] = e
-        viewModelScope.launch(disk) { store.save(e) }
-    }
-
-    fun openExam(e: Exam) { exam = e; go(if (e.done) Screen.ExamResult else Screen.ExamPlay) }
-    fun pick(i: Int, p: List<Int>) { exam?.let { keep(it.copy(picks = it.picks + (i to p))) } }
-    fun finishExam() {
-        exam?.let { keep(it.copy(done = true)) }
-        if (stack.last() == Screen.ExamPlay) back()
-        go(Screen.ExamResult)
-    }
-    fun repeatExam() {
-        exam?.let { keep(it.copy(id = newId(), at = System.currentTimeMillis(), picks = emptyMap(), done = false)) }
-        back(); go(Screen.ExamPlay)
-    }
-    fun delete(e: Exam) {
-        exams.removeAll { it.id == e.id }
-        viewModelScope.launch(disk) { store.delete(e) }
+    private fun keep(p: Paper) { paper = p; record(p) }
+    private fun record(p: Paper) {
+        val i = papers.indexOfFirst { it.id == p.id }
+        if (i < 0) papers.add(0, p) else papers[i] = p
+        viewModelScope.launch(disk) { store.save(p) }
     }
 
-    fun discuss(e: Exam, i: Int) {
-        val q = e.questions[i]
-        val mine = e.picks[i]?.joinToString("، ") { q.options[it] } ?: "لم أجب"
-        openChat(null)
-        send("في امتحان «${e.title}» كان السؤال:\n${q.prompt}\n\nالخيارات: ${q.options.joinToString("، ")}\nإجابتي: $mine\n" +
-            "الإجابة المعتمدة: ${q.answer.joinToString("، ") { q.options[it] }}\n\nاشرح لي الفكرة ببساطة، وراجع هل الإجابة المعتمدة صحيحة فعلًا.", title = q.prompt)
+    fun openPaper(p: Paper) { cancelEdit(); past.clear(); paperError = null; paper = p; go(Screen.PaperView) }
+    fun restyle(l: Look) { paper?.let { keep(it.copy(look = l)) } }
+
+    /** Any change to the content goes through here, so it can be undone. */
+    private fun change(p: Paper) { paper?.let { past.add(it) }; keep(p) }
+    fun undo() { past.removeLastOrNull()?.let { old -> keep(old.copy(look = paper!!.look)) } }
+
+    fun setText(path: String, v: String) {
+        val p = paper ?: return
+        change(p.copy(doc = Doc.set(p.doc, path, v), issues = p.issues.filter { it.path != path }))
+    }
+    fun dismiss(i: Issue) { paper?.let { change(it.copy(issues = it.issues - i)) } }
+
+    /** Moving or removing questions shifts paths, so remarks are matched up again by the text they were about. */
+    fun restructure(f: (JSONObject) -> JSONObject) {
+        val p = paper ?: return
+        val doc = f(p.doc)
+        change(p.copy(doc = doc, issues = follow(p.issues, p.doc, doc)))
+    }
+
+    fun revise(request: String) {
+        val p = paper ?: return
+        if (revising || request.isBlank()) return
+        revising = true; paperError = null
+        editJob = viewModelScope.launch {
+            val job = coroutineContext[Job]!!
+            try {
+                val doc = withContext(Dispatchers.IO) { reader.revise(p.doc, request.trim(), p.pages.map(store::size)) { job.isActive } }
+                paper?.takeIf { it.id == p.id }?.let { now -> change(now.copy(doc = doc, issues = follow(now.issues, now.doc, doc))) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ClaudeProblem) {
+                paperError = e.message
+            } catch (e: JSONException) {
+                paperError = "لم يكتمل التعديل. أعد المحاولة."
+            } finally {
+                if (editJob === job) revising = false
+            }
+        }
+    }
+
+    fun delete(p: Paper) {
+        papers.removeAll { it.id == p.id }
+        viewModelScope.launch(disk) { store.delete(p) }
     }
 
     // --- Owner ---
     suspend fun ping(): Result<String> = withContext(Dispatchers.IO) { runCatching { claude.ping() } }
 
     init {
-        rollWorld()
         viewModelScope.launch {
-            val (c, e) = withContext(Dispatchers.IO) { store.chats() to store.exams() }
-            chats.addAll(c); exams.addAll(e)
+            val (c, e) = withContext(Dispatchers.IO) { store.chats() to store.papers() }
+            chats.addAll(c); papers.addAll(e)
         }
     }
 

@@ -29,14 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import app.nebras.ui.ChatScreen
 import app.nebras.ui.ChangePinScreen
-import app.nebras.ui.ExamPlayScreen
-import app.nebras.ui.ExamResultScreen
-import app.nebras.ui.ExamSetupScreen
 import app.nebras.ui.HomeScreen
 import app.nebras.ui.Ink
 import app.nebras.ui.LockLayer
 import app.nebras.ui.NebrasTheme
 import app.nebras.ui.OwnerScreen
+import app.nebras.ui.PaperScreen
+import app.nebras.ui.ScanScreen
 import app.nebras.ui.SettingsScreen
 import app.nebras.ui.StarShape
 
@@ -84,9 +83,8 @@ private fun Screens(vm: NebrasVm) {
         when (s) {
             Screen.Home -> HomeScreen(vm)
             Screen.ChatView -> ChatScreen(vm)
-            Screen.ExamSetup -> ExamSetupScreen(vm)
-            Screen.ExamPlay -> ExamPlayScreen(vm)
-            Screen.ExamResult -> ExamResultScreen(vm)
+            Screen.Scan -> ScanScreen(vm)
+            Screen.PaperView -> PaperScreen(vm)
             Screen.Settings -> SettingsScreen(vm)
             Screen.ChangePin -> ChangePinScreen(vm)
             Screen.Owner -> OwnerScreen(vm)
