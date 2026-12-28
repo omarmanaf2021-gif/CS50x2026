@@ -130,7 +130,7 @@ private fun Problems(act: Activity, st: AppState, openRouter: () -> Unit) {
     val pkg = Uri.parse("package:${act.packageName}")
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (st.devices.isEmpty()) {
-            if (st.guard.present.isEmpty()) Notice("لم تسجّل أي جهاز بعد", "اضغط «افحص الآن»، ثم سجّل أجهزة بيتك. بعدها يرن المنبه لأي جهاز غريب.", null) {}
+            if (st.guard.present.keys.none { Mac.normalize(it) != null }) Notice("لم تسجّل أي جهاز بعد", "اضغط «افحص الآن»، ثم سجّل أجهزة بيتك. بعدها يرن المنبه لأي جهاز غريب.", null) {}
             else Notice("هل كل هذه الأجهزة لبيتك؟", "سجّلها كلها بضغطة، ثم سمِّها من تبويب «الأجهزة». إن كان بينها غريب فعرّف أجهزتك واحداً واحداً.", "سجّلها كلها", Repo::registerAllPresent)
         }
         when (st.status) {
@@ -174,7 +174,7 @@ private fun SeenRow(st: AppState, s: Seen, now: Long, stranger: Boolean, click: 
             Text(ltr(listOf(mac, s.ip).filter { it.isNotEmpty() }.joinToString("   ")), fontSize = 13.sp, color = c.onSurfaceVariant)
             if (stranger && Mac.isRandom(s.mac))
                 Text("عنوان عشوائي: قد يكون جوالاً من العائلة فُعّل فيه «ماك خاص».", fontSize = 13.sp, color = c.onErrorContainer)
-            if (unnamed) Text("اضغط لتختار اسمه من القائمة", fontSize = 13.sp, color = c.primary)
+            if (unnamed && st.devices.any { it.mac !in st.guard.present }) Text("اضغط لتختار اسمه من القائمة", fontSize = 13.sp, color = c.primary)
             if (d?.counted == false) Text("لا يدخل في العدد", fontSize = 13.sp, color = c.onSurfaceVariant)
         }
         if (stranger) Text("عرّفه", color = c.error, fontWeight = FontWeight.Bold)
