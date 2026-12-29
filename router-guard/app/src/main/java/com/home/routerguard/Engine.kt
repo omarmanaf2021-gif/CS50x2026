@@ -80,6 +80,7 @@ object Engine {
         val routerIp = lan.routerIp(s.routerIp)
         if (s.source == Source.PAGE) {
             if (!Subnet.contains(lan.ownIp, lan.prefix, routerIp)) return ScanResult(Status.OTHER_NETWORK)
+            if (RouterPage.cutting) return null
             val macs = RouterPage.read(refresh = true).filter { it != s.homeRouterMac }
             if (macs.isEmpty()) return if (++emptyPageReads >= 2) ScanResult(Status.PAGE_EMPTY) else null
             emptyPageReads = 0

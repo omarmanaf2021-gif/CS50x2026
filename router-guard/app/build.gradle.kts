@@ -20,8 +20,8 @@ android {
         // مقصود: أندرويد يمنع التطبيقات التي تستهدف 30+ من قراءة جدول الجيران (IP ← MAC).
         // لا ترفع هذا الرقم، وإلا توقف الفحص المباشر للشبكة عن العمل.
         targetSdk = 29
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     signingConfigs {

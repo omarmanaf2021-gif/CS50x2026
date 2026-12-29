@@ -119,7 +119,7 @@ object Subnet {
 }
 
 /** counted=false: جهاز موثوق لا يدخل في العدد (تلفاز، طابعة، مقوّي شبكة...). */
-data class Device(val mac: String, val name: String, val counted: Boolean = true)
+data class Device(val mac: String, val name: String, val counted: Boolean = true, /** لا يُعرض له زر الفصل. */ val guarded: Boolean = false)
 
 object DeviceList {
     /** يقبل "ماك ثم اسم" في سطر واحد أو في سطرين متتاليين، ونهاية السطر "لا يُحسب" اختيارية. */
@@ -127,8 +127,8 @@ object DeviceList {
         val out = LinkedHashMap<String, Device>()
         var pending: String? = null
         fun add(mac: String, rawName: String) {
-            val counted = !rawName.contains(NOT_COUNTED)
-            out[mac] = Device(mac, rawName.replace(NOT_COUNTED, "").trim(' ', '-', '=', ',', '|', '\t').ifEmpty { mac }, counted)
+            val name = rawName.replace(NOT_COUNTED, "").replace(GUARDED, "")
+            out[mac] = Device(mac, name.trim(' ', '-', '=', ',', '|', '\t').ifEmpty { mac }, NOT_COUNTED !in rawName, GUARDED in rawName)
         }
         for (line in text.lines().map { it.trim() }.filter { it.isNotEmpty() }) {
             val mac = Mac.findAll(line).firstOrNull()
@@ -146,9 +146,10 @@ object DeviceList {
     }
 
     fun format(list: List<Device>) =
-        list.joinToString("\n") { "${it.mac} ${it.name}" + if (it.counted) "" else " $NOT_COUNTED" }
+        list.joinToString("\n") { "${it.mac} ${it.name}" + (if (it.counted) "" else " $NOT_COUNTED") + if (it.guarded) " $GUARDED" else "" }
 
     private const val NOT_COUNTED = "[لا يُحسب]"
+    private const val GUARDED = "[محمي]"
 }
 
 data class Seen(

@@ -57,6 +57,8 @@ private fun Root(act: MainActivity) {
     val st by Repo.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.NOW) }
     var editing by remember { mutableStateOf<Edit?>(null) }
+    var cutting by remember { mutableStateOf<CutJob?>(null) }
+    val startCut = { job: CutJob -> cutting = job; tab = Tab.ROUTER }
     val now by produceState(System.currentTimeMillis()) { while (true) { delay(10_000); value = System.currentTimeMillis() } }
     BackHandler(tab != Tab.NOW) { tab = Tab.NOW }
 
@@ -72,13 +74,13 @@ private fun Root(act: MainActivity) {
     ) { pad ->
         Box(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize()) {
             when (tab) {
-                Tab.NOW -> NowScreen(act, st, maxOf(now, st.guard.lastStep), { editing = it }, { tab = Tab.ROUTER })
+                Tab.NOW -> NowScreen(act, st, maxOf(now, st.guard.lastStep), { editing = it }, startCut) { tab = Tab.ROUTER }
                 Tab.DEVICES -> DevicesScreen(st) { editing = it }
-                Tab.ROUTER -> RouterScreen(act, st, { tab = Tab.NOW }) { editing = it }
+                Tab.ROUTER -> RouterScreen(act, st, cutting, { cutting = null; tab = Tab.NOW }, { tab = Tab.NOW }) { editing = it }
                 Tab.LOG -> LogScreen(st)
                 Tab.SETTINGS -> SettingsScreen(act, st)
             }
         }
     }
-    editing?.let { EditDialog(st, it) { editing = null } }
+    editing?.let { EditDialog(st, it, startCut) { editing = null } }
 }

@@ -113,6 +113,18 @@ class CoreTest {
         assertEquals(listOf(0, 0, 0, 1, 0), r.map { it.left.size })
     }
 
+    @Test fun guardedDevicesCannotBeCut() {
+        val list = DeviceList.parse("${mac(1)} سالم [محمي]\n${mac(2)} تلفاز [لا يُحسب] [محمي]\n${mac(3)} هدى")
+        assertEquals(listOf(true, true, false), list.map { it.guarded })
+        assertEquals(listOf("سالم", "تلفاز", "هدى"), list.map { it.name })
+        assertEquals(list, DeviceList.parse(DeviceList.format(list)))
+        // بيانات قديمة بلا علامة الحماية، وجوال محمي سُجّل من جديد بماك آخر
+        val old = list.map { it.copy(guarded = false) } + Device(mac(4), "سالم")
+        val st = AppState(Settings(selfMac = mac(5), homeRouterMac = mac(6)), old, locked = list.filter { it.guarded })
+        assertEquals(listOf(false, false, true, false, false, false, true), (1..7).map { st.canCut(mac(it)) })
+        assertFalse(st.canCut(Guard.SELF_UNKNOWN))
+    }
+
     @Test fun leavesAfterTwoMissesAndGapResets() {
         val r = run(setOf(1, 2), setOf(1), setOf(1), setOf(1))
         assertEquals(listOf(0, 0, 1, 0), r.map { it.left.size })

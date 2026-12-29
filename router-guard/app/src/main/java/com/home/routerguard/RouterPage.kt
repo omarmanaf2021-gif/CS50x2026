@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.json.JSONArray
+import org.json.JSONObject
 import org.json.JSONTokener
 import kotlin.coroutines.resume
 
@@ -78,6 +78,31 @@ object RouterPage {
         val text = eval(TEXT_JS) ?: return@withContext emptyList()
         Mac.findAll(text)
     }
+
+    /** فصلٌ جارٍ: الصفحة المفتوحة صفحة حظر وليست قائمة المتصلين، فلا تُقرأ للمراقبة. */
+    @Volatile var cutting = false
+
+    suspend fun look(job: CutJob, guarded: Collection<String>): CutView? = withContext(Dispatchers.Main) {
+        val j = eval(CutJs.probe(job.mac, guarded))?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return@withContext null
+        CutView(j.optBoolean("login"), j.optBoolean("page"), j.optString("mode"), j.optBoolean("listed"), j.optBoolean("field"), j.optBoolean("guarded"))
+    }
+
+    /** يفتح القوائم واحدة تلو الأخرى حتى تظهر صفحة الحظر. */
+    suspend fun goToBlockPage(job: CutJob): Boolean = withContext(Dispatchers.Main) {
+        val tried = ArrayList<String>()
+        repeat(6) {
+            val v = look(job, emptyList())
+            if (v?.blockPage == true) return@withContext true
+            if (v?.login == true) return@withContext false
+            val step = eval(CutJs.next(tried)).orEmpty()
+            if (step.isEmpty()) return@withContext false
+            tried += step
+            delay(2_000)
+        }
+        look(job, emptyList())?.blockPage == true
+    }
+
+    suspend fun help(job: CutJob): String = withContext(Dispatchers.Main) { eval(CutJs.help(job.mac, job.restore)).orEmpty() }
 
     private suspend fun eval(js: String): String? = withTimeoutOrNull(8_000) {
         suspendCancellableCoroutine { c ->
@@ -141,14 +166,14 @@ object RouterPage {
     private const val DOCS_JS = """
         function docs(d, out) {
             out.push(d);
-            d.querySelectorAll('iframe,frame').forEach(function (f) {
+            [].forEach.call(d.querySelectorAll('iframe,frame'), function (f) {
                 try { if (f.contentDocument) docs(f.contentDocument, out); } catch (e) {}
             });
             return out;
         }
         function text(d) {
             var t = d.body ? d.body.innerText || '' : '';
-            d.querySelectorAll('input,textarea').forEach(function (i) {
+            [].forEach.call(d.querySelectorAll('input,textarea'), function (i) {
                 if (i.type !== 'password' && i.type !== 'hidden' && i.offsetParent !== null) t += '\n' + i.value;
             });
             return t;
@@ -161,7 +186,7 @@ object RouterPage {
     private const val REFRESH_JS = """(function(){ $DOCS_JS
         var d = docs(document, []).filter(function (x) { return re.test(text(x)); })[0];
         if (!d) return 'none';
-        var b = Array.from(d.querySelectorAll('button,input[type=button],input[type=submit],a')).filter(function (e) {
+        var b = [].filter.call(d.querySelectorAll('button,input[type=button],input[type=submit],a'), function (e) {
             return /^\s*(refresh|reload|تحديث)\s*$/i.test(e.innerText || e.value || e.title || '');
         })[0];
         if (b) { b.click(); return 'button'; }

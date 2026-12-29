@@ -44,6 +44,10 @@ data class AppState(
     val status: Status = Status.NEVER,
     val scanning: Boolean = false,
     val ringing: AlarmReason? = null,
+    /** أجهزة فصلها المستخدم من الراوتر ← متى. */
+    val cut: Map<String, Long> = emptyMap(),
+    /** المحميون في الملف المرفق مع التطبيق: لا يُفصلون أبداً، ولا تلغي الشاشة حمايتهم. */
+    val locked: List<Device> = emptyList(),
 ) {
     val byMac: Map<String, Device> by lazy { devices.associateBy { it.mac } }
     /** قبل تسجيل أي جهاز يكون الجميع "غرباء"، فلا معنى للرنين بعد. */
@@ -52,6 +56,11 @@ data class AppState(
     /** هل العدد المعروض حيّ، أم آخر ما عرفناه قبل انقطاع الشبكة؟ */
     val live get() = status.ok || status == Status.NEVER
     val count get() = Guard.countOf(guard.present.values, byMac)
+    /** بالماك وبالاسم معاً: لو سُجّل جوال محمي بماك جديد يبقى محمياً. */
+    fun isLocked(mac: String) = locked.any { it.mac == mac || it.name == byMac[mac]?.name }
+    fun isGuarded(mac: String) = isLocked(mac) || byMac[mac]?.guarded == true
+    fun canCut(mac: String) = Mac.normalize(mac) != null && !isGuarded(mac) && mac != settings.selfMac &&
+        mac != settings.homeRouterMac && guard.present[mac]?.self != true
     fun nameOf(s: Seen) = byMac[s.mac]?.name ?: if (s.self) "هذا الهاتف" else "جهاز غريب"
 }
 
@@ -64,13 +73,15 @@ object Repo {
 
     fun init(ctx: Context) {
         prefs = ctx.getSharedPreferences("guard", Context.MODE_PRIVATE)
-        val devices = prefs.getString("devices", null)?.let { DeviceList.parse(it) }
-            ?: asset(ctx, "devices.txt")?.let { DeviceList.parse(it) } ?: emptyList()
+        val bundled = asset(ctx, "devices.txt")?.let { DeviceList.parse(it) } ?: emptyList()
+        val devices = prefs.getString("devices", null)?.let { DeviceList.parse(it) } ?: bundled
         flow.value = AppState(
             settings = runCatching { readSettings() }.getOrNull() ?: Settings(routerIp = asset(ctx, "router.txt")?.trim() ?: ""),
             devices = devices,
             guard = runCatching { readGuard() }.getOrDefault(GuardState()),
             log = runCatching { readLog() }.getOrDefault(emptyList()),
+            cut = runCatching { JSONObject(prefs.getString("cut", "{}")!!).let { j -> j.keys().asSequence().associateWith { j.getLong(it) } } }.getOrDefault(emptyMap()),
+            locked = bundled.filter { it.guarded },
         )
     }
 
@@ -100,6 +111,12 @@ object Repo {
 
     fun removeDevice(mac: String) = update { st -> st.copy(devices = st.devices.filter { it.mac != mac }) }
 
+    /** ضغط المستخدم "تم" بعد الحظر أو الإرجاع في صفحة الراوتر. */
+    fun cutDone(job: CutJob) {
+        update { it.copy(cut = if (job.restore) it.cut - job.mac else it.cut + (job.mac to System.currentTimeMillis())) }
+        log(LogKind.INFO, if (job.restore) "أرجعت ${job.name} إلى الشبكة" else "فصلت ${job.name} من الراوتر")
+    }
+
     fun log(kind: LogKind, text: String) = update {
         it.copy(log = (listOf(LogEntry(System.currentTimeMillis(), kind, text)) + it.log).take(300))
     }
@@ -110,6 +127,7 @@ object Repo {
         val s = st.settings
         prefs.edit()
             .putString("devices", DeviceList.format(st.devices))
+            .putString("cut", JSONObject(st.cut as Map<*, *>).toString())
             .putString("settings", JSONObject().apply {
                 put("monitoring", s.monitoring); put("routerIp", s.routerIp); put("homeRouterMac", s.homeRouterMac)
                 put("source", s.source.name); put("limit", s.limit); put("limitAlarm", s.limitAlarm)

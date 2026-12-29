@@ -43,6 +43,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** تعديل جهاز موجود (known) أو إضافة جهاز. mac=null: إضافة يدوية. */
@@ -55,7 +56,7 @@ private fun open(ctx: Context, i: Intent) = runCatching { ctx.startActivity(i) }
 // ───────────────────────── الآن ─────────────────────────
 
 @Composable
-fun NowScreen(act: Activity, st: AppState, now: Long, edit: (Edit) -> Unit, openRouter: () -> Unit) {
+fun NowScreen(act: Activity, st: AppState, now: Long, edit: (Edit) -> Unit, cut: (CutJob) -> Unit, openRouter: () -> Unit) {
     val present = st.guard.present.values.sortedBy { it.firstSeen }
     val strangers = present.filter { Guard.isStranger(it, st.byMac) }
     val active = present.filter { !Guard.isStranger(it, st.byMac) }
@@ -77,18 +78,21 @@ fun NowScreen(act: Activity, st: AppState, now: Long, edit: (Edit) -> Unit, open
         }
         item { Problems(act, st, openRouter) }
         section("غرباء", strangers.size)
-        items(strangers, { it.mac }) { SeenRow(st, it, now, true) { edit(Edit(it.mac, null)) } }
+        items(strangers, { it.mac }) { SeenRow(st, it, now, true, cut) { edit(Edit(it.mac, null)) } }
         section(if (st.live) "نشط الآن" else "كان نشطاً", active.size, always = true)
         if (active.isEmpty()) item {
             Hint(if (st.guard.lastStep == 0L) "اضغط «افحص الآن» لترى الأجهزة المتصلة. يستغرق الفحص نحو 13 ثانية." else "لا يوجد جهاز معروف متصل.")
         }
-        items(active, { it.mac }) { s -> SeenRow(st, s, now, false) { edit(Edit(s.mac, st.byMac[s.mac])) } }
+        items(active, { it.mac }) { s -> SeenRow(st, s, now, false, cut) { edit(Edit(s.mac, st.byMac[s.mac])) } }
         section("غير نشط", offline.size)
         items(offline, { it.mac }) { d ->
             RowCard({ edit(Edit(d.mac, d)) }) {
                 Dot(MaterialTheme.colorScheme.outlineVariant)
                 Text(d.name, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                st.guard.lastKnown[d.mac]?.let {
+                if (d.mac in st.cut) {
+                    Text("مفصول", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                    SmallButton("أرجعه") { cut(CutJob(d.mac, d.name, true)) }
+                } else st.guard.lastKnown[d.mac]?.let {
                     Text("آخر ظهور ${ago(it.time, now)}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -166,7 +170,7 @@ private fun Problems(act: Activity, st: AppState, openRouter: () -> Unit) {
 }
 
 @Composable
-private fun SeenRow(st: AppState, s: Seen, now: Long, stranger: Boolean, click: () -> Unit) {
+private fun SeenRow(st: AppState, s: Seen, now: Long, stranger: Boolean, cut: (CutJob) -> Unit, click: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val d = st.byMac[s.mac]
     RowCard(click, if (stranger) c.errorContainer else c.surfaceContainerLowest) {
@@ -180,11 +184,18 @@ private fun SeenRow(st: AppState, s: Seen, now: Long, stranger: Boolean, click: 
                 Text("عنوان عشوائي: قد يكون جوالاً من العائلة فُعّل فيه «ماك خاص».", fontSize = 13.sp, color = c.onErrorContainer)
             if (unnamed && st.devices.any { it.mac !in st.guard.present }) Text("اضغط لتختار اسمه من القائمة", fontSize = 13.sp, color = c.primary)
             if (d?.counted == false) Text("لا يدخل في العدد", fontSize = 13.sp, color = c.onSurfaceVariant)
+            st.cut[s.mac]?.let { if (now - it > 180_000) Text("سجّلته مفصولاً، لكنه ما زال متصلاً", fontSize = 13.sp, color = c.error) }
         }
-        if (stranger) Text("عرّفه", color = c.error, fontWeight = FontWeight.Bold)
+        val job = CutJob(s.mac, st.nameOf(s), s.mac in st.cut)
+        if (stranger) Column(horizontalAlignment = Alignment.End) {
+            Text("عرّفه", color = c.error, fontWeight = FontWeight.Bold)
+            if (st.canCut(s.mac)) SmallButton(if (job.restore) "أرجعه" else "افصله") { cut(job) }
+        }
         else Column(horizontalAlignment = Alignment.End) {
             Text("منذ ${clock(s.firstSeen)}", fontSize = 13.sp, color = c.onSurfaceVariant)
             if (s.misses > 0) Text("ردّ ${ago(s.lastSeen, now)}", fontSize = 13.sp, color = c.onSurfaceVariant)
+            if (st.canCut(s.mac)) SmallButton(if (job.restore) "أرجعه" else "افصله") { cut(job) }
+            else if (st.isGuarded(s.mac)) Text("محمي", fontSize = 13.sp, color = c.primary)
         }
     }
 }
@@ -232,12 +243,14 @@ private fun chooseSelf(mac: String) = Repo.update { st ->
 }
 
 @Composable
-fun EditDialog(st: AppState, e: Edit, close: () -> Unit) {
+fun EditDialog(st: AppState, e: Edit, cut: (CutJob) -> Unit, close: () -> Unit) {
     if (e.mac != null && Mac.normalize(e.mac) == null) return SelfDialog(st, close)
     var name by remember { mutableStateOf(e.known?.name ?: "") }
     var mac by remember { mutableStateOf(e.mac ?: "") }
     var counted by remember { mutableStateOf(e.known?.counted ?: true) }
     var self by remember { mutableStateOf(e.mac != null && st.settings.selfMac == e.mac) }
+    var guarded by remember { mutableStateOf(e.known?.guarded == true) }
+    val locked = e.mac != null && st.isLocked(e.mac)
     val clean = Mac.normalize(mac)
     val taken = clean != null && clean != e.known?.mac && clean in st.byMac
     AlertDialog(
@@ -256,6 +269,14 @@ fun EditDialog(st: AppState, e: Edit, close: () -> Unit) {
                 )
                 SwitchRow("يدخل في العدد", "أغلقه للتلفاز أو الطابعة أو مقوّي الشبكة", counted) { counted = it }
                 SwitchRow("هذا هو هذا الهاتف", "فعّله إن لم يتعرّف التطبيق على هاتفك وحده", self) { self = it }
+                if (locked) Text("محمي دائماً: لا يمكن فصله عن الشبكة.", color = MaterialTheme.colorScheme.primary)
+                else SwitchRow("محمي من الفصل", "يخفي زر «افصله» لهذا الجهاز", guarded) { guarded = it }
+                if (e.known != null && st.canCut(e.known.mac)) {
+                    val restore = e.known.mac in st.cut
+                    OutlinedButton({ close(); cut(CutJob(e.known.mac, e.known.name, restore)) }, Modifier.fillMaxWidth()) {
+                        Text(if (restore) "أرجعه إلى الشبكة" else "افصله عن الشبكة")
+                    }
+                }
                 if (e.known != null) TextButton({ Repo.removeDevice(e.known.mac); close() }) {
                     Text("احذف من المعروفين", color = MaterialTheme.colorScheme.error)
                 }
@@ -263,7 +284,7 @@ fun EditDialog(st: AppState, e: Edit, close: () -> Unit) {
         },
         confirmButton = {
             Button({
-                Repo.putDevice(Device(clean!!, name.trim(), counted), e.known?.mac)
+                Repo.putDevice(Device(clean!!, name.trim(), counted, guarded), e.known?.mac)
                 if (self) chooseSelf(clean) else Repo.settings {
                     if (it.selfMac == clean || it.selfMac == e.known?.mac) it.copy(selfMac = null) else it
                 }
@@ -277,13 +298,15 @@ fun EditDialog(st: AppState, e: Edit, close: () -> Unit) {
 // ───────────────────────── الراوتر ─────────────────────────
 
 @Composable
-fun RouterScreen(act: Activity, st: AppState, leave: () -> Unit, edit: (Edit) -> Unit) {
+fun RouterScreen(act: Activity, st: AppState, job: CutJob?, endCut: () -> Unit, leave: () -> Unit, edit: (Edit) -> Unit) {
     BackHandler { if (!RouterPage.back()) leave() }
     val scope = rememberCoroutineScope()
     var read by remember { mutableStateOf<List<String>?>(null) }
     val pageMode = st.settings.source == Source.PAGE
+    DisposableEffect(job) { RouterPage.cutting = job != null; onDispose { RouterPage.cutting = false } }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (job != null) CutPanel(act, st, job, endCut)
+        else Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 if (pageMode) "المراقبة تقرأ من هذه الصفحة. أبقِ قائمة الأجهزة مفتوحة هنا."
                 else "سجّل الدخول وافتح قائمة الأجهزة المتصلة، ثم اضغط «اقرأ الأجهزة».",
@@ -338,6 +361,71 @@ fun RouterScreen(act: Activity, st: AppState, leave: () -> Unit, edit: (Edit) ->
             },
             dismissButton = { TextButton({ read = null }) { Text("إغلاق") } },
         )
+    }
+}
+
+/** يرافق المستخدم داخل صفحة الراوتر خطوة خطوة، وزر الحظر نفسه يضغطه هو. */
+@Composable
+private fun CutPanel(act: Activity, st: AppState, job: CutJob, end: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val c = MaterialTheme.colorScheme
+    var view by remember(job) { mutableStateOf<CutView?>(null) }
+    var reply by remember(job) { mutableStateOf("") }
+    var busy by remember(job) { mutableStateOf(false) }
+    val guarded = (st.devices.map { it.mac }.filter(st::isGuarded) + st.locked.map { it.mac } + listOfNotNull(st.settings.selfMac)).distinct()
+    LaunchedEffect(job) { while (true) { if (!busy) view = RouterPage.look(job, guarded); delay(1_500) } }
+    val v = view ?: CutView()
+    val danger = when {
+        v.guardedPicked -> "توقف: على الصفحة جهاز محمي محدَّد. ألغِ تحديده قبل أي ضغطة."
+        v.mode == "white" -> "انتبه: الوضع المختار «Whitelist / Allow» يفصل كل من ليس في القائمة، والبيت كله معهم. غيّره إلى «Blacklist / Deny» أولاً."
+        else -> null
+    }
+    val step = when {
+        v.login -> "1. سجّل الدخول إلى الراوتر."
+        !v.blockPage && reply == "lost" -> "لم أجد صفحة الحظر وحدي. افتحها أنت: Advanced ثم Security ثم Access Control، أو Wireless ثم Wireless MAC Filtering."
+        !v.blockPage -> "2. اضغط «وصّلني لصفحة الحظر»."
+        job.restore && v.listed -> "3. احذف سطره من القائمة السوداء (Delete أو Unblock)، ثم اضغط «تم». زر «ظلّل سطره» يدلّك عليه."
+        job.restore -> "3. ابحث عن الماك في القائمة السوداء واحذفه، ثم اضغط «تم»."
+        reply == "filled" -> "3. عبّأت الماك. تأكد أن الوضع Blacklist أو Deny، ثم اضغط Save أو Block في الصفحة، وبعدها «تم»."
+        v.listed -> "3. الجهاز في هذه الصفحة. اختر سطره واضغط Block، ثم «تم»."
+        reply == "add" -> "3. اضغط زر Add المظلّل في الصفحة، ثم «عبّئ الماك»."
+        else -> "3. تأكد أن الحظر مفعّل والوضع Blacklist أو Deny، ثم اضغط «عبّئ الماك»."
+    }
+    Surface(color = if (danger != null) c.errorContainer else c.surfaceContainerLowest) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text((if (job.restore) "إرجاع " else "فصل ") + job.name + "   " + ltr(job.mac), fontWeight = FontWeight.Bold)
+            Text(danger ?: step, fontSize = 15.sp, color = if (danger != null) c.onErrorContainer else c.onSurface)
+            if (!job.restore && job.mac !in st.byMac && Mac.isRandom(job.mac))
+                Text("عنوانه عشوائي: تأكد أنه ليس جوالاً محمياً فُعّل فيه «ماك خاص».", fontSize = 13.sp, color = c.error)
+            if (!job.restore && st.settings.selfMac == null && st.guard.present.values.none { it.self && Mac.normalize(it.mac) != null })
+                Text("تأكد أنه ليس هذا الهاتف نفسه، وإلا انقطعت عن الراوتر.", fontSize = 13.sp, color = c.error)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!v.login) Button({
+                    busy = true
+                    scope.launch {
+                        try {
+                            if (v.blockPage) reply = RouterPage.help(job)
+                            else reply = if (RouterPage.goToBlockPage(job)) "" else "lost"
+                            view = RouterPage.look(job, guarded)
+                        } finally { busy = false }
+                    }
+                }, Modifier.weight(1f), enabled = !busy && danger == null) {
+                    Text(if (busy) "لحظة…" else if (!v.blockPage) "وصّلني لصفحة الحظر" else if (v.listed || job.restore) "ظلّل سطره" else "عبّئ الماك")
+                }
+                OutlinedButton({
+                    act.service<android.content.ClipboardManager>().setPrimaryClip(android.content.ClipData.newPlainText("MAC", job.mac.replace(':', '-')))
+                    toast(act, "نُسخ الماك")
+                }) { Text("انسخ الماك") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton({
+                    Repo.cutDone(job)
+                    if (st.settings.source == Source.PAGE) { RouterPage.openHome(act); toast(act, "افتح قائمة المتصلين في صفحة الراوتر لتستمر المراقبة") }
+                    end()
+                }, Modifier.weight(1f), enabled = v.blockPage && danger == null) { Text(if (job.restore) "تم، رجع" else "تم، انفصل") }
+                TextButton(end) { Text("إلغاء") }
+            }
+        }
     }
 }
 
@@ -456,6 +544,10 @@ private fun Title(t: String, sub: String?) = Column(Modifier.padding(bottom = 4.
 
 @Composable
 private fun Hint(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 24.sp)
+
+@Composable
+private fun SmallButton(t: String, click: () -> Unit) =
+    TextButton(click, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)) { Text(t, fontWeight = FontWeight.Bold) }
 
 @Composable
 private fun Dot(c: Color) = Box(Modifier.size(11.dp).background(c, CircleShape))
