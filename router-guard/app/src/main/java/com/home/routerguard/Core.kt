@@ -24,7 +24,8 @@ object Mac {
 }
 
 enum class NeighState { REACHABLE, WAITING, DEAD }
-data class Neighbor(val ip: String, val mac: String?, val state: NeighState)
+/** ageMs: منذ متى ردّ الجهاز فعلاً، كما تسجّله النواة. */
+data class Neighbor(val ip: String, val mac: String?, val state: NeighState, val ageMs: Long = 0)
 
 object NeighborParser {
     /** مخرجات `ip neigh show`: ‏192.168.0.5 dev wlan0 lladdr aa:bb:cc:dd:ee:ff REACHABLE */
@@ -66,6 +67,7 @@ object NeighborNetlink {
                 NEW_NEIGH -> if (len >= 28 && b.get(at + 16).toInt() == 2 && b.getInt(at + 20) == ifIndex) {
                     var ip: String? = null
                     var mac: String? = null
+                    var age = 0L
                     var a = at + 28
                     while (a + 4 <= at + len) {
                         val alen = b.getShort(a).toInt() and 0xFFFF
@@ -73,6 +75,7 @@ object NeighborNetlink {
                         val type = b.getShort(a + 2).toInt()
                         if (type == 1 && alen == 8) ip = (0..3).joinToString(".") { (data[a + 4 + it].toInt() and 255).toString() }
                         if (type == 2 && alen == 10) mac = Mac.normalize((0..5).joinToString(":") { "%02X".format(data[a + 4 + it]) })
+                        if (type == 3 && alen >= 8) age = (b.getInt(a + 4).toLong() and 0xFFFFFFFFL) * 10 // وحدتها 1/100 ثانية
                         a += (alen + 3) and 3.inv()
                     }
                     val state = b.getShort(at + 24).toInt()
@@ -81,7 +84,7 @@ object NeighborNetlink {
                         state and 0x02 != 0 -> NeighState.REACHABLE
                         state and 0x1C != 0 -> NeighState.WAITING // STALE, DELAY, PROBE
                         else -> NeighState.DEAD
-                    })
+                    }, age.coerceAtMost(60_000))
                 }
             }
             at += (len + 3) and 3.inv()
@@ -153,13 +156,17 @@ data class Seen(
     val misses: Int = 0, val self: Boolean = false,
 )
 
+data class LastSeen(val ip: String, val time: Long)
+
 data class GuardState(
     val present: Map<String, Seen> = emptyMap(),
+    /** آخر عنوان ووقت لكل جهاز مسجّل، لنسأل عنه مباشرة فنكتشف عودته خلال ثوانٍ. */
+    val lastKnown: Map<String, LastSeen> = emptyMap(),
     val lastStep: Long = 0,
     /** غريب رنّ له المنبه ← آخر مرة شوهد فيها. */
     val alertedStrangers: Map<String, Long> = emptyMap(),
     val overAlertedAt: Long = 0,
-    val overScans: Int = 0,
+    val overSince: Long = 0,
     val underSince: Long = 0,
 )
 
@@ -175,12 +182,13 @@ data class Rules(
     val strangerAlarm: Boolean = true,
     val repeatMin: Int = 0,
     val intervalMs: Long = 60_000,
+    /** يصبح الجهاز غير نشط إذا لم يردّ طوال هذه المدة. */
+    val leaveMs: Long = 60_000,
 )
 
 object Guard {
-    /** الجوال النائم قد لا يرد على فحص أو اثنين، فلا نعتبره غادر إلا بعد هذا. */
-    const val MAX_MISSES = 3
-    const val MIN_ABSENCE_MS = 120_000L
+    /** الجوال النائم قد يفوّت سؤالاً، فلا نعتبره غادر من مرة واحدة. */
+    const val MAX_MISSES = 2
     const val STRANGER_FORGET_MS = 30 * 60_000L
     const val REARM_MS = 5 * 60_000L
 
@@ -195,6 +203,10 @@ object Guard {
     fun step(
         old: GuardState, seen: Map<String, String>, reportedSelf: String?, now: Long,
         devices: Map<String, Device>, rules: Rules, alarms: Boolean,
+        /** منذ متى ردّ كل جهاز. */
+        ages: Map<String, Long> = emptyMap(),
+        /** أجهزة لم يُحسم أمرها بعد في هذا الفحص: لا حاضرة ولا غائبة. */
+        undecided: (String) -> Boolean = { false },
     ): StepResult {
         // بعد انقطاع طويل (خرجنا من البيت أو توقفت المراقبة) نبدأ حضوراً جديداً بدل بيانات قديمة.
         val gap = now - old.lastStep > maxOf(10 * 60_000L, rules.intervalMs * 3) || now < old.lastStep
@@ -215,14 +227,17 @@ object Guard {
         val left = ArrayList<Seen>()
         for ((mac, s) in before) {
             val ip = found[mac]
-            if (ip != null) present[mac] = s.copy(ip = ip.ifEmpty { s.ip }, lastSeen = now, misses = 0, self = mac == selfMac)
+            if (ip != null) present[mac] = s.copy(
+                ip = ip.ifEmpty { s.ip }, lastSeen = maxOf(s.lastSeen, now - (ages[mac] ?: 0)), misses = 0, self = mac == selfMac,
+            )
+            else if (undecided(mac)) present[mac] = s
             else {
                 val missed = s.copy(misses = s.misses + 1)
-                if (missed.misses >= MAX_MISSES && now - s.lastSeen >= MIN_ABSENCE_MS) left += s else present[mac] = missed
+                if (missed.misses >= MAX_MISSES && now - s.lastSeen >= rules.leaveMs) left += s else present[mac] = missed
             }
         }
         for ((mac, ip) in found) if (mac !in before) {
-            val s = Seen(mac, ip, now, now, 0, mac == selfMac)
+            val s = Seen(mac, ip, now, now - (ages[mac] ?: 0), 0, mac == selfMac)
             present[mac] = s
             joined += s
         }
@@ -232,9 +247,9 @@ object Guard {
         val count = countOf(present.values, devices)
         val strict = countOf(present.values.filter { it.misses == 0 }, devices)
         val over = count > rules.limit
-        var overScans = if (over) old.overScans + 1 else 0
-        if (gap && over) overScans = 1
-        val confirmed = strict > rules.limit || overScans > MAX_MISSES
+        val overSince = if (!over) 0 else if (gap || old.overSince == 0L) now else old.overSince
+        // أو ردّ كلٌّ منهم مرة على الأقل منذ بدأ التجاوز، ولو لم يردّوا جميعاً في اللحظة نفسها.
+        val confirmed = strict > rules.limit || countOf(present.values.filter { it.lastSeen >= overSince }, devices) > rules.limit
         val underSince = if (over) 0 else if (old.underSince == 0L) now else old.underSince
         var overAt = old.overAlertedAt
         if (!over && now - underSince >= REARM_MS) overAt = 0
@@ -250,8 +265,11 @@ object Guard {
             if (s.mac in strangers) strangers[s.mac] = now
             else if (alarms && rules.strangerAlarm) { ring += s; strangers[s.mac] = now }
         }
+        val lastKnown = old.lastKnown.filterKeys { it in devices } +
+            present.values.filter { it.mac in devices && it.ip.isNotEmpty() }.associate { it.mac to LastSeen(it.ip, it.lastSeen) } +
+            left.filter { it.mac in devices }.associate { it.mac to LastSeen(it.ip, it.lastSeen) }
         return StepResult(
-            GuardState(present, now, strangers, overAt, overScans, underSince),
+            GuardState(present, lastKnown, now, strangers, overAt, overSince, underSince),
             joined, left, AlarmReason(ring, overCount),
         )
     }

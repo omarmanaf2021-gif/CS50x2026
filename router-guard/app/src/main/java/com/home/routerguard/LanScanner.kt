@@ -26,8 +26,14 @@ class Lan(val network: Network, val iface: String, val ownIp: String, val prefix
     fun routerIp(chosen: String) = chosen.ifEmpty { gateways.firstOrNull() ?: "" }
 }
 
-/** found: ماك ← IP لكل جهاز ردّ الآن. routerMac: ماك الراوتر نفسه إن ردّ. */
-class ScanResult(val status: Status, val found: Map<String, String> = emptyMap(), val routerMac: String? = null, val selfMac: String? = null)
+/**
+ * found: ماك ← IP لكل جهاز ردّ. ages: منذ متى ردّ. undecided: لم يُحسم أمره بعد.
+ * partial: قطعنا الفحص مبكراً لأن جهازاً عاد، فغياب الباقين لا يعني شيئاً.
+ */
+class ScanResult(
+    val status: Status, val found: Map<String, String> = emptyMap(), val routerMac: String? = null, val selfMac: String? = null,
+    val ages: Map<String, Long> = emptyMap(), val undecided: Set<String> = emptySet(), val partial: Boolean = false,
+)
 
 /**
  * يوقظ كل عنوان في الشبكة بحزمة صغيرة، فيضطر نظام لينكس في الهاتف لسؤال "من صاحب هذا العنوان؟" (ARP).
@@ -65,40 +71,60 @@ object LanScanner {
         return null
     }
 
-    suspend fun scan(lan: Lan, routerIp: String, chosenSelfMac: String?): ScanResult = withContext(Dispatchers.IO) {
+    /**
+     * فحص كامل: كل عناوين الشبكة، نحو 13 ثانية، يكتشف الأجهزة الجديدة.
+     * فحص سريع (targets): عناوين الأجهزة المعروفة فقط، 4 إلى 10 ثوانٍ، وينتهي فور عودة جهاز ليس في present.
+     */
+    suspend fun scan(
+        lan: Lan, routerIp: String, chosenSelfMac: String?, targets: Set<String>? = null, present: Set<String> = emptySet(),
+    ): ScanResult = withContext(Dispatchers.IO) {
         if (!Subnet.contains(lan.ownIp, lan.prefix, routerIp)) return@withContext ScanResult(Status.OTHER_NETWORK)
-        val hosts = Subnet.hosts(lan.ownIp, lan.prefix)
-        val alive = LinkedHashMap<String, String>() // ip -> mac
+        val hosts = Subnet.hosts(lan.ownIp, lan.prefix).let { all -> if (targets == null) all else all.filter { it in targets || it == routerIp } }
+        val alive = LinkedHashMap<String, Neighbor>()
+        var waiting = emptyMap<String, Neighbor>()
         var readable = false
+        var partial = false
 
         DatagramSocket().use { socket ->
             if (Build.VERSION.SDK_INT >= 22) runCatching { lan.network.bindSocket(socket) }
             val start = SystemClock.elapsedRealtime()
-            // ثلاث جولات: الجوال النائم يفوّت غالباً السؤال الأول ويرد على ما بعده.
-            val kicks = ArrayDeque(listOf(0L, 4_000L, 8_500L))
+            // الجوال النائم يفوّت غالباً السؤال الأول ويرد على ما بعده.
+            val kicks = ArrayDeque(if (targets == null) listOf(0L, 4_000L, 8_500L) else listOf(0L, 4_500L))
             while (true) {
-                val t = SystemClock.elapsedRealtime() - start
-                if (kicks.isNotEmpty() && t >= kicks.first()) {
+                if (kicks.isNotEmpty() && SystemClock.elapsedRealtime() - start >= kicks.first()) {
                     kicks.removeFirst()
                     for (ip in hosts) if (ip !in alive) { kick(socket, ip); delay(2) }
                 }
-                delay(1_200)
+                delay(if (targets == null) 1_200 else 600)
                 val table = readTable(lan.iface)
                 if (table.isNotEmpty()) readable = true
-                for (n in table) if (n.state == NeighState.REACHABLE && n.mac != null) alive[n.ip] = n.mac
-                if (kicks.isEmpty() && SystemClock.elapsedRealtime() - start > 12_500) break
+                for (n in table) if (n.state == NeighState.REACHABLE && n.mac != null) alive[n.ip] = n
+                waiting = table.filter { it.state == NeighState.WAITING && it.mac != null && it.ip !in alive }.associateBy { it.ip }
+                val t = SystemClock.elapsedRealtime() - start
+                if (targets == null) {
+                    if (t > 12_500) break
+                } else {
+                    val returned = alive.values.any { it.ip in targets && it.mac !in present && it.ip != routerIp && it.ip !in lan.gateways }
+                    if (returned && (routerIp in alive || routerIp in waiting)) { partial = true; break }
+                    // النواة تنتظر 5 ثوانٍ ثم تسأل 3 مرات قبل أن تحكم على جهاز كان يرد
+                    if (t > 10_000 || hosts.all { it in alive } || (t > 4_000 && hosts.none { it in waiting })) break
+                }
             }
         }
 
         if (!readable) return@withContext ScanResult(Status.BLOCKED)
-        val routerMac = alive[routerIp] ?: return@withContext ScanResult(Status.ROUTER_SILENT)
-        val routerMacs = (lan.gateways + routerIp).mapNotNull { alive[it] }.toSet()
+        val routerMac = (alive[routerIp] ?: waiting[routerIp])?.mac ?: return@withContext ScanResult(Status.ROUTER_SILENT)
+        val routerMacs = (lan.gateways + routerIp).mapNotNull { alive[it]?.mac }.toSet() + routerMac
         val found = LinkedHashMap<String, String>()
+        val ages = HashMap<String, Long>()
         // هاتفنا لا يظهر في جدول جيرانه، فنضيفه بأنفسنا كي يدخل في العدد.
         val self = chosenSelfMac ?: lan.ownMac ?: Guard.SELF_UNKNOWN
         found[self] = lan.ownIp
-        for ((ip, mac) in alive) if (mac !in routerMacs) found.getOrPut(mac) { ip }
-        ScanResult(Status.OK, found, routerMac, self)
+        for (n in alive.values) if (n.mac != null && n.mac !in routerMacs && n.mac !in found) {
+            found[n.mac] = n.ip
+            ages[n.mac] = n.ageMs
+        }
+        ScanResult(Status.OK, found, routerMac, self, ages, waiting.values.mapNotNull { it.mac }.toSet(), partial)
     }
 
     private fun kick(socket: DatagramSocket, ip: String) {

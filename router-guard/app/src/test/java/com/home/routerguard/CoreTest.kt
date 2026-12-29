@@ -93,9 +93,30 @@ class CoreTest {
         assertEquals(setOf(mac(1)), Guard.step(first, mapOf(mac(1) to "me"), mac(1), t0 + min, known, Rules(), true).state.present.keys)
     }
 
-    @Test fun leavesOnlyAfterThreeMissesAndGapResets() {
+    @Test fun liveTrackingLeavesInAMinuteAndReturnsAtOnce() {
+        var st = GuardState()
+        fun at(sec: Int, vararg on: Int, age: Map<Int, Long> = emptyMap(), wait: Set<Int> = emptySet()) =
+            Guard.step(st, on.associate { mac(it) to "192.168.0.$it" }, null, t0 + sec * 1000L, known, Rules(), true,
+                age.mapKeys { mac(it.key) }) { m -> wait.any { mac(it) == m } }.also { st = it.state }
+        at(0, 1, 2)
+        // غادر عند الثانية 0، لكن النواة ما زالت تحسبه موجوداً حتى 40: العمر الحقيقي يكشف ذلك
+        at(40, 1, 2, age = mapOf(2 to 40_000L))
+        assertTrue(at(50, 1, wait = setOf(2)).left.isEmpty())   // لم يُحسم
+        assertEquals(0, st.present.getValue(mac(2)).misses)
+        assertTrue(at(56, 1).left.isEmpty())                     // غياب أول
+        assertEquals(listOf(mac(2)), at(62, 1).left.map { it.mac }) // غياب ثانٍ بعد دقيقة من آخر رد
+        assertEquals(listOf(mac(2)), at(70, 1, 2).joined.map { it.mac }) // عودة فورية
+    }
+
+    @Test fun leaveDelayIsRespected() {
+        val r = run(setOf(1, 2), setOf(1), setOf(1), setOf(1), setOf(1), rules = Rules(leaveMs = 180_000))
+        assertEquals(listOf(0, 0, 0, 1, 0), r.map { it.left.size })
+    }
+
+    @Test fun leavesAfterTwoMissesAndGapResets() {
         val r = run(setOf(1, 2), setOf(1), setOf(1), setOf(1))
-        assertEquals(listOf(0, 0, 0, 1), r.map { it.left.size })
+        assertEquals(listOf(0, 0, 1, 0), r.map { it.left.size })
+        assertEquals(LastSeen("192.168.0.2", t0), r.last().state.lastKnown[mac(2)])
         val g = Guard.step(r[0].state, mapOf(mac(1) to ""), null, t0 + 3_600_000, known, Rules(), true)
         assertEquals(setOf(mac(1)), g.state.present.keys); assertTrue(g.left.isEmpty())
     }
@@ -118,11 +139,11 @@ class CoreTest {
 
     @Test fun parsesNetlinkReply() {
         fun msg(ifIndex: Int, state: Int, ip: List<Int>, mac: List<Int>?): ByteArray {
-            val b = java.nio.ByteBuffer.allocate(28 + 8 + if (mac == null) 0 else 12).order(java.nio.ByteOrder.nativeOrder())
+            val b = java.nio.ByteBuffer.allocate(28 + 8 + if (mac == null) 0 else 32).order(java.nio.ByteOrder.nativeOrder())
             b.putInt(b.capacity()).putShort(28).putShort(2).putInt(1).putInt(0)
             b.put(2).put(0).putShort(0).putInt(ifIndex).putShort(state.toShort()).put(0).put(1)
             b.putShort(8).putShort(1); ip.forEach { b.put(it.toByte()) }
-            if (mac != null) { b.putShort(10).putShort(2); mac.forEach { b.put(it.toByte()) } }
+            if (mac != null) { b.putShort(10).putShort(2); mac.forEach { b.put(it.toByte()) }; b.putShort(0); b.putShort(20).putShort(3).putInt(1234) }
             return b.array()
         }
         val m = listOf(0xE4, 0x1A, 0x2B, 0x3C, 0x4D, 0x04)
@@ -133,6 +154,7 @@ class CoreTest {
         assertTrue(r.finished)
         assertEquals(listOf("192.168.0.5" to NeighState.REACHABLE, "192.168.0.6" to NeighState.WAITING, "192.168.0.7" to NeighState.DEAD), r.neighbors.map { it.ip to it.state })
         assertEquals("E4:1A:2B:3C:4D:04", r.neighbors[0].mac)
+        assertEquals(12_340L, r.neighbors[0].ageMs)
         assertFalse(NeighborNetlink.parse(data, 50, 7).finished) // رسالة مبتورة لا تُسقط التطبيق
     }
 

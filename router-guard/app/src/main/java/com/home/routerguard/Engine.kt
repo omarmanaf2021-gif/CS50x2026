@@ -1,39 +1,80 @@
 package com.home.routerguard
 
 import android.content.Context
+import android.os.SystemClock
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
-/** فحص واحد كامل: اقرأ الأجهزة، حدّث الحضور، سجّل التغييرات، وأطلق المنبه إن لزم. */
+/** يقرأ الأجهزة، ويحدّث الحضور، ويسجّل التغييرات، ويطلق المنبه إن لزم. */
 object Engine {
+    private const val QUICK_GAP_MS = 5_000L
+    private const val RETRY_GAP_MS = 15_000L
+    private const val DOUBT_GAP_MS = 1_500L
+
     private val mutex = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var emptyPageReads = 0
+    private var lastFull = 0L
 
-    /** فحص يدوي بزر "افحص الآن"، يعمل حتى والمراقبة متوقفة. */
+    /** فحص كامل بزر "افحص الآن"، يعمل حتى والمراقبة متوقفة. */
     fun scanNow(ctx: Context) {
-        if (!Repo.now.scanning) scope.launch { runCatching { scanOnce(ctx.applicationContext) } }
+        if (!Repo.now.scanning) scope.launch { runCatching { scanOnce(ctx.applicationContext, full = true) } }
     }
 
-    suspend fun scanOnce(ctx: Context) = mutex.withLock {
-        Repo.update { it.copy(scanning = true) }
-        try {
-            val result = detect(ctx.applicationContext)
-            if (result == null) return@withLock // قراءة فارغة واحدة لا تكفي للحكم
-            val wasOk = Repo.now.status
-            Repo.update { it.copy(status = result.status) }
-            if (result.status.ok) apply(ctx.applicationContext, result)
-            else if (wasOk != result.status) Repo.log(LogKind.INFO, "توقفت الرؤية: ${statusText(Repo.now)}")
-        } finally {
-            Repo.update { it.copy(scanning = false) }
+    /**
+     * متابعة حية بلا توقف: فحص سريع متواصل للأجهزة المعروفة يلتقط المغادرة والعودة،
+     * وفحص كامل كل intervalSec يلتقط الأجهزة الجديدة.
+     */
+    suspend fun watch(ctx: Context, wakeUp: ReceiveChannel<Unit>) {
+        while (true) {
+            var woken = false
+            try {
+                val st = Repo.now
+                val sinceFull = SystemClock.elapsedRealtime() - lastFull
+                val full = lastFull == 0L || sinceFull >= st.settings.intervalSec * 1000L || !st.status.ok
+                scanOnce(ctx, full)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("Guard", "scan failed", e)
+            }
+            val st = Repo.now
+            val gap = when {
+                st.settings.source == Source.PAGE -> st.settings.intervalSec * 1000L
+                !st.status.ok -> RETRY_GAP_MS
+                st.guard.present.values.any { it.misses > 0 } -> DOUBT_GAP_MS // أحدهم لا يرد: تأكّد بسرعة
+                else -> QUICK_GAP_MS
+            }
+            withTimeoutOrNull(gap) { wakeUp.receive(); woken = true }
+            if (woken) lastFull = 0
         }
     }
 
-    private suspend fun detect(ctx: Context): ScanResult? {
+    private suspend fun scanOnce(ctx: Context, full: Boolean) {
+        if (full) Repo.update { it.copy(scanning = true) }
+        try {
+            mutex.withLock {
+                val result = detect(ctx.applicationContext, full) ?: return // قراءة فارغة واحدة لا تكفي للحكم
+                if (full) lastFull = SystemClock.elapsedRealtime()
+                val before = Repo.now.status
+                if (before != result.status) Repo.update { it.copy(status = result.status) }
+                if (result.status.ok) apply(ctx.applicationContext, result)
+                else if (before != result.status) Repo.log(LogKind.INFO, "توقفت الرؤية: ${statusText(Repo.now)}")
+            }
+        } finally {
+            if (full) Repo.update { it.copy(scanning = false) }
+        }
+    }
+
+    private suspend fun detect(ctx: Context, full: Boolean): ScanResult? {
         val s = Repo.now.settings
         val lan = LanScanner.bindToLan(ctx) ?: return ScanResult(Status.NO_WIFI)
         val routerIp = lan.routerIp(s.routerIp)
@@ -44,7 +85,9 @@ object Engine {
             emptyPageReads = 0
             return ScanResult(Status.OK, macs.associateWith { "" }, selfMac = s.selfMac ?: lan.ownMac)
         }
-        val r = LanScanner.scan(lan, routerIp, s.selfMac)
+        val g = Repo.now.guard
+        val targets = if (full) null else (g.present.values.map { it.ip } + g.lastKnown.values.map { it.ip }).filter { it.isNotEmpty() }.toSet()
+        val r = LanScanner.scan(lan, routerIp, s.selfMac, targets, g.present.keys)
         if (r.status.ok) {
             if (s.homeRouterMac == null) Repo.settings { it.copy(homeRouterMac = r.routerMac) }
             // شبكة أخرى تستخدم العنوان نفسه (مقهى مثلاً): كل من فيها "غرباء"، فلا نرنّ.
@@ -55,7 +98,8 @@ object Engine {
 
     private fun apply(ctx: Context, r: ScanResult) {
         val st = Repo.now
-        val step = Guard.step(st.guard, r.found, r.selfMac, System.currentTimeMillis(), st.byMac, st.rules, st.settings.monitoring)
+        val step = Guard.step(st.guard, r.found, r.selfMac, System.currentTimeMillis(), st.byMac, st.rules, st.settings.monitoring,
+            r.ages, undecided = { r.partial || it in r.undecided })
         Repo.update { it.copy(guard = step.state) }
         val cur = Repo.now
         step.joined.forEach { Repo.log(LogKind.JOIN, "اتصل ${label(cur, it)}") }

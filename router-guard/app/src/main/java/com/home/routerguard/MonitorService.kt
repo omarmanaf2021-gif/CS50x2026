@@ -15,7 +15,6 @@ import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.os.SystemClock
-import android.util.Log
 import androidx.core.app.AlarmManagerCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +26,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 /** خدمة أمامية تفحص الشبكة دورياً والشاشة مطفأة. */
 class MonitorService : Service() {
@@ -61,18 +59,7 @@ class MonitorService : Service() {
         service<ConnectivityManager>().registerNetworkCallback(
             NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), onWifi,
         )
-        loop = scope.launch {
-            while (true) {
-                try {
-                    Engine.scanOnce(this@MonitorService)
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.e("Guard", "scan failed", e)
-                }
-                withTimeoutOrNull(Repo.now.settings.intervalSec * 1000L) { wakeUp.receive() }
-            }
-        }
+        loop = scope.launch { Engine.watch(this@MonitorService, wakeUp) }
         scope.launch {
             Repo.state.map { Triple(it.guard.present.keys, it.status, it.settings.limit to it.devices) }.distinctUntilChanged().collect {
                 if (Repo.now.settings.monitoring)

@@ -21,11 +21,12 @@ data class Settings(
     val strangerAlarm: Boolean = true,
     val repeatMin: Int = 0,
     val intervalSec: Int = 60,
+    val leaveSec: Int = 60,
     val maxVolume: Boolean = true,
     val ringtone: String? = null,
     val selfMac: String? = null,
 ) {
-    val rules get() = Rules(limit, limitAlarm, strangerAlarm, repeatMin, intervalSec * 1000L)
+    val rules get() = Rules(limit, limitAlarm, strangerAlarm, repeatMin, intervalSec * 1000L, leaveSec * 1000L)
 }
 
 enum class Status(val ok: Boolean = false) {
@@ -113,12 +114,16 @@ object Repo {
                 put("monitoring", s.monitoring); put("routerIp", s.routerIp); put("homeRouterMac", s.homeRouterMac)
                 put("source", s.source.name); put("limit", s.limit); put("limitAlarm", s.limitAlarm)
                 put("strangerAlarm", s.strangerAlarm); put("repeatMin", s.repeatMin); put("intervalSec", s.intervalSec)
+                put("leaveSec", s.leaveSec)
                 put("maxVolume", s.maxVolume); put("ringtone", s.ringtone); put("selfMac", s.selfMac)
             }.toString())
             .putString("guard", JSONObject().apply {
                 put("lastStep", st.guard.lastStep); put("overAlertedAt", st.guard.overAlertedAt)
-                put("overScans", st.guard.overScans); put("underSince", st.guard.underSince)
+                put("overSince", st.guard.overSince); put("underSince", st.guard.underSince)
                 put("strangers", JSONObject(st.guard.alertedStrangers as Map<*, *>))
+                put("lastKnown", JSONObject().apply {
+                    st.guard.lastKnown.forEach { (mac, l) -> put(mac, JSONArray().put(l.ip).put(l.time)) }
+                })
                 put("present", JSONArray().apply {
                     st.guard.present.values.forEach {
                         put(JSONObject().put("mac", it.mac).put("ip", it.ip).put("first", it.firstSeen)
@@ -138,7 +143,7 @@ object Repo {
         return Settings(
             j.optBoolean("monitoring"), j.optString("routerIp", d.routerIp), j.optString("homeRouterMac").ifEmpty { null },
             Source.valueOf(j.optString("source", d.source.name)), j.optInt("limit", d.limit), j.optBoolean("limitAlarm", true),
-            j.optBoolean("strangerAlarm", true), j.optInt("repeatMin"), j.optInt("intervalSec", d.intervalSec),
+            j.optBoolean("strangerAlarm", true), j.optInt("repeatMin"), j.optInt("intervalSec", d.intervalSec), j.optInt("leaveSec", d.leaveSec),
             j.optBoolean("maxVolume", true), j.optString("ringtone").ifEmpty { null }, j.optString("selfMac").ifEmpty { null },
         )
     }
@@ -147,12 +152,14 @@ object Repo {
         val j = JSONObject(prefs.getString("guard", null) ?: return GuardState())
         val p = j.getJSONArray("present")
         val st = j.getJSONObject("strangers")
+        val lk = j.optJSONObject("lastKnown") ?: JSONObject()
         return GuardState(
             (0 until p.length()).map { p.getJSONObject(it) }.associate {
                 it.getString("mac") to Seen(it.getString("mac"), it.getString("ip"), it.getLong("first"), it.getLong("last"), it.getInt("misses"), it.getBoolean("self"))
             },
+            lk.keys().asSequence().associateWith { m -> lk.getJSONArray(m).let { LastSeen(it.getString(0), it.getLong(1)) } },
             j.getLong("lastStep"), st.keys().asSequence().associateWith { st.getLong(it) },
-            j.getLong("overAlertedAt"), j.getInt("overScans"), j.getLong("underSince"),
+            j.getLong("overAlertedAt"), j.optLong("overSince"), j.getLong("underSince"),
         )
     }
 

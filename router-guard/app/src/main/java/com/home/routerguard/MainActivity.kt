@@ -12,7 +12,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class Tab(val label: String, val icon: Int) {
     NOW("الآن", R.drawable.ic_now), DEVICES("الأجهزة", R.drawable.ic_devices), ROUTER("الراوتر", R.drawable.ic_stat),
@@ -25,6 +35,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // إن كانت المراقبة مفعّلة والخدمة مقتولة، فتح التطبيق يعيدها
         if (Repo.now.settings.monitoring) MonitorService.start(this)
+        // والمراقبة متوقفة: القائمة تتحدث وحدها ما دام التطبيق مفتوحاً أمامك، دون منبه
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                Repo.state.map { it.settings.monitoring }.distinctUntilChanged().collectLatest { on ->
+                    if (!on) withContext(Dispatchers.Default) { Engine.watch(applicationContext, Channel()) }
+                }
+            }
+        }
         setContent { GuardTheme { Root(this) } }
     }
 

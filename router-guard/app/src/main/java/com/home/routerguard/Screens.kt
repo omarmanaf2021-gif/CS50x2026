@@ -59,7 +59,8 @@ fun NowScreen(act: Activity, st: AppState, now: Long, edit: (Edit) -> Unit, open
     val present = st.guard.present.values.sortedBy { it.firstSeen }
     val strangers = present.filter { Guard.isStranger(it, st.byMac) }
     val active = present.filter { !Guard.isStranger(it, st.byMac) }
-    val offline = st.devices.filter { it.mac !in st.guard.present }
+    // الأحدث مغادرةً أولاً
+    val offline = st.devices.filter { it.mac !in st.guard.present }.sortedByDescending { st.guard.lastKnown[it.mac]?.time ?: 0 }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { CountCard(st, now) }
@@ -82,11 +83,14 @@ fun NowScreen(act: Activity, st: AppState, now: Long, edit: (Edit) -> Unit, open
             Hint(if (st.guard.lastStep == 0L) "اضغط «افحص الآن» لترى الأجهزة المتصلة. يستغرق الفحص نحو 13 ثانية." else "لا يوجد جهاز معروف متصل.")
         }
         items(active, { it.mac }) { s -> SeenRow(st, s, now, false) { edit(Edit(s.mac, st.byMac[s.mac])) } }
-        section("غير متصل", offline.size)
+        section("غير نشط", offline.size)
         items(offline, { it.mac }) { d ->
             RowCard({ edit(Edit(d.mac, d)) }) {
                 Dot(MaterialTheme.colorScheme.outlineVariant)
                 Text(d.name, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                st.guard.lastKnown[d.mac]?.let {
+                    Text("آخر ظهور ${ago(it.time, now)}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -400,7 +404,9 @@ fun SettingsScreen(act: Activity, st: AppState) {
             }
         }
         Group("الفحص") {
-            Choice("افحص كل", listOf(30 to "30 ث", 60 to "دقيقة", 120 to "دقيقتان", 300 to "5 د"), s.intervalSec) { v -> Repo.settings { it.copy(intervalSec = v) } }
+            Choice("يصبح غير نشط إذا لم يردّ لمدة", listOf(60 to "دقيقة", 180 to "3 د", 300 to "5 د"), s.leaveSec) { v -> Repo.settings { it.copy(leaveSec = v) } }
+            Text("إن ظهر جوال نائم «غير نشط» وهو في البيت فارفع المدة.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Choice("ابحث عن أجهزة جديدة كل", listOf(30 to "30 ث", 60 to "دقيقة", 120 to "دقيقتان", 300 to "5 د"), s.intervalSec) { v -> Repo.settings { it.copy(intervalSec = v) } }
             Choice("مصدر المراقبة", listOf(Source.SCAN to "فحص الشبكة", Source.PAGE to "صفحة الراوتر"), s.source) { v -> Repo.settings { it.copy(source = v) } }
             OutlinedTextField(
                 ip, {
