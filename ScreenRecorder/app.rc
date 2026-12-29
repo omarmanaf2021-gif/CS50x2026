@@ -1,0 +1,18 @@
+#include <windows.h>
+1 ICON "app.ico"
+1 RT_MANIFEST "app.manifest"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+{
+  BLOCK "StringFileInfo" { BLOCK "040904B0" {
+    VALUE "FileDescription", "Screen Recorder"
+    VALUE "ProductName", "Screen Recorder"
+    VALUE "OriginalFilename", "ScreenRecorder.exe"
+    VALUE "FileVersion", "1.0.0"
+    VALUE "ProductVersion", "1.0.0"
+  } }
+  BLOCK "VarFileInfo" { VALUE "Translation", 0x0409, 0x04B0 }
+}

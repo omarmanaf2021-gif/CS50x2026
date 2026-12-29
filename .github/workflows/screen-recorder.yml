@@ -1,0 +1,19 @@
+name: Screen recorder test
+on:
+  push:
+    paths: ['ScreenRecorder/**', '.github/workflows/screen-recorder.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q imageio-ffmpeg numpy pillow psutil
+      - run: python ScreenRecorder/test/test_windows.py ScreenRecorder/ScreenRecorder.exe
+        env: { PYTHONUTF8: 1 }
