@@ -1,4 +1,4 @@
-/* شريط موحّد أعلى كل تجربة – المختبر التفاعلي غزة */
+/* شريط موحّد أعلى كل تجربة – مختبري */
 (function () {
   var me = document.currentScript;
   var unit = (me && me.dataset.unit) || 'body';
@@ -53,13 +53,13 @@
   var bar = document.createElement('div');
   bar.className = 'gsl-bar';
   bar.innerHTML =
-    '<a class="gsl-brand" href="' + root + 'index.html"><img class="gsl-logo" src="' + root + 'assets/logo.svg" alt="" width="30" height="30">المختبر التفاعلي غزة</a>' +
+    '<a class="gsl-brand" href="' + root + 'index.html"><img class="gsl-logo" src="' + root + 'assets/logo.svg" alt="" width="30" height="30">مختبري</a>' +
     '<div class="gsl-crumb"><span class="gsl-long">' + crumb + ' • </span><b>' + U.ico + ' ' + U.name + '</b>' + (lesson ? ' • ' + lesson : '') + '</div>' +
     '<a class="gsl-back" href="' + root + back + '#' + unit + '">↩ قائمة التجارب</a>';
   document.body.insertBefore(bar, document.body.firstChild);
 
   var ft = document.createElement('div');
   ft.className = 'gsl-foot';
-  ft.innerHTML = '🧪 المختبر التفاعلي غزة — تجارب تفاعلية وفق الرزمة التعليمية «' + book + '» • <a href="' + root + 'index.html">الصفحة الرئيسة</a>';
+  ft.innerHTML = '🧪 مختبري — تجارب تفاعلية وفق الرزمة التعليمية «' + book + '» • <a href="' + root + 'index.html">الصفحة الرئيسة</a>';
   document.body.appendChild(ft);
 })();

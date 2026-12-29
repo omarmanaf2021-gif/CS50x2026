@@ -1,4 +1,4 @@
-/* ===== المختبر التفاعلي غزة – سكربت عام ===== */
+/* ===== مختبري – سكربت عام ===== */
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -58,10 +58,58 @@
   window.GSL_reveal = reveal;
   reveal();
 
-  /* ---------- شاشة الترحيب (أول زيارة) ---------- */
+
+  /* ---------- الإصدار (المرحلة) ---------- */
+  var EDS = {
+    upper: {
+      stage: 'المرحلة الأساسية العليا', ico: '🔬', grades: [5, 6, 7, 8, 9],
+      pill: 'متوفر الآن: تجارب الصفين الخامس والتاسع',
+      stats: [[5, 'صفوف دراسية'], [4, 'فصول متوفرة'], [8, 'وحدات متوفرة'], [34, 'تجربة تفاعلية']],
+      howto: 'اختر صفّك ثم الفصل الدراسي', tryUrl: 'grade-9-s1.html',
+      units: [
+        ['g5u1', '🔬', 'الصف الخامس • الوحدة الأولى', 'الخلية والمادة وفصلها', 'grade-5-s1.html', '#5b21b6', '#8b5cf6'],
+        ['g5u2', '🔋', 'الصف الخامس • الوحدة الثانية', 'الطاقة وتحوّلاتها', 'grade-5-s1.html', '#b45309', '#f59e0b'],
+        ['g5u3', '🦴', 'الصف الخامس • الوحدة الثالثة', 'الجهاز الهيكلي والعضلي والجلد والتكهرب', 'grade-5-s2.html', '#0e7490', '#22d3ee'],
+        ['g5u4', '⚡', 'الصف الخامس • الوحدة الرابعة', 'الكهرباء الساكنة والمياه والنفط', 'grade-5-s2.html', '#a16207', '#eab308'],
+        ['g9u1', '🫀', 'الصف التاسع • الوحدة المتمازجة الأولى', 'أجهزة جسم الإنسان', 'grade-9-s1.html', '#9d0208', '#e5383b'],
+        ['g9u2', '⚡', 'الصف التاسع • الوحدة المتمازجة الثانية', 'الكهرباء', 'grade-9-s1.html', '#1e3a8a', '#3b82f6'],
+        ['g9u3', '⚗️', 'الصف التاسع • الوحدة المتمازجة الثالثة', 'الكيمياء والضوء', 'grade-9-s2.html', '#6d28d9', '#a78bfa'],
+        ['g9u4', '🌻', 'الصف التاسع • الوحدة المتمازجة الرابعة', 'الضوء والنبات الزهري', 'grade-9-s2.html', '#166534', '#22c55e']
+      ]
+    },
+    lower: {
+      stage: 'المرحلة الأساسية الدنيا', ico: '🌱', grades: [3, 4],
+      pill: 'تجارب الصفين الثالث والرابع: قريبًا',
+      stats: [[2, 'صفان دراسيان'], [4, 'فصول دراسية']],
+      howto: 'اختر صفّك ثم الفصل الدراسي', tryUrl: null, units: null
+    },
+    secondary: {
+      stage: 'المرحلة الثانوية', ico: '🎓', grades: [10, 11],
+      pill: 'تجارب العاشر والحادي عشر: قريبًا',
+      stats: [[2, 'صفان دراسيان'], [3, 'مواد: أحياء • فيزياء • كيمياء']],
+      howto: 'اختر صفّك ثم المادة (أحياء / فيزياء / كيمياء) ثم الفصل الدراسي', tryUrl: null, units: null
+    }
+  };
+  var ED = EDS[window.GSL_ED] || EDS.upper;
+  document.title = 'مختبري — ' + ED.stage;
+  document.querySelectorAll('[data-ed="stage"]').forEach(function (e) { e.textContent = ED.stage; });
+  document.querySelectorAll('[data-ed="pill"]').forEach(function (e) { e.textContent = ED.pill; });
+  document.querySelectorAll('[data-ed="howto"]').forEach(function (e) { e.textContent = ED.howto; });
+  document.querySelectorAll('[data-ed="try"]').forEach(function (e) { if (ED.tryUrl) e.href = ED.tryUrl; else e.remove(); });
+  document.querySelectorAll('[data-ed="stats"]').forEach(function (e) {
+    e.innerHTML = ED.stats.map(function (x) { return '<div class="stat rv"><b data-count="' + x[0] + '">0</b><span>' + x[1] + '</span></div>'; }).join('');
+  });
+  document.querySelectorAll('[data-ed="units"]').forEach(function (e) {
+    if (!ED.units) { var sec = e.closest('section'); if (sec) sec.remove(); document.querySelectorAll('a[href="#units-sec"]').forEach(function (a) { a.remove(); }); return; }
+    e.innerHTML = ED.units.map(function (u) {
+      return '<a class="lg rv" href="' + u[4] + '#' + u[0] + '" style="text-decoration:none;background:linear-gradient(135deg,' + u[5] + ',' + u[6] + ')"><span class="big">' + u[1] + '</span><h4>' + u[2] + '</h4><p>' + u[3] + '</p></a>';
+    }).join('');
+  });
+
+  /* ---------- الواجهة الترحيبية (عند كل فتح للتطبيق) ---------- */
   var W_EL = document.getElementById('welcome');
   if (W_EL) {
-    var KEY = 'gsl_welcome_seen_v1';
+    var KEY = 'gsl_welcome_session_v2';
     var title = W_EL.querySelector('.w-title');
     if (title) {
       var words = title.textContent.trim().split(' '), k = 0;
@@ -75,13 +123,13 @@
       i.style.left = Math.random() * 100 + '%'; i.style.top = Math.random() * 100 + '%';
       i.style.animationDelay = (Math.random() * 3) + 's'; stars.appendChild(i);
     }
-    function showW() { W_EL.classList.remove('out'); W_EL.classList.add('show'); document.body.style.overflow = 'hidden'; }
+    function showW() { document.body.classList.add('w-open'); W_EL.classList.remove('out'); W_EL.classList.add('show'); document.body.style.overflow = 'hidden'; }
     function hideW() {
-      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
       W_EL.classList.add('out');
-      setTimeout(function () { W_EL.classList.remove('show', 'out'); document.body.style.overflow = ''; }, 780);
+      setTimeout(function () { W_EL.classList.remove('show', 'out'); document.body.style.overflow = ''; document.body.classList.remove('w-open'); }, 780);
     }
-    var seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+    var seen = false; try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
     if (!seen) showW();
     W_EL.querySelectorAll('[data-enter]').forEach(function (b) { b.addEventListener('click', function () {
       hideW(); var t = b.getAttribute('data-enter'); if (t && t !== '1') setTimeout(function () { location.hash = t; }, 300);
@@ -111,8 +159,6 @@
     // المتوفر: صف--مادة-فصل => رابط
     var AVAIL = {
       '5--sci-1': 'grade-5-s1.html', '5--sci-2': 'grade-5-s2.html',
-      '6--sci-2': 'grade-6-s2.html',
-      '7--sci-1': 'grade-7-s1.html', '7--sci-2': 'grade-7-s2.html',
       '9--sci-1': 'grade-9-s1.html', '9--sci-2': 'grade-9-s2.html'
     };
     // صفوف تجاربها مراجَعة علميًا
@@ -120,11 +166,7 @@
     function key(g, sub, sem) { return g + '--' + sub + '-' + sem; }
     function availGrade(g) { return Object.keys(AVAIL).some(function (k) { return k.split('-')[0] === String(g); }); }
 
-    var STAGES = [
-      { t: '🌱 المرحلة الأساسية الدنيا', g: [4] },
-      { t: '🔬 المرحلة الأساسية العليا', g: [5, 6, 7, 8, 9] },
-      { t: '🎓 المرحلة الثانوية', g: [10, 11] }
-    ];
+    var STAGES = [{ t: ED.ico + ' ' + ED.stage, g: ED.grades }];
     GRID.innerHTML = STAGES.map(function (st) {
       return '<div class="stage rv"><h3>' + st.t + '</h3><div class="grades">' + st.g.map(function (g) {
         var av = availGrade(g), rv = !!REVIEWED[g];

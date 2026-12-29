@@ -7,18 +7,18 @@ exports.default = async function (ctx) {
   const data = fs.readFileSync(exe);
   const pe = R.NtExecutable.from(data, { ignoreCert: true });
   const res = R.NtExecutableResource.from(pe);
-  const ico = R.Data.IconFile.from(fs.readFileSync(path.join(__dirname, '..', 'build', 'icon.ico')));
+  const ico = R.Data.IconFile.from(fs.readFileSync(process.env.MK_ICON || path.join(__dirname, '..', 'build', 'icon.ico')));
   const groups = R.Resource.IconGroupEntry.fromEntries(res.entries);
   const gid = groups.length ? groups[0].id : 1, lang = groups.length ? groups[0].lang : 1033;
   R.Resource.IconGroupEntry.replaceIconsForResource(res.entries, gid, lang, ico.icons.map(i => i.data));
   const vi = R.Resource.VersionInfo.fromEntries(res.entries)[0] || R.Resource.VersionInfo.createEmpty();
   const v = ctx.packager.appInfo.version.split('.').map(Number);
-  vi.setFileVersion(v[0], v[1], v[2], 0, 1033);
+  vi.setFileVersion(v[0], v[1], v[2], 0, 1033);  // 1.0.0.0
   vi.setProductVersion(v[0], v[1], v[2], 0, 1033);
   vi.setStringValues({ lang: 1033, codepage: 1200 }, {
-    FileDescription: 'المختبر التفاعلي غزة', ProductName: 'المختبر التفاعلي غزة',
+    FileDescription: 'مختبري', ProductName: 'مختبري',
     CompanyName: 'Gaza Interactive Lab', LegalCopyright: 'Gaza Interactive Lab',
-    OriginalFilename: path.basename(exe), InternalName: 'GazaInteractiveLab'
+    OriginalFilename: path.basename(exe), InternalName: 'Mukhtabari'
   });
   vi.outputToResourceEntries(res.entries);
   res.outputResource(pe);

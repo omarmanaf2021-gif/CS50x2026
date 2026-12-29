@@ -9,6 +9,10 @@ const OBF = Buffer.from('__OBF__', 'hex');
 const MASK = Buffer.from('__MASK__', 'hex');
 const SCHEME = 'gazalab';
 const HOST = 'app';
+const ED = '__ED__';
+const STAGE = { upper: 'المرحلة الأساسية العليا', lower: 'المرحلة الأساسية الدنيا', secondary: 'المرحلة الثانوية' }[ED];
+// لكل تطبيق بياناته الخاصة حتى لا تختلط التطبيقات الثلاثة
+app.setPath('userData', path.join(app.getPath('appData'), 'Mukhtabari-' + ED));
 
 protocol.registerSchemesAsPrivileged([{
   scheme: SCHEME,
@@ -45,7 +49,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 360, minHeight: 500,
     backgroundColor: '#071226',
-    title: 'المختبر التفاعلي غزة',
+    title: 'مختبري — ' + STAGE,
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: true,
     show: false,
@@ -55,6 +59,7 @@ function createWindow() {
     }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  win.on('page-title-updated', (e) => { e.preventDefault(); win.setTitle('مختبري — ' + STAGE); });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(SCHEME + '://')) { win.loadURL(url); return { action: 'deny' }; }
     if (/^https?:/i.test(url)) shell.openExternal(url);

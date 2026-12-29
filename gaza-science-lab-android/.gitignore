@@ -3,6 +3,6 @@ build/
 app/build/
 local.properties
 *.apk
-app/src/main/assets/secure/
+app/src/*/assets/secure/
 app/release.keystore
 keystore.properties

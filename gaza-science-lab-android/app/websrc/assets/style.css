@@ -253,3 +253,36 @@ footer.site button{font-family:inherit;background:none;border:0;color:var(--sky)
 .grade.reviewed{padding-bottom:44px}
 .grade .rev{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:.74rem;font-weight:800;color:#3b2600;background:linear-gradient(135deg,#ffd54f,#ffb300);border-radius:999px;padding:2px 10px;box-shadow:0 2px 8px #ffb30044}
 .rev-pill{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;font-size:.85rem;font-weight:800;color:#3b2600;background:linear-gradient(135deg,#ffd54f,#ffb300);border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px #ffb30055}
+
+/* ===== الواجهة الترحيبية الرسمية ===== */
+#welcome{overflow-y:auto;justify-content:flex-start;padding:18px 14px 26px}
+.ow{margin:auto;width:min(760px,100%);display:flex;flex-direction:column;align-items:stretch;gap:14px;position:relative;z-index:1}
+.ow-a{opacity:0;transform:translateY(18px);animation:owIn .7s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:var(--d,0s)}
+@keyframes owIn{to{opacity:1;transform:none}}
+.ow-cloud{position:relative;width:min(400px,92%);aspect-ratio:440/180;margin:0 auto 4px;filter:drop-shadow(0 10px 30px #4fb3ff55)}
+.ow-cloud svg{position:absolute;inset:0;width:100%;height:100%;animation:owFloat 5s ease-in-out infinite}
+@keyframes owFloat{50%{transform:translateY(-5px)}}
+.ow-tt{position:absolute;inset:22% 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ow-tt h1{margin:0;font-size:clamp(2.3rem,10vw,3.6rem);font-weight:900;line-height:1.1;color:#0b1d3a;background:linear-gradient(90deg,#0b3a8a,#0e7490,#166534);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ow-tt p{margin:2px 0 0;font-weight:800;color:#1e3a8a;font-size:clamp(.8rem,3.2vw,1rem)}
+.ow-card{background:#fff;border-radius:18px;box-shadow:0 8px 24px #0006;border:2px solid #ffffff30}
+.ow-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ow-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;min-height:150px}
+.ow-logo img{max-width:100%;max-height:150px;object-fit:contain}
+.ow-dir img{max-height:128px;width:auto;height:128px}
+.ow-names{width:100%;margin-top:8px;padding-top:8px;border-top:2px solid #0b1d3a22;display:flex;flex-direction:column;gap:2px;color:#0b1d3a;font-weight:800;font-size:clamp(.78rem,3vw,.95rem);text-align:center}
+.ow-prep{background:linear-gradient(135deg,#0f2448,#13315f);border:2px solid #ffcf4a88;border-radius:18px;padding:14px;text-align:center;box-shadow:0 8px 24px #0005}
+.ow-prep small{display:block;color:var(--gold);font-weight:800;font-size:.95rem}
+.ow-prep b{font-size:clamp(1.25rem,5.5vw,1.7rem);color:#fff}
+.ow-label{text-align:center;color:var(--mint);font-weight:900;font-size:1.1rem;margin-top:2px}
+.ow-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ow-sup{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ow-txt{width:100%;min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 6px;color:#0b1d3a;font-weight:900;font-size:clamp(.85rem,3.4vw,1.1rem);line-height:1.5;background:linear-gradient(180deg,#fff,#e8f2ff)}
+.ow-sup>span{font-weight:800;color:#eef4ff;font-size:clamp(.78rem,3.1vw,.98rem);text-align:center}
+.ow-enter{align-self:center;font-size:1.2rem;padding:14px 38px;margin-top:6px}
+.ow-ver{text-align:center;color:var(--muted);font-size:.8rem}
+body.w-open .gsl-zoom,body.w-open .gsl-rmenu{display:none!important}
+@media(min-width:700px){.ow{gap:12px;width:min(700px,100%)}.ow-logo{min-height:130px;padding:10px}.ow-logo img{max-height:130px}.ow-txt{min-height:74px}.ow-prep{padding:10px}}
+@media(max-width:380px){.ow-logo{min-height:120px}.ow-logo img{max-height:110px}.ow-dir img{max-height:92px;height:92px}}
+@media(prefers-reduced-motion:reduce){.ow-a{animation:none;opacity:1;transform:none}.ow-cloud svg{animation:none}}
+.pill{max-width:100%;white-space:normal;text-align:center}

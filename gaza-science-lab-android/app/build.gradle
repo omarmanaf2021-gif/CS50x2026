@@ -6,33 +6,41 @@ if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
 
 def AES_KEY_HEX = 'bdf576f4338a6f4a8e64d7b75e19e03dbbe27e3fd4b9dcd408a7278485ff619f'
 def WEB_SRC = file('websrc')
-def SECURE_OUT = file('src/main/assets/secure')
+// ثلاثة تطبيقات: لكل مرحلة ملفاتها المشفّرة
+def EDITIONS = ['upper': true, 'lower': false, 'secondary': false]   // true = تحتوي تجارب
 
 tasks.register('encryptWebAssets') {
     inputs.dir WEB_SRC
-    outputs.dir SECURE_OUT
+    EDITIONS.keySet().each { ed -> outputs.dir file("src/${ed}/assets/secure") }
     doLast {
-        project.delete(SECURE_OUT)
-        SECURE_OUT.mkdirs()
         def keyBytes = AES_KEY_HEX.decodeHex()
         def spec = new javax.crypto.spec.SecretKeySpec(keyBytes, 'AES')
         def rnd = new java.security.SecureRandom()
-        int n = 0
-        WEB_SRC.eachFileRecurse(groovy.io.FileType.FILES) { f ->
-            if (f.name.endsWith('.md')) return
-            def rel = WEB_SRC.toPath().relativize(f.toPath()).toString().replace('\\', '/')
-            def out = new File(SECURE_OUT, rel)
+        def encryptTo = { File out, byte[] data ->
             out.parentFile.mkdirs()
             byte[] iv = new byte[16]; rnd.nextBytes(iv)
             def c = javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding')
             c.init(javax.crypto.Cipher.ENCRYPT_MODE, spec, new javax.crypto.spec.IvParameterSpec(iv))
             def bo = new ByteArrayOutputStream()
-            def gz = new java.util.zip.GZIPOutputStream(bo); gz.write(f.bytes); gz.close()
+            def gz = new java.util.zip.GZIPOutputStream(bo); gz.write(data); gz.close()
             def enc = c.doFinal(bo.toByteArray())
             out.withOutputStream { it.write(iv); it.write(enc) }
-            n++
         }
-        println "encrypted ${n} web files"
+        project.delete(file('src/main/assets/secure'))
+        EDITIONS.each { ed, withLabs ->
+            def outDir = file("src/${ed}/assets/secure")
+            project.delete(outDir); outDir.mkdirs()
+            int n = 0
+            WEB_SRC.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                if (f.name.endsWith('.md')) return
+                def rel = WEB_SRC.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                if (!withLabs && (rel.startsWith('labs/') || rel ==~ /grade-.*\.html/)) return
+                byte[] data = rel == 'assets/edition.js' ? "window.GSL_ED = '${ed}';\n".getBytes('UTF-8') : f.bytes
+                encryptTo(new File(outDir, rel), data)
+                n++
+            }
+            println "encrypted ${n} web files for ${ed}"
+        }
     }
 }
 preBuild.dependsOn 'encryptWebAssets'
@@ -44,8 +52,8 @@ android {
         applicationId 'ps.gaza.sciencelab'
         minSdk 21
         targetSdk 35
-        versionCode 10
-        versionName '3.0.1'
+        versionCode 11
+        versionName '1.0.0.0'
     }
     signingConfigs {
         release {
@@ -58,6 +66,12 @@ android {
             enableV3Signing true
             enableV4Signing true
         }
+    }
+    flavorDimensions 'stage'
+    productFlavors {
+        upper     { dimension 'stage'; applicationId 'ps.gaza.sciencelab' }
+        lower     { dimension 'stage'; applicationId 'ps.gaza.mukhtabari.lower' }
+        secondary { dimension 'stage'; applicationId 'ps.gaza.mukhtabari.secondary' }
     }
     buildTypes {
         release {
