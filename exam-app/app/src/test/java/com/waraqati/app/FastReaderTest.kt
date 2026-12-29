@@ -34,7 +34,8 @@ class FastReaderTest {
         assertEquals("1- تدور حولها، (    )", com.waraqati.app.offline.Habits.fix("1- تدور حولها، ) )"))
         assertEquals("أ- الفولت ب- الأمبير ج- الأوم", com.waraqati.app.offline.Habits.fix("أ- الفولت بد الأمبير ج- الأوم"))
         assertEquals("أ- الزهرة ب- الأرض ج- عطارد", com.waraqati.app.offline.Habits.fix("أ- الزهرة ب الأرض ج- عطارد"))
-        for (same in listOf("f(x) = (2)", "ضع علامة (✓) أو (✗)", "أ- الفولت    ب- الأمبير    ج- الأوم")) assertEquals(same, com.waraqati.app.offline.Habits.fix(same))
+        assertEquals("تدور حولها", com.waraqati.app.offline.Habits.fix("| تدور | حولها")); assertEquals("|-٥| ◯ ٧", com.waraqati.app.offline.Habits.fix("|-٥| ◯ ٧ |"))
+        for (same in listOf("|-٥| + |٤| =", "|٢ - ٧|", "f(x) = (2)", "ضع علامة (✓) أو (✗)", "أ- الفولت    ب- الأمبير    ج- الأوم")) assertEquals(same, com.waraqati.app.offline.Habits.fix(same))
     }
 
     @Test fun findsLines() {

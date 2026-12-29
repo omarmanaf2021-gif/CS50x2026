@@ -30,6 +30,9 @@ class ScreensTest {
         File("build/out").mkdirs(); File("build/out/ui-$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** Waits for work on other threads and lets its results reach the main thread, which only runs when told to. */
+    private fun until(done: () -> Boolean) = rule.waitUntil(20000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); done() }
+
     @Test fun walk() {
         val st = rule.activity.state
         shot("home")
@@ -37,9 +40,38 @@ class ScreensTest {
         rule.runOnUiThread { st.open(id) }
         rule.waitUntil(20000) { rule.onAllNodesWithContentDescription("صفحة 1").fetchSemanticsNodes().isNotEmpty() }
         shot("preview")
-        rule.onNodeWithText("المراجعة والتعديل").performClick(); shot("edit")
+        rule.onNodeWithText("المراجعة").performClick(); shot("edit")
         rule.runOnUiThread { st.close() }; rule.waitForIdle()
         rule.onNodeWithContentDescription("الإعدادات").performClick(); shot("settings")
+    }
+
+    /** The teacher asks, the exam changes, and one tap brings it back. */
+    @Test fun conversation() {
+        val server = okhttp3.mockwebserver.MockWebServer(); val st = rule.activity.state
+        st.library.save("7", ExamParser.parse(Samples.science))
+        val cm = rule.activity.getSystemService(android.net.ConnectivityManager::class.java)
+        org.robolectric.Shadows.shadowOf(cm.getNetworkCapabilities(cm.activeNetwork)).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        st.vault.let { rule.activity.getSharedPreferences("vault", 0).edit().putString("c", "x").apply() }
+        rule.runOnUiThread { st.open("7") }; rule.waitForIdle()
+        val first = st.exam!!; val target = first.blocks.first { it.kind == com.waraqati.app.core.Kind.QUESTION }
+        val json = org.json.JSONObject().put("reply", "غيّرت نص السؤال الأول.").put("edits", org.json.JSONArray().put(org.json.JSONObject().put("op", "set").put("id", target.id).put("after", 0).put("kind", "QUESTION").put("text", "السؤال الأول: أجب بصح أو خطأ").put("marks", target.marks))).toString()
+        server.enqueue(ClaudeStream.answer(json)); server.enqueue(okhttp3.mockwebserver.MockResponse().setResponseCode(400).setBody("""{"type":"error","error":{"type":"invalid_request_error","message":"x"}}"""))
+        server.enqueue(okhttp3.mockwebserver.MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.NO_RESPONSE)); server.start()
+        st.newEditor = { com.waraqati.app.online.ClaudeEditor("k", "http://127.0.0.1:${server.port}") }
+        rule.onNodeWithText("Claude").performClick(); shot("chat-start")
+        rule.onNode(hasSetTextAction()).performTextInput("خلّي السؤال الأول أجب بصح أو خطأ"); rule.onNodeWithContentDescription("إرسال").performClick()
+        until { st.answering == null }; org.junit.Assert.assertEquals(null, st.chatError); org.junit.Assert.assertEquals(2, st.chat.size)
+        org.junit.Assert.assertTrue(st.exam!!.blocks.any { it.text == "السؤال الأول: أجب بصح أو خطأ" })
+        org.junit.Assert.assertEquals(st.exam!!.blocks.map { it.text }, st.library.load("7")!!.blocks.map { it.text })
+        shot("chat")
+        rule.onNodeWithText("تراجع").performClick(); org.junit.Assert.assertSame(first, st.exam); rule.onNodeWithText("تم التراجع").assertExists()
+        // a failure keeps the exam and gives the words back
+        rule.runOnUiThread { st.ask("طلب ثان") }; until { st.chatError != null }
+        org.junit.Assert.assertEquals("طلب ثان", st.draft); org.junit.Assert.assertEquals(2, st.chat.size); org.junit.Assert.assertSame(first, st.exam)
+        // stopping works while the server is silent
+        rule.runOnUiThread { st.ask("طلب ثالث") }; until { server.requestCount == 3 }; rule.runOnUiThread { st.stopAnswer() }
+        rule.waitForIdle(); org.junit.Assert.assertEquals("طلب ثالث", st.draft); org.junit.Assert.assertNull(st.answering); org.junit.Assert.assertEquals(2, st.chat.size)
+        rule.runOnUiThread { st.close() }; server.shutdown()
     }
 
     @Test fun working() {

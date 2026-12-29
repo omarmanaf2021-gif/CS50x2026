@@ -95,9 +95,16 @@ class FastReader(context: Context, private val load: (File) -> Mat = PagePrep::l
 
 /** Marks every exam uses, put right when one stroke of them was misread. */
 object Habits {
+    private val absolute = Regex("""\|[-−+×÷\s0-9٠-٩A-Za-z]{1,14}\|""")
+    /** A bar belongs to an absolute value; any other is a stray stroke or a ruled line. */
+    private fun bars(line: String): String {
+        if ('|' !in line) return line
+        val keep = absolute.findAll(line).flatMap { listOf(it.range.first, it.range.last) }.toSet()
+        return line.filterIndexed { i, c -> c != '|' || i in keep }.replace(Regex(" {2,}"), " ").trim()
+    }
     private val blank = Regex("""[()]\s*[()]\s*$"""); private val second = Regex("""(?<=\s)ب[دذر]?[-.)]?(?=\s+[\u0621-\u064A0-9])""")
     fun fix(line: String): String {
-        val s = line.replace(blank, "(    )"); val a = s.indexOf("أ-"); val c = s.indexOf(" ج-")
+        val s = bars(line).replace(blank, "(    )"); val a = s.indexOf("أ-"); val c = s.indexOf(" ج-")
         if (a != 0 || c < 0) return s
         val b = second.find(s, 2)?.takeIf { it.range.first < c } ?: return s
         return s.replaceRange(b.range, "ب-")

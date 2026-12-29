@@ -21,6 +21,15 @@ class NegativeTest {
         assertEquals("احسب 5 + 2 = …", read("5 + 2 = … بسحا"))
     }
 
+    @Test fun readsComparisonsAndAbsoluteValues() {
+        assertEquals("|-٥| ◯ -٧", read("٧- ◯ |٥-|"))
+        assertEquals("-٣ + |-٤| = …", read("… = |٤-| + ٣-"))
+        assertEquals("قارن |-9| ◯ -7", read("|-9| ◯ -7 نراق"))
+        assertEquals("العدد (-5) هو", read("وه (-5) ددعلا"))
+        assertEquals("أ- -٩ ب- ٩", read("٩ -ب ٩- -أ"))
+        assertEquals("رتب -٥ ، ٩ ، -٨", read("٨- ، ٩ ، ٥- بتر"))
+    }
+
     @Test fun easternDigitsReachTheWholeSum() {
         assertEquals("-٢ + ٥ = ........", Bidi.digits("-2 + 5 = ........", true))
         assertEquals("حل 3x + 5 = 20", Bidi.digits("حل 3x + 5 = 20", true))

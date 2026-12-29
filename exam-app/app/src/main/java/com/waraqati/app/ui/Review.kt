@@ -52,9 +52,10 @@ fun ReviewScreen(state: AppState) {
             Button({ export = true }, contentPadding = PaddingValues(horizontal = 16.dp)) { Icon(Icons.Rounded.IosShare, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("تصدير") }
         }
         TabRow(tab, containerColor = Color.Transparent) {
-            Tab(tab == 0, { tab = 0 }, text = { Text("المعاينة") }); Tab(tab == 1, { tab = 1 }, text = { Text("المراجعة والتعديل") })
+            Tab(tab == 0, { tab = 0 }, text = { Text("المعاينة") }); Tab(tab == 1, { tab = 1 }, text = { Text("المراجعة") })
+            Tab(tab == 2, { tab = 2 }, text = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp)); Text("Claude") } })
         }
-        AnimatedContent(tab, transitionSpec = { turn(targetState > initialState) }, label = "tab") { if (it == 0) Preview(state) else Editor(state) }
+        AnimatedContent(tab, transitionSpec = { turn(targetState > initialState) }, label = "tab") { when (it) { 0 -> Preview(state); 1 -> Editor(state); else -> ChatTab(state) { tab = 0 } } }
     }
     if (export) ExportSheet(state) { export = false }
 }
@@ -100,6 +101,7 @@ private fun BlockCard(state: AppState, i: Int, b: Block, n: Int) {
         if (b.kind == Kind.FIGURE) b.image?.let { png -> remember(b.id) { BitmapFactory.decodeByteArray(png, 0, png.size)?.asImageBitmap() }?.let { Image(it, "رسم من الورقة", Modifier.fillMaxWidth().heightIn(max = 220.dp)) } }
         else {
             var text by remember(b.id, b.kind) { mutableStateOf(b.text) }
+            LaunchedEffect(b.text) { if (b.text != text) text = b.text }   // changed from the conversation
             OutlinedTextField(text, { text = it; set(b.copy(text = it)) }, Modifier.fillMaxWidth(), visualTransformation = remember(b.doubts) { Highlight(b) }, supportingText = when (b.kind) {
                 Kind.OPTIONS, Kind.INFO -> ({ Text("كل سطر خيار أو بيان مستقل") }); Kind.TABLE -> ({ Text("افصل بين الخانات بالرمز |") }); Kind.ANSWER -> ({ Text("عدد السطور") }); else -> null })
             if (b.kind == Kind.QUESTION) { var marks by remember(b.id) { mutableStateOf(b.marks) }

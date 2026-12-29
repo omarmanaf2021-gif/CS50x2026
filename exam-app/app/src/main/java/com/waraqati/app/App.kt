@@ -21,6 +21,7 @@ import com.waraqati.app.offline.ModelStore
 import com.waraqati.app.offline.OfflineReader
 import com.waraqati.app.offline.PagePrep
 import com.waraqati.app.offline.PageReader
+import com.waraqati.app.online.ClaudeEditor
 import com.waraqati.app.online.ClaudeReader
 import com.waraqati.app.online.KeyVault
 import kotlinx.coroutines.*
@@ -42,6 +43,9 @@ sealed interface Work {
     data class Downloading(val model: ModelSpec, val done: Long, val verifying: Boolean = false) : Work
     data class Failed(val message: String, val offerOffline: Boolean = false) : Work
 }
+
+/** One bubble of the conversation. A reply that changed the exam remembers it before and after, so it can be undone. */
+class ChatLine(val mine: Boolean, val text: String, val note: String? = null, val before: Exam? = null, val after: Exam? = null)
 
 /** Everything the screens show. Long jobs run here, not in the activity, so rotating or leaving the screen never loses work. */
 class AppState(private val app: Application) {
@@ -143,7 +147,7 @@ class AppState(private val app: Application) {
     }
 
     fun deleteModel(m: ModelSpec) { models.delete(m); assetsVersion++ }
-    fun keyChanged() { assetsVersion++ }
+    fun keyChanged() { endChat(); assetsVersion++ }
 
     private fun launchJob(first: Work, block: suspend () -> Unit) {
         val previous = job
@@ -165,11 +169,74 @@ class AppState(private val app: Application) {
     fun cancel() { job?.cancel(); work = Work.Idle }
     fun dismissError() { if (work is Work.Failed) work = Work.Idle }
 
+    // ---- talking to Claude about the exam -------------------------------------------------------------------------
+
+    val chat = mutableStateListOf<ChatLine>()
+    /** What Claude has written so far, or null when it is not answering. */
+    var answering by mutableStateOf<String?>(null); private set
+    var chatError by mutableStateOf<String?>(null); private set
+    /** What the teacher is writing; a message that could not be sent comes back here. */
+    var draft by mutableStateOf("")
+    private var editor: AutoCloseable? = null   // a ClaudeEditor, whose library does not load on old phones
+    private var chatJob: Job? = null
+
+    /** Why the conversation cannot be used on this phone, or null. */
+    val chatBlocked: String? get() = when {
+        android.os.Build.VERSION.SDK_INT < 26 -> "المحادثة مع Claude تحتاج إلى أندرويد 8 أو أحدث. يمكنك التعديل بيدك من «المراجعة»."
+        !assetsVersion.let { vault.available } -> "المحادثة مع Claude غير مفعّلة في هذه النسخة. يمكنك التعديل بيدك من «المراجعة»."
+        else -> null
+    }
+
+    fun ask(text: String) {
+        val now = exam ?: return; val request = text.trim()
+        if (request.isEmpty() || answering != null || chatBlocked != null) return
+        chatError = null
+        if (!online) { draft = request; chatError = "لا يوجد اتصال بالإنترنت. المحادثة تحتاج إلى إنترنت."; return }
+        val line = ChatLine(true, request); chat += line; draft = ""; answering = ""
+        val previous = chatJob
+        chatJob = scope.launch {
+            val me = coroutineContext[Job]!!; var failed: String? = null
+            try {
+                previous?.join()
+                val answer = runInterruptible(Dispatchers.IO) {
+                    val e = editor as ClaudeEditor? ?: newEditor().also { editor = it }
+                    e.ask(now, request, { !me.isActive }) { t -> scope.launch { if (me.isActive && answering != null) answering = t } }
+                }
+                val before = exam ?: return@launch; val r = ExamEdits.apply(before, answer.edits)
+                if (r.done > 0) { exam = r.exam; persist() }
+                val note = when { r.done == 0 && r.skipped > 0 -> "لم يُطبَّق أي تعديل لأنه لا يطابق الامتحان. أعد الطلب بصياغة أوضح."; r.skipped > 0 -> "طُبّق بعض التعديل فقط. راجع الامتحان."; else -> null }
+                chat += ChatLine(false, answer.reply, note, before.takeIf { r.done > 0 }, r.exam.takeIf { r.done > 0 })
+            } catch (e: CancellationException) { throw e
+            } catch (e: ClaudeReader.Failure) { failed = e.message
+            } catch (e: Throwable) { if (e is OutOfMemoryError || e is LinkageError || e is Exception) { android.util.Log.e("waraqati", "chat failed", e); failed = "حدث خطأ غير متوقع. أعد المحاولة." } else throw e
+            } finally { if (me.isActive) { if (failed != null) { chatError = failed; chat -= line; if (draft.isEmpty()) draft = request }; answering = null } }
+        }
+    }
+
+    /** Tests put a stand-in server here. */
+    internal var newEditor: () -> ClaudeEditor = { ClaudeEditor(vault.key() ?: throw ClaudeReader.Failure("المحادثة مع Claude غير مفعّلة.")) }
+
+    fun stopAnswer() {
+        if (answering == null) return
+        chatJob?.cancel(); answering = null
+        chat.lastOrNull()?.takeIf { it.mine }?.let { chat -= it; if (draft.isEmpty()) draft = it.text }
+    }
+
+    /** A change can be undone as long as nothing was changed after it. */
+    fun canUndo(l: ChatLine) = answering == null && l.after != null && l.after === exam
+    fun undo(l: ChatLine) { if (canUndo(l)) { exam = l.before; persist() } }
+
+    private fun endChat() {
+        chatJob?.cancel(); answering = null; chatError = null; draft = ""; chat.clear()
+        val e = editor; editor = null
+        if (e != null) scope.launch(Dispatchers.IO) { runCatching { e.close() } }
+    }
+
     // ---- the exam -----------------------------------------------------------------------------------------------
 
     fun edit(change: (List<Block>) -> List<Block>) { exam = exam?.let { Exam(change(it.blocks)) }; persist() }
-    fun open(id: String) { exam = library.load(id); examId = id }
-    fun close() { exam = null; examId = null }
+    fun open(id: String) { endChat(); exam = library.load(id); examId = id }
+    fun close() { endChat(); exam = null; examId = null }
     fun remove(id: String) { library.delete(id); saved = library.list() }
     private fun persist() { val e = exam ?: return; examId?.let { library.save(it, e); saved = library.list() } }
 

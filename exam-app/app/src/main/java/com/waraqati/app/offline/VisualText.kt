@@ -6,7 +6,7 @@ package com.waraqati.app.offline
  */
 object VisualText {
     private fun arabic(c: Char) = c in '\u0621'..'\u064A'
-    private const val OPERATORS = "=+×÷<>√%/"
+    private const val OPERATORS = "=+×÷<>√%/◯"
     private const val MIRROR = "()[]<>"
 
     /** The index on paper of a word, and whether it runs left to right (part of a formula). */
@@ -26,13 +26,15 @@ object VisualText {
             val run = words.subList(a, b)
             // Sums in ١٢٣ digits are written from right to left like the text around them.
             val formula = run.none { w -> w.any { it in EASTERN } } && run.size > 1 && (run.count { w -> w.any { it in 'a'..'z' || it in 'A'..'Z' } } >= 2 || run.any { w -> w.any { it.isLetterOrDigit() } } && run.any { w -> w.any { it in OPERATORS } || w == "-" })
-            for (q in i until j) out += if (formula && q in a until b) Place(a + b - 1 - q, true) else Place(q, q < words.size - 1 && negative.matches(words[q]))
+            for (q in i until j) out += if (formula && q in a until b) Place(a + b - 1 - q, true) else Place(q, q < words.size - 1 && negative.matches(words[q]) || enclosed.matches(words[q]))
             i = j
         }
         return out.asReversed()
     }
     private val EASTERN = '٠'..'٩'
     private val negative = Regex("""-[0-9]+""")
+    /** |-5| or (-5) in Latin digits, already in reading order. */
+    private val enclosed = Regex("""-?\|-[0-9]+\||\(-[0-9]+\)""")
     private val outerLeft = Regex("""[)\](\[]|[0-9٠-٩]+[)\]]""")
     private val outerRight = Regex("""[)\](\[]|[(\[.\-][0-9٠-٩]+\.?|\([0-9٠-٩]+\)|[(\[]""")
 
