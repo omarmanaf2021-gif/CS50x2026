@@ -16,6 +16,8 @@
 #include <shellapi.h>
 #include <shlobj.h>
 #include <mmsystem.h>
+#include <d3d11.h>
+#include <dxgi1_2.h>
 #include <mfapi.h>
 #include <mfidl.h>
 #include <mfreadwrite.h>
@@ -278,13 +280,117 @@ static bool monitorRect(const std::wstring &name, RECT &r) {
     return r.right > 0;
 }
 
-struct Screen {
-    std::wstring monitor;
+// A top-down 32-bit picture GDI can draw on.
+struct Canvas {
     int w = 0, h = 0;
-    HDC mem = nullptr;
+    HDC dc = nullptr;
     HBITMAP bmp = nullptr;
     HGDIOBJ old = nullptr;
     uint8_t *bits = nullptr;
+
+    bool resize(int nw, int nh) {
+        if (dc && nw == w && nh == h) return true;
+        clear();
+        BITMAPINFO bi = {};
+        bi.bmiHeader = {sizeof(BITMAPINFOHEADER), nw, -nh, 1, 32, BI_RGB};
+        dc = CreateCompatibleDC(nullptr);
+        bmp = CreateDIBSection(nullptr, &bi, DIB_RGB_COLORS, (void **)&bits, nullptr, 0);
+        if (!dc || !bmp) { clear(); return false; }
+        old = SelectObject(dc, bmp);
+        w = nw;
+        h = nh;
+        return true;
+    }
+    void clear() {
+        if (old) SelectObject(dc, old);
+        if (bmp) DeleteObject(bmp);
+        if (dc) DeleteDC(dc);
+        dc = nullptr; bmp = nullptr; old = nullptr; bits = nullptr;
+    }
+    ~Canvas() { clear(); }
+};
+
+// Desktop Duplication: the fast path. Screen-to-memory BitBlt waits for the
+// compositor (~30 ms a frame), which is too slow for a steady 30 fps.
+struct Duplicator {
+    ID3D11Device *dev = nullptr;
+    ID3D11DeviceContext *ctx = nullptr;
+    IDXGIOutputDuplication *dup = nullptr;
+    ID3D11Texture2D *staging = nullptr;
+    UINT w = 0, h = 0;
+
+    bool open(const std::wstring &monitor) {
+        close();
+        IDXGIFactory1 *fac = nullptr;
+        if (FAILED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void **)&fac))) return false;
+        IDXGIAdapter1 *ad = nullptr;
+        for (UINT i = 0; !dup && fac->EnumAdapters1(i, &ad) == S_OK; i++, rel(ad)) {
+            IDXGIOutput *out = nullptr;
+            for (UINT j = 0; !dup && ad->EnumOutputs(j, &out) == S_OK; j++, rel(out)) {
+                DXGI_OUTPUT_DESC d;
+                if (FAILED(out->GetDesc(&d)) || monitor != d.DeviceName) continue;
+                if (d.Rotation > DXGI_MODE_ROTATION_IDENTITY) continue;     // GDI handles rotated screens
+                IDXGIOutput1 *o1 = nullptr;
+                if (SUCCEEDED(D3D11CreateDevice(ad, D3D_DRIVER_TYPE_UNKNOWN, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+                                                nullptr, 0, D3D11_SDK_VERSION, &dev, nullptr, &ctx)) &&
+                    SUCCEEDED(out->QueryInterface(__uuidof(IDXGIOutput1), (void **)&o1)))
+                    o1->DuplicateOutput(dev, &dup);
+                rel(o1);
+                if (!dup) close();
+            }
+            rel(out);
+        }
+        rel(ad);
+        rel(fac);
+        if (!dup) return false;
+        DXGI_OUTDUPL_DESC dd;
+        dup->GetDesc(&dd);
+        w = dd.ModeDesc.Width;
+        h = dd.ModeDesc.Height;
+        D3D11_TEXTURE2D_DESC td = {};
+        td.Width = w;
+        td.Height = h;
+        td.MipLevels = td.ArraySize = td.SampleDesc.Count = 1;
+        td.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+        td.Usage = D3D11_USAGE_STAGING;
+        td.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        if (dd.ModeDesc.Format != DXGI_FORMAT_B8G8R8A8_UNORM || FAILED(dev->CreateTexture2D(&td, nullptr, &staging))) {
+            close();
+            return false;
+        }
+        return true;
+    }
+    // Updates `c` if the screen changed. False when the duplication was lost.
+    bool grab(Canvas &c) {
+        IDXGIResource *res = nullptr;
+        DXGI_OUTDUPL_FRAME_INFO fi;
+        HRESULT hr = dup->AcquireNextFrame(0, &fi, &res);
+        if (hr == DXGI_ERROR_WAIT_TIMEOUT) return true;
+        if (FAILED(hr)) return false;
+        ID3D11Texture2D *tex = nullptr;
+        D3D11_MAPPED_SUBRESOURCE m;
+        if (fi.LastPresentTime.QuadPart && SUCCEEDED(res->QueryInterface(__uuidof(ID3D11Texture2D), (void **)&tex))) {
+            ctx->CopyResource(staging, tex);
+            if (SUCCEEDED(hr = ctx->Map(staging, 0, D3D11_MAP_READ, 0, &m))) {
+                for (UINT y = 0; y < h; y++) memcpy(c.bits + (size_t)y * w * 4, (uint8_t *)m.pData + (size_t)y * m.RowPitch, w * 4);
+                ctx->Unmap(staging, 0);
+            }
+        }
+        rel(tex);
+        rel(res);
+        dup->ReleaseFrame();
+        return SUCCEEDED(hr);
+    }
+    void close() { rel(staging); rel(dup); rel(ctx); rel(dev); }
+    ~Duplicator() { close(); }
+};
+
+struct Screen {
+    std::wstring monitor;
+    Canvas out, desk;                         // the video frame; the bare desktop
+    Duplicator dup;
+    bool canDup = false;
+    LONGLONG retryAt = 0;
 
     bool open(const std::wstring &m) {
         monitor = m;
@@ -292,45 +398,56 @@ struct Screen {
         if (!monitorRect(m, r)) return false;
         // Stay inside what the Windows H.264 encoder accepts.
         double k = std::min({1.0, 4096.0 / (r.right - r.left), 2304.0 / (r.bottom - r.top)});
-        w = int((r.right - r.left) * k) & ~1;
-        h = int((r.bottom - r.top) * k) & ~1;
-        BITMAPINFO bi = {};
-        bi.bmiHeader = {sizeof(BITMAPINFOHEADER), w, -h, 1, 32, BI_RGB};
-        mem = CreateCompatibleDC(nullptr);
-        bmp = CreateDIBSection(nullptr, &bi, DIB_RGB_COLORS, (void **)&bits, nullptr, 0);
-        if (!mem || !bmp) return false;
-        old = SelectObject(mem, bmp);
-        SetStretchBltMode(mem, HALFTONE);
-        return true;
+        if (!out.resize(int((r.right - r.left) * k) & ~1, int((r.bottom - r.top) * k) & ~1)) return false;
+        SetStretchBltMode(out.dc, HALFTONE);
+        canDup = dup.open(m);
+#ifdef TRACE
+        if (GetKeyState(VK_CAPITAL) & 1) { dup.close(); canDup = false; }
+#endif
+        grabGdi(r);                           // Duplication only reports changes, so start from a full picture
+        return desk.dc != nullptr;
     }
     // On failure (lock screen, UAC prompt) the previous picture is kept.
+    void grabGdi(const RECT &r) {
+        if (!desk.resize(r.right - r.left, r.bottom - r.top)) return;
+        if (HDC dc = GetDC(nullptr)) {
+            BitBlt(desk.dc, 0, 0, desk.w, desk.h, dc, r.left, r.top, SRCCOPY);
+            ReleaseDC(nullptr, dc);
+            GdiFlush();
+        }
+    }
     void grab() {
         RECT r;
         if (!monitorRect(monitor, r)) return;
-        int sw = r.right - r.left, sh = r.bottom - r.top;
-        HDC dc = GetDC(nullptr);
-        if (!dc) return;
-        BOOL ok = (sw & ~1) == w && (sh & ~1) == h
-                      ? BitBlt(mem, 0, 0, w, h, dc, r.left, r.top, SRCCOPY)
-                      : StretchBlt(mem, 0, 0, w, h, dc, r.left, r.top, sw, sh, SRCCOPY);
-        ReleaseDC(nullptr, dc);
-        CURSORINFO ci = {sizeof ci};
-        if (ok && GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING) && ci.hCursor) {
-            ICONINFO ii;
-            if (GetIconInfo(ci.hCursor, &ii)) {
-                int x = MulDiv(ci.ptScreenPos.x - r.left, w, sw & ~1) - (int)ii.xHotspot;
-                int y = MulDiv(ci.ptScreenPos.y - r.top, h, sh & ~1) - (int)ii.yHotspot;
-                DrawIconEx(mem, x, y, ci.hCursor, 0, 0, 0, nullptr, DI_NORMAL);
-                if (ii.hbmMask) DeleteObject(ii.hbmMask);
-                if (ii.hbmColor) DeleteObject(ii.hbmColor);
-            }
+        if (canDup && !dup.dup && now100() >= retryAt) {    // lost, e.g. resolution change or UAC
+            dup.open(monitor);
+            retryAt = now100() + SEC / 2;
         }
+        bool ok = false;
+        if (dup.dup) {
+            GdiFlush();
+            bool resized = desk.w != (int)dup.w || desk.h != (int)dup.h;
+            if (!resized) ok = dup.grab(desk);
+            if (!ok && !resized) { dup.close(); retryAt = now100() + SEC / 10; }
+        }
+        if (!ok) grabGdi(r);
+        if (!desk.dc) return;
+        if (desk.w - out.w <= 1 && desk.h - out.h <= 1 && desk.w >= out.w && desk.h >= out.h)
+            BitBlt(out.dc, 0, 0, out.w, out.h, desk.dc, 0, 0, SRCCOPY);
+        else
+            StretchBlt(out.dc, 0, 0, out.w, out.h, desk.dc, 0, 0, desk.w, desk.h, SRCCOPY);
+        drawCursor(r);
         GdiFlush();
     }
-    ~Screen() {
-        if (old) SelectObject(mem, old);
-        if (bmp) DeleteObject(bmp);
-        if (mem) DeleteDC(mem);
+    void drawCursor(const RECT &r) {
+        CURSORINFO ci = {sizeof ci};
+        ICONINFO ii;
+        if (!GetCursorInfo(&ci) || !(ci.flags & CURSOR_SHOWING) || !ci.hCursor || !GetIconInfo(ci.hCursor, &ii)) return;
+        int x = MulDiv(ci.ptScreenPos.x - r.left, out.w, desk.w & ~1) - (int)ii.xHotspot;
+        int y = MulDiv(ci.ptScreenPos.y - r.top, out.h, desk.h & ~1) - (int)ii.yHotspot;
+        DrawIconEx(out.dc, x, y, ci.hCursor, 0, 0, 0, nullptr, DI_NORMAL);
+        if (ii.hbmMask) DeleteObject(ii.hbmMask);
+        if (ii.hbmColor) DeleteObject(ii.hbmColor);
     }
 };
 
@@ -433,7 +550,7 @@ static Result recordOnce(const Options &o, HANDLE stop, bool hardware) {
     Writer out;
     if (!scr.open(o.monitor)) { res.hr = E_FAIL; return res; }
     bool audio = o.speakers || o.mic;
-    if (FAILED(res.hr = out.open(o.file, scr.w, scr.h, audio, hardware))) return res;
+    if (FAILED(res.hr = out.open(o.file, scr.out.w, scr.out.h, audio, hardware))) return res;
 
     Pacer pacer;
     const LONGLONG t0 = now100();
@@ -441,7 +558,7 @@ static Result recordOnce(const Options &o, HANDLE stop, bool hardware) {
     if (o.speakers) spk.start(t0);
     if (o.mic) mic.start(t0);
 
-    const DWORD frameBytes = scr.w * scr.h * 3 / 2;
+    const DWORD frameBytes = scr.out.w * scr.out.h * 3 / 2;
     LONGLONG frame = -1, audioPos = 0;
     int skipped = 0;
 #ifdef TRACE
@@ -481,7 +598,7 @@ static Result recordOnce(const Options &o, HANDLE stop, bool hardware) {
                 LONGLONG q1 = now100(); grabT.push_back(int((q1 - q0) / 10));
 #endif
                 res.hr = out.write(out.vs, frameBytes, n * SEC / FPS, SEC / FPS,
-                                   [&](BYTE *p) { toNV12(scr.bits, scr.w, scr.h, p); });
+                                   [&](BYTE *p) { toNV12(scr.out.bits, scr.out.w, scr.out.h, p); });
 #ifdef TRACE
                 writeT.push_back(int((now100() - q1) / 10));
 #endif
@@ -496,7 +613,7 @@ static Result recordOnce(const Options &o, HANDLE stop, bool hardware) {
     if (FILE *f = _wfopen((o.file + L".txt").c_str(), L"w")) {
         auto st = [&](const char *n, std::vector<int> v) { std::sort(v.begin(), v.end()); size_t k = v.size();
             fprintf(f, "%s us: n=%d p50=%d p90=%d p99=%d max=%d\n", n, (int)k, v[k / 2], v[k * 9 / 10], v[k * 99 / 100], v[k - 1]); };
-        st("late", late); st("grab", grabT); st("write", writeT); fclose(f);
+        fprintf(f, "duplication=%d\n", (int)(scr.dup.dup != nullptr)); st("late", late); st("grab", grabT); st("write", writeT); fclose(f);
     }
 #endif
     if (audio && SUCCEEDED(res.hr)) {

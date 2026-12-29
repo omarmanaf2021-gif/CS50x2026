@@ -71,7 +71,7 @@ def audio_checks(tag, path):
     body = a[int((first + .1) * 48000):int((last - .1) * 48000)]
     gaps = int((env[on[0] + 5:on[-1] - 5] < env[on].mean() * .7).sum())
     f = abs(np.fft.rfft(body * np.hanning(len(body)))); hz = f.argmax() * 48000 / len(body)
-    check(f"{tag}: pitch, no gaps", abs(hz - 440) < 1 and gaps == 0, f"{hz:.1f} Hz, {gaps} gaps")
+    check(f"{tag}: pitch, no gaps", abs(hz - 440) < 1 and gaps == 0, f"{hz:.1f} Hz, {gaps} gaps, lowest {env[on[0] + 5:on[-1] - 5].min() / env[on].mean():.2f}")
     raw = ff("-i", path, "-vf", "crop=60:60:420:20,scale=1:1,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-").stdout
     tm = [float(x) for x in re.findall(r"pts_time:([\d.]+)", ff("-i", path, "-vf", "showinfo", "-an", "-f", "null", "-").stderr.decode("utf8", "replace"))]
     lit = [t for t, g in zip(tm, raw) if g < 100]
@@ -109,6 +109,9 @@ def recording(tag, seconds, key, sound=False):
     # The still colour patches at the top left must match a plain screenshot.
     a, b = (np.asarray(i.crop((0, 0, 400, 100)), float) for i in (fr, shot))
     check(f"{tag}: picture and colours match", abs(a - b).mean() < 6, f"mean error {abs(a-b).mean():.2f}/255")
+    p = wintypes.POINT(); u.GetCursorPos(ctypes.byref(p))
+    a, b = (np.asarray(i.crop((p.x, p.y, p.x + 12, p.y + 18)), float) for i in (fr, shot))
+    check(f"{tag}: pointer is in the video", abs(a - b).mean() > 5, f"difference {abs(a-b).mean():.0f}")
     return fr
 
 TMP = os.environ["TEMP"]; FLASH = os.path.join(TMP, "flash"); TONE = os.path.join(TMP, "tone.wav")
@@ -127,6 +130,7 @@ def f():
     x = time.time() * 300 % 700; c.coords(b, x, 150, x+100, 250); c.itemconfig(t, text='%.2f' % (time.time() % 100)); r.after(15, f)
 f(); r.mainloop()""", FLASH])
 time.sleep(2)
+u.SetCursorPos(250, 130)                              # on plain white, away from the moving parts
 app = subprocess.Popen([EXE])
 w = None
 def find():
@@ -144,6 +148,9 @@ tick(SPK, False); tick(MIC, True)
 recording("mic", 7, 0x38, HAVE_SOUND)               # the virtual cable feeds the tone back as a microphone
 tick(MIC, False)
 recording("silent + numpad", 3, 0x68)
+for f in (0, 2): u.keybd_event(0x14, 0, f, 0)
+time.sleep(.3); recording("GDI", 3, 0x38)
+for f in (0, 2): u.keybd_event(0x14, 0, f, 0)
 second = subprocess.run([EXE], timeout=10)
 check("second launch exits, first stays", app.poll() is None)
 u.PostMessageW(w, 0x10, 0, 0)
