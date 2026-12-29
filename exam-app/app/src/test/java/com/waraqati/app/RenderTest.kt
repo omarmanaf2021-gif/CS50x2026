@@ -45,10 +45,32 @@ class RenderTest {
         assertEquals(2, r.pageCount)
     }
     @Test fun math() { save("math", ExamParser.parse(Samples.math), Style(easternDigits = true)) }
+    @Test fun integers() { save("integers", ExamParser.parse(Samples.integers), Style()) }
     @Test fun english() { save("english", ExamParser.parse(Samples.english), Style()) }
 }
 
 object Samples {
+    val integers = """
+        اختبار شهر أكتوبر لمادة الرياضيات (سابع)
+        الاسم: ........
+        السؤال الأول: اختر الإجابة الصحيحة:
+        1- |-٥| + |٤| =
+        أ- ٩ ب- -٩ ج- -١ د- ١
+        2- ٣ × ٤ = ٤ × ٣ الخاصية المستخدمة هي
+        أ- التجميع ب- التبديل ج- التوزيع د- العنصر المحايد
+        السؤال الثاني: أكمل الفراغ
+        1- معكوس العدد -٧ هو ........
+        السؤال الثالث: ضع إشارة > أو < أو = :
+        -٢٠ ◯ -١٠٠
+        |-٣| ◯ -|٣|
+        ٩ - -٢ ◯ ٩ + -٢
+        السؤال الرابع: أجد ناتج كل من:
+        -٢ + ٥ = ........
+        -١ × -٩ = ........
+        -١٢ ÷ ٤ = ........
+        السؤال الخامس: رتب الأعداد الآتية تنازليًا: -١ ، -٨ ، ٩ ، ٠ ، ٢٠
+    """.trimIndent()
+
     val science = """
         بسم الله الرحمن الرحيم
         اختبار مادة العلوم    الصف: الثامن

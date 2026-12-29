@@ -22,14 +22,17 @@ object VisualText {
             var a = i; var b = j
             // Numbering such as "1)" or "-1" and answer brackets around a formula are not part of it.
             while (a < b && (outerLeft.matches(words[a]) || words[a] == "…" || words[a] == ":")) a++
-            while (b > a && (outerRight.matches(words[b - 1]) || words[b - 1] == "…" && words.getOrNull(b - 2)?.last() !in setOf('=', '-') || words[b - 1] == ":")) b--
+            while (b > a && (outerRight.matches(words[b - 1]) && (b == words.size || !negative.matches(words[b - 1])) || words[b - 1] == "…" && words.getOrNull(b - 2)?.last() !in setOf('=', '-') || words[b - 1] == ":")) b--
             val run = words.subList(a, b)
-            val formula = run.size > 1 && (run.count { w -> w.any { it in 'a'..'z' || it in 'A'..'Z' } } >= 2 || run.any { w -> w.any { it.isLetterOrDigit() } } && run.any { w -> w.any { it in OPERATORS } || w == "-" })
-            for (q in i until j) out += if (formula && q in a until b) Place(a + b - 1 - q, true) else Place(q, false)
+            // Sums in ١٢٣ digits are written from right to left like the text around them.
+            val formula = run.none { w -> w.any { it in EASTERN } } && run.size > 1 && (run.count { w -> w.any { it in 'a'..'z' || it in 'A'..'Z' } } >= 2 || run.any { w -> w.any { it.isLetterOrDigit() } } && run.any { w -> w.any { it in OPERATORS } || w == "-" })
+            for (q in i until j) out += if (formula && q in a until b) Place(a + b - 1 - q, true) else Place(q, q < words.size - 1 && negative.matches(words[q]))
             i = j
         }
         return out.asReversed()
     }
+    private val EASTERN = '٠'..'٩'
+    private val negative = Regex("""-[0-9]+""")
     private val outerLeft = Regex("""[)\](\[]|[0-9٠-٩]+[)\]]""")
     private val outerRight = Regex("""[)\](\[]|[(\[.\-][0-9٠-٩]+\.?|\([0-9٠-٩]+\)|[(\[]""")
 
@@ -37,7 +40,7 @@ object VisualText {
     fun word(w: String, rtl: Boolean): String {
         if (!rtl) return w
         // A formula or Latin word is already in reading order; loose brackets and numbering are not.
-        if (w.none(::arabic) && w.any { it in 'a'..'z' || it in 'A'..'Z' || it in "=×÷√" }) {
+        if (w.none(::arabic) && w.any { it in 'a'..'z' || it in 'A'..'Z' || it in "=×÷√" } && w.none { it in EASTERN }) {
             val lead = w.takeWhile { it in ".:،؛" }; return w.drop(lead.length) + lead
         }
         val out = StringBuilder(); var i = w.length

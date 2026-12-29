@@ -28,7 +28,7 @@ class PageRenderer(private val exam: Exam, private val style: Style, private val
     }
 
     private fun layout(text: String, w: Float, s: Float = size, b: Boolean = false, center: Boolean = false): StaticLayout {
-        val t = Bidi.digits(text, style.easternDigits).let { if (rtl) Bidi.mark(it) else it }
+        val t = Bidi.digits(text, style.easternDigits || exam.eastern).let { if (rtl) Bidi.mark(it) else it }
         return StaticLayout.Builder.obtain(t, 0, t.length, paint(s, b), w.toInt().coerceAtLeast(10))
             .setAlignment(if (center) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
             .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)

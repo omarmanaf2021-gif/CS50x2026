@@ -13,7 +13,7 @@ object ExamParser {
     private val marksUnit = Regex("""درج(ات|ه|ة|تان)|علام(ات|تان)|\b(marks?|points?|pts?)\b""", RegexOption.IGNORE_CASE)
     private val qShort = Regex("""^\s*(س|Q|Question)\s*[:.\-/]?\s*([$D]{1,2})\s*[:.\-/)]*\s*(.*)$""", RegexOption.IGNORE_CASE)
     private val numbered = Regex("""^\s*[-–(]?\s*([$D]{1,2})\s*[-–).:ـ/]+\s*(?=\S)(.*)$""")
-    private val trailingNumber = Regex("""^(.*\S)\s*[-–.]\s*([$D]{1,2})\s*$""")
+    private val trailingNumber = Regex("""^(.*\S)\s*(?:[-–]\s+|\.\s*)([$D]{1,2})\s*$""")
     private val emptyParens = Regex("""\(\s*[.…]*\s*\)""")
     private val dotsOnly = Regex("""^[\s.…_\-ـ]{6,}$""")
     private val arLetters = listOf("أ", "ب", "ج", "د", "هـ", "و")
@@ -55,7 +55,7 @@ object ExamParser {
                 val line = Corrector.typography(source)
                 i++
                 if (line.isEmpty() || line.matches(Regex("""^[|\s:\-]+$""")) && '|' in line) continue
-                if (line.count { it == '|' } >= 2) { appendRow(out, line); continue }
+                if (line.count { it == '|' } >= 2 && !absolute(line)) { appendRow(out, line); continue }
 
                 val question = question(line)
                 if (question != null) {
@@ -134,10 +134,15 @@ object ExamParser {
         return rest to listOf(n, when (unit) { "درجه" -> "درجة"; else -> unit }).filter { it.isNotEmpty() }.joinToString(" ")
     }
 
+    /** "9 - -2 ◯ 9 + -2" and "1/2 + 3 =" begin with a number that is not numbering. */
+    private fun sum(line: String) = line.any { it in "=◯○" } && line.none { it.isLetter() } && sumRe.containsMatchIn(line)
+    private val sumRe = Regex("""^\s*[-–−]?[$D]+(?:\s+[-–−]|[/.][$D]|\s*[+×÷*=<>◯○])""")
+
     // ---- items --------------------------------------------------------------------------------------------------
 
     private fun item(line0: String, tfMode: Boolean): Block {
         var line = line0.trim()
+        if (sum(line)) return Block(Kind.TEXT, line)
         // Right-to-left confusion: "النص. - 1" → "1- النص."
         if (numbered.find(line) == null) trailingNumber.find(line)?.let { m ->
             if (Bidi.isRtl(m.groupValues[1]) && !Bidi.runs(line).any { it.ltr }) line = "${m.groupValues[2]}- ${m.groupValues[1].trimStart('-', '–', ' ')}"
@@ -179,6 +184,9 @@ object ExamParser {
         else -> enLetters.indexOf(s.lowercase())
     }
 
+    /** Separators before an option's text; the minus of "ب- -9" is not one of them. */
+    private val optionLead = Regex("""^(?:[|،,\s]|[-–](?![$D]))+""")
+
     /** Finds a run أ ب ج (د) in order. Returns (text before the options, options). */
     private fun options(line: String): Pair<String, List<String>>? {
         for ((re, letters) in listOf(arMark to arLetters, enMark to enLetters)) {
@@ -188,7 +196,7 @@ object ExamParser {
             val before = line.substring(0, hits[0].range.first).trim()
             // "س: أ- عرف  ب- علل" keeps long sub-questions as they are
             val texts = hits.mapIndexed { i, m ->
-                line.substring(m.range.last + 1, if (i + 1 < hits.size) hits[i + 1].range.first else line.length).trim().trim('-', '–', '|', '،', ',').trim()
+                line.substring(m.range.last + 1, if (i + 1 < hits.size) hits[i + 1].range.first else line.length).trimEnd('-', '–', '|', '،', ',', ' ').replace(optionLead, "")
             }
             if (texts.any { it.isEmpty() } || texts.any { it.length > 60 }) continue
             return before to texts.map { Corrector.words(it, false) }.also { _ -> letters }
@@ -246,6 +254,12 @@ object ExamParser {
     }
 
     private fun columns(line: String) = line.split(Regex("""\s{3,}|\t+""")).map { it.trim() }.filter { it.isNotEmpty() }
+
+    /** "|-5| + |4| =" is a sum with absolute values, not a table row. */
+    private fun absolute(line: String): Boolean {
+        val rest = absoluteRe.replace(line, " "); return '|' !in rest && rest.any { it in "+-−×÷=<>◯○" }
+    }
+    private val absoluteRe = Regex("""\|[-−+×\s0-9٠-٩A-Za-zسصع]{1,12}\|""")
 
     private fun appendRow(out: MutableList<Block>, line: String) {
         val row = line.trim().trim('|').split('|').joinToString(" | ") { it.trim() }

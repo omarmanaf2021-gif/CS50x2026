@@ -74,7 +74,7 @@ class DocxWriter(private val exam: Exam, private val style: Style) {
     private fun esc(s: String) = s.filter { it >= ' ' || it == '\t' }.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
     private fun runs(text: String, bold: Boolean, size: Int): String {
-        val t = Bidi.digits(text, style.easternDigits)
+        val t = Bidi.digits(text, style.easternDigits || exam.eastern)
         fun r(s: String, ltr: Boolean): String {
             val props = (if (bold) "<w:b/><w:bCs/>" else "") + "<w:sz w:val=\"$size\"/><w:szCs w:val=\"$size\"/>" + if (ltr) "" else "<w:rtl/>"
             return "<w:r><w:rPr>$props</w:rPr><w:t xml:space=\"preserve\">${esc(s)}</w:t></w:r>"

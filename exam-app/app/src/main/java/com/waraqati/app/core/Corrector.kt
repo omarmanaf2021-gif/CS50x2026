@@ -55,7 +55,7 @@ object Corrector {
         val w = m.value; val f = fold(w)
         byFold[f]?.let { return@replace if (fold(it) == f && it.length == w.length) it else w }
         if (!fuzzy || f.length < 5) return@replace w
-        val near = byFold.entries.filter { kotlin.math.abs(it.key.length - f.length) <= 1 && it.key.length >= 5 }
+        val near = byFold.entries.filter { kotlin.math.abs(it.key.length - f.length) <= 1 && it.key.length >= 5 && it.key != "ا$f" }   // "لمادة" is not a misspelt "المادة"
             .map { it.value to distance(it.key, f) }.filter { it.second == 1 }
         if (near.size == 1) near[0].first else w
     }

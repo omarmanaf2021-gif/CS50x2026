@@ -33,6 +33,8 @@ class Block(
 }
 
 data class Exam(val blocks: List<Block>) {
+    /** The teacher wrote ١٢٣, so numbering and marks follow. */
+    val eastern: Boolean by lazy { val t = blocks.joinToString(" ") { it.text }; t.count { it in '٠'..'٩' } > t.count { it in '0'..'9' } }
     val rtl: Boolean by lazy { Bidi.isRtl(blocks.joinToString(" ") { it.text }) }
     val title: String get() = blocks.firstOrNull { it.kind == Kind.TITLE }?.text ?: if (rtl) "امتحان" else "Exam"
 }
@@ -85,5 +87,6 @@ object Bidi {
     fun mark(s: String): String = runs(s).joinToString("") { if (it.ltr) "$LRM${it.text}$LRM" else it.text }
 
     fun digits(s: String, eastern: Boolean): String = if (!eastern) s else
-        runs(s).joinToString("") { r -> if (r.ltr) r.text else r.text.map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("") }
+        // Sums written with ١٢٣ run from right to left, minus sign first: "-٢ + ٥ =". Latin formulas stay as they are.
+        runs(s).joinToString("") { r -> if (r.ltr && r.text.any { it in 'a'..'z' || it in 'A'..'Z' }) r.text else r.text.map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("") }
 }
