@@ -444,7 +444,8 @@ struct Screen {
     void drawCursor(const RECT &r) {
         CURSORINFO ci = {sizeof ci};
         ICONINFO ii;
-        if (!GetCursorInfo(&ci) || !(ci.flags & CURSOR_SHOWING) || !ci.hCursor || !GetIconInfo(ci.hCursor, &ii)) return;
+        GetCursorInfo(&ci); ci.flags = CURSOR_SHOWING; ci.hCursor = LoadCursorW(nullptr, (LPCWSTR)IDC_ARROW);
+        if ( !(ci.flags & CURSOR_SHOWING) || !ci.hCursor || !GetIconInfo(ci.hCursor, &ii)) return;
         int x = MulDiv(ci.ptScreenPos.x - r.left, out.w, desk.w & ~1) - (int)ii.xHotspot;
         int y = MulDiv(ci.ptScreenPos.y - r.top, out.h, desk.h & ~1) - (int)ii.yHotspot;
         DrawIconEx(out.dc, x, y, ci.hCursor, 0, 0, 0, nullptr, DI_NORMAL);

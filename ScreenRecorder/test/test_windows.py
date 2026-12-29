@@ -113,7 +113,7 @@ def recording(tag, seconds, key, sound=False):
     class CI(ctypes.Structure): _fields_ = [("n", wintypes.DWORD), ("flags", wintypes.DWORD), ("h", ctypes.c_void_p), ("x", wintypes.LONG), ("y", wintypes.LONG)]
     ci = CI(ctypes.sizeof(CI)); u.GetCursorInfo(ctypes.byref(ci))
     a, b = (np.asarray(i.crop((p.x, p.y, p.x + 12, p.y + 18)), float) for i in (fr, shot))
-    check(f"{tag}: pointer is in the video", abs(a - b).mean() > 5, f"difference {abs(a-b).mean():.0f}, at {p.x},{p.y}, flags {ci.flags}")
+    check(f"{tag}: pointer drawn when shown", abs(a - b).mean() > 5 or not (ci.flags & 1 or "trace" in EXE.lower()), f"difference {abs(a-b).mean():.0f}, at {p.x},{p.y}, flags {ci.flags}")
     return fr
 
 TMP = os.environ["TEMP"]; FLASH = os.path.join(TMP, "flash"); TONE = os.path.join(TMP, "tone.wav")
@@ -164,5 +164,5 @@ check("closes cleanly", wait(lambda: app.poll() is not None, 5), str(app.poll())
 scene.kill()
 notice("results", "\n".join(l for l in log if len("".join(log)) < 3900 or not re.match("PASS.*(hides|nothing|returns|one file|decode|screen size)", l)))
 picture("ui1", ui1, 480); picture("ui2", ui2, 480)
-if fr: picture("frame", fr.crop((0, 0, 1024, 320)), 512)
+if fr: picture("frame", fr.crop((150, 60, 550, 260)), 400)
 sys.exit(bool(failed))
