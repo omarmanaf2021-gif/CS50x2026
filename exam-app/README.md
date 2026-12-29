@@ -11,10 +11,11 @@
    - **عبر الإنترنت**: Claude من خلال SDK الرسمي.
 3. **الترتيب**: `ExamParser` يحوّل النص إلى ترويسة وأسئلة وخيارات وجداول، و`Corrector` يصلح أخطاء العبارات المعتادة ولا يغيّر المحتوى العلمي.
 4. **المراجعة**: الكلمات التي لم يكن النموذج واثقًا منها تظهر مظلّلة، ثم يُصدَّر الملف.
+5. **التعديل بالمحادثة (عبر الإنترنت)**: يطلب المعلم التعديل بكلامه في تبويب Claude. يرد Claude بقائمة تعديلات محددة، يفحصها `ExamEdits` قبل تطبيقها، ويمكن التراجع عنها. يُرسل نص الامتحان دون الرسومات. تعمل على الامتحانات المقروءة بلا إنترنت أيضًا.
 
 ## الأجهزة المدعومة
 
-أندرويد 7 (API 24) فأحدث، بمعالجات `arm64-v8a` و`armeabi-v7a` في ملف APK واحد. القراءة عبر Claude تحتاج إلى أندرويد 8 فأحدث (شرط مكتبة JSON في SDK).
+أندرويد 7 (API 24) فأحدث، بمعالجات `arm64-v8a` و`armeabi-v7a` في ملف APK واحد. القراءة عبر Claude والمحادثة معه تحتاجان إلى أندرويد 8 فأحدث (شرط مكتبة JSON في SDK).
 
 ## البناء
 
@@ -69,7 +70,7 @@ cp secrets.properties.example secrets.properties   # اختياري: مفتاح 
 ## التدريب
 
 - InkNet: `training/get_fonts.sh` ثم `training/train.py`. البيانات مولّدة في `synth.py`.
-- ReadNet: `pregen.py` يولّد أسطرًا تشبه خط اليد، ثم `train_read.py`، ثم `real_lines.py` و`recompose.py` و`train_mix.py` للتدريب على خط حقيقي من SAQR، ثم `export_read.py` لإنتاج ملفات `app/src/main/assets`. يلزم `pip install torch onnx opencv-python wordfreq pillow fonttools brotli`.
+- ReadNet: `pregen.py` يولّد أسطرًا تشبه خط اليد (ومع `integers` أسطر الأعداد السالبة والقيمة المطلقة والمقارنة)، ثم `train_read.py`، ثم `real_lines.py` و`recompose.py` و`train_mix.py` للتدريب على خط حقيقي من SAQR، ثم `export_read.py` لإنتاج ملفات `app/src/main/assets`. يلزم `pip install torch onnx opencv-python wordfreq pillow fonttools brotli`.
 
 ## الرخص
 

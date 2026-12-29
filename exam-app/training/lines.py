@@ -7,7 +7,7 @@ from wordfreq import top_n_list
 import examtext as X
 HERE=os.path.dirname(os.path.abspath(__file__));H=48
 AL="ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىي"
-CH=list(" "+AL+"0123456789٠١٢٣٤٥٦٧٨٩ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz()[].,،:؛؟?!-+=×÷/%<>√²³°\"'…✓✗ـ")
+CH=list(" "+AL+"0123456789٠١٢٣٤٥٦٧٨٩ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz()[].,،:؛؟?!-+=×÷/%<>√²³°\"'…✓✗ـ|◯")
 ID={c:i+1 for i,c in enumerate(CH)}
 isar=lambda w:any('\u0600'<=c<='\u06ff' for c in w)
 W2=[w for w in top_n_list('ar',40000) if 1<len(w)<12 and all(c in AL for c in w)];WE=[w for w in top_n_list('en',3000) if w.isascii() and w.isalpha()]
@@ -47,6 +47,12 @@ def bend(a,R,k):
 def mark(c,s,R):
     a=np.zeros((int(s*2.6),int(s*.8)+8),'u1');b=int(a.shape[0]*.62);j=lambda x,y:(int(4+x*s*.7+R.gauss(0,1)),int(b-y*s*.6+R.gauss(0,1)));t=R.choice([2,2,3])
     cv2.polylines(a,[np.int32([j(0,.4),j(.35,0),j(1,1.1)])] if c=='✓' else [np.int32([j(0,0),j(1,1)]),np.int32([j(0,1),j(1,0)])],False,255,t,cv2.LINE_AA);return a
+def shape(c,s,R):
+    """A bar of an absolute value, or the empty circle a comparison sign goes into."""
+    h=int(s*2.6);b=int(h*.62);t=R.choice([2,2,3])
+    if c=='|':
+        a=np.zeros((h,14),'u1');cv2.line(a,(7+R.randint(-2,2),b-int(s*R.uniform(.62,.95))),(7+R.randint(-2,2),b+int(s*R.uniform(0,.28))),255,t,cv2.LINE_AA);return a
+    r=s*R.uniform(.24,.46);a=np.zeros((h,int(2*r)+12),'u1');cv2.ellipse(a,(a.shape[1]//2,int(b-s*R.uniform(.2,.34))),(int(r),int(r*R.uniform(.8,1.1))),R.uniform(-20,20),R.uniform(-30,30),R.uniform(330,375),255,t,cv2.LINE_AA);return a
 SUP={'²':'2','³':'3'}
 def visual(w):return get_display(w,base_dir='R')
 class Hand:
@@ -60,13 +66,14 @@ class Hand:
         v=visual(w) if rtl else w
         if s.east and rtl:v=v.translate(str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩'))
         # runs that share a font, in visual order
-        for r in re.findall(r"[ء-يـً-ْ]+|[٠-٩]+|[✓✗]|[²³]|…|[^ء-يـً-ْ٠-٩✓✗²³…]+",v):
+        for r in re.findall(r"[ء-يـً-ْ]+|[٠-٩]+|[✓✗]|[²³]|…|[|]|◯|[^ء-يـً-ْ٠-٩✓✗²³…|◯]+",v):
             if r=='…':
                 n=R.randint(5,26);g=R.randint(5,9);a=np.zeros((int(s.s*2.6),n*g+8),'u1');b=int(a.shape[0]*.62)
                 if R.random()<.8:
                     for i in range(n):cv2.circle(a,(int(4+i*g+R.gauss(0,.7)),int(b+R.gauss(0,.9))),R.choice([1,1,2]),255,-1)
                 else:cv2.line(a,(4,b),(n*g,b+R.randint(-2,2)),255,2)
             elif r in '✓✗':a=mark(r,s.s,R)
+            elif r in '|◯':a=shape(r,s.s,R)
             elif r in SUP:
                 a=raster(SUP[r],s.l,int(s.s*.6),False)
                 if a is not None:u=np.zeros((int(s.s*2.6),a.shape[1]),'u1');o=int(u.shape[0]*.62-s.s*.42-a.shape[0]*.62);u[o:o+a.shape[0]]=a;a=u
@@ -101,10 +108,10 @@ class Hand:
             f=font(s.a,40);b=f.getbbox("سلعة");SC[s.a]=min(1.9,max(.6,30/max(8,b[3]-b[1])))
         return SC[s.a]*s.R.uniform(.92,1.08)
 SC={}
-def sample(seed):
+def sample(seed,line=None):
     R=random.Random(seed);np.random.seed(seed%(2**31))
     while 1:
-        t,rtl=X.line(R,W2,WE);h=Hand(R);ws=[]
+        t,rtl=(line or X.line)(R,W2,WE);h=Hand(R);ws=[]
         for w in t:
             if w is None:ws.append(None);continue
             if isinstance(w,tuple):

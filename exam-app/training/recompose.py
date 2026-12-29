@@ -42,7 +42,7 @@ if __name__=="__main__":
         if s>-.22:W[r['student_id']]+=w       # badly matching labels are left out
     print('writers',len(W),'words',sum(map(len,W.values())),'kept',np.mean(np.array(sc)>-.22),flush=True)
     R=random.Random(9);K=[k for k in W if len(W[k])>12];n=int(sys.argv[2]);out=[];syn=pickle.load(open('lines.pkl','rb'))
-    syn=[(a,l) for a,l in syn[:60000] if len(l)<16 and not re.search('[ء-ي]{3}',l)];print(len(syn),'short number/formula pieces')
+    syn=[(a,l) for a,l in syn[:60000]+pickle.load(open('integers.pkl','rb')) if len(l)<16 and not re.search('[ء-ي]{3}',l)];print(len(syn),'short number/formula pieces')
     while len(out)<n:
         k=R.choice(K);b=[R.choice(W[k]) for _ in range(R.choice([1,2,3,4,5,6,7,8]))];img=[];lab=[];g0=R.uniform(4,20)
         if R.random()<.45:b.insert(R.choice([0,len(b),R.randint(0,len(b))]),R.choice(syn))

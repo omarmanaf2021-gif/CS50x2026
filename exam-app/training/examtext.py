@@ -81,3 +81,37 @@ def line(R,W2,WE):
     if R.random()<.12:t.insert(R.randint(1,len(t)),R.choice([('L',R.choice(ELEM)),num(R)]))
     if R.random()<.1 and len(t)>4:i=R.randint(1,len(t)-2);t[i]=t[i]+"،" if isinstance(t[i],str) and t[i][-1].isalpha() else t[i]
     return t,True
+EAST=str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩')
+def integers(R,W2=None,WE=None):
+    """Lines about negative numbers, absolute values and comparisons. With ١٢٣ digits a sum runs from right to left."""
+    n=lambda:str(R.randint(1,12) if R.random()<.65 else R.randint(13,150) if R.random()<.8 else R.randint(151,5000))
+    z=lambda:('-' if R.random()<.5 else '')+n() if R.random()<.97 else '0'
+    def term():
+        k=R.random()
+        return z() if k<.68 else f"|{z()}|" if k<.86 else f"-|{z()}|" if k<.9 else f"({z()})" if k<.96 else f"{n()}/{R.randint(2,12)}"
+    def sum_():
+        t=[term()]
+        for _ in range(R.choice([1,1,1,2])):t+=[R.choice("++--×÷×"),term()]
+        return t
+    east=R.random()<.72;k=R.random();blank=lambda:["…"] if R.random()<.7 else []
+    if k<.30:m,rtl=sum_()+["="]+(blank() if R.random()<.8 else [z()]),None
+    elif k<.48:m,rtl=(sum_() if R.random()<.35 else [term()])+[R.choice(["◯","◯","◯","<",">","="])]+(sum_() if R.random()<.35 else [term()]),None
+    else:m,rtl=[],True
+    if rtl is None:
+        lead_=R.choice([[],[],[f"{R.randint(1,12)}-"],[R.choice("أبجدهـ")+R.choice(")-")]])
+        if east:return [w.translate(EAST) for w in lead_+m],True
+        u=('L'," ".join(m));return (lead_+[u],True) if lead_ and R.random()<.6 else ([u],False)
+    w=lambda s:s.split()
+    if k<.62:   # choices
+        l=R.choice(["{}-","{})","{}."]);t=[]
+        for q in "أبجد":t+=([None] if t else [])+[l.format(q)]+[z()]
+        if R.random()<.35:t=[x for x in t if x is None or x[0] not in "أبجد"]
+    elif k<.72:
+        t=w(R.choice(["رتب الأعداد الآتية تنازليا:","رتب الأعداد التالية تصاعديا:","رتب تنازليا:","الأعداد"]))
+        for i in range(R.randint(3,6)):t+=(["،"] if i else [])+[z()]
+    else:
+        t=w(R.choice(["معكوس العدد {} هو …","القيمة المطلقة للعدد {} هي …","العدد {} يقع على يسار الصفر","مثل العدد {} والعدد {} على خط الأعداد","ناتج جمع العدد {} مع معكوسه يساوي …","درجة الحرارة {} تحت الصفر","نعبر عن خسارة تاجر {} دينار بالعدد الصحيح","أكبر عدد صحيح سالب هو {}","المحايد الضربي لعملية ضرب الأعداد الصحيحة هو …","العدد السابق للعدد {} هو …","أجد ناتج: {}","ما العدد الذي إذا أضيف إلى {} كان الناتج {}","ضع إشارة > أو < أو = :","تمثل الأعداد السالبة على خط الأعداد على … الصفر","الإشارة الموجبة تعبر عن الربح","انخفضت درجة الحرارة من {} إلى {}","الخاصية المستخدمة هي التبديل"]))
+        t=[x.format(z()) if '{}' in x else x for x in t]
+        if R.random()<.5:t=[f"{R.randint(1,12)}{R.choice('-).')}"]+t
+    if east:t=[x if x is None else x.translate(EAST) for x in t]
+    return t,True

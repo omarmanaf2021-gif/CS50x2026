@@ -17,20 +17,22 @@ class FastReader(context: Context, private val load: (File) -> Mat = PagePrep::l
     private val net = context.assets.open("readnet.onnx").use { Dnn.readNetFromONNX(MatOfByte(*it.readBytes())) }
     private val chars = context.assets.open("readnet.txt").use { it.readBytes().toString(Charsets.UTF_8) }
     private val list = context.assets.open("words.txt").use { it.bufferedReader().readLines() }
-    private val words = Lexicon(list); private val decoder = Decoder(chars, list)
+    private val words = Lexicon(list); private val decoder = Decoder(chars, list); private val digits = DigitScript(chars)
 
     override suspend fun read(photo: File, report: (String, Float, String) -> Unit): List<ExamParser.Part> = withContext(Dispatchers.Default) {
         report("تقويم الصفحة وتنقيتها", .03f, "")
         val page = prep.prepare(load(photo)); ensureActive()
         report("تقسيم الأسطر", .3f, "")
         val lines = page.lines(); ensureActive()
-        val read = ArrayList<List<Glyph>>(); val all = StringBuilder(); val doubts = HashSet<String>()
+        val read = ArrayList<List<Glyph>>(); val all = StringBuilder(); val doubts = HashSet<String>(); val numeric = HashMap<Int, Scores>()
         for ((i, l) in lines.withIndex()) {
             ensureActive()
-            val g = glyphs(l); read += g
+            val s = scores(l); val g = decoder.decode(s.lp, s.steps); read += g; if (g.any { it.c.isDigit() }) numeric[i] = s
             all.append(compose(g, l, rtl(g) ?: true, HashSet())).append('\n')
             report("قراءة السطر ${i + 1} من ${lines.size}", .35f + .65f * (i + 1) / lines.size, all.toString())
         }
+        digits.judge(read)?.let { v -> for ((i, s) in numeric) if (digits.needed(read[i], v)) { digits.settle(s.lp, s.steps, v); read[i] = decoder.decode(s.lp, s.steps) } }
+        numeric.clear()
         // A line of numbers only takes the direction of the page.
         val votes = read.mapNotNull(::rtl); val page0 = votes.count { it } * 2 >= votes.size
         val text = read.indices.map { compose(read[it], lines[it], rtl(read[it]) ?: page0, doubts) }.filter { it.isNotBlank() }.joinToString("\n")
@@ -46,7 +48,10 @@ class FastReader(context: Context, private val load: (File) -> Mat = PagePrep::l
         return if (a > 0) a >= l * .5 else if (l >= 4) false else null
     }
 
-    private fun glyphs(line: LineCutter.Line): List<Glyph> {
+    /** What the network saw on a line: log-probabilities, class by class. */
+    private class Scores(val lp: FloatArray, val steps: Int)
+
+    private fun scores(line: LineCutter.Line): Scores {
         val w = (line.ink.cols() + 15) / 16 * 16; val x = Mat(LineCutter.HEIGHT, w, CvType.CV_32F, Scalar(0.0))
         line.ink.copyTo(x.submat(0, LineCutter.HEIGHT, 0, line.ink.cols()))
         val blob = Dnn.blobFromImage(x); net.setInput(blob)
@@ -59,7 +64,7 @@ class FastReader(context: Context, private val load: (File) -> Mat = PagePrep::l
             var sum = 0.0; for (c in 0 until n) sum += exp((v[c * t + i] - top).toDouble())
             val z = top + ln(sum).toFloat(); for (c in 0 until n) lp[c * used + i] = v[c * t + i] - z
         }
-        return decoder.decode(lp, used)
+        return Scores(lp, used)
     }
 
     private fun compose(g: List<Glyph>, line: LineCutter.Line, rtl: Boolean, doubts: MutableSet<String>): String {
