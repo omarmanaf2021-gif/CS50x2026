@@ -286,3 +286,4 @@ body.w-open .gsl-zoom,body.w-open .gsl-rmenu{display:none!important}
 @media(max-width:380px){.ow-logo{min-height:120px}.ow-logo img{max-height:110px}.ow-dir img{max-height:92px;height:92px}}
 @media(prefers-reduced-motion:reduce){.ow-a{animation:none;opacity:1;transform:none}.ow-cloud svg{animation:none}}
 .pill{max-width:100%;white-space:normal;text-align:center}
+.ow-names{gap:7px}.ow-p{display:flex;flex-direction:column;line-height:1.35}.ow-p small{font-weight:700;color:#0e7490;font-size:clamp(.66rem,2.6vw,.8rem)}
