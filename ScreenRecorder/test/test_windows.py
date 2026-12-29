@@ -34,7 +34,7 @@ def picture(title, im, width):              # annotations hold 4096 characters e
     im = im.convert("RGB"); im.thumbnail((width, width))
     for q in range(80, 5, -5):
         b = io.BytesIO(); im.save(b, "WEBP", quality=q); s = base64.b64encode(b.getvalue()).decode()
-        if len(s) <= 12000: break
+        if len(s) <= (8000 if title == 'frame' else 12000): break
     for i in range(0, len(s), 4000): notice(f"{title}.{i // 4000}", s[i:i + 4000])
 
 def visible_windows(pid):
@@ -110,8 +110,10 @@ def recording(tag, seconds, key, sound=False):
     a, b = (np.asarray(i.crop((0, 0, 400, 100)), float) for i in (fr, shot))
     check(f"{tag}: picture and colours match", abs(a - b).mean() < 6, f"mean error {abs(a-b).mean():.2f}/255")
     p = wintypes.POINT(); u.GetCursorPos(ctypes.byref(p))
+    class CI(ctypes.Structure): _fields_ = [("n", wintypes.DWORD), ("flags", wintypes.DWORD), ("h", ctypes.c_void_p), ("x", wintypes.LONG), ("y", wintypes.LONG)]
+    ci = CI(ctypes.sizeof(CI)); u.GetCursorInfo(ctypes.byref(ci))
     a, b = (np.asarray(i.crop((p.x, p.y, p.x + 12, p.y + 18)), float) for i in (fr, shot))
-    check(f"{tag}: pointer is in the video", abs(a - b).mean() > 5, f"difference {abs(a-b).mean():.0f}")
+    check(f"{tag}: pointer is in the video", abs(a - b).mean() > 5, f"difference {abs(a-b).mean():.0f}, at {p.x},{p.y}, flags {ci.flags}")
     return fr
 
 TMP = os.environ["TEMP"]; FLASH = os.path.join(TMP, "flash"); TONE = os.path.join(TMP, "tone.wav")
@@ -130,6 +132,8 @@ def f():
     x = time.time() * 300 % 700; c.coords(b, x, 150, x+100, 250); c.itemconfig(t, text='%.2f' % (time.time() % 100)); r.after(15, f)
 f(); r.mainloop()""", FLASH])
 time.sleep(2)
+class MK(ctypes.Structure): _fields_ = [(n, wintypes.DWORD) for n in "size flags max accel ctl r1 r2".split()]
+u.SystemParametersInfoW(0x37, ctypes.sizeof(MK), ctypes.byref(MK(28, 0x83, 40, 1000)), 0)   # MouseKeys: shows the pointer on a PC with no mouse
 u.SetCursorPos(250, 130)                              # on plain white, away from the moving parts
 app = subprocess.Popen([EXE])
 w = None
@@ -137,6 +141,7 @@ def find():
     global w
     w = u.FindWindowW("SimpleScreenRecorderWindow", None); return w
 check("window opens", wait(find, 10))
+u.SetWindowPos(w, None, 560, 310, 0, 0, 5)
 time.sleep(1)
 def ui():
     r = wintypes.RECT(); u.GetWindowRect(w, ctypes.byref(r)); return ImageGrab.grab((r.left, r.top, r.right, r.bottom))
@@ -148,15 +153,16 @@ tick(SPK, False); tick(MIC, True)
 recording("mic", 7, 0x38, HAVE_SOUND)               # the virtual cable feeds the tone back as a microphone
 tick(MIC, False)
 recording("silent + numpad", 3, 0x68)
-for f in (0, 2): u.keybd_event(0x14, 0, f, 0)
-time.sleep(.3); recording("GDI", 3, 0x38)
-for f in (0, 2): u.keybd_event(0x14, 0, f, 0)
+if "trace" in EXE.lower():
+    for f in (0, 2): u.keybd_event(0x14, 0, f, 0)
+    time.sleep(.3); recording("GDI", 3, 0x38)
+    for f in (0, 2): u.keybd_event(0x14, 0, f, 0)
 second = subprocess.run([EXE], timeout=10)
 check("second launch exits, first stays", app.poll() is None)
 u.PostMessageW(w, 0x10, 0, 0)
 check("closes cleanly", wait(lambda: app.poll() is not None, 5), str(app.poll()))
 scene.kill()
-notice("results", "\n".join(log))
+notice("results", "\n".join(l for l in log if len("".join(log)) < 3900 or not re.match("PASS.*(hides|nothing|returns|one file|decode|screen size)", l)))
 picture("ui1", ui1, 480); picture("ui2", ui2, 480)
-if fr: picture("frame", fr, 640)
+if fr: picture("frame", fr.crop((0, 0, 1024, 320)), 512)
 sys.exit(bool(failed))

@@ -401,9 +401,6 @@ struct Screen {
         if (!out.resize(int((r.right - r.left) * k) & ~1, int((r.bottom - r.top) * k) & ~1)) return false;
         SetStretchBltMode(out.dc, HALFTONE);
         canDup = dup.open(m);
-#ifdef TRACE
-        if (GetKeyState(VK_CAPITAL) & 1) { dup.close(); canDup = false; }
-#endif
         grabGdi(r);                           // Duplication only reports changes, so start from a full picture
         return desk.dc != nullptr;
     }
@@ -561,9 +558,6 @@ static Result recordOnce(const Options &o, HANDLE stop, bool hardware) {
     const DWORD frameBytes = scr.out.w * scr.out.h * 3 / 2;
     LONGLONG frame = -1, audioPos = 0;
     int skipped = 0;
-#ifdef TRACE
-    std::vector<int> late, grabT, writeT;
-#endif
     std::vector<int32_t> mix;
     auto pumpAudio = [&](LONGLONG until) {          // `until` relative to t0
         const int CHUNK = RATE / 50;
@@ -590,18 +584,9 @@ static Result recordOnce(const Options &o, HANDLE stop, bool hardware) {
                 skipped++;
             } else {
                 skipped = 0;
-#ifdef TRACE
-                LONGLONG q0 = now100(); late.push_back(int((q0 - t0 - n * SEC / FPS) / 10));
-#endif
                 scr.grab();
-#ifdef TRACE
-                LONGLONG q1 = now100(); grabT.push_back(int((q1 - q0) / 10));
-#endif
                 res.hr = out.write(out.vs, frameBytes, n * SEC / FPS, SEC / FPS,
                                    [&](BYTE *p) { toNV12(scr.out.bits, scr.out.w, scr.out.h, p); });
-#ifdef TRACE
-                writeT.push_back(int((now100() - q1) / 10));
-#endif
             }
         }
         pumpAudio(now100() - t0 - AUDIO_LAG);
@@ -609,13 +594,6 @@ static Result recordOnce(const Options &o, HANDLE stop, bool hardware) {
         if (pacer.wait(wait, stop)) break;
     }
     res.duration = now100() - t0;
-#ifdef TRACE
-    if (FILE *f = _wfopen((o.file + L".txt").c_str(), L"w")) {
-        auto st = [&](const char *n, std::vector<int> v) { std::sort(v.begin(), v.end()); size_t k = v.size();
-            fprintf(f, "%s us: n=%d p50=%d p90=%d p99=%d max=%d\n", n, (int)k, v[k / 2], v[k * 9 / 10], v[k * 99 / 100], v[k - 1]); };
-        fprintf(f, "duplication=%d\n", (int)(scr.dup.dup != nullptr)); st("late", late); st("grab", grabT); st("write", writeT); fclose(f);
-    }
-#endif
     if (audio && SUCCEEDED(res.hr)) {
         Sleep(100);                                 // let the last packets arrive
         pumpAudio(res.duration);
