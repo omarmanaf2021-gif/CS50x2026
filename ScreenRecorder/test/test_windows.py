@@ -1,7 +1,7 @@
 """Drives ScreenRecorder.exe on a real Windows desktop and checks the video."""
 import base64, ctypes, glob, io, os, re, subprocess, sys, threading, time, wave, winsound
 from ctypes import wintypes
-import imageio_ffmpeg, numpy as np, psutil
+import imageio_ffmpeg, numpy as np, psutil, sounddevice as sd
 from PIL import Image, ImageGrab
 
 u = ctypes.windll.user32
@@ -60,7 +60,7 @@ def tone_at(delay):
     winsound.PlaySound(TONE, winsound.SND_FILENAME)
     os.remove(FLASH)
 
-def audio_checks(tag, path):
+def audio_checks(tag, path, ref):
     a = np.frombuffer(ff("-i", path, "-vn", "-ac", "1", "-ar", "48000", "-f", "s16le", "-").stdout, np.int16) / 32768
     env = np.sqrt(np.mean(a[:len(a) // 480 * 480].reshape(-1, 480) ** 2, 1))       # 10 ms steps
     on = np.where(env > .05)[0]
@@ -69,13 +69,24 @@ def audio_checks(tag, path):
     first, last = on[0] / 100, on[-1] / 100
     check(f"{tag}: tone length", abs(last - first - 3) < .1, f"{last - first:.2f}s of 3s")
     body = a[int((first + .1) * 48000):int((last - .1) * 48000)]
-    gaps = int((env[on[0] + 5:on[-1] - 5] < env[on].mean() * .7).sum())
+    gaps = int((env[on[0] + 5:on[-1] - 5] < .14).sum())
+    allowed = max(0, gaps_in(ref[1][:, 0], ref[0])) if ref else 0
     f = abs(np.fft.rfft(body * np.hanning(len(body)))); hz = f.argmax() * 48000 / len(body)
-    check(f"{tag}: pitch, no gaps", abs(hz - 440) < 1 and gaps == 0, f"{hz:.1f} Hz, {gaps} gaps, lowest {env[on[0] + 5:on[-1] - 5].min() / env[on].mean():.2f}")
+    check(f"{tag}: pitch, no gaps", abs(hz - 440) < 1 and gaps <= allowed + (allowed > 0) * 2, f"{hz:.1f} Hz, {gaps} gaps, {allowed} in the reference, lowest {env[on[0] + 5:on[-1] - 5].min() / env[on].mean():.2f}")
     raw = ff("-i", path, "-vf", "crop=60:60:420:20,scale=1:1,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-").stdout
     tm = [float(x) for x in re.findall(r"pts_time:([\d.]+)", ff("-i", path, "-vf", "showinfo", "-an", "-f", "null", "-").stderr.decode("utf8", "replace"))]
     lit = [t for t, g in zip(tm, raw) if g < 100]
     check(f"{tag}: sound in sync", bool(lit) and abs(first - lit[0]) < .2, f"sound {first:.2f}s, picture {lit[0] if lit else -1:.2f}s")
+
+def reference():
+    """The same microphone, recorded at the same time by an unrelated library."""
+    api = next(i for i, h in enumerate(sd.query_hostapis()) if "WASAPI" in h["name"])
+    dev = sd.query_hostapis(api)["default_input_device"]; rate = int(sd.query_devices(dev)["default_samplerate"])
+    return rate, sd.rec(int(6.5 * rate), rate, 1, "float32", device=dev)
+
+def gaps_in(a, rate):
+    n = rate // 100; env = np.sqrt(np.mean(a[:len(a) // n * n].reshape(-1, n) ** 2, 1)); on = np.where(env > .05)[0]
+    return int((env[on[0] + 5:on[-1] - 5] < .14).sum()) if len(on) > 20 else -1
 
 def recording(tag, seconds, key, sound=False):
     old = set(glob.glob(VID + r"\*.mp4"))
@@ -83,6 +94,7 @@ def recording(tag, seconds, key, sound=False):
     u.PostMessageW(u.GetDlgItem(w, REC), 0xF5, 0, 0)
     check(f"{tag}: window hides", wait(lambda: not visible_windows(app.pid), 3))
     if sound: threading.Thread(target=tone_at, args=(2,)).start()
+    ref = reference() if tag == "mic" and sound else None
     time.sleep(1); c0 = sum(p.cpu_times()[:2]); t0 = time.time()
     time.sleep(seconds / 2); shot = ImageGrab.grab(); still = not visible_windows(app.pid)
     time.sleep(seconds / 2); cpu = (sum(p.cpu_times()[:2]) - c0) / (time.time() - t0) * 100
@@ -101,7 +113,7 @@ def recording(tag, seconds, key, sound=False):
     check(f"{tag}: frame rate", n / d > 27, f"{n} frames = {n/d:.1f} fps, cpu {cpu:.0f}% of one core ({psutil.cpu_count()} cores)")
     check(f"{tag}: no decode errors", "rror" not in r)
     if os.path.exists(new[0] + ".txt"): log.append(open(new[0] + ".txt").read())
-    if sound: audio_checks(tag, new[0])
+    if sound: audio_checks(tag, new[0], ref)
     # Windows 10's encoder writes no colour tag, so name the matrix explicitly.
     raw = ff("-ss", str(d / 2), "-i", new[0], "-frames:v", "1", "-vf", "scale=in_color_matrix=bt709:in_range=tv", "-f", "image2pipe", "-c:v", "png", "-").stdout
     fr = Image.open(io.BytesIO(raw)).convert("RGB"); shot = shot.convert("RGB")

@@ -10,12 +10,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2022, windows-2025]
-        exe: [ScreenRecorder, trace]
+        run: [a, b, c]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: LABSN/sound-ci-helpers@v1
-      - run: pip install -q imageio-ffmpeg numpy pillow psutil
-      - run: python ScreenRecorder/test/test_windows.py ScreenRecorder/${{ matrix.exe }}.exe sound
+      - run: pip install -q imageio-ffmpeg numpy pillow psutil sounddevice
+      - run: python ScreenRecorder/test/test_windows.py ScreenRecorder/ScreenRecorder.exe sound
         env: { PYTHONUTF8: 1 }

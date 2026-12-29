@@ -120,8 +120,19 @@ struct AudioSource {
     void put(const int16_t *s, int frames, LONGLONG t) {
         EnterCriticalSection(&cs);
         LONGLONG pos = (t - t0) * RATE / SEC;
-        // Small timestamp jitter: stay contiguous. Real gap: jump.
-        if (std::llabs(pos - writePos) < RATE / 20) pos = writePos;
+        // A real gap: jump. Otherwise stay contiguous, and work off clock drift one
+        // sample per packet, which cannot be heard, so long recordings stay in sync.
+        LONGLONG err = pos - writePos;
+        if (std::llabs(err) < RATE / 20) {
+            pos = writePos;
+            if (err > RATE / 500 && pos >= readPos && pos < readPos + CAP) {
+                int k = int(pos++ % CAP) * 2;
+                ring[k] = s ? s[0] : 0;
+                ring[k + 1] = s ? s[1] : 0;
+            } else if (err < -RATE / 500) {
+                pos--;
+            }
+        }
         for (int i = 0; i < frames; i++, pos++) {
             if (pos < readPos || pos >= readPos + CAP) continue;
             int k = int(pos % CAP) * 2;
