@@ -31,26 +31,16 @@ val keyParts = splitKey(secret("CLAUDE_API_KEY").trim())
 android {
     namespace = "com.waraqati.app"
     compileSdk = 36
-    ndkVersion = "28.2.13676358"
-
     defaultConfig {
         applicationId = "com.waraqati.app"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
         versionCode = 5
         versionName = "1.4"
         buildConfigField("String", "K1", "\"${keyParts.first}\"")
         buildConfigField("String", "K2", "\"${keyParts.second}\"")
         ndk { abiFilters += providers.gradleProperty("abis").getOrElse("arm64-v8a,armeabi-v7a").split(",") }
-        externalNativeBuild {
-            cmake {
-                arguments += listOf("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
-                providers.gradleProperty("llamaDir").orNull?.let { arguments += "-DLLAMA_DIR=$it" }
-                // No "targets" filter: the ggml-cpu-* backends are loaded at run time, and would be left out of the APK.
-            }
-        }
     }
-    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1+" } }
 
     signingConfigs {
         create("release") {
@@ -72,27 +62,19 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        isCoreLibraryDesugaringEnabled = true // java.time and streams on Android 7
+        isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += "onnx" }
-    // Reading fails on every phone without the CPU backends, so never ship an APK that lacks them.
-    applicationVariants.all {
-        val variant = name.replaceFirstChar { it.uppercase() }
-        tasks.matching { it.name == "strip${variant}DebugSymbols" }.configureEach {
-            doLast { val large = android.defaultConfig.ndk.abiFilters.contains("arm64-v8a"); check(!large || outputs.files.asFileTree.any { it.name.startsWith("libggml-cpu") }) { "ggml-cpu backends are missing from the APK" } }
-        }
-    }
     packaging {
-        // llama.cpp picks the fastest CPU backend by scanning the native library folder.
         jniLibs { useLegacyPackaging = true; pickFirsts += "**/libc++_shared.so" }
         resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/*.kotlin_module", "META-INF/versions/**")
     }
     testOptions.unitTests {
         isIncludeAndroidResources = true
-        // -Pe2e.libs=<dir with host builds of libexamllm and libopencv_java4> -Pe2e.model= -Pe2e.vision= -Pe2e.photos= (see README)
+        // -Pe2e.libs=<dir with a host build of libopencv_java4> -Pe2e.photos= (see README)
         all { t ->
-            listOf("e2e.model", "e2e.vision", "e2e.photos", "e2e.pixels", "e2e.beam").forEach { k -> providers.gradleProperty(k).orNull?.let { v -> t.systemProperty(k, v) } }
+            listOf("e2e.photos").forEach { k -> providers.gradleProperty(k).orNull?.let { v -> t.systemProperty(k, v) } }
             providers.gradleProperty("e2e.libs").orNull?.let { v -> t.jvmArgs("-Djava.library.path=$v"); t.maxHeapSize = "2g" }
             t.outputs.upToDateWhen { false }
         }

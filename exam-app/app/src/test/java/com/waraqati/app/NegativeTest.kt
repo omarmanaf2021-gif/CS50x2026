@@ -1,35 +1,11 @@
 package com.waraqati.app
 
 import com.waraqati.app.core.*
-import com.waraqati.app.offline.VisualText
 import org.junit.Assert.*
 import org.junit.Test
 
 /** Negative numbers and sums in Arabic exams. */
 class NegativeTest {
-    private fun read(paper: String): String { val w = paper.split(" "); return VisualText.order(w, true).joinToString(" ") { VisualText.word(w[it.index], !it.ltr) } }
-
-    @Test fun readsSumsFromRightToLeft() {
-        assertEquals("احسب -٢ + ٥ = …", read("… = ٥ + ٢- بسحا"))
-        assertEquals("العدد -٧ هو", read("وه ٧- ددعلا"))
-        assertEquals("٣×٤", read("٤×٣"))
-    }
-
-    @Test fun readsLatinDigits() {
-        assertEquals("العدد -7 هو", read("وه -7 ددعلا"))
-        assertEquals("1- احسب", read("بسحا -1"))
-        assertEquals("احسب 5 + 2 = …", read("5 + 2 = … بسحا"))
-    }
-
-    @Test fun readsComparisonsAndAbsoluteValues() {
-        assertEquals("|-٥| ◯ -٧", read("٧- ◯ |٥-|"))
-        assertEquals("-٣ + |-٤| = …", read("… = |٤-| + ٣-"))
-        assertEquals("قارن |-9| ◯ -7", read("|-9| ◯ -7 نراق"))
-        assertEquals("العدد (-5) هو", read("وه (-5) ددعلا"))
-        assertEquals("أ- -٩ ب- ٩", read("٩ -ب ٩- -أ"))
-        assertEquals("رتب -٥ ، ٩ ، -٨", read("٨- ، ٩ ، ٥- بتر"))
-    }
-
     @Test fun easternDigitsReachTheWholeSum() {
         assertEquals("-٢ + ٥ = ........", Bidi.digits("-2 + 5 = ........", true))
         assertEquals("حل 3x + 5 = 20", Bidi.digits("حل 3x + 5 = 20", true))

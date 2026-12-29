@@ -45,7 +45,9 @@ data class Style(
     val frame: Boolean = true,
     /** Optional lines printed at the top corner, e.g. ministry / directorate / school. */
     val school: String = "",
-)
+) {
+    companion object { val SIZES = 5..20 }
+}
 
 object Bidi {
     const val LRM = '\u200E'

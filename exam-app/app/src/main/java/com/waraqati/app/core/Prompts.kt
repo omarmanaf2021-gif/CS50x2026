@@ -1,7 +1,7 @@
 package com.waraqati.app.core
 
 object Prompts {
-    /** Shared by the on-device model and by Claude, so both are read by the same parser. */
+    /** Written so that ExamParser can read the answer. */
     const val TRANSCRIBE =
         "هذه صورة ورقة امتحان مدرسي كتبها معلم بخط اليد. انسخ كل المكتوب فيها كما هو تمامًا، سطرًا سطرًا ومن الأعلى إلى الأسفل، دون شرح أو حل أو حذف أي سطر.\n" +
         "- اكتب المعادلات والأرقام والرموز كما تظهر في الورقة من اليسار إلى اليمين.\n" +

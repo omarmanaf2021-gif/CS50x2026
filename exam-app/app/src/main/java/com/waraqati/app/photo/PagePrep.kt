@@ -1,4 +1,4 @@
-package com.waraqati.app.offline
+package com.waraqati.app.photo
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -15,33 +15,17 @@ import java.io.File
 import kotlin.math.*
 
 /**
- * From a phone photo to a flat, evenly lit page, cut into writing and drawings.
+ * From a phone photo to a flat, evenly lit page, cut with its drawings taken out.
  * Uses InkNet, our own segmentation network (see /training), to tell desk, paper, writing and drawings apart.
  */
 class PagePrep(context: Context) : AutoCloseable {
     private val net: Net = open(context.assets.open("inknet.onnx").use { it.readBytes() })
 
-    class Strip(val rgb: ByteArray, val width: Int, val height: Int)
-    /** A range of image rows holding whole written lines. */
-    class Lines(val top: Int, val bottom: Int)
     /** [above] is the share (0..1) of the page's writing that comes before the drawing. */
     class Figure(val png: ByteArray, val above: Double)
 
     /** [image] is BGR, with the drawings taken out. Everything is in reading order. */
-    class Page(val image: Mat, private val left: Int, private val right: Int, val texts: List<Lines>, val figures: List<Figure>, private val writing: Array<BooleanArray>, private val scale: Double) {
-        /** The written lines, straightened, for the small reader. */
-        fun lines() = LineCutter.cut(image, writing, scale)
-
-        /** Cuts one strip, scaled so that it costs about [pixels] pixels. */
-        fun strip(t: Lines, pixels: Double): Strip {
-            val src = image.submat(t.top, t.bottom, left, right)
-            val k = min(1.6, sqrt(pixels / (src.rows().toDouble() * src.cols())))
-            val out = Mat(); Imgproc.resize(src, out, Size(max(56.0, src.cols() * k), max(56.0, src.rows() * k)), 0.0, 0.0, if (k < 1) Imgproc.INTER_AREA else Imgproc.INTER_CUBIC)
-            Imgproc.cvtColor(out, out, Imgproc.COLOR_BGR2RGB)
-            val bytes = ByteArray(out.rows() * out.cols() * 3); out.get(0, 0, bytes)
-            return Strip(bytes, out.cols(), out.rows()).also { out.release() }
-        }
-
+    class Page(val image: Mat, val figures: List<Figure>) {
         /** The whole page for Claude: 2200 px on the long side keeps small handwriting readable. */
         fun jpeg(): ByteArray {
             val k = min(1.0, 2200.0 / max(image.rows(), image.cols()))
@@ -148,24 +132,17 @@ class PagePrep(context: Context) : AutoCloseable {
         return Mat().also { Core.divide(im, bg, it, 245.0) }
     }
 
-    // ---- lines and drawings -------------------------------------------------------------------------------------
+    // ---- drawings -------------------------------------------------------------------------------------
 
     private fun split(im: Mat, seg: Seg): Page {
         val w = seg.w; val h = seg.h; val c = seg.classes
         val figures = figures(seg)
         val ink = mask(c) { it >= 2 }
         for (f in figures) Imgproc.rectangle(ink, f.tl(), f.br(), Scalar(0.0), -1)
-        val faint = ink.clone() // still has the dots of answer lines
         Imgproc.morphologyEx(ink, ink, Imgproc.MORPH_OPEN, Mat.ones(2, 2, CvType.CV_8U))
-        val rows = IntArray(h); var x0 = w; var x1 = 0; val line = ByteArray(w); val cols = IntArray(w)
-        for (y in 0 until h) { ink.get(y, 0, line); for (x in 0 until w) if (line[x].toInt() != 0) { rows[y]++; cols[x]++ } }
-        for (x in 0 until w) if (cols[x] > 1) { x0 = min(x0, x); x1 = max(x1, x) }
-        if (x1 <= x0) { x0 = 0; x1 = w - 1 }
-        val pad = (w * .03).toInt(); x0 = max(0, x0 - pad); x1 = min(w, x1 + pad)
+        val rows = IntArray(h); val line = ByteArray(w)
+        for (y in 0 until h) { ink.get(y, 0, line); for (x in 0 until w) if (line[x].toInt() != 0) rows[y]++ }
         val k = 1 / seg.scale
-        val texts = Rows.cut(rows, STRIP * w).map { (a, b) ->
-            val t = (a * k).toInt().coerceIn(0, im.rows() - 2); Lines(t, (b * k).toInt().coerceIn(t + 1, im.rows()))
-        }
         val written = rows.sum().coerceAtLeast(1).toDouble()
         val cut = figures.sortedBy { it.y + it.height / 2 }.map { f ->
             val r = Rect((f.x * k).toInt().coerceIn(0, im.cols() - 2), (f.y * k).toInt().coerceIn(0, im.rows() - 2), 1, 1)
@@ -175,7 +152,7 @@ class PagePrep(context: Context) : AutoCloseable {
         val drawings = cut.map { (r, above) -> Figure(cleanDrawing(im.submat(r)), above) }
         // The reader must not see the drawings, or their labels end up between the questions.
         for ((r, _) in cut) Imgproc.rectangle(im, r.tl(), r.br(), Scalar(245.0, 245.0, 245.0), -1)
-        return Page(im, (x0 * k).toInt(), min(im.cols(), (x1 * k).toInt()), texts, drawings, Array(h) { y -> faint.get(y, 0, line); BooleanArray(w) { line[it].toInt() != 0 } }, seg.scale)
+        return Page(im, drawings)
     }
 
     private fun figures(seg: Seg): List<Rect> {
@@ -236,9 +213,6 @@ class PagePrep(context: Context) : AutoCloseable {
     companion object {
         private const val NW = 672
         private const val NH = 896
-        /** Writing up to 1.25 times this (as a fraction of page width) is read in one piece, so the model sees the whole page. */
-        const val STRIP = 1.3
-
         init { check(org.opencv.android.OpenCVLoader.initLocal()) { "OpenCV" } }
         private fun open(b: ByteArray): Net = Dnn.readNetFromONNX(MatOfByte(*b))
 
@@ -262,25 +236,6 @@ object Rows {
         return out
     }
 
-    /** Splits the written area between lines, never through one. [rows] is the ink count per row. */
-    fun cut(rows: IntArray, maxHeight: Double): List<Pair<Int, Int>> {
-        val p = DoubleArray(rows.size); val win = doubleArrayOf(.0366, .1250, .2134, .25, .2134, .1250, .0366)
-        for (y in rows.indices) for (d in -3..3) p[y] += win[d + 3] * rows.getOrElse(y + d) { 0 }
-        val a0 = p.indexOfFirst { it > 1.5 }; val b0 = p.indexOfLast { it > 1.5 }
-        if (a0 < 0) return emptyList()
-        val a = max(0, a0 - 4); val b = min(rows.size, b0 + 5)
-        val valleys = ArrayList<Int>()
-        for (y in a + 4 until b - 4) if (p[y] == (max(0, y - 6)..min(p.size - 1, y + 6)).minOf { p[it] } && (valleys.isEmpty() || y - valleys.last() > 6)) valleys += y
-        val n = ceil((b - a) / (maxHeight * 1.25)).toInt().coerceAtLeast(1); val part = (b - a).toDouble() / n
-        val out = ArrayList<Pair<Int, Int>>(); var y = a
-        for (i in 1 until n) {
-            val ideal = a + part * i
-            val e = valleys.filter { abs(it - ideal) < part * .2 }.minByOrNull { p[it] + .02 * abs(it - ideal) } ?: ideal.toInt()
-            out += y to e; y = e
-        }
-        out += y to b
-        return out
-    }
 }
 
 object Photos {

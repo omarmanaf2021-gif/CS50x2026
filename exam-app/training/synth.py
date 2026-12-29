@@ -5,7 +5,7 @@ FD=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fonts')
 AR=glob.glob(FD+'/*-arabic-400*.ttf');LA=[f for f in glob.glob(FD+'/*-latin-400*.ttf') if any(k in f for k in('caveat','patrick','kalam','playpen'))]
 W_AR="السؤال الأول الثاني الثالث اختر الإجابة الصحيحة ضع علامة أمام العبارة أكمل الفراغ علل لما يأتي عرف قارن بين احسب درجات الزمن ساعة الصف الاسم المادة اختبار الخلية النبات الماء الهواء الطاقة القوة المثلث المستطيل مساحة محيط الجملة الفعل الفاعل إعراب التاريخ دولة عاصمة نهر جبل معركة رسم الشكل المقابل وضح اذكر ثلاثة من أهم أسباب نتائج وحدة قياس العدد حيث أن إذا كان فإن هي هو على إلى في مع كل يساوي مجموع زوايا".split()
 W_LA="the exam choose correct answer true false time marks question she goes school every day write about read name grade unit complete with words city H2O CO2 F=ma 3x+5 = 20 12 48 125 x 1/2 ( ) .... + - y sun water".split()
-RW=os.path.join(os.path.dirname(os.path.abspath(__file__)),'realwords.pkl');RW=pickle.load(open(RW,'rb')) if os.path.exists(RW) else []   # real handwritten words, see recompose.py
+RW=os.path.join(os.path.dirname(os.path.abspath(__file__)),'realwords.pkl');RW=pickle.load(open(RW,'rb')) if os.path.exists(RW) else []   # real handwritten words, optional, a pickled list of masks
 C={}
 def font(p,s):
     if (p,s) not in C: C[p,s]=ImageFont.truetype(p,s,layout_engine=ImageFont.Layout.RAQM)

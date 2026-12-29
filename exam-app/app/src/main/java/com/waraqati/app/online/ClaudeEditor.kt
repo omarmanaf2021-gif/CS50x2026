@@ -25,7 +25,7 @@ class ClaudeEditor(key: String, baseUrl: String? = null) : AutoCloseable {
             .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01).fallbacksDefault()
             .apply { for ((q, a) in history) { addUserMessage(q); addMessage(a) }; addUserMessage(turn) }
             .build()
-        val message = client.stream(params, cancelled, "") { onReply(partialReply(it)) }
+        val message = client.stream(params, cancelled) { onReply(partialReply(it)) }
         val answer = when (message.stopReason().orElse(null)) {
             BetaStopReason.REFUSAL -> throw ClaudeReader.Failure("اعتذر Claude عن هذا الطلب. جرّب صياغة أخرى.")
             BetaStopReason.MAX_TOKENS -> throw ClaudeReader.Failure("التعديل كبير جدًا. اطلبه على أجزاء.")

@@ -46,6 +46,14 @@ class RenderTest {
     }
     @Test fun math() { save("math", ExamParser.parse(Samples.math), Style(easternDigits = true)) }
     @Test fun integers() { save("integers", ExamParser.parse(Samples.integers), Style()) }
+    /** The smallest type fits on one page what takes two at the usual size, and stays real text. */
+    @Test fun smallestType() {
+        val parts = listOf(ExamParser.Part.Text(Samples.science), ExamParser.Part.Figure(triangle()), ExamParser.Part.Text(Samples.scienceEnd)); val exam = ExamParser.parse(parts)
+        assertEquals(1, save("small", exam, Style(fontSize = Style.SIZES.first, school = "وزارة التربية والتعليم\nمدرسة النور الأساسية")).pageCount)
+        save("small-integers", ExamParser.parse(Samples.integers), Style(fontSize = 5))
+        val xml = java.util.zip.ZipFile(File(out, "small.docx")).use { z -> z.getInputStream(z.getEntry("word/document.xml")).reader().readText() }
+        assertTrue("<w:szCs w:val=\"10\"/>" in xml)
+    }
     @Test fun english() { save("english", ExamParser.parse(Samples.english), Style()) }
 }
 

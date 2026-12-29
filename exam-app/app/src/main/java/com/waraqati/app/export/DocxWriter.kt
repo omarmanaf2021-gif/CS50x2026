@@ -11,6 +11,7 @@ class DocxWriter(private val exam: Exam, private val style: Style) {
     private val images = ArrayList<ByteArray>()
     private val body = StringBuilder()
     private val base = style.fontSize * 2 // half-points
+    private fun tight(twips: Int) = if (style.fontSize >= 14) twips else twips * style.fontSize / 14
 
     fun write(out: OutputStream) {
         build()
@@ -85,9 +86,9 @@ class DocxWriter(private val exam: Exam, private val style: Style) {
     }
 
     private fun p(text: String, bold: Boolean = false, center: Boolean = false, size: Int = base, indent: Int = 0, after: Int = 80, before: Int = 0) =
-        "<w:p><w:pPr>${if (rtl) "<w:bidi/>" else ""}<w:spacing w:before=\"$before\" w:after=\"$after\"/>${if (indent > 0) "<w:ind w:start=\"$indent\"/>" else ""}${if (center) "<w:jc w:val=\"center\"/>" else ""}</w:pPr>${if (text.isEmpty()) "" else runs(text, bold, size)}</w:p>"
+        "<w:p><w:pPr>${if (rtl) "<w:bidi/>" else ""}<w:spacing w:before=\"${tight(before)}\" w:after=\"${tight(after)}\"/>${if (indent > 0) "<w:ind w:start=\"$indent\"/>" else ""}${if (center) "<w:jc w:val=\"center\"/>" else ""}</w:pPr>${if (text.isEmpty()) "" else runs(text, bold, size)}</w:p>"
 
-    private fun gap(twips: Int, keep: Boolean = false) = "<w:p><w:pPr>${if (keep) "<w:keepNext/>" else ""}<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"$twips\" w:lineRule=\"exact\"/></w:pPr></w:p>"
+    private fun gap(twips: Int, keep: Boolean = false) = "<w:p><w:pPr>${if (keep) "<w:keepNext/>" else ""}<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"${tight(twips)}\" w:lineRule=\"exact\"/></w:pPr></w:p>"
 
     private fun answerLine() = "<w:p><w:pPr>${if (rtl) "<w:bidi/>" else ""}<w:tabs><w:tab w:val=\"end\" w:leader=\"dot\" w:pos=\"$WIDTH\"/></w:tabs><w:spacing w:before=\"120\" w:after=\"60\"/></w:pPr><w:r><w:tab/></w:r></w:p>"
 

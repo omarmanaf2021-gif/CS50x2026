@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.waraqati.app.*
-import com.waraqati.app.offline.format1
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -43,7 +42,7 @@ fun Root(state: AppState) {
     var settings by rememberSaveable { mutableStateOf(false) }
     val work = state.work
     val view = LocalView.current
-    val busy = work is Work.Reading || work is Work.Downloading
+    val busy = work is Work.Reading
     DisposableEffect(busy) { view.keepScreenOn = busy; onDispose { view.keepScreenOn = false } }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val screen = when { work is Work.Reading -> 2; settings -> 1; state.exam != null -> 3; else -> 0 }
@@ -63,10 +62,8 @@ fun Root(state: AppState) {
         icon = { Icon(Icons.Rounded.Info, null) },
         text = { Text(work.message, style = MaterialTheme.typography.bodyLarge) },
         confirmButton = {
-            if (work.offerOffline && state.pages.isNotEmpty()) Button({ state.dismissError(); state.choose(Engine.OFFLINE); state.convert() }) { Text("اقرأ بلا إنترنت") }
-            else Button(state::dismissError) { Text("حسنًا") }
+            Button(state::dismissError) { Text("حسنًا") }
         },
-        dismissButton = { TextButton(state::dismissError) { Text("إغلاق") } },
     )
 }
 
@@ -114,8 +111,7 @@ fun HomeScreen(state: AppState, openSettings: () -> Unit) {
                     BigButton(Icons.Rounded.PhotoLibrary, "من المعرض", false, Modifier.weight(1f)) { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                 }
             }
-            item { Box(Modifier.enter(2)) { EnginePicker(state) } }
-            (state.work as? Work.Downloading)?.let { d -> item { ModelCard(state, d.model) } }
+            item { Text("يقرأ Claude الصورة عبر الإنترنت.", Modifier.enter(2), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (state.saved.isNotEmpty()) {
                 item { Text("امتحاناتك", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium) }
                 items(state.saved, key = { it.id }) { e ->
@@ -146,24 +142,12 @@ private fun BigButton(icon: ImageVector, label: String, primary: Boolean, modifi
 @Composable
 private fun Thumb(f: File, n: Int, remove: () -> Unit) {
     val bmp by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, f) {
-        value = withContext(Dispatchers.IO) { runCatching { com.waraqati.app.offline.Photos.loadUpright(f, 500).asImageBitmap() }.getOrNull() }
+        value = withContext(Dispatchers.IO) { runCatching { com.waraqati.app.photo.Photos.loadUpright(f, 500).asImageBitmap() }.getOrNull() }
     }
     Box(Modifier.size(118.dp, 156.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
         bmp?.let { Image(it, "الصفحة $n", Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         Text("$n", Modifier.align(Alignment.BottomStart).padding(6.dp).background(Ink, RoundedCornerShape(8.dp)).padding(horizontal = 9.dp), color = Color.White, style = MaterialTheme.typography.labelMedium)
         FilledTonalIconButton(remove, Modifier.align(Alignment.TopEnd).size(40.dp).padding(4.dp)) { Icon(Icons.Rounded.Close, "إزالة الصفحة $n", Modifier.size(18.dp)) }
-    }
-}
-
-@Composable
-private fun EnginePicker(state: AppState) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SegmentedButton(state.engine == Engine.OFFLINE, { state.choose(Engine.OFFLINE) }, SegmentedButtonDefaults.itemShape(0, 2), icon = { Icon(Icons.Rounded.PhoneAndroid, null, Modifier.size(18.dp)) }) { Text("بلا إنترنت") }
-            SegmentedButton(state.engine == Engine.ONLINE, { state.choose(Engine.ONLINE) }, SegmentedButtonDefaults.itemShape(1, 2), icon = { Icon(Icons.Rounded.Cloud, null, Modifier.size(18.dp)) }) { Text("بالإنترنت (Claude)") }
-        }
-        Text(if (state.engine == Engine.OFFLINE) (if (state.careful) "تتم القراءة داخل جوالك بالنموذج الكبير، وتستغرق الصفحة عدة دقائق." else "تتم القراءة داخل جوالك خلال ثوانٍ، ولا تغادره الورقة.") else "تُرسل صورة الورقة إلى Claude لقراءتها. أدق مع الخطوط الصعبة.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

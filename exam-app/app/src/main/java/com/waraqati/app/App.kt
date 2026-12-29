@@ -15,12 +15,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.waraqati.app.core.*
 import com.waraqati.app.export.DocxWriter
 import com.waraqati.app.export.PageRenderer
-import com.waraqati.app.offline.FastReader
-import com.waraqati.app.offline.ModelSpec
-import com.waraqati.app.offline.ModelStore
-import com.waraqati.app.offline.OfflineReader
-import com.waraqati.app.offline.PagePrep
-import com.waraqati.app.offline.PageReader
+import com.waraqati.app.photo.PagePrep
 import com.waraqati.app.online.ClaudeEditor
 import com.waraqati.app.online.ClaudeReader
 import com.waraqati.app.online.KeyVault
@@ -35,13 +30,10 @@ class App : Application() {
 
 val Context.state get() = (applicationContext as App).state
 
-enum class Engine { OFFLINE, ONLINE }
-
 sealed interface Work {
     data object Idle : Work
     data class Reading(val step: String, val page: Int, val pages: Int, val progress: Float, val text: String, val photo: File? = null) : Work
-    data class Downloading(val model: ModelSpec, val done: Long, val verifying: Boolean = false) : Work
-    data class Failed(val message: String, val offerOffline: Boolean = false) : Work
+    data class Failed(val message: String) : Work
 }
 
 /** One bubble of the conversation. A reply that changed the exam remembers it before and after, so it can be undone. */
@@ -51,7 +43,6 @@ class ChatLine(val mine: Boolean, val text: String, val note: String? = null, va
 class AppState(private val app: Application) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
-    val models = ModelStore(app)
     val vault = KeyVault(app)
     val library = Library(File(app.filesDir, "exams"))
 
@@ -60,18 +51,14 @@ class AppState(private val app: Application) {
     var exam by mutableStateOf<Exam?>(null); private set
     var examId by mutableStateOf<String?>(null); private set
     var saved by mutableStateOf(library.list()); private set
-    /** Bumped when model files or the key change, so screens re-check them. */
-    var assetsVersion by mutableStateOf(0); private set
-    var engine by mutableStateOf(runCatching { Engine.valueOf(prefs.getString("engine", "")!!) }.getOrDefault(Engine.OFFLINE)); private set
-    var style by mutableStateOf(Style(prefs.getBoolean("eastern", false), prefs.getInt("size", 14), prefs.getBoolean("frame", true), prefs.getString("school", "")!!)); private set
+    /** Bumped when the key changes, so screens re-check it. */
+    var keyVersion by mutableStateOf(0); private set
+    var style by mutableStateOf(Style(prefs.getBoolean("eastern", false), prefs.getInt("size", 14).coerceIn(Style.SIZES), prefs.getBoolean("frame", true), prefs.getString("school", "")!!)); private set
     private var job: Job? = null
 
-    /** The big model reads offline pages when it is installed, unless the user prefers the quick reader. */
-    var useBig by mutableStateOf(prefs.getBoolean("big", true)); private set
-    fun chooseBig(on: Boolean) { useBig = on; prefs.edit().putBoolean("big", on).apply() }
-    val careful get() = assetsVersion.let { useBig && models.active != null }
+    /** Versions before 1.4 could read on the phone itself; frees the space their models took. */
+    init { scope.launch(Dispatchers.IO) { File(app.getExternalFilesDir(null) ?: app.filesDir, "models").deleteRecursively() } }
 
-    fun choose(e: Engine) { engine = e; prefs.edit().putString("engine", e.name).apply() }
     fun restyle(s: Style) {
         style = s
         prefs.edit().putBoolean("eastern", s.easternDigits).putInt("size", s.fontSize).putBoolean("frame", s.frame).putString("school", s.school).apply()
@@ -99,12 +86,10 @@ class AppState(private val app: Application) {
 
     fun convert() {
         val files = pages.toList(); if (files.isEmpty()) return
-        val e = engine
-        if (e == Engine.ONLINE && android.os.Build.VERSION.SDK_INT < 26) { work = Work.Failed("القراءة عبر Claude تحتاج إلى أندرويد 8 أو أحدث. استخدم القراءة بلا إنترنت.", true); return } // the SDK's JSON library needs it
-        if (e == Engine.ONLINE && !vault.available) { work = Work.Failed("القراءة عبر الإنترنت غير مفعّلة. استخدم القراءة بلا إنترنت.", true); return }
-        if (e == Engine.ONLINE && !online) { work = Work.Failed("لا يوجد اتصال بالإنترنت. يمكنك القراءة بلا إنترنت.", true); return }
+        if (!vault.available) { work = Work.Failed("القراءة عبر Claude غير مفعّلة في هذه النسخة. راجع مسؤول التطبيق."); return }
+        if (!online) { work = Work.Failed("لا يوجد اتصال بالإنترنت. اتصل ثم أعد المحاولة. صورك محفوظة هنا."); return }
         launchJob(Work.Reading("تجهيز الصفحات", 1, files.size, 0f, "", files[0])) {
-            val parts = if (e == Engine.OFFLINE) readOffline(files) else readOnline(files)
+            val parts = read(files)
             val result = withContext(Dispatchers.Default) { ExamParser.parse(parts) }
             if (result.blocks.none { it.kind != Kind.FIGURE }) throw ClaudeReader.Failure("لم أجد كتابة واضحة في الصورة. أعد التصوير من الأعلى وبإضاءة جيدة.")
             exam = result; examId = library.newId(); persist()
@@ -112,15 +97,7 @@ class AppState(private val app: Application) {
         }
     }
 
-    private suspend fun readOffline(files: List<File>): List<ExamParser.Part> {
-        val spec = if (careful) models.active else null
-        val open: () -> PageReader = { if (spec == null) FastReader(app) else OfflineReader(app, models.file(spec.parts[0]), models.file(spec.parts[1]), spec.pixels) }
-        return withContext(Dispatchers.Default) { open() }.use { reader ->
-            files.flatMapIndexed { i, f -> reader.read(f) { step, p, text -> report(step, i, files, p, text) } }
-        }
-    }
-
-    private suspend fun readOnline(files: List<File>): List<ExamParser.Part> = withContext(Dispatchers.IO) {
+    private suspend fun read(files: List<File>): List<ExamParser.Part> = withContext(Dispatchers.IO) {
         ClaudeReader(vault.key() ?: throw ClaudeReader.Failure("القراءة عبر الإنترنت غير مفعّلة.")).use { reader ->
             files.flatMapIndexed { i, f ->
                 report("تقويم الصفحة وتنقيتها", i, files, .05f, "")
@@ -135,19 +112,7 @@ class AppState(private val app: Application) {
 
     private fun report(step: String, page: Int, files: List<File>, p: Float, text: String) { scope.launch { if (job?.isActive == true) work = Work.Reading(step, page + 1, files.size, (page + p) / files.size, text, files[page]) } }
 
-    fun download(m: ModelSpec) = launchJob(Work.Downloading(m, 0)) {
-        models.download(m) { d -> scope.launch { if (job?.isActive == true) work = Work.Downloading(m, d, d >= m.totalBytes - 2_000_000) } }
-        assetsVersion++
-    }
-
-    fun importModel(uris: List<Uri>) = launchJob(Work.Downloading(models.recommended ?: ModelSpec.LIGHT, 0)) {
-        val m = models.recommended ?: ModelSpec.LIGHT
-        models.import(uris) { d -> scope.launch { if (job?.isActive == true) work = Work.Downloading(m, d.coerceAtMost(m.totalBytes)) } }
-        assetsVersion++
-    }
-
-    fun deleteModel(m: ModelSpec) { models.delete(m); assetsVersion++ }
-    fun keyChanged() { endChat(); assetsVersion++ }
+    fun keyChanged() { endChat(); keyVersion++ }
 
     private fun launchJob(first: Work, block: suspend () -> Unit) {
         val previous = job
@@ -157,9 +122,8 @@ class AppState(private val app: Application) {
         scope.launch(start = CoroutineStart.LAZY) {
             var end: Work = Work.Idle
             try { previous?.join(); block() } catch (e: CancellationException) {
-            } catch (e: ClaudeReader.Failure) { end = Work.Failed(e.message!!, true)
-            } catch (e: OutOfMemoryError) { end = Work.Failed("ذاكرة الجوال لا تكفي الآن. أغلق التطبيقات الأخرى، أو أوقف «النموذج الكبير» من الإعدادات.")
-            } catch (e: LinkageError) { android.util.Log.e("waraqati", "unsupported", e); end = Work.Failed("هذه الطريقة لا تعمل على إصدار أندرويد في جوالك. جرّب القراءة بلا إنترنت.", true)
+            } catch (e: ClaudeReader.Failure) { end = Work.Failed(e.message!!)
+            } catch (e: OutOfMemoryError) { end = Work.Failed("ذاكرة الجوال لا تكفي الآن. أغلق التطبيقات الأخرى ثم أعد المحاولة.")
             } catch (e: Exception) { android.util.Log.e("waraqati", "job failed", e); end = Work.Failed(e.message?.takeIf { m -> m.any { it in '\u0600'..'\u06FF' } } ?: "حدث خطأ غير متوقع. أعد المحاولة.")
             } finally { if (job === coroutineContext[Job]) { work = end; WorkService.stop(app) } }
         }.also { job = it }
@@ -177,13 +141,12 @@ class AppState(private val app: Application) {
     var chatError by mutableStateOf<String?>(null); private set
     /** What the teacher is writing; a message that could not be sent comes back here. */
     var draft by mutableStateOf("")
-    private var editor: AutoCloseable? = null   // a ClaudeEditor, whose library does not load on old phones
+    private var editor: ClaudeEditor? = null
     private var chatJob: Job? = null
 
     /** Why the conversation cannot be used on this phone, or null. */
     val chatBlocked: String? get() = when {
-        android.os.Build.VERSION.SDK_INT < 26 -> "المحادثة مع Claude تحتاج إلى أندرويد 8 أو أحدث. يمكنك التعديل بيدك من «المراجعة»."
-        !assetsVersion.let { vault.available } -> "المحادثة مع Claude غير مفعّلة في هذه النسخة. يمكنك التعديل بيدك من «المراجعة»."
+        !keyVersion.let { vault.available } -> "المحادثة مع Claude غير مفعّلة في هذه النسخة. يمكنك التعديل بيدك من «المراجعة»."
         else -> null
     }
 
@@ -199,7 +162,7 @@ class AppState(private val app: Application) {
             try {
                 previous?.join()
                 val answer = runInterruptible(Dispatchers.IO) {
-                    val e = editor as ClaudeEditor? ?: newEditor().also { editor = it }
+                    val e = editor ?: newEditor().also { editor = it }
                     e.ask(now, request, { !me.isActive }) { t -> scope.launch { if (me.isActive && answering != null) answering = t } }
                 }
                 val before = exam ?: return@launch; val r = ExamEdits.apply(before, answer.edits)

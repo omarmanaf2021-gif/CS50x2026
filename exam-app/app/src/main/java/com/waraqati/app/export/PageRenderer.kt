@@ -22,6 +22,8 @@ class PageRenderer(private val exam: Exam, private val style: Style, private val
     private val right = W - MARGIN
     private val width = right - left
     private val size = style.fontSize.toFloat()
+    /** Gaps shrink with small type, so that it really saves paper; the lines pupils write on stay as they are. */
+    private val gap = minOf(1f, size / 14f)
 
     private fun paint(s: Float = size, b: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         textSize = s; typeface = if (b) bold else regular; color = INK
@@ -50,9 +52,9 @@ class PageRenderer(private val exam: Exam, private val style: Style, private val
             Kind.TEXT -> b.lines.forEach { out += textBox(it, 0f, 3f) }
             Kind.TRUE_FALSE -> {
                 val t = textBox(b.text, 14f, 3f, width - 80)
-                out += Box(t.height + 2f) { c, y ->
+                out += Box(t.height + 2f * gap) { c, y ->
                     t.draw(c, y)
-                    val m = layout("(", 12f, size + 2); val n = layout(")", 12f, size + 2)
+                    val m = layout("(", 12f, size + 2 * gap); val n = layout(")", 12f, size + 2 * gap)
                     val x0 = lead(width - 64, 64f)
                     c.put(if (rtl) n else m, x0, y + 2); c.put(if (rtl) m else n, x0 + 52, y + 2)
                 }
@@ -72,7 +74,8 @@ class PageRenderer(private val exam: Exam, private val style: Style, private val
         return out
     }
 
-    private fun textBox(text: String, indent: Float, pad: Float, width: Float = this.width): Box {
+    private fun textBox(text: String, indent0: Float, pad0: Float, width: Float = this.width): Box {
+        val indent = indent0 * gap; val pad = pad0 * gap
         // hanging indent for "1- ..."
         val m = Regex("""^(\S{1,3}[-)])\s+(.*)$""", RegexOption.DOT_MATCHES_ALL).find(text)
         if (m == null) { val l = layout(text, width - indent); return Box(l.height + 2 * pad) { c, y -> c.put(l, lead(indent, l.width.toFloat()), y + pad) } }
@@ -84,8 +87,8 @@ class PageRenderer(private val exam: Exam, private val style: Style, private val
     private fun header(out: MutableList<Box>) {
         val h = HeaderModel.of(exam, style)
         val side = if (h.start.isEmpty() && h.end.isEmpty()) width * 0.12f else width * 0.31f; val mid = width - 2 * side
-        val start = h.start.map { layout(it, side - 4, size - 1, true) }
-        val end = h.end.map { layout(it, side - 4, size - 1, true) }
+        val start = h.start.map { layout(it, side - 4, maxOf(size - 1, 5f), true) }
+        val end = h.end.map { layout(it, side - 4, maxOf(size - 1, 5f), true) }
         val basmala = h.basmala?.let { layout(it, mid, size, true, true) }
         val title = layout(h.title, mid - 20, size + 4, true, true)
         val sideH = maxOf(start.sumOf { it.height + 3 }, end.sumOf { it.height + 3 })
@@ -113,17 +116,17 @@ class PageRenderer(private val exam: Exam, private val style: Style, private val
     }
 
     private fun question(b: Block, out: MutableList<Box>) {
-        val badge = if (b.marks.isEmpty()) null else layout(b.marks, 74f, size - 1.5f, true, true)
+        val badge = if (b.marks.isEmpty()) null else layout(b.marks, 74f, maxOf(size - 1.5f, 5f), true, true)
         val l = layout(b.text, width - 16 - if (badge != null) 88 else 0, size + 0.5f, true)
-        val h = maxOf(l.height, badge?.height ?: 0) + 10f
-        out += Box(h + 14, keepWithNext = true) { c, y ->
-            val r = RectF(left, y + 9, right, y + 9 + h)
+        val h = maxOf(l.height, badge?.height ?: 0) + 10f * gap
+        out += Box(h + 14 * gap, keepWithNext = true) { c, y ->
+            val r = RectF(left, y + 9 * gap, right, y + 9 * gap + h)
             c.drawRoundRect(r, 5f, 5f, fill(SHADE))
             c.drawRect(if (rtl) RectF(right - 3.5f, r.top, right, r.bottom) else RectF(left, r.top, left + 3.5f, r.bottom), fill(ACCENT))
             c.put(l, lead(10f, l.width.toFloat()), r.top + (h - l.height) / 2)
             if (badge != null) {
                 val x = lead(width - 80, 76f)
-                val rr = RectF(x, r.centerY() - badge.height / 2f - 3, x + 76, r.centerY() + badge.height / 2f + 3)
+                val rr = RectF(x, r.centerY() - badge.height / 2f - 3 * gap, x + 76, r.centerY() + badge.height / 2f + 3 * gap)
                 c.drawRoundRect(rr, 9f, 9f, fill(Color.WHITE)); c.drawRoundRect(rr, 9f, 9f, stroke(0.8f))
                 c.put(badge, x + 1, r.centerY() - badge.height / 2f)
             }
@@ -138,7 +141,7 @@ class PageRenderer(private val exam: Exam, private val style: Style, private val
         while (cols > 1 && opts.any { pt.measureText(it) > inner / cols - 6 }) cols = if (cols > 2) 2 else 1
         for (row in opts.chunked(cols)) {
             val ls = row.map { layout(it, inner / cols - 4) }
-            out += Box(ls.maxOf { it.height } + 7f) { c, y -> ls.forEachIndexed { i, l -> c.put(l, lead(34 + i * inner / cols, l.width.toFloat()), y + 2) } }
+            out += Box(ls.maxOf { it.height } + 7f * gap) { c, y -> ls.forEachIndexed { i, l -> c.put(l, lead(34 + i * inner / cols, l.width.toFloat()), y + 2) } }
         }
     }
 
@@ -147,7 +150,7 @@ class PageRenderer(private val exam: Exam, private val style: Style, private val
         val n = rows.maxOf { it.size }; val cw = width / n
         rows.forEachIndexed { ri, r ->
             val ls = List(n) { layout(r.getOrElse(it) { "" }, cw - 10, size, ri == 0, true) }
-            val h = maxOf(ls.maxOf { it.height } + 12f, 28f)
+            val h = maxOf(ls.maxOf { it.height } + 12f * gap, 28f * gap)
             out += Box(h) { c, y ->
                 for (i in 0 until n) {
                     val x = lead(i * cw, cw); val rect = RectF(x, y, x + cw, y + h)

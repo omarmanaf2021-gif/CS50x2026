@@ -97,24 +97,13 @@ class ParserTest {
         assertEquals(listOf("رمزه " to false, "H₂O" to true), Bidi.runs("رمزه H₂O").map { it.text to it.ltr })
     }
 
-    @Test fun loops() {
-        val good = "1- نص أول\n2- نص ثان\n3- نص ثالث"
-        assertEquals(good, com.waraqati.app.offline.Loops.trim(good))
-        val bad = good + "\n4- الأرض\n5- عطارد\n6- الأرض\n7- عطارد\n8- الأرض\n9- عطارد"
-        assertTrue(com.waraqati.app.offline.Loops.looping(bad))
-        assertEquals(good + "\n4- الأرض\n5- عطارد", com.waraqati.app.offline.Loops.trim(bad))
-    }
-
     @Test fun scienceIsNotRewritten() {
         val s = "3- عرف: الحمض، القاعدة، المؤشر، علة تسمية النبات"
         assertEquals(s, ExamParser.parse("س1: أجب\n$s").blocks[1].text)
     }
 
     @Test fun doubtfulWordsReachTheTeacher() {
-        val c = com.waraqati.app.offline.Certainty()
-        for ((t, p) in listOf("1- يت" to .9f, "بخر" to .3f, " الماء، رمزه " to .95f, "H2O" to .4f, "\n" to .9f)) c.add(t.toByteArray(), p)
-        assertEquals(setOf("يتبخر", "H2O"), c.doubts())
-        val b = ExamParser.parse(listOf(ExamParser.Part.Text("س1: علل\n1- يتبخر الماء رمزه H2O", c.doubts()))).blocks
+        val b = ExamParser.parse(listOf(ExamParser.Part.Text("س1: علل\n1- يتبخر الماء رمزه H2O", setOf("يتبخر", "H2O")))).blocks
         assertTrue(b[0].doubts.isEmpty()); assertEquals(setOf("يتبخر", "H₂O"), b[1].doubts)
         assertEquals(listOf("يتبخر", "H₂O"), b[1].doubtful().map { b[1].text.substring(it) })
         assertTrue(b[1].copy(text = "1- يطفو الخشب").doubtful().isEmpty())
@@ -125,20 +114,13 @@ class ParserTest {
         assertEquals("1- يطفو الخشب على الماء.", b.text); assertEquals(setOf("الخشب", "الماء"), b.doubts)
     }
 
-    @Test fun pagesAreCutOnlyWhenVeryTall() {
-        val rows = IntArray(1000) { if (it % 40 < 25) 60 else 0 }
-        assertEquals(1, com.waraqati.app.offline.Rows.cut(rows, 850.0).size)
-        val c = com.waraqati.app.offline.Rows.cut(rows, 400.0)
-        assertEquals(2, c.size); assertEquals(c[0].second, c[1].first); assertTrue(rows[c[0].second] == 0)
-    }
-
     @Test fun drawingsGoBackToTheirPlace() {
         val t = ExamParser.Part.Text("اختبار الهندسة\nالسؤال الأول: احسب مساحة المثلث\nالسؤال الثاني: عرف ما يلي\n1- المستطيل: ........", setOf("عرف"))
-        val fig = com.waraqati.app.offline.PagePrep.Figure(ByteArray(1), .55)
-        val p = com.waraqati.app.offline.Rows.interleave(t, listOf(fig))
+        val fig = com.waraqati.app.photo.PagePrep.Figure(ByteArray(1), .55)
+        val p = com.waraqati.app.photo.Rows.interleave(t, listOf(fig))
         assertEquals(3, p.size); assertTrue(p[1] is ExamParser.Part.Figure); assertTrue((p[0] as ExamParser.Part.Text).text.endsWith("المثلث"))
-        assertEquals(listOf<Any>(t), com.waraqati.app.offline.Rows.interleave(t, emptyList()))
-        assertEquals(1, com.waraqati.app.offline.Rows.interleave(ExamParser.Part.Text(""), listOf(fig)).size)
+        assertEquals(listOf<Any>(t), com.waraqati.app.photo.Rows.interleave(t, emptyList()))
+        assertEquals(1, com.waraqati.app.photo.Rows.interleave(ExamParser.Part.Text(""), listOf(fig)).size)
     }
 
     @Test fun headerWithoutColonsAndMisreadFooter() {

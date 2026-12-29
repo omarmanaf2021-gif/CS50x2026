@@ -25,9 +25,9 @@ class ClaudeReader(key: String, baseUrl: String? = null) : AutoCloseable {
             .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01).fallbacksDefault()
             .addUserMessageOfContentBlockParams(listOf(image, text))
             .build()
-        val message = client.stream(params, cancelled, "يمكنك استخدام القراءة بلا إنترنت.", onText)
+        val message = client.stream(params, cancelled, onText)
         when (message.stopReason().orElse(null)) {
-            BetaStopReason.REFUSAL -> throw Failure("اعتذر Claude عن قراءة هذه الصفحة. جرّب القراءة بلا إنترنت.")
+            BetaStopReason.REFUSAL -> throw Failure("اعتذر Claude عن قراءة هذه الصفحة. اكتبها بيدك أو صوّرها من جديد.")
             BetaStopReason.MAX_TOKENS -> throw Failure("الصفحة طويلة جدًا. صوّرها على جزأين.")
             else -> {}
         }
@@ -45,7 +45,7 @@ internal fun claudeClient(key: String, baseUrl: String?): AnthropicClient = Anth
 internal fun BetaMessage.text() = content().mapNotNull { it.text().orElse(null)?.text() }.joinToString("\n")
 
 /** Sends one request and returns the finished message. [onText] gets the text so far; errors become sentences a teacher can act on. */
-internal fun AnthropicClient.stream(params: MessageCreateParams, cancelled: () -> Boolean, offlineHint: String, onText: (String) -> Unit): BetaMessage {
+internal fun AnthropicClient.stream(params: MessageCreateParams, cancelled: () -> Boolean, onText: (String) -> Unit): BetaMessage {
     try {
         val acc = BetaMessageAccumulator.create(); val live = StringBuilder()
         beta().messages().createStreaming(params).use { stream ->
@@ -61,5 +61,5 @@ internal fun AnthropicClient.stream(params: MessageCreateParams, cancelled: () -
     } catch (e: RateLimitException) { throw ClaudeReader.Failure("الخدمة مزدحمة الآن. انتظر دقيقة ثم أعد المحاولة.", e)
     } catch (e: AnthropicServiceException) {
         throw ClaudeReader.Failure(if (e.statusCode() >= 500) "الخدمة متوقفة مؤقتًا. أعد المحاولة بعد قليل." else "رفضت الخدمة الطلب (رمز ${e.statusCode()}). راجع مسؤول التطبيق.", e)
-    } catch (e: AnthropicIoException) { throw ClaudeReader.Failure("تعذّر الاتصال بالإنترنت. $offlineHint".trim(), e) }
+    } catch (e: AnthropicIoException) { throw ClaudeReader.Failure("تعذّر الاتصال بالإنترنت. أعد المحاولة.", e) }
 }
