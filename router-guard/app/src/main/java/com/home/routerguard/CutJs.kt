@@ -11,7 +11,7 @@ data class CutView(
 
 /**
  * يساعد داخل صفحة الراوتر ولا يحفظ شيئاً: ينتقل بين القوائم ويعبّئ الماك ويظلّل السطر،
- * أما زر الحظر أو الحفظ فيضغطه المستخدم. صفحات TP-Link تختلف بين الموديلات، وحفظٌ خاطئ قد يفصل البيت كله.
+ * أما زر الحظر أو الحفظ فيضغطه المستخدم. صفحات D-Link وTP-Link تختلف بين الموديلات، وحفظٌ خاطئ قد يفصل البيت كله.
  * الجافاسكربت هنا ES5 عمداً: متصفح أندرويد 5 لا يعرف ما بعده.
  */
 object CutJs {
@@ -25,12 +25,19 @@ object CutJs {
         var all = docs(document, []);
         function find(sel) { var r = []; all.forEach(function (d) { each(d.querySelectorAll(sel), function (e) { r.push(e); }); }); return r; }
         function shown(e) { var b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && e.ownerDocument.defaultView.getComputedStyle(e).visibility !== 'hidden'; }
-        function str(e) { return (e.innerText || e.value || e.title || '').replace(/\s+/g, ' ').trim(); }
+        function str(e) { return (e.innerText || e.value || e.title || e.alt || '').replace(/\s+/g, ' ').trim(); }
         function hex(s) { return (s || '').toUpperCase().replace(/[^0-9A-F]/g, ''); }
+        // النص بلا القوائم المنسدلة: قائمة "DHCP clients" في D-Link تذكر كل الأجهزة داخل كل سطر
+        function plain(e) {
+            var t = '';
+            each(e.childNodes, function (n) { if (n.nodeType === 3) t += n.nodeValue; else if (n.nodeType === 1 && !/^(SELECT|SCRIPT|STYLE)${'$'}/.test(n.tagName)) t += plain(n) + ' '; });
+            return t;
+        }
+        function typed(e, mac) { var y = false; each(e.querySelectorAll('input'), function (i) { if (i.type === 'text' && hex(i.value) === mac) y = true; }); return y; }
         function has(e, mac) {
-            var m = (e.textContent || '').match(/([0-9a-f]{2}[:-]){5}[0-9a-f]{2}/ig) || [];
-            each(e.querySelectorAll('input'), function (i) { if (i.type === 'text') m.push(i.value); });
-            return m.some(function (x) { return hex(x) === mac; });
+            if (typed(e, mac)) return true;
+            if (hex(e.textContent).indexOf(mac) < 0) return false;
+            return (plain(e).match(/([0-9a-f]{2}[:-]){5}[0-9a-f]{2}/ig) || []).some(function (x) { return hex(x) === mac; });
         }
         function row(mac) {
             var best = null;
@@ -44,30 +51,55 @@ object CutJs {
             for (var n = i.nextSibling; n && n.tagName !== 'INPUT' && !(n.querySelector && n.querySelector('input')); n = n.nextSibling) t += n.textContent || '';
             return t.trim() || (p.querySelectorAll('input').length === 1 ? str(p) : '');
         }
-        var WHITE = /white|allow|بيضاء|سماح/i, BLACK = /black|deny|سوداء|منع|حظر/i;
-        function mode() {
-            var r = '';
-            find('input[type=radio]').forEach(function (i) {
-                if (!i.checked || !shown(i.parentNode)) return;
-                var t = near(i) + ' ' + i.value;
-                if (WHITE.test(t)) r = 'white'; else if (BLACK.test(t)) r = r || 'black';
-            });
+        var WHITE = /white|allow|بيضاء|سماح/i, BLACK = /black|deny|سوداء|منع|حظر/i, OFF = /\boff\b|disable|معطل|إيقاف/i;
+        function kind(t) { return WHITE.test(t) ? 'white' : BLACK.test(t) ? 'black' : OFF.test(t) ? 'off' : ''; }
+        function both(l) { return l.indexOf('white') >= 0 && l.indexOf('black') >= 0; }
+        // عناصر اختيار الوضع: قائمة أو أزرار فيها "اسمح" و"امنع" معاً
+        function modes() {
+            var out = [], groups = {};
             find('select').forEach(function (s) {
-                var o = s.options[s.selectedIndex], t = o ? o.text : '';
-                if (!shown(s) || !/list|قائمة/i.test(t)) return;
-                if (WHITE.test(t)) r = 'white'; else if (BLACK.test(t)) r = r || 'black';
+                if (!shown(s)) return;
+                var k = [].map.call(s.options, function (o) { return kind(o.text); });
+                if (both(k)) out.push({ e: s, on: k[s.selectedIndex] || '' });
             });
-            return r;
+            find('input[type=radio]').forEach(function (i) {
+                if (!shown(i.parentNode)) return;
+                var g = groups[i.name] = groups[i.name] || { e: i.parentNode, k: [], on: '' }, k = kind(near(i) + ' ' + i.value);
+                g.k.push(k); if (i.checked) g.on = k;
+            });
+            for (var n in groups) if (both(groups[n].k)) out.push(groups[n]);
+            return out.filter(function (m) { return /mac|access control/i.test(m.e.ownerDocument.body.innerText); });
+        }
+        function mode() {
+            var l = modes().map(function (m) { return m.on; });
+            return ['white', 'black', 'off'].filter(function (k) { return l.indexOf(k) >= 0; })[0] || '';
         }
         function fields() {
             return find('input').filter(function (i) {
-                if (!shown(i) || i.disabled || i.readOnly || !/^(text|)$/.test(i.getAttribute('type') || '')) return false;
-                var tr = i; while (tr && tr.tagName !== 'TR' && tr.tagName !== 'LI') tr = tr.parentNode;
-                return /mac/i.test(i.name + ' ' + i.id + ' ' + i.placeholder + ' ' + near(i) + ' ' + (tr && tr.querySelectorAll('input').length < 8 ? str(tr) : ''));
+                if (!shown(i) || i.disabled || i.readOnly || !/^(text|)${'$'}/.test(i.getAttribute('type') || '')) return false;
+                var tr = i, tb; while (tr && tr.tagName !== 'TR' && tr.tagName !== 'LI') tr = tr.parentNode;
+                if (/mac/i.test(i.name + ' ' + i.id + ' ' + i.placeholder + ' ' + near(i) + ' ' + (tr && tr.querySelectorAll('input').length < 8 ? plain(tr) : ''))) return true;
+                tb = tr; while (tb && tb.tagName !== 'TABLE') tb = tb.parentNode;
+                return i.maxLength === 17 && tb && /mac/i.test(plain(tb)); // العنوان "MAC Address" فوق العمود لا بجانب الخانة
             });
         }
+        function free(i) { return /^0*${'$'}/.test(hex(i.value)); }
         function blockPage() {
-            return all.some(function (d) { return d.body && /black ?list|white ?list|deny list|allow list|(deny|allow) the stations|القائمة السوداء|القائمة البيضاء|قائمة سوداء/i.test(d.body.innerText); }) || (mode() !== '' && fields().length > 0);
+            return modes().length > 0 || all.some(function (d) { return d.body && /black ?list|white ?list|deny list|allow list|(deny|allow) the stations|القائمة السوداء|القائمة البيضاء|قائمة سوداء/i.test(d.body.innerText); });
+        }
+        var menu = {
+            mac: /^[\s\-•»]*(wireless |wi-?fi |wlan )?mac (address )?filter(ing|s)?${'$'}|^(تصفية|فلترة) .*mac/i,
+            network: /^[\s\-•»]*network filters?${'$'}/i,
+            access: /^[\s\-•»]*((wireless |wlan )?access control( list)?|التحكم (بالوصول|في الوصول))${'$'}/i,
+            advanced: /^(advanced( setup| settings)?|متقدم|الإعدادات المتقدمة)${'$'}/i,
+            advwifi: /^[\s\-•»]*advanced wireless${'$'}/i,
+            security: /^[\s\-•»]*(security|الأمان|الحماية)${'$'}/i,
+            wireless: /^[\s\-•»]*(wireless( setup| settings| lan)?|wi-?fi|wlan|لاسلكي|اللاسلكي)${'$'}/i
+        };
+        function links() { return find('a,li,span,div,button,td,input[type=button],img[alt]').filter(function (e) { return shown(e) && str(e).length < 40; }); }
+        // خانة كلمة مرور بلا أي قائمة حولها. صفحة إعدادات الواي فاي فيها كلمة مرور أيضاً، لكنها ليست تسجيل دخول
+        function login() {
+            return find('input[type=password]').some(shown) && !links().some(function (e) { for (var k in menu) if (menu[k].test(str(e))) return true; return false; });
         }
         function picked(r) {
             if (r.querySelector('input:checked')) return true;
@@ -81,24 +113,20 @@ object CutJs {
     private fun hex(mac: String) = mac.replace(":", "")
 
     fun probe(mac: String, guarded: Collection<String>) = """(function () { $LIB
-        var login = find('input[type=password]').some(shown), page = !login && blockPage();
+        var out = login(), page = !out && blockPage();
         return JSON.stringify({
-            login: login, page: page, mode: page ? mode() : '', listed: page && !!row('${hex(mac)}'), field: page && fields().length > 0,
-            guarded: page && [${guarded.joinToString(",") { "'${hex(it)}'" }}].some(function (m) { var r = row(m); return r && picked(r); })
+            login: out, page: page, mode: page ? mode() : '', listed: page && !!row('${hex(mac)}'), field: page && fields().some(free),
+            guarded: page && [${guarded.joinToString(",") { "'${hex(it)}'" }}].some(function (m) { var r = row(m); return r && (picked(r) || typed(r, m)); })
         });
     })()"""
 
     /** يضغط بند القائمة التالي المؤدي إلى صفحة الحظر، ويعيد اسمه. tried: ما ضغطناه قبلاً. */
     fun next(tried: Collection<String>) = """(function () { $LIB
         var tried = [${tried.joinToString(",") { "'$it'" }}];
-        var links = find('a,li,span,div,button,td').filter(function (e) { return shown(e) && str(e).length < 40; });
-        function pick(re) { var r = links.filter(function (e) { return re.test(str(e)); }); return r.length ? r[r.length - 1] : null; }
-        var menu = {
-            mac: /^[\s\-•]*(wireless )?mac (address )?filter(ing)?${'$'}|^(تصفية|فلترة) .*mac/i, access: /^[\s\-•]*(access control|التحكم (بالوصول|في الوصول))${'$'}/i,
-            advanced: /^(advanced|متقدم|الإعدادات المتقدمة)${'$'}/i, security: /^[\s\-•]*(security|الأمان|الحماية)${'$'}/i, wireless: /^[\s\-•]*(wireless|لاسلكي|اللاسلكي)${'$'}/i
-        };
+        var l = links();
+        function pick(re) { var r = l.filter(function (e) { return re.test(str(e)); }); return r.length ? r[r.length - 1] : null; }
         // الواجهة القديمة بلا تبويب "Advanced": تصفية الماك تحت Wireless أبسط من قواعد Access Control
-        var order = pick(menu.advanced) ? ['mac', 'access', 'advanced', 'security', 'wireless'] : ['mac', 'wireless', 'access', 'security'];
+        var order = pick(menu.advanced) ? ['mac', 'network', 'access', 'advanced', 'advwifi', 'security', 'wireless'] : ['mac', 'network', 'advwifi', 'wireless', 'access', 'security'];
         for (var i = 0; i < order.length; i++) if (tried.indexOf(order[i]) < 0) {
             var e = pick(menu[order[i]]);
             if (e) { e.click(); return order[i]; }
@@ -113,12 +141,15 @@ object CutJs {
             if (set && set.set) set.set.call(i, v); else i.value = v;
             ['input', 'keyup', 'change', 'blur'].forEach(function (n) { var e = i.ownerDocument.createEvent('Event'); e.initEvent(n, true, false); i.dispatchEvent(e); });
         }
-        var mac = '${mac.replace(':', '-')}', r = row('${hex(mac)}');
+        // D-Link تكتب الماك بنقطتين وTP-Link بشرطة
+        var dash = all.some(function (d) { return d.body && /tp-?link/i.test(d.title + ' ' + d.body.innerText); });
+        var mac = '$mac'.replace(/:/g, dash ? '-' : ':'), r = row('${hex(mac)}');
         if (r) { glow(r); return 'row'; }
         if ($restore) return 'missing';
-        var f = fields(), parts = f.filter(function (i) { return i.maxLength === 2; });
-        if (parts.length >= 6) { mac.split('-').forEach(function (p, n) { put(parts[n], p); }); glow(parts[0]); return 'filled'; }
-        if (f.length) { put(f[0], mac); glow(f[0]); return 'filled'; }
+        var f = fields(), m = modes()[0], parts = f.filter(function (i) { return i.maxLength === 2; });
+        if (parts.length >= 6 && parts.slice(0, 6).every(free)) { mac.split(/[:-]/).forEach(function (p, n) { put(parts[n], p); }); glow(parts[0]); return 'filled'; }
+        if (parts.length < 6 && f.some(free)) { var i = f.filter(free)[0]; put(i, mac); glow(i); return 'filled'; } // لا نكتب فوق جهاز محفوظ
+        if (m && m.on === 'off') { glow(m.e); return 'off'; }
         var add = find('a,button,input[type=button],input[type=submit],span').filter(function (e) { return shown(e) && /^\+?\s*(add|add new|إضافة)[ .]*${'$'}/i.test(str(e)); })[0];
         if (add) { glow(add); return 'add'; }
         return 'none';

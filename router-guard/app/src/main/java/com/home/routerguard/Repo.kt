@@ -83,6 +83,12 @@ object Repo {
             cut = runCatching { JSONObject(prefs.getString("cut", "{}")!!).let { j -> j.keys().asSequence().associateWith { j.getLong(it) } } }.getOrDefault(emptyMap()),
             locked = bundled.filter { it.guarded },
         )
+        // نسخ ما قبل 1.4 ثبّتت عنوان الراوتر القديم. نعود للاكتشاف التلقائي مرة واحدة، ونعتمد الراوتر الجديد.
+        if (!prefs.getBoolean("autoRouter", false)) {
+            if (flow.value.settings.routerIp == "192.168.0.1")
+                update { it.copy(settings = it.settings.copy(routerIp = "", homeRouterMac = null), cut = emptyMap()) }
+            prefs.edit().putBoolean("autoRouter", true).apply()
+        }
     }
 
     private fun asset(ctx: Context, name: String) = runCatching { ctx.assets.open(name).bufferedReader().use { it.readText() } }.getOrNull()
@@ -114,7 +120,7 @@ object Repo {
     /** ضغط المستخدم "تم" بعد الحظر أو الإرجاع في صفحة الراوتر. */
     fun cutDone(job: CutJob) {
         update { it.copy(cut = if (job.restore) it.cut - job.mac else it.cut + (job.mac to System.currentTimeMillis())) }
-        log(LogKind.INFO, if (job.restore) "أرجعت ${job.name} إلى الشبكة" else "فصلت ${job.name} من الراوتر")
+        log(LogKind.INFO, if (job.restore) "فككت بلوك ${job.name}" else "عملت بلوك لـ ${job.name} من الراوتر")
     }
 
     fun log(kind: LogKind, text: String) = update {

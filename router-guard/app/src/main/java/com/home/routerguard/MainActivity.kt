@@ -75,7 +75,7 @@ private fun Root(act: MainActivity) {
         Box(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize()) {
             when (tab) {
                 Tab.NOW -> NowScreen(act, st, maxOf(now, st.guard.lastStep), { editing = it }, startCut) { tab = Tab.ROUTER }
-                Tab.DEVICES -> DevicesScreen(st) { editing = it }
+                Tab.DEVICES -> DevicesScreen(st, startCut) { editing = it }
                 Tab.ROUTER -> RouterScreen(act, st, cutting, { cutting = null; tab = Tab.NOW }, { tab = Tab.NOW }) { editing = it }
                 Tab.LOG -> LogScreen(st)
                 Tab.SETTINGS -> SettingsScreen(act, st)

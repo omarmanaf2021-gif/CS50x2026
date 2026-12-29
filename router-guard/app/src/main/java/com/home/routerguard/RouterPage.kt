@@ -8,8 +8,11 @@ import android.content.MutableContextWrapper
 import android.net.http.SslError
 import android.os.Handler
 import android.os.Looper
+import android.text.InputType
 import android.view.ViewGroup
 import android.webkit.*
+import android.widget.EditText
+import android.widget.LinearLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +51,8 @@ object RouterPage {
         crashed.value = false
         (w.context as MutableContextWrapper).baseContext = act
         (w.parent as? ViewGroup)?.removeView(w)
-        if (w.url == null) w.loadUrl(home)
+        // تغيّر الراوتر منذ آخر مرة: الصفحة المفتوحة لراوتر قديم
+        if (w.url == null || android.net.Uri.parse(w.url).host != host) w.loadUrl(home)
         return w
     }
 
@@ -90,7 +94,7 @@ object RouterPage {
     /** يفتح القوائم واحدة تلو الأخرى حتى تظهر صفحة الحظر. */
     suspend fun goToBlockPage(job: CutJob): Boolean = withContext(Dispatchers.Main) {
         val tried = ArrayList<String>()
-        repeat(6) {
+        repeat(8) {
             val v = look(job, emptyList())
             if (v?.blockPage == true) return@withContext true
             if (v?.login == true) return@withContext false
@@ -128,6 +132,21 @@ object RouterPage {
             userAgentString = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
         }
         webViewClient = object : WebViewClient() {
+            /** راوترات DSL تطلب الدخول بنافذة متصفح. ما يُكتب فيها يذهب للراوتر مباشرة ولا يُحفظ. */
+            override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, h: String, realm: String?) {
+                val act = activity
+                if (act == null || act.isFinishing) return handler.cancel()
+                val user = EditText(act).apply { hint = "اسم المستخدم"; setText("admin"); setSingleLine() }
+                val pass = EditText(act).apply { hint = "كلمة المرور"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
+                val pad = (20 * act.resources.displayMetrics.density).toInt()
+                AlertDialog.Builder(act).setTitle("الدخول إلى الراوتر")
+                    .setView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, 0); addView(user); addView(pass) })
+                    .setPositiveButton("دخول") { _, _ -> handler.proceed(user.text.toString(), pass.text.toString()) }
+                    .setNegativeButton("إلغاء") { _, _ -> handler.cancel() }
+                    .setOnCancelListener { handler.cancel() }
+                    .show()
+            }
+
             @SuppressLint("WebViewClientOnReceivedSslError")
             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                 // شهادات الراوتر المنزلي موقّعة ذاتياً دائماً؛ نقبلها لعنوان الراوتر وحده.
