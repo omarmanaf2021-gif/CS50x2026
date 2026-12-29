@@ -5,7 +5,8 @@ data class CutJob(val mac: String, val name: String, val restore: Boolean)
 
 /** ما تراه المساعدة في صفحة الراوتر المفتوحة الآن. */
 data class CutView(
-    val login: Boolean = false, val blockPage: Boolean = false, val mode: String = "",
+    /** menu: في الصفحة قائمة نعرفها. ready: انتهى تحميلها وفيها محتوى. */
+    val ready: Boolean = false, val menu: Boolean = false, val login: Boolean = false, val blockPage: Boolean = false, val mode: String = "",
     val listed: Boolean = false, val field: Boolean = false, val guardedPicked: Boolean = false,
 )
 
@@ -98,9 +99,8 @@ object CutJs {
         };
         function links() { return find('a,li,span,div,button,td,input[type=button],img[alt]').filter(function (e) { return shown(e) && str(e).length < 40; }); }
         // خانة كلمة مرور بلا أي قائمة حولها. صفحة إعدادات الواي فاي فيها كلمة مرور أيضاً، لكنها ليست تسجيل دخول
-        function login() {
-            return find('input[type=password]').some(shown) && !links().some(function (e) { for (var k in menu) if (menu[k].test(str(e))) return true; return false; });
-        }
+        function hasMenu() { return links().some(function (e) { for (var k in menu) if (menu[k].test(str(e))) return true; return false; }); }
+        function login() { return find('input[type=password]').some(shown) && !hasMenu(); }
         function picked(r) {
             if (r.querySelector('input:checked')) return true;
             var hit = /(^|[\s_-])(checked|selected)(${'$'}|[\s_-])/, y = hit.test(r.className);
@@ -115,7 +115,8 @@ object CutJs {
     fun probe(mac: String, guarded: Collection<String>) = """(function () { $LIB
         var out = login(), page = !out && blockPage();
         return JSON.stringify({
-            login: out, page: page, mode: page ? mode() : '', listed: page && !!row('${hex(mac)}'), field: page && fields().some(free),
+            ready: document.readyState === 'complete' && all.some(function (d) { return d.body && d.body.innerText.trim().length > 20; }),
+            menu: !out && hasMenu(), login: out, page: page, mode: page ? mode() : '', listed: page && !!row('${hex(mac)}'), field: page && fields().some(free),
             guarded: page && [${guarded.joinToString(",") { "'${hex(it)}'" }}].some(function (m) { var r = row(m); return r && (picked(r) || typed(r, m)); })
         });
     })()"""
@@ -148,7 +149,14 @@ object CutJs {
         if ($restore) return 'missing';
         var f = fields(), m = modes()[0], parts = f.filter(function (i) { return i.maxLength === 2; });
         if (parts.length >= 6 && parts.slice(0, 6).every(free)) { mac.split(/[:-]/).forEach(function (p, n) { put(parts[n], p); }); glow(parts[0]); return 'filled'; }
-        if (parts.length < 6 && f.some(free)) { var i = f.filter(free)[0]; put(i, mac); glow(i); return 'filled'; } // لا نكتب فوق جهاز محفوظ
+        if (parts.length < 6 && f.some(free)) { 
+            var i = f.filter(free)[0], tr = i; put(i, mac); glow(i);
+            // في D-Link مربع بجانب كل ماك، وبدونه لا يُطبَّق الحظر
+            while (tr && tr.tagName !== 'TR') tr = tr.parentNode;
+            var box = tr ? tr.querySelectorAll('input[type=checkbox]') : [];
+            if (box.length === 1 && !box[0].checked && !box[0].disabled) box[0].click();
+            return 'filled';
+        } // لا نكتب فوق جهاز محفوظ
         if (m && m.on === 'off') { glow(m.e); return 'off'; }
         var add = find('a,button,input[type=button],input[type=submit],span').filter(function (e) { return shown(e) && /^\+?\s*(add|add new|إضافة)[ .]*${'$'}/i.test(str(e)); })[0];
         if (add) { glow(add); return 'add'; }

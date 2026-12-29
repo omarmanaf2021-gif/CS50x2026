@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import android.webkit.*
 import android.widget.EditText
 import android.widget.LinearLayout
+import androidx.annotation.RequiresApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +36,9 @@ object RouterPage {
     /** انهار محرك الويب؛ الشاشة تعرض زراً لإعادة الفتح بدل فراغ أبيض. */
     val crashed = MutableStateFlow(false)
 
+    /** صفحة الراوتر لم تُفتح (لا واي فاي، أو الراوتر يعيد التشغيل). تُصفَّر عند إعادة الفتح أو ظهور صفحة نعرفها. */
+    val failed = MutableStateFlow(false)
+
     private var host = ""
 
     /** يربطنا بالواي فاي ويعيد عنوان صفحة الراوتر. */
@@ -52,7 +56,7 @@ object RouterPage {
         (w.context as MutableContextWrapper).baseContext = act
         (w.parent as? ViewGroup)?.removeView(w)
         // تغيّر الراوتر منذ آخر مرة: الصفحة المفتوحة لراوتر قديم
-        if (w.url == null || android.net.Uri.parse(w.url).host != host) w.loadUrl(home)
+        if (w.url == null || failed.value || android.net.Uri.parse(w.url).host != host) { failed.value = false; w.loadUrl(home) }
         return w
     }
 
@@ -66,6 +70,7 @@ object RouterPage {
 
     fun openHome(ctx: Context) {
         val home = home(ctx)
+        failed.value = false
         web?.loadUrl(home)
     }
 
@@ -88,7 +93,7 @@ object RouterPage {
 
     suspend fun look(job: CutJob, guarded: Collection<String>): CutView? = withContext(Dispatchers.Main) {
         val j = eval(CutJs.probe(job.mac, guarded))?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return@withContext null
-        CutView(j.optBoolean("login"), j.optBoolean("page"), j.optString("mode"), j.optBoolean("listed"), j.optBoolean("field"), j.optBoolean("guarded"))
+        CutView(j.optBoolean("ready"), j.optBoolean("menu"), j.optBoolean("login"), j.optBoolean("page"), j.optString("mode"), j.optBoolean("listed"), j.optBoolean("field"), j.optBoolean("guarded"))
     }
 
     /** يفتح القوائم واحدة تلو الأخرى حتى تظهر صفحة الحظر. */
@@ -132,6 +137,14 @@ object RouterPage {
             userAgentString = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
         }
         webViewClient = object : WebViewClient() {
+            @Deprecated("أندرويد 5 فقط؛ يُستدعى للصفحة الرئيسية وحدها")
+            override fun onReceivedError(view: WebView, code: Int, description: String?, url: String?) { failed.value = true }
+            @RequiresApi(23)
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) { if (request.isForMainFrame) failed.value = true }
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                if (request.isForMainFrame && response.statusCode != 401) failed.value = true
+            }
+
             /** راوترات DSL تطلب الدخول بنافذة متصفح. ما يُكتب فيها يذهب للراوتر مباشرة ولا يُحفظ. */
             override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, h: String, realm: String?) {
                 val act = activity
@@ -139,8 +152,8 @@ object RouterPage {
                 val user = EditText(act).apply { hint = "اسم المستخدم"; setText("admin"); setSingleLine() }
                 val pass = EditText(act).apply { hint = "كلمة المرور"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
                 val pad = (20 * act.resources.displayMetrics.density).toInt()
-                AlertDialog.Builder(act).setTitle("الدخول إلى الراوتر")
-                    .setView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, 0); addView(user); addView(pass) })
+                AlertDialog.Builder(act).setTitle("الدخول إلى الراوتر $h")
+                    .setView(LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, 0); addView(user); addView(pass); pass.requestFocus() })
                     .setPositiveButton("دخول") { _, _ -> handler.proceed(user.text.toString(), pass.text.toString()) }
                     .setNegativeButton("إلغاء") { _, _ -> handler.cancel() }
                     .setOnCancelListener { handler.cancel() }

@@ -374,6 +374,9 @@ private fun CutPanel(act: Activity, st: AppState, job: CutJob, end: () -> Unit) 
     var view by remember(job) { mutableStateOf<CutView?>(null) }
     var reply by remember(job) { mutableStateOf("") }
     var busy by remember(job) { mutableStateOf(false) }
+    // وصلنا إلى صفحة الحظر: بعد الحفظ قد يعيد الراوتر التشغيل أو يعرض صفحة انتظار، فلا نتنقل وحدنا ولا نعطّل «تم»
+    var reached by remember(job) { mutableStateOf(false) }
+    val failed by RouterPage.failed.collectAsStateWithLifecycle()
     val guarded = (st.devices.map { it.mac }.filter(st::isGuarded) + st.locked.map { it.mac } + listOfNotNull(st.settings.selfMac)).distinct()
     suspend fun advance(v: CutView) {
         busy = true
@@ -386,13 +389,17 @@ private fun CutPanel(act: Activity, st: AppState, job: CutJob, end: () -> Unit) 
     // بعد تسجيل الدخول يصل ويعبّئ وحده؛ الأزرار للإعادة فقط
     LaunchedEffect(job) {
         var walks = 0
+        var idle = 0
         var done = false
         while (true) {
             if (!busy) {
                 val v = RouterPage.look(job, guarded)
                 view = v
+                if (v?.blockPage == true) reached = true
+                if (v != null && (v.blockPage || v.menu || v.login)) RouterPage.failed.value = false
                 if (v != null && !v.login && !v.guardedPicked && v.mode != "white") {
-                    if (!v.blockPage && walks < 2) { walks++; delay(1_500); advance(v) }
+                    if (!v.blockPage && v.menu && !reached && walks < 2) { walks++; delay(1_500); advance(v) }
+                    else if (!v.blockPage && v.ready && !v.menu && !reached && !failed && ++idle == 4) reply = "lost" // واجهة لا نعرف قوائمها
                     else if (v.blockPage && !done && (v.listed || v.field && !job.restore)) { done = true; advance(v) }
                 }
             }
@@ -406,13 +413,16 @@ private fun CutPanel(act: Activity, st: AppState, job: CutJob, end: () -> Unit) 
         else -> null
     }
     val step = when {
+        reached && !v.blockPage && !busy -> if (job.restore) "إن ضغطت Save أو Apply فاضغط «تم فك البلوك». وإلا فارجع إلى صفحة الحظر." else "إن ضغطت Save أو Apply فاضغط «تم البلوك». وإلا فارجع إلى صفحة الحظر."
         v.login -> "1. سجّل الدخول إلى الراوتر."
+        failed -> "لم تُفتح صفحة الراوتر. تأكد أن الهاتف على واي فاي البيت، ثم أعد المحاولة."
         busy && !v.blockPage -> "2. أبحث عن صفحة الحظر…"
         !v.blockPage && reply == "lost" -> "لم أجد صفحة الحظر وحدي. افتحها أنت: Advanced ثم Network Filter، أو Wireless ثم MAC Filter. في واجهة D-Link الزرقاء: Connected Clients، ثم القلم بجانب الجهاز، ثم الحظر."
+        !v.blockPage && !v.ready -> "1. أنتظر صفحة الراوتر. إن طلبت كلمة المرور فأدخلها."
         !v.blockPage -> "2. اضغط «وصّلني لصفحة الحظر»."
         job.restore -> "3. احذف هذا الماك من القائمة (Delete أو Clear أو إلغاء علامته)، ثم Save أو Apply، ثم «تم». زر «ظلّل سطره» يدلّك عليه."
-        v.mode == "off" -> "3. الفلترة مطفأة. اختر DENY (وليس ALLOW)، وتأكد أن الماك مكتوب، ثم Save أو Apply، ثم «تم»."
-        reply == "filled" -> "3. عبّأت الماك. تأكد أن الوضع DENY أو Blacklist، ثم اضغط Save أو Apply، وبعدها «تم»."
+        v.mode == "off" -> "3. الفلترة مطفأة. اختر DENY (وليس ALLOW) من القائمة."
+        reply == "filled" -> "3. عبّأت الماك. تأكد أن الوضع DENY أو Blacklist وأن المربع بجانبه معلَّم إن وُجد، ثم اضغط Save أو Apply، وبعدها «تم»."
         v.listed -> "3. الجهاز في هذه الصفحة وظلّلت سطره. اختره واضغط Block أو Save، ثم «تم»."
         reply == "add" -> "3. اضغط زر Add المظلّل في الصفحة، ثم «عبّئ الماك»."
         reply == "none" -> "3. لا أرى خانة ماك فارغة هنا. افتح تبويب MAC Addresses أو زر Add، ثم «عبّئ الماك»."
@@ -428,9 +438,9 @@ private fun CutPanel(act: Activity, st: AppState, job: CutJob, end: () -> Unit) 
                 Text("تأكد أنه ليس هذا الهاتف نفسه، وإلا انقطعت عن الراوتر.", fontSize = 13.sp, color = c.error)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!v.login) Button({
-                    scope.launch { advance(v) }
+                    if (failed) RouterPage.openHome(act) else scope.launch { advance(v) }
                 }, Modifier.weight(1f), enabled = !busy && danger == null) {
-                    Text(if (busy) "لحظة…" else if (!v.blockPage) "وصّلني لصفحة الحظر" else if (v.listed || job.restore) "ظلّل سطره" else "عبّئ الماك")
+                    Text(if (busy) "لحظة…" else if (failed) "أعد المحاولة" else if (!v.blockPage) "وصّلني لصفحة الحظر" else if (v.listed || job.restore) "ظلّل سطره" else "عبّئ الماك")
                 }
                 OutlinedButton({
                     act.service<android.content.ClipboardManager>().setPrimaryClip(android.content.ClipData.newPlainText("MAC", job.mac))
@@ -442,7 +452,7 @@ private fun CutPanel(act: Activity, st: AppState, job: CutJob, end: () -> Unit) 
                     Repo.cutDone(job)
                     if (st.settings.source == Source.PAGE) { RouterPage.openHome(act); toast(act, "افتح قائمة المتصلين في صفحة الراوتر لتستمر المراقبة") }
                     end()
-                }, Modifier.weight(1f), enabled = !busy && danger == null && !v.login && (v.blockPage || reply == "lost")) { Text(if (job.restore) "تم فك البلوك" else "تم البلوك") }
+                }, Modifier.weight(1f), enabled = !busy && danger == null && (job.restore || v.mode != "off") && (reached || reply == "lost" && !failed && !v.login)) { Text(if (job.restore) "تم فك البلوك" else "تم البلوك") }
                 TextButton(end) { Text("إلغاء") }
             }
         }
