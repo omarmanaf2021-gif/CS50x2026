@@ -1,5 +1,5 @@
 """Drives ScreenRecorder.exe on a real Windows desktop and checks the video."""
-import base64, ctypes, glob, io, os, re, subprocess, sys, time
+import base64, ctypes, glob, io, os, re, subprocess, sys, threading, time, wave, winsound
 from ctypes import wintypes
 import imageio_ffmpeg, numpy as np, psutil
 from PIL import Image, ImageGrab
@@ -12,6 +12,7 @@ EXE = os.path.abspath(sys.argv[1])
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 VID = os.path.join(os.environ["USERPROFILE"], "Videos")
 REC, SPK, MIC = 10, 11, 12
+HAVE_SOUND = "sound" in sys.argv
 log, failed = [], []
 
 def check(name, ok, info=""):
@@ -29,10 +30,12 @@ def wait(f, s):
         time.sleep(.05)
     return False
 
-def picture(title, im, width):
+def picture(title, im, width):              # annotations hold 4096 characters each
     im = im.convert("RGB"); im.thumbnail((width, width))
-    b = io.BytesIO(); im.save(b, "JPEG", quality=60)
-    notice(title, base64.b64encode(b.getvalue()).decode())
+    for q in range(80, 5, -5):
+        b = io.BytesIO(); im.save(b, "WEBP", quality=q); s = base64.b64encode(b.getvalue()).decode()
+        if len(s) <= 12000: break
+    for i in range(0, len(s), 4000): notice(f"{title}.{i // 4000}", s[i:i + 4000])
 
 def visible_windows(pid):
     out = []
@@ -50,11 +53,36 @@ def ctrl(vk):
 def ff(*a):
     return subprocess.run([FF, "-hide_banner", *a], capture_output=True)
 
-def recording(tag, seconds, key):
+def tone_at(delay):
+    """Flash the screen patch and start a 3 s tone at the same moment."""
+    time.sleep(delay)
+    open(FLASH, "w").close()
+    winsound.PlaySound(TONE, winsound.SND_FILENAME)
+    os.remove(FLASH)
+
+def audio_checks(tag, path):
+    a = np.frombuffer(ff("-i", path, "-vn", "-ac", "1", "-ar", "48000", "-f", "s16le", "-").stdout, np.int16) / 32768
+    env = np.sqrt(np.mean(a[:len(a) // 480 * 480].reshape(-1, 480) ** 2, 1))       # 10 ms steps
+    on = np.where(env > .05)[0]
+    check(f"{tag}: sound recorded", len(on) > 0, f"peak {abs(a).max():.2f}")
+    if not len(on): return
+    first, last = on[0] / 100, on[-1] / 100
+    check(f"{tag}: tone length", abs(last - first - 3) < .1, f"{last - first:.2f}s of 3s")
+    body = a[int((first + .1) * 48000):int((last - .1) * 48000)]
+    gaps = int((env[on[0] + 5:on[-1] - 5] < env[on].mean() * .7).sum())
+    f = abs(np.fft.rfft(body * np.hanning(len(body)))); hz = f.argmax() * 48000 / len(body)
+    check(f"{tag}: pitch, no gaps", abs(hz - 440) < 1 and gaps == 0, f"{hz:.1f} Hz, {gaps} gaps")
+    raw = ff("-i", path, "-vf", "crop=60:60:420:20,scale=1:1,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-").stdout
+    tm = [float(x) for x in re.findall(r"pts_time:([\d.]+)", ff("-i", path, "-vf", "showinfo", "-an", "-f", "null", "-").stderr.decode("utf8", "replace"))]
+    lit = [t for t, g in zip(tm, raw) if g < 100]
+    check(f"{tag}: sound in sync", bool(lit) and abs(first - lit[0]) < .2, f"sound {first:.2f}s, picture {lit[0] if lit else -1:.2f}s")
+
+def recording(tag, seconds, key, sound=False):
     old = set(glob.glob(VID + r"\*.mp4"))
     p = psutil.Process(app.pid)
     u.PostMessageW(u.GetDlgItem(w, REC), 0xF5, 0, 0)
     check(f"{tag}: window hides", wait(lambda: not visible_windows(app.pid), 3))
+    if sound: threading.Thread(target=tone_at, args=(2,)).start()
     time.sleep(1); c0 = sum(p.cpu_times()[:2]); t0 = time.time()
     time.sleep(seconds / 2); shot = ImageGrab.grab(); still = not visible_windows(app.pid)
     time.sleep(seconds / 2); cpu = (sum(p.cpu_times()[:2]) - c0) / (time.time() - t0) * 100
@@ -72,7 +100,10 @@ def recording(tag, seconds, key):
     check(f"{tag}: duration", abs(d - seconds - 1) < 1.5, f"{d}s")
     check(f"{tag}: frame rate", n / d > 27, f"{n} frames = {n/d:.1f} fps, cpu {cpu:.0f}% of one core ({psutil.cpu_count()} cores)")
     check(f"{tag}: no decode errors", "rror" not in r)
-    raw = ff("-ss", str(d / 2), "-i", new[0], "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-").stdout
+    if os.path.exists(new[0] + ".txt"): log.append(open(new[0] + ".txt").read())
+    if sound: audio_checks(tag, new[0])
+    # Windows 10's encoder writes no colour tag, so name the matrix explicitly.
+    raw = ff("-ss", str(d / 2), "-i", new[0], "-frames:v", "1", "-vf", "scale=in_color_matrix=bt709:in_range=tv", "-f", "image2pipe", "-c:v", "png", "-").stdout
     fr = Image.open(io.BytesIO(raw)).convert("RGB"); shot = shot.convert("RGB")
     check(f"{tag}: full screen size", fr.size == (shot.width & ~1, shot.height & ~1), f"{fr.size} vs {shot.size}")
     # The still colour patches at the top left must match a plain screenshot.
@@ -80,15 +111,21 @@ def recording(tag, seconds, key):
     check(f"{tag}: picture and colours match", abs(a - b).mean() < 6, f"mean error {abs(a-b).mean():.2f}/255")
     return fr
 
+TMP = os.environ["TEMP"]; FLASH = os.path.join(TMP, "flash"); TONE = os.path.join(TMP, "tone.wav")
+with wave.open(TONE, "wb") as f:
+    f.setparams((2, 2, 48000, 0, "NONE", ""))
+    f.writeframes((np.repeat(np.sin(np.arange(3 * 48000) * 2 * np.pi * 440 / 48000), 2) * 9000).astype("<i2").tobytes())
 scene = subprocess.Popen([sys.executable, "-c", """
-import tkinter as tk, time
+import tkinter as tk, time, os, sys
 r = tk.Tk(); r.overrideredirect(1); r.geometry('800x300+0+0'); r.attributes('-topmost', 1)
 c = tk.Canvas(r, width=800, height=300, bg='white', highlightthickness=0); c.pack()
 for i, k in enumerate(['red', '#00ff00', 'blue', '#808080']): c.create_rectangle(i*100, 0, i*100+100, 100, fill=k, width=0)
 b = c.create_oval(0, 150, 100, 250, fill='orange'); t = c.create_text(600, 60, font=('Arial', 40))
+p = c.create_rectangle(400, 0, 500, 100, fill='white', width=0)
 def f():
+    c.itemconfig(p, fill='black' if os.path.exists(sys.argv[1]) else 'white')
     x = time.time() * 300 % 700; c.coords(b, x, 150, x+100, 250); c.itemconfig(t, text='%.2f' % (time.time() % 100)); r.after(15, f)
-f(); r.mainloop()"""])
+f(); r.mainloop()""", FLASH])
 time.sleep(2)
 app = subprocess.Popen([EXE])
 w = None
@@ -100,10 +137,13 @@ time.sleep(1)
 def ui():
     r = wintypes.RECT(); u.GetWindowRect(w, ctypes.byref(r)); return ImageGrab.grab((r.left, r.top, r.right, r.bottom))
 ui1 = ui()
-fr = recording("with sound", 8, 0x38)
+fr = recording("speakers", 7, 0x38, HAVE_SOUND)
 time.sleep(.7); ui2 = ui()
-for i in (SPK,): u.SendMessageW(u.GetDlgItem(w, i), 0xF1, 0, 0)
-recording("silent + numpad", 4, 0x68)
+def tick(i, on): u.SendMessageW(u.GetDlgItem(w, i), 0xF1, int(on), 0)
+tick(SPK, False); tick(MIC, True)
+recording("mic", 7, 0x38, HAVE_SOUND)               # the virtual cable feeds the tone back as a microphone
+tick(MIC, False)
+recording("silent + numpad", 3, 0x68)
 second = subprocess.run([EXE], timeout=10)
 check("second launch exits, first stays", app.poll() is None)
 u.PostMessageW(w, 0x10, 0, 0)

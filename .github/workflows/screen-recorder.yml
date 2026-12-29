@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - uses: LABSN/sound-ci-helpers@v1
       - run: pip install -q imageio-ffmpeg numpy pillow psutil
-      - run: python ScreenRecorder/test/test_windows.py ScreenRecorder/ScreenRecorder.exe
+      - run: python ScreenRecorder/test/test_windows.py ScreenRecorder/ScreenRecorder.exe sound
         env: { PYTHONUTF8: 1 }
