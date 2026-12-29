@@ -647,7 +647,7 @@ static UINT dpi = 96;
 static bool recording = false, haveFile = false, statusError = false;
 static std::wstring status;
 static Options opt;
-static HANDLE stopEvent, recThread;
+static HANDLE stopEvent, recThread, warmThread;
 static const COLORREF BG = RGB(250, 250, 251), INK = RGB(28, 30, 36), MUTED = RGB(98, 103, 115),
                       RED = RGB(208, 38, 48), RED_DOWN = RGB(168, 26, 36), LINE = RGB(214, 217, 224),
                       GREEN = RGB(22, 120, 70);
@@ -712,11 +712,29 @@ static std::wstring newFileName() {
     return dir + n;
 }
 
+// Loading the encoders for the first time can take over a second. Do it when the
+// program opens, so that pressing the button does not miss the first moments.
+static DWORD WINAPI warmProc(void *) {
+    wchar_t dir[MAX_PATH], file[MAX_PATH];
+    CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    if (GetTempPathW(MAX_PATH, dir) && SUCCEEDED(mf.Startup(MF_VERSION, MFSTARTUP_FULL))) {
+        swprintf(file, MAX_PATH, L"%lsScreenRecorder_%lu.mp4", dir, GetCurrentProcessId());
+        { Writer w; w.open(file, 640, 480, true, false); }
+        DeleteFileW(file);
+        // MFShutdown is left out on purpose: it would unload what was just loaded.
+        Duplicator d;
+        d.open(L"\\\\.\\DISPLAY1");
+    }
+    CoUninitialize();
+    return 0;
+}
+
 static DWORD WINAPI recordProc(void *) {
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     Result *r = new Result;
     // Give the window time to disappear so it is not in the first frames.
     WaitForSingleObject(stopEvent, 350);
+    if (warmThread) WaitForSingleObject(warmThread, 5000);
     r->hr = mf.Startup(MF_VERSION, MFSTARTUP_FULL);
     if (SUCCEEDED(r->hr)) {
         *r = record(opt, stopEvent);
@@ -729,7 +747,7 @@ static DWORD WINAPI recordProc(void *) {
 
 static void startRecording() {
     if (recording) return;
-    if (!mf.Startup && !loadMF()) {
+    if (!loadMF()) {
         setStatus(L"نسختك من ويندوز (N) تنقصها حزمة الوسائط. ثبّت Media Feature Pack من الميزات الاختيارية ثم أعد المحاولة.", true);
         return;
     }
@@ -924,6 +942,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int) {
     CreateWindowExW(0, CLASS_NAME, TITLE, st, (wa.left + wa.right - ww) / 2, (wa.top + wa.bottom - wh) / 2, ww, wh, nullptr, nullptr, hi, nullptr);
     ShowWindow(wnd, SW_SHOWNORMAL);
     SetFocus(bRec);
+    if (loadMF()) warmThread = CreateThread(nullptr, 0, warmProc, nullptr, 0, nullptr);
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0) > 0) {
         if (IsDialogMessageW(wnd, &m)) continue;

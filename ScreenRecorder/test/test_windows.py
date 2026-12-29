@@ -109,7 +109,7 @@ def recording(tag, seconds, key, sound=False):
     r = ff("-i", new[0], "-map", "0", "-f", "null", "-").stderr.decode("utf8", "replace")
     n = int(re.findall(r"frame=\s*(\d+)", r)[-1]); h, m, s = re.search(r"Duration: (\d+):(\d+):([\d.]+)", info).groups()
     d = int(h) * 3600 + int(m) * 60 + float(s)
-    check(f"{tag}: duration", abs(d - seconds - 1) < 1.5, f"{d}s")
+    check(f"{tag}: duration", -.7 < d - seconds - 1 < 1, f"{d}s, started {seconds + 1 - d:.2f}s after the click")
     check(f"{tag}: frame rate", n / d > 27, f"{n} frames = {n/d:.1f} fps, cpu {cpu:.0f}% of one core ({psutil.cpu_count()} cores)")
     check(f"{tag}: no decode errors", "rror" not in r)
     if os.path.exists(new[0] + ".txt"): log.append(open(new[0] + ".txt").read())
