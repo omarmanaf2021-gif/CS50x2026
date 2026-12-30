@@ -3,6 +3,7 @@ package com.waraqati.app.ui
 import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.*
@@ -53,11 +54,12 @@ fun ReviewScreen(state: AppState) {
         }
         TabRow(tab, containerColor = Color.Transparent) {
             Tab(tab == 0, { tab = 0 }, text = { Text("المعاينة") }); Tab(tab == 1, { tab = 1 }, text = { Text("المراجعة") })
-            Tab(tab == 2, { tab = 2 }, text = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp)); Text("Claude") } })
+            Tab(tab == 2, { tab = 2 }, text = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp)); Text("المساعد") } })
         }
         AnimatedContent(tab, transitionSpec = { turn(targetState > initialState) }, label = "tab") { when (it) { 0 -> Preview(state); 1 -> Editor(state); else -> ChatTab(state) { tab = 0 } } }
     }
     if (export) ExportSheet(state) { export = false }
+    if (state.celebrate) Confetti { state.celebrate = false }
 }
 
 @Composable
@@ -67,7 +69,7 @@ private fun Preview(state: AppState) {
         value = withContext(Dispatchers.Default) { val r = state.renderer(exam, style); List(r.pageCount) { r.bitmap(it, 1100).asImageBitmap() } }
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        itemsIndexed(pages) { i, p -> Image(p, "صفحة ${i + 1}", Modifier.printed(i).fillMaxWidth().aspectRatio(595f / 842f).shadow(3.dp).background(Color.White)) }
+        itemsIndexed(pages) { i, p -> Image(p, "صفحة ${i + 1}", Modifier.printed(i).swing(style.look to style.color).fillMaxWidth().aspectRatio(595f / 842f).shadow(3.dp).background(Color.White)) }
         item { StyleControls(state) }
     }
 }
@@ -75,15 +77,25 @@ private fun Preview(state: AppState) {
 @Composable
 private fun Editor(state: AppState) {
     val blocks = state.exam?.blocks ?: return
+    // What is being added and behind which block (null = the end); for a picture or shape being changed, its own block.
+    var after by rememberSaveable { mutableStateOf<Long?>(null) }; var replace by rememberSaveable { mutableStateOf<Long?>(null) }; var shape by remember { mutableStateOf(false) }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> u?.let { state.addPicture(it, after, replace) } }
+    fun picture() { state.lock.errand(); gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    fun add(what: Int, behind: Long?) { after = behind; replace = null; when (what) { 0 -> state.insert(Block(Kind.ITEM, ""), behind); 1 -> picture(); else -> shape = true } }
+    fun change(b: Block) { replace = b.id; if (b.shape != null) shape = true else picture() }
+    if (shape) ShapeSheet(blocks.firstOrNull { it.id == replace }?.shape, { shape = false }) { s -> shape = false
+        val id = replace; if (id == null) state.insert(Block(Kind.FIGURE, s.text), after) else state.edit { l -> l.map { if (it.id == id) it.copy(text = s.text) else it } } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Text("قارن كل فقرة بورقتك قبل الطباعة. الكلمات المظلّلة لم يكن التطبيق واثقًا من قراءتها، وقد توجد أخطاء في غيرها أيضًا. الفقرات التي صحّحها التطبيق تعرض النص كما قُرئ من الورقة.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        itemsIndexed(blocks, key = { _, b -> b.id }) { i, b -> Box(Modifier.animateItem()) { BlockCard(state, i, b, blocks.size) } }
-        item { OutlinedButton({ state.edit { it + Block(Kind.ITEM, "") } }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text("إضافة فقرة") } }
+        itemsIndexed(blocks, key = { _, b -> b.id }) { i, b -> Box(Modifier.animateItem()) { BlockCard(state, i, b, blocks.size, ::add, ::change) } }
+        item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { ADD.forEachIndexed { k, (name, icon) -> OutlinedButton({ add(k, null) }) { Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(name) } } } }
     }
 }
 
+private val ADD = listOf("فقرة" to Icons.Rounded.Add, "صورة" to Icons.Rounded.Image, "شكل هندسي" to Icons.Rounded.Category)
+
 @Composable
-private fun BlockCard(state: AppState, i: Int, b: Block, n: Int) {
+private fun BlockCard(state: AppState, i: Int, b: Block, n: Int, add: (Int, Long?) -> Unit, change: (Block) -> Unit) {
     fun set(nb: Block) = state.edit { l -> l.map { if (it.id == b.id) nb else it } }
     fun move(d: Int) = state.edit { l -> l.toMutableList().apply { add(i + d, removeAt(i)) } }
     var menu by remember { mutableStateOf(false) }
@@ -96,9 +108,22 @@ private fun BlockCard(state: AppState, i: Int, b: Block, n: Int) {
             Spacer(Modifier.weight(1f))
             IconButton({ move(-1) }, enabled = i > 0) { Icon(Icons.Rounded.KeyboardArrowUp, "نقل لأعلى") }
             IconButton({ move(1) }, enabled = i < n - 1) { Icon(Icons.Rounded.KeyboardArrowDown, "نقل لأسفل") }
+            Box { var more by remember { mutableStateOf(false) }
+                IconButton({ more = true }) { Icon(Icons.Rounded.Add, "إضافة بعد هذه الفقرة") }
+                DropdownMenu(more, { more = false }) { ADD.forEachIndexed { k, (name, icon) -> DropdownMenuItem({ Text(name) }, { more = false; add(k, b.id) }, leadingIcon = { Icon(icon, null) }) } } }
             IconButton({ state.edit { l -> l.filter { it.id != b.id } } }) { Icon(Icons.Rounded.DeleteOutline, "حذف الفقرة") }
         }
-        if (b.kind == Kind.FIGURE) b.image?.let { png -> remember(b.id) { BitmapFactory.decodeByteArray(png, 0, png.size)?.asImageBitmap() }?.let { Image(it, "رسم من الورقة", Modifier.fillMaxWidth().heightIn(max = 220.dp)) } }
+        if (b.kind == Kind.FIGURE) {
+            b.image?.let { png -> remember(png) { BitmapFactory.decodeByteArray(png, 0, png.size, BitmapFactory.Options().apply { inSampleSize = if (png.size > 150_000) 2 else 1 })?.asImageBitmap() }?.let { Image(it, "صورة في الامتحان", Modifier.fillMaxWidth().heightIn(max = 220.dp)) } }
+            b.shape?.let { ShapePicture(it, Modifier.fillMaxWidth().height(170.dp), 12f) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("الحجم", Modifier.weight(1f))
+                IconButton({ set(b.copy(marks = "${b.size - 10}")) }, enabled = b.size > Block.SIZE.first) { Icon(Icons.Rounded.Remove, "تصغير الصورة") }
+                Text("${b.size}%", style = MaterialTheme.typography.titleSmall)
+                IconButton({ set(b.copy(marks = "${b.size + 10}")) }, enabled = b.size < Block.SIZE.last) { Icon(Icons.Rounded.Add, "تكبير الصورة") }
+                TextButton({ change(b) }) { Text(if (b.shape != null) "تعديل" else "استبدال") }
+            }
+        }
         else {
             var text by remember(b.id, b.kind) { mutableStateOf(b.text) }
             LaunchedEffect(b.text) { if (b.text != text) text = b.text }   // changed from the conversation
@@ -135,13 +160,13 @@ private fun ExportSheet(state: AppState, close: () -> Unit) {
     fun share(ext: String) = scope.launch {
         val f = withContext(Dispatchers.IO) { state.shareFile(ext) }
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
-        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(if (ext == "pdf") "application/pdf" else DOCX).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
+        state.lock.errand(); ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(if (ext == "pdf") "application/pdf" else DOCX).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
     }
     ModalBottomSheet(close) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for ((name, note, ext) in listOf(Triple("PDF", "جاهز للطباعة مباشرة", "pdf"), Triple("Word", "قابل للتعديل على الكمبيوتر", "docx"))) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text(name, style = MaterialTheme.typography.titleMedium); Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                OutlinedButton({ if (ext == "pdf") savePdf.launch(state.fileName(ext)) else saveDocx.launch(state.fileName(ext)) }) { Text("حفظ") }
+                OutlinedButton({ if (ext == "pdf") { state.lock.errand(); savePdf.launch(state.fileName(ext)) } else { state.lock.errand(); saveDocx.launch(state.fileName(ext)) } }) { Text("حفظ") }
                 Spacer(Modifier.width(8.dp)); Button({ share(ext) }) { Text("مشاركة") }
             }
             message?.let { (text, ok) -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { if (ok) Tick(Modifier.size(28.dp)); Text(text, color = if (ok) Leaf else Amber) } }

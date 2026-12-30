@@ -26,7 +26,7 @@ class PagePrep(context: Context) : AutoCloseable {
 
     /** [image] is BGR, with the drawings taken out. Everything is in reading order. */
     class Page(val image: Mat, val figures: List<Figure>) {
-        /** The whole page for Claude: 2200 px on the long side keeps small handwriting readable. */
+        /** The whole page for the reader: 2200 px on the long side keeps small handwriting readable. */
         fun jpeg(): ByteArray {
             val k = min(1.0, 2200.0 / max(image.rows(), image.cols()))
             val out = Mat(); Imgproc.resize(image, out, Size(), k, k, Imgproc.INTER_AREA)
@@ -239,6 +239,12 @@ object Rows {
 }
 
 object Photos {
+    /** A picture turned upright, made smaller and put on white, as JPEG. */
+    fun shrink(f: File, maxSide: Int): ByteArray {
+        val b = loadUpright(f, maxSide); val w = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(w).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(b, 0f, 0f, null) }
+        return java.io.ByteArrayOutputStream().also { w.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
+    }
     fun loadUpright(f: File, maxSide: Int): Bitmap {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFile(f.path, o)
         o.inSampleSize = 1; while (max(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= maxSide) o.inSampleSize *= 2

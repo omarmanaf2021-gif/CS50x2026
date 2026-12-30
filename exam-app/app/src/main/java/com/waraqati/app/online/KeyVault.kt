@@ -12,7 +12,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Holds the Claude key. No screen, log or error message ever contains it.
+ * Holds the key of the online service. No screen, log or error message ever contains it.
  * A key saved from the hidden admin page is encrypted with a hardware-backed key that cannot leave this phone;
  * otherwise the key that was baked in at build time (if any) is used.
  */

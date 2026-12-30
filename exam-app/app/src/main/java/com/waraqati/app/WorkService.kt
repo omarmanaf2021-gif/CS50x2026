@@ -8,7 +8,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 
-/** Keeps reading and downloading alive while the phone is locked or another app is open. */
+/** Keeps reading alive while the phone is locked or another app is open. */
 class WorkService : Service() {
     private var lock: PowerManager.WakeLock? = null
     override fun onBind(intent: Intent?): IBinder? = null

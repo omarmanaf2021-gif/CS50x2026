@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import com.waraqati.app.*
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +41,16 @@ import java.util.*
 
 @Composable
 fun Root(state: AppState) {
+    val lock = state.lock
+    AnimatedContent(if (!lock.welcomed) 0 else if (!lock.opened) 1 else 2, transitionSpec = { (fadeIn(tween(450)) + scaleIn(tween(450, easing = FastOutSlowInEasing), .92f)) togetherWith (fadeOut(tween(350)) + scaleOut(tween(450), 1.15f)) }, label = "gate") { g ->
+        when (g) { 0 -> WelcomeScreen(lock); 1 -> PinScreen(lock, false, "أهلًا بعودتك") { lock.open() }; else -> Screens(state) }
+    }
+    // A window of its own, so that it also covers open sheets and dialogs, while what is under it stays as it was.
+    if (lock.opened && lock.covered) Dialog({}, DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) { LeaveOnBack(); PinScreen(lock, false, "أهلًا بعودتك") { lock.open() } }
+}
+
+@Composable
+private fun Screens(state: AppState) {
     var settings by rememberSaveable { mutableStateOf(false) }
     val work = state.work
     val view = LocalView.current
@@ -74,26 +86,26 @@ fun HomeScreen(state: AppState, openSettings: () -> Unit) {
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> pending?.let { if (ok) state.addPhoto(File(it)) }; pending = null }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(12)) { state.addUris(it) }
     val notify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { state.convert() }
-    fun shoot() { val f = state.newPhotoFile(); pending = f.path; runCatching { camera.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)) } }
+    fun shoot() { val f = state.newPhotoFile(); pending = f.path; state.lock.errand(); runCatching { camera.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)) } }
 
     Scaffold(
         topBar = {
-            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("ورقتي", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = Ink)
-                IconButton(openSettings) { Icon(Icons.Rounded.Settings, "الإعدادات") }
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)).sky().statusBarsPadding().padding(start = 22.dp, end = 10.dp, top = 12.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text("ورقتي", style = MaterialTheme.typography.headlineMedium, color = Color.White); Text("من خط يدك إلى ورقة مطبوعة", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD5DEF5)) }
+                IconButton(openSettings) { Icon(Icons.Rounded.Settings, "الإعدادات", tint = Color.White) }
             }
         },
         bottomBar = {
             AnimatedVisibility(state.pages.isNotEmpty(), enter = slideInVertically(spring(.8f, 380f)) { it }, exit = slideOutVertically { it }) { Surface(color = Color.White, shadowElevation = 10.dp) {
                 Button({
                     if (android.os.Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) notify.launch(android.Manifest.permission.POST_NOTIFICATIONS) else state.convert()
-                }, Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).height(54.dp), shape = RoundedCornerShape(14.dp)) {
+                }, Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).height(54.dp).shine(), shape = RoundedCornerShape(14.dp)) {
                     Icon(Icons.Rounded.AutoFixHigh, null); Spacer(Modifier.width(10.dp)); Text("حوّلها إلى امتحان مطبوع", style = MaterialTheme.typography.titleMedium)
                 }
             } }
         },
     ) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(20.dp, 8.dp, 20.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(20.dp, 20.dp, 20.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
                 AnimatedContent(state.pages.isEmpty(), transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(150)) }, label = "pages") { none ->
                     if (none) Column(Modifier.enter(0), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -108,14 +120,14 @@ fun HomeScreen(state: AppState, openSettings: () -> Unit) {
             item {
                 Row(Modifier.enter(1), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BigButton(Icons.Rounded.PhotoCamera, if (state.pages.isEmpty()) "صوّر الورقة" else "صفحة أخرى", true, Modifier.weight(1f), ::shoot)
-                    BigButton(Icons.Rounded.PhotoLibrary, "من المعرض", false, Modifier.weight(1f)) { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                    BigButton(Icons.Rounded.PhotoLibrary, "من المعرض", false, Modifier.weight(1f)) { state.lock.errand(); gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                 }
             }
-            item { Text("يقرأ Claude الصورة عبر الإنترنت.", Modifier.enter(2), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            item { Text("تُقرأ الورقة بالذكاء الاصطناعي عبر الإنترنت.", Modifier.enter(2), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (state.saved.isNotEmpty()) {
                 item { Text("امتحاناتك", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium) }
                 items(state.saved, key = { it.id }) { e ->
-                    Row(Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).clickable { state.open(e.id) }.padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.animateItem().enter(state.saved.indexOf(e).coerceIn(0, 6) + 2).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).clickable { state.open(e.id) }.padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Description, null, tint = Ink); Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(e.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)

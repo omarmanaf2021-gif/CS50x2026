@@ -29,7 +29,7 @@ object ExamParser {
 
     private val unsure = Regex("""([\p{L}\p{N}\p{M}]+)([^\p{L}\p{N}\s]*)\s*\[\s*[؟?]\s*]""")
 
-    /** Moves Claude's "word [؟]" marks out of the text and remembers the words. */
+    /** Moves the reader's "word [؟]" marks out of the text and remembers the words. */
     private fun unmark(p: Part.Text): Part.Text {
         val found = unsure.findAll(p.text).map { it.groupValues[1] }.toSet()
         return if ('[' !in p.text) p else Part.Text(unsure.replace(p.text, "$1$2").replace(Regex("""\s*\[\s*[؟?]\s*]"""), ""), p.doubts + found)

@@ -35,7 +35,7 @@ class RenderTest {
         val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
         val r = PageRenderer(exam, style, ResourcesCompat.getFont(ctx, R.font.amiri_regular)!!, ResourcesCompat.getFont(ctx, R.font.amiri_bold)!!)
         repeat(r.pageCount) { i -> File(out, "$name-$i.png").outputStream().use { r.bitmap(i, 1190).compress(Bitmap.CompressFormat.PNG, 100, it) } }
-        File(out, "$name.docx").outputStream().use { DocxWriter(exam, style).write(it) }
+        File(out, "$name.docx").outputStream().use { DocxWriter(exam, style) { s -> Shapes.png(s, 1100, ResourcesCompat.getFont(ctx, R.font.amiri_bold)!!) }.write(it) }
         return r
     }
 
@@ -53,6 +53,21 @@ class RenderTest {
         save("small-integers", ExamParser.parse(Samples.integers), Style(fontSize = 5))
         val xml = java.util.zip.ZipFile(File(out, "small.docx")).use { z -> z.getInputStream(z.getEntry("word/document.xml")).reader().readText() }
         assertTrue("<w:szCs w:val=\"10\"/>" in xml)
+    }
+    /** Every look and every shape, for a person to look at; no look may lose text or need more than one extra page. */
+    @Test fun looks() {
+        val parts = listOf(ExamParser.Part.Text(Samples.science), ExamParser.Part.Text(Samples.scienceEnd)); val e = ExamParser.parse(parts); val at = e.blocks.indexOfFirst { it.kind == Kind.TABLE }
+        val exam = Exam(e.blocks.take(at + 1) + Block(Kind.FIGURE, "RIGHT_TRIANGLE\nأ,ب,ج\n3 سم,4 سم,5 سم", "70") + e.blocks.drop(at + 1))
+        val n = Look.entries.map { look -> save("look-${look.name.lowercase()}", exam, Style(look = look, color = Style.COLORS[look.ordinal], school = "وزارة التربية والتعليم\nمدرسة النور الأساسية")).pageCount }
+        assertTrue("$n", n.max() - n.min() <= 1)
+    }
+    @Test fun shapes() {
+        val font = ResourcesCompat.getFont(ApplicationProvider.getApplicationContext<android.app.Application>(), R.font.amiri_bold)!!
+        val b = Bitmap.createBitmap(1500, 1500, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(Color.WHITE)
+        ShapeSpec.Type.entries.forEachIndexed { i, t -> val names = listOf("أ", "ب", "ج", "د", "هـ", "و").take(t.corners); val sides = when (t) { ShapeSpec.Type.ANGLE -> listOf("120°"); ShapeSpec.Type.NUMBER_LINE -> listOf("-5", "5", "-2 3"); ShapeSpec.Type.AXES -> listOf("-4", "4"); else -> List(t.measures.size) { "${it + 3} سم" } }
+            val s = ShapeSpec(t, if (t == ShapeSpec.Type.AXES) emptyList() else names, sides); val a = Shapes.aspect(s); val w = minOf(290f, 290 * a); val x = i % 5 * 300f + 5; val y = i / 5 * 360f + 20
+            Shapes.draw(c, s, android.graphics.RectF(x, y, x + w, y + w / a), if (t == ShapeSpec.Type.NUMBER_LINE) 12f else 20f, font, eastern = i % 2 == 0) }
+        File(out, "shapes.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     @Test fun english() { save("english", ExamParser.parse(Samples.english), Style()) }
 }

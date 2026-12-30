@@ -4,7 +4,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 enum class Kind(val label: String) {
     TITLE("عنوان"), INFO("بيانات الترويسة"), QUESTION("سؤال رئيسي"), ITEM("فقرة"), OPTIONS("خيارات"),
-    TRUE_FALSE("صح / خطأ"), TEXT("نص"), ANSWER("سطور إجابة"), TABLE("جدول"), FIGURE("رسم"), FOOTER("خاتمة")
+    TRUE_FALSE("صح / خطأ"), TEXT("نص"), ANSWER("سطور إجابة"), TABLE("جدول"), FIGURE("صورة أو رسم"), FOOTER("خاتمة")
 }
 
 /**
@@ -21,15 +21,20 @@ class Block(
     val doubts: Set<String> = emptySet(),
     val id: Long = ids.incrementAndGet(),
 ) {
-    fun copy(kind: Kind = this.kind, text: String = this.text, marks: String = this.marks, original: String? = this.original, doubts: Set<String> = this.doubts) =
+    fun copy(kind: Kind = this.kind, text: String = this.text, marks: String = this.marks, image: ByteArray? = this.image, original: String? = this.original, doubts: Set<String> = this.doubts) =
         Block(kind, text, marks, image, original, doubts, id)
 
     /** Where the doubtful words are in [text]. */
     fun doubtful(text: String = this.text): List<IntRange> = if (doubts.isEmpty()) emptyList() else word.findAll(text).filter { it.value in doubts }.map { it.range }.toList()
 
+    /** The geometric figure this block describes, if it is one; other figures are pictures. */
+    val shape: ShapeSpec? get() = if (kind == Kind.FIGURE && image == null) ShapeSpec.parse(text) else null
+    /** Printed size of a figure in percent; kept in [marks]. */
+    val size: Int get() = marks.toIntOrNull()?.coerceIn(SIZE) ?: 100
+
     val lines get() = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
 
-    companion object { private val ids = AtomicLong(); private val word = Regex("""[\p{L}\p{N}\p{M}]+""") }
+    companion object { val SIZE = 30..160; private val ids = AtomicLong(); private val word = Regex("""[\p{L}\p{N}\p{M}]+""") }
 }
 
 data class Exam(val blocks: List<Block>) {
@@ -45,8 +50,18 @@ data class Style(
     val frame: Boolean = true,
     /** Optional lines printed at the top corner, e.g. ministry / directorate / school. */
     val school: String = "",
+    val look: Look = Look.CLASSIC,
+    /** Main colour of the page, as 0xRRGGBB. */
+    val color: Int = PALETTE[0],
 ) {
-    companion object { val SIZES = 5..20 }
+    companion object { val SIZES = 5..20; val COLORS get() = PALETTE }
+}
+
+private val PALETTE = listOf(0x1F3A6E, 0x0F6B5C, 0x8A1F3D, 0x5B3A8E, 0xA85408, 0x222222)
+
+/** How the exam sheet is dressed. */
+enum class Look(val label: String) {
+    CLASSIC("كلاسيكي"), OFFICIAL("رسمي"), MODERN("عصري"), ELEGANT("أنيق"), BOXES("صناديق"), FRIENDLY("مرح")
 }
 
 object Bidi {

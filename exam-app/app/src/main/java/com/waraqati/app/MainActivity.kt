@@ -11,6 +11,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!state.lock.hasPin)
         setContent { WaraqatiTheme { Root(state) } }
     }
+    override fun onStart() { super.onStart(); state.lock.returned() }
+    override fun onStop() { super.onStop(); if (!isChangingConfigurations) state.lock.left() }
 }

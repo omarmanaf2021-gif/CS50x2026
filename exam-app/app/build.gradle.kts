@@ -35,8 +35,8 @@ android {
         applicationId = "com.waraqati.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
         buildConfigField("String", "K1", "\"${keyParts.first}\"")
         buildConfigField("String", "K2", "\"${keyParts.second}\"")
         ndk { abiFilters += providers.gradleProperty("abis").getOrElse("arm64-v8a,armeabi-v7a").split(",") }
@@ -74,6 +74,7 @@ android {
         isIncludeAndroidResources = true
         // -Pe2e.libs=<dir with a host build of libopencv_java4> -Pe2e.photos= (see README)
         all { t ->
+            t.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
             listOf("e2e.photos").forEach { k -> providers.gradleProperty(k).orNull?.let { v -> t.systemProperty(k, v) } }
             providers.gradleProperty("e2e.libs").orNull?.let { v -> t.jvmArgs("-Djava.library.path=$v"); t.maxHeapSize = "2g" }
             t.outputs.upToDateWhen { false }
