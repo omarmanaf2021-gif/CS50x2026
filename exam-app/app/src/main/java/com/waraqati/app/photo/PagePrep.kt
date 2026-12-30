@@ -241,8 +241,9 @@ object Rows {
 object Photos {
     /** A picture turned upright, made smaller and put on white, as JPEG. */
     fun shrink(f: File, maxSide: Int): ByteArray {
-        val b = loadUpright(f, maxSide); val w = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888)
-        android.graphics.Canvas(w).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(b, 0f, 0f, null) }
+        val b = loadUpright(f, maxSide); val k = minOf(1f, maxSide / maxOf(b.width, b.height).toFloat())
+        val w = Bitmap.createBitmap(maxOf(1, (b.width * k).toInt()), maxOf(1, (b.height * k).toInt()), Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(w).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(b, null, android.graphics.Rect(0, 0, w.width, w.height), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) }
         return java.io.ByteArrayOutputStream().also { w.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
     }
     fun loadUpright(f: File, maxSide: Int): Bitmap {

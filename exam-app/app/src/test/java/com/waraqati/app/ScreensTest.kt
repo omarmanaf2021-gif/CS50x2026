@@ -106,4 +106,25 @@ class ScreensTest {
         rule.runOnUiThread { rule.activity.setContent { androidx.compose.foundation.layout.Column { for (t in listOf(.25f, .58f, .85f)) com.waraqati.app.ui.HandToPrint(androidx.compose.ui.Modifier.fillMaxWidth().height(260.dp).padding(12.dp), t) } } }
         shot("opening")
     }
+
+    /** Files of each kind are taken in, unusable ones say why, and a picture sent with a message can land in the exam. */
+    @Test fun attachments() {
+        val st = rule.activity.state; val dir = rule.activity.cacheDir; rule.runOnUiThread { st.lock.finishWelcome() }
+        fun file(name: String, b: ByteArray) = android.net.Uri.fromFile(File(dir, name).apply { writeBytes(b) })
+        val exam = ExamParser.parse(Samples.science); st.library.save("8", exam)
+        val cm = rule.activity.getSystemService(android.net.ConnectivityManager::class.java); org.robolectric.Shadows.shadowOf(cm.getNetworkCapabilities(cm.activeNetwork)).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        rule.activity.getSharedPreferences("vault", 0).edit().putString("c", "x").apply(); rule.runOnUiThread { st.open("8") }; rule.waitForIdle()
+        val png = java.io.ByteArrayOutputStream().also { Bitmap.createBitmap(2400, 1200, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF3366AA.toInt()) }.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val docx = java.io.ByteArrayOutputStream().also { com.waraqati.app.export.DocxWriter(exam, com.waraqati.app.core.Style()).write(it) }.toByteArray()
+        rule.runOnUiThread { st.attach(listOf(file("a.png", png), file("b.pdf", "%PDF-1.4 x".toByteArray()), file("c.docx", docx), file("d.txt", "سؤال".toByteArray(charset("windows-1256"))))) }; until { !st.attaching }
+        org.junit.Assert.assertNull(st.chatError); org.junit.Assert.assertEquals("IMAGE PDF TEXT TEXT", st.attached.joinToString(" ") { it.kind.name }); org.junit.Assert.assertEquals("سؤال", st.attached[3].text)
+        val o = android.graphics.BitmapFactory.decodeByteArray(st.attached[0].data, 0, st.attached[0].data.size); org.junit.Assert.assertTrue(o.width in 1499..1500)
+        for ((n, b) in listOf("x.zip" to png, "y.png" to byteArrayOf(1, 2), "z.pdf" to ByteArray(11 * 1024 * 1024))) { rule.runOnUiThread { st.attach(listOf(file(n, b))) }; until { !st.attaching }; org.junit.Assert.assertTrue(st.chatError!!, n in st.chatError!!); org.junit.Assert.assertEquals(4, st.attached.size) }
+        val after = st.exam!!.blocks[1].id; val pic = st.attached[0]
+        val server = okhttp3.mockwebserver.MockWebServer(); server.enqueue(AiStream.answer("""{"reply":"أضفت الصورة.","edits":[{"asked":"أضف الصورة","op":"insert","id":0,"after":$after,"kind":"FIGURE","text":"file:${pic.id}","marks":"70"}]}""")); server.start()
+        st.newEditor = { com.waraqati.app.online.AiEditor("k", "http://127.0.0.1:${server.port}") }
+        rule.onNodeWithText("المساعد").performClick(); shot("files"); rule.runOnUiThread { st.ask("أضف الصورة بعد العنوان") }; until { st.answering == null }
+        org.junit.Assert.assertNull(st.chatError); org.junit.Assert.assertSame(pic.data, st.exam!!.blocks[2].image); org.junit.Assert.assertTrue(st.attached.isEmpty()); org.junit.Assert.assertArrayEquals(pic.data, st.library.load("8")!!.blocks[2].image)
+        shot("files-sent"); rule.runOnUiThread { st.close() }; server.shutdown()
+    }
 }
