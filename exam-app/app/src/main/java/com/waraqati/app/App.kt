@@ -61,6 +61,7 @@ class AppState(private val app: Application) {
     var keyVersion by mutableStateOf(0); private set
     var style by mutableStateOf(Style(prefs.getBoolean("eastern", false), prefs.getInt("size", 14).coerceIn(Style.SIZES), prefs.getBoolean("frame", true), prefs.getString("school", "")!!,
         Look.entries.firstOrNull { it.name == prefs.getString("look", null) } ?: Look.CLASSIC, prefs.getInt("color", Style.COLORS[0]))); private set
+    var inSettings by mutableStateOf(false)
     /** Set when a page has just been read, until its confetti has fallen. */
     var celebrate by mutableStateOf(false)
     private var job: Job? = null

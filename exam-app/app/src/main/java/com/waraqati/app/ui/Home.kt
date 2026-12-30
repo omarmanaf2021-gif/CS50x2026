@@ -41,17 +41,21 @@ import java.util.*
 
 @Composable
 fun Root(state: AppState) {
-    val lock = state.lock
+    val lock = state.lock; val view = LocalView.current; val window = androidx.activity.compose.LocalActivity.current?.window
+    val dark = !lock.opened || state.exam == null && !state.inSettings && state.work !is Work.Reading
+    if (window != null) SideEffect { androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !dark }
     AnimatedContent(if (!lock.welcomed) 0 else if (!lock.opened) 1 else 2, transitionSpec = { (fadeIn(tween(450)) + scaleIn(tween(450, easing = FastOutSlowInEasing), .92f)) togetherWith (fadeOut(tween(350)) + scaleOut(tween(450), 1.15f)) }, label = "gate") { g ->
         when (g) { 0 -> WelcomeScreen(lock); 1 -> PinScreen(lock, false, "أهلًا بعودتك") { lock.open() }; else -> Screens(state) }
     }
     // A window of its own, so that it also covers open sheets and dialogs, while what is under it stays as it was.
-    if (lock.opened && lock.covered) Dialog({}, DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) { LeaveOnBack(); PinScreen(lock, false, "أهلًا بعودتك") { lock.open() } }
+    if (lock.opened && lock.covered) Dialog({}, DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val v = LocalView.current; SideEffect { (v.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, v).isAppearanceLightStatusBars = false } }
+        LeaveOnBack(); PinScreen(lock, false, "أهلًا بعودتك") { lock.open() } }
 }
 
 @Composable
 private fun Screens(state: AppState) {
-    var settings by rememberSaveable { mutableStateOf(false) }
+    var settings by rememberSaveable { mutableStateOf(false) }; SideEffect { state.inSettings = settings }
     val work = state.work
     val view = LocalView.current
     val busy = work is Work.Reading
