@@ -39,8 +39,8 @@ object Book {
 
     private suspend fun run(id: String) = coroutineScope {
         val me = coroutineContext.job; var saved = System.currentTimeMillis(); var size = 60
-        // النطق أولى بالمعالج: ننتظر كلما كان القارئ يولّد صوتا
-        val yieldToVoice = { while (Synth.active && !me.isCancelled) Thread.sleep(20) }
+        // المستمع أولى بالمعالج: ننتظر إن كان واقفا على جملة لم تجهز
+        val yieldToVoice = { while (Synth.active && Reader.state.value.loading && !me.isCancelled) Thread.sleep(20) }
         val pdf = if (next >= 0) PdfText(app, lib.pdf(id).readBytes(), carry) else null
         try {
             while (!state.value.complete) {
@@ -78,7 +78,7 @@ object Book {
         Reader.sync(hit, s)
     }
     fun edit(f: (List<String>) -> List<String>) { val old = state.value.texts; val s = state.updateAndGet { it.copy(texts = f(it.texts)) }
-        Reader.sync(s.texts.indices.filter { s.texts[it] !== old[it] }, s); scope.launch { save() } }
+        val ch = s.texts.indices.filter { s.texts[it] !== old[it] }; Reader.sync(ch, s); s.doc?.let { Maker.invalidate(it.id, ch.toSet()) }; scope.launch { save() } }
 
     /** قبل الحفظ والتصدير: ينتظر اكتمال التشكيل. */
     suspend fun finish(progress: (Float) -> Unit) { while (!state.value.complete) { if (job?.isActive != true) { if (state.value.complete) return; throw UserError("لم يكتمل تجهيز الملف. أعد فتحه ثم حاول مرة أخرى.") }; progress(state.value.share); delay(150) } }
@@ -87,6 +87,8 @@ object Book {
 
     private var pages = 0
     private fun State.with(t: List<String>, d: BitSet, m: Boolean, pages: Int) = copy(texts = t, done = d, more = m).also { if (pages > 0) this@Book.pages = pages }.let { it.copy(share = share(it)) }
+    /** نسبة ما استُخرج من صفحات PDF. */
+    val read get() = if (next >= 0 && pages > 0) next.toFloat() / pages else if (state.value.more) .1f else 1f
     private fun share(s: State): Float { val read = if (next >= 0 && pages > 0) next.toFloat() / pages else if (s.more) 0f else 1f; return if (s.texts.isEmpty()) 0f else read * s.done.cardinality() / s.texts.size }
     fun count(t: List<String>) = t.sumOf { x -> x.split(' ', '\n').count { it.isNotBlank() } }
 }

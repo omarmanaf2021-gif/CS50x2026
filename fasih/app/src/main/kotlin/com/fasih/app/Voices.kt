@@ -5,16 +5,16 @@ import android.os.Process
 import com.k2fsa.sherpa.onnx.*
 import java.io.File
 
-data class Voice(val id: String, val name: String, val desc: String, val female: Boolean, val sid: Int)   // sid = -1: محرك كريم
+data class Voice(val id: String, val name: String, val desc: String, val female: Boolean, val sid: Int, val tint: Pair<Long, Long>)   // sid = -1: محرك كريم. tint: لونا الصوت في الواجهة
 
 val VOICES = listOf(
-    Voice("kareem", "كريم", "الأسرع: يبدأ فورا، ونطقه دقيق", false, -1),
-    Voice("salma", "سلمى", "هادئة، للكتب", true, 4),
-    Voice("noor", "نور", "مشرقة وواضحة", true, 3),
-    Voice("layla", "ليلى", "دافئة، للقصص", true, 1),
-    Voice("yusuf", "يوسف", "عميق، للوثائقيات", false, 7),
-    Voice("omar", "عمر", "متزن، للأخبار", false, 8),
-    Voice("saleem", "سليم", "شبابي وخفيف", false, 5),
+    Voice("kareem", "كريم", "رصين، نطق دقيق، والأسرع تجهيزا", false, -1, 0xFF17807A to 0xFF7FD6C2),
+    Voice("salma", "سلمى", "هادئة، للكتب الطويلة", true, 4, 0xFFB94A73 to 0xFFF4A9BF),
+    Voice("noor", "نور", "مشرقة وواضحة", true, 3, 0xFFC97A12 to 0xFFFBD079),
+    Voice("layla", "ليلى", "دافئة، للقصص", true, 1, 0xFF6B4BB8 to 0xFFC5AEF5),
+    Voice("yusuf", "يوسف", "عميق، للوثائقيات", false, 7, 0xFF285AA8 to 0xFF92BDF5),
+    Voice("omar", "عمر", "متزن، للأخبار", false, 8, 0xFF47803B to 0xFFB2DB93),
+    Voice("saleem", "سليم", "شبابي وخفيف", false, 5, 0xFFC4502F to 0xFFFBB394),
 )
 
 class Pcm(val samples: FloatArray, val rate: Int)
@@ -30,11 +30,7 @@ object Synth {
 
     /** يولّد صوتا الآن؛ يتوقف التشكيل الخلفي أثناء ذلك. */
     @Volatile var active = false; private set
-    /** زمن التوليد ÷ زمن الصوت للأصوات الستة على هذا الهاتف (0: لم يُقس). فوق 1 لا يلحق الهاتف بالقراءة. */
-    @Volatile var load = 0f; private set
-    val slow get() = load > .95f
-
-    /** يحمّل المحرك مبكرا كي تبدأ أول قراءة دون انتظار. */
+    /** يحمّل المحرك مبكرا كي يبدأ التجهيز دون انتظار. */
     fun warm(ctx: Context, v: Voice) { runCatching { engine(ctx, v.sid < 0) }.onFailure { android.util.Log.w("Fasih", "warm", it) } }
 
     @Synchronized private fun engine(ctx: Context, k: Boolean) = tts?.takeIf { kareem == k } ?: run {
@@ -48,13 +44,10 @@ object Synth {
         fake?.let { return it(text) }
         val k = v.sid < 0
         active = true
-        val a = try { val t = engine(ctx, k); val t0 = System.nanoTime()
-            if (k) t.generate(text, 0, speed) else {
-                val steps = if (load > .7f) 4 else 6                                   // أقل من 4 يفسد النطق
-                t.generateWithConfig(text, GenerationConfig(speed = speed, sid = v.sid, numSteps = steps, extra = mapOf("lang" to "ar"))).also { a ->
-                    val sec = a.samples.size.toFloat() / a.sampleRate
-                    if (sec > .8f) { val r = (System.nanoTime() - t0) / 1e9f / sec * (if (steps == 4) 1.35f else 1f); load = if (load == 0f) r else load * .7f + r * .3f } }
-            } } finally { active = false }
+        val a = try { val t = engine(ctx, k)
+            // الصوت يُجهّز مرة ويُحفظ، فالجودة أولى من السرعة هنا
+            if (k) t.generate(text, 0, speed) else t.generateWithConfig(text, GenerationConfig(speed = speed, sid = v.sid, numSteps = 6, extra = mapOf("lang" to "ar")))
+        } finally { active = false }
         return Pcm(polish(a.samples, a.sampleRate), a.sampleRate)
     }
 

@@ -46,15 +46,14 @@ object Export {
     }
     private const val Paint_ = android.graphics.Paint.ANTI_ALIAS_FLAG
 
-    /** كتاب صوتي m4a (AAC): يولد الجمل تباعا فلا يُحمَّل الملف كله في الذاكرة. */
-    fun audio(ctx: Context, texts: List<String>, v: Voice, speed: Float, f: File, cancelled: () -> Boolean, progress: (Float) -> Unit) {
-        val us = SpeechText.split(texts); var enc: Aac? = null
+    /** كتاب صوتي m4a (AAC) من الصوت المحفوظ. */
+    fun audio(us: List<Utterance>, store: AudioStore, f: File, cancelled: () -> Boolean, progress: (Float) -> Unit) {
+        var enc: Aac? = null
         try {
             us.forEachIndexed { i, u ->
                 if (cancelled()) throw java.util.concurrent.CancellationException()
-                val p = Synth.speak(ctx, SpeechText.prepare(texts[u.paragraph].substring(u.start, u.end), v.sid < 0), v, speed)
-                val e = enc ?: Aac(f, p.rate).also { enc = it }
-                e.write(p.samples); e.write(FloatArray(p.rate * u.pauseMs / 1000)); progress((i + 1f) / us.size)
+                val e = enc ?: Aac(f, Adpcm.RATE).also { enc = it }; var k = 0
+                while (true) e.write(store.read(i, k++) ?: break); e.write(FloatArray(Adpcm.RATE * u.pauseMs / 1000)); progress((i + 1f) / us.size)
             }
             enc?.finish() ?: throw UserError("لا يوجد نص للقراءة")
         } catch (e: Throwable) { runCatching { enc?.abort() }; f.delete(); throw e }

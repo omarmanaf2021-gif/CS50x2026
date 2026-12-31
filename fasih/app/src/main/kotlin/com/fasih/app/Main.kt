@@ -20,7 +20,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
 import java.io.File
 
-class FasihApp : Application() { val library by lazy { Library(this) }; override fun onCreate() { super.onCreate(); Crash.init(this); Reader.init(this); Book.init(this) } }
+class FasihApp : Application() { val library by lazy { Library(this) }; override fun onCreate() { super.onCreate(); Crash.init(this); Reader.init(this); Maker.init(this); Book.init(this) } }
 
 /** يحفظ سبب آخر توقف مفاجئ ليُعرض عند الفتح التالي؛ يبقى على الجهاز ولا يُرسل إلى أحد. */
 object Crash {
@@ -45,6 +45,9 @@ object Crash {
 class Busy(val title: String, val progress: Float?)
 class Saved(val file: File, val mime: String, val inDownloads: Boolean)
 
+/** خطوات الاستماع: اختيار الصوت، ثم التجهيز، ثم القراءة. */
+enum class Step { PICK, MAKE, READ }
+
 class MainModel(app: Application) : AndroidViewModel(app) {
     private val lib = (app as FasihApp).library
     var docs by mutableStateOf(emptyList<DocMeta>()); private set
@@ -52,6 +55,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
     var texts by mutableStateOf(emptyList<String>()); private set          // مشكولة تشكيلا تاما
     var mode by mutableStateOf(TashkeelMode.FULL)
     var tab by mutableIntStateOf(0)                                          // 0 تشكيل، 1 قراءة
+    var stage by mutableStateOf(Step.PICK)
     var busy by mutableStateOf<Busy?>(null); private set
     var message by mutableStateOf<String?>(null)
     var saved by mutableStateOf<Saved?>(null)
@@ -84,12 +88,14 @@ class MainModel(app: Application) : AndroidViewModel(app) {
         val p = t.replace("\r", "").split('\n')
         lib.add(Arabic.strip(t).trim().split(Regex("\\s+")).take(5).joinToString(" "), "نص", Stored(p, java.util.BitSet().plus(0, p)), null) } }
 
-    /** يُفتح المستند حالا؛ وإن طُلبت القراءة تبدأ وحدها. */
-    private suspend fun process(tab: Int, add: () -> DocMeta) { val d = withContext(Dispatchers.Default) { add() }; enter(d, tab); refresh(); if (tab == 1) Reader.play() }
+    /** يُفتح المستند حالا، وللاستماع يُسأل أولا عن الصوت. */
+    private suspend fun process(tab: Int, add: () -> DocMeta) { val d = withContext(Dispatchers.Default) { add() }; enter(d, tab); refresh() }
 
-    private suspend fun enter(d: DocMeta, tab: Int) { Book.open(d.id); this.tab = tab; mode = TashkeelMode.FULL; doc = d; texts = Book.state.value.texts; show(Book.state.value) }
+    private suspend fun enter(d: DocMeta, tab: Int) { Book.open(d.id); Maker.attach(); stage = Maker.state.value.let { m -> if (m.done || m.ready > 0 && d.pos > 0) Step.READ else if (m.ready > 0 || m.running) Step.MAKE else Step.PICK }; this.tab = tab; mode = TashkeelMode.FULL; doc = d; texts = Book.state.value.texts; show(Book.state.value) }
 
     fun open(d: DocMeta, tab: Int = this.tab) = viewModelScope.launch { try { enter(d, tab) } catch (e: CancellationException) { throw e } catch (e: Throwable) { android.util.Log.e("Fasih", "open", e); message = "تعذر فتح المستند" } }
+    fun prepare(v: Voice) { Reader.voice(v); Maker.start(); stage = if (Maker.state.value.done) Step.READ else Step.MAKE }
+    fun leavePick() { val m = Maker.state.value; if (m.done) stage = Step.READ else if (m.running || m.ready > 0) stage = Step.MAKE else back() }
     fun back() { doc = null; refresh() }
     fun delete(d: DocMeta) = viewModelScope.launch { if (Reader.state.value.doc?.id == d.id) Reader.close(); Book.close(d.id); withContext(Dispatchers.IO) { lib.delete(d.id) }; refresh() }
 
@@ -100,11 +106,11 @@ class MainModel(app: Application) : AndroidViewModel(app) {
         texts = Book.state.value.texts
     }
 
-    fun export(kind: String, voice: Voice, speed: Float) {
-        val d = doc ?: return; val mode = mode; if (kind == "m4a" || pending != null) Reader.pause()
-        work(if (kind == "m4a") "أسجّل بصوت ${voice.name}" else "أحفظ الملف…") {
+    fun export(kind: String, voice: Voice) {
+        val d = doc ?: return; val mode = mode; if (pending != null) Reader.pause()
+        work(if (kind == "m4a") "أجهّز الكتاب الصوتي" else "أحفظ الملف…") {
             val me = coroutineContext.job; val app = getApplication<Application>()
-            Book.finish { busy = Busy("أكمل التشكيل أولا…", it) }; val full = Book.state.value.texts
+            Book.finish { busy = Busy("أكمل التشكيل أولا…", it) }; val full = Book.state.value.texts; if (kind == "m4a") Maker.finish { busy = Busy("أجهّز الصوت كاملا بصوت ${voice.name}", it) }
             saved = withContext(Dispatchers.IO) {
                 val t = if (kind == "m4a") full else full.map { Arabic.applyMode(it, mode) }
                 val dir = File(app.cacheDir, "out").apply { deleteRecursively(); mkdirs() }
@@ -114,7 +120,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
                     "docx" -> { f.outputStream().use { Export.docx(lib, d.id, t, it) }; "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }
                     "pdf" -> { f.outputStream().use { Export.pdf(app, d.title, t, it) }; "application/pdf" }
                     "txt" -> { f.writeText(t.joinToString("\n")); "text/plain" }
-                    else -> { Export.audio(app, t, voice, speed, f, { me.isCancelled }) { busy = Busy("أسجّل بصوت ${voice.name}", it) }; "audio/mp4" }
+                    else -> { Export.audio(SpeechText.split(t), Maker.store(d.id, voice), f, { me.isCancelled }) { busy = Busy("أكتب الكتاب الصوتي", it) }; "audio/mp4" }
                 }
                 Saved(f, mime, Export.toDownloads(app, f, mime))
             }

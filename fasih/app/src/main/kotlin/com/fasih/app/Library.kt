@@ -17,7 +17,7 @@ import java.io.File
 import java.io.InputStream
 import java.util.BitSet
 
-data class DocMeta(val id: String, val title: String, val kind: String, val words: Int, val pos: Int, val total: Int, val time: Long)
+data class DocMeta(val id: String, val title: String, val kind: String, val words: Int, val pos: Int, val total: Int, val time: Long, val voice: String? = null, val ready: Int = 0)
 
 /** نص الكتاب وما شُكّل منه. next: أول صفحة PDF لم تُستخرج بعد، أو -1. */
 class Stored(val texts: List<String>, val done: BitSet, val next: Int = -1, val carry: String = "")
@@ -33,9 +33,9 @@ class Library(private val ctx: Context) {
     fun list(): List<DocMeta> = root.listFiles().orEmpty().mapNotNull { runCatching { meta(it.name) }.getOrNull() }.sortedByDescending { it.time }
 
     fun meta(id: String) = JSONObject(File(dir(id), "meta.json").readText()).run {
-        DocMeta(id, getString("title"), getString("kind"), getInt("words"), optInt("pos"), optInt("total"), getLong("time")) }
+        DocMeta(id, getString("title"), getString("kind"), getInt("words"), optInt("pos"), optInt("total"), getLong("time"), optString("voice").ifEmpty { null }, optInt("ready")) }
 
-    fun save(m: DocMeta) = write(File(dir(m.id), "meta.json"), JSONObject().put("title", m.title).put("kind", m.kind).put("words", m.words).put("pos", m.pos).put("total", m.total).put("time", m.time).toString())
+    fun save(m: DocMeta) = write(File(dir(m.id), "meta.json"), JSONObject().put("title", m.title).put("kind", m.kind).put("words", m.words).put("pos", m.pos).put("total", m.total).put("time", m.time).put("voice", m.voice ?: "").put("ready", m.ready).toString())
 
     @Synchronized fun edit(id: String, f: (DocMeta) -> DocMeta) { runCatching { save(f(meta(id))) } }
 
@@ -46,9 +46,10 @@ class Library(private val ctx: Context) {
         return Stored(t, BitSet().apply { d.forEachIndexed { i, c -> if (c == '1') set(i) } }, o.getInt("next"), o.getString("carry")) }
     fun store(id: String, s: Stored) { if (dir(id).exists()) write(File(dir(id), "text.json"), JSONObject().put("t", JSONArray(s.texts)).put("d", String(CharArray(s.texts.size) { if (s.done[it]) '1' else '0' })).put("next", s.next).put("carry", s.carry).toString()) }
     private fun all(n: Int) = BitSet().apply { set(0, n) }
+    fun audio(id: String) = File(dir(id), "audio")
     fun pdf(id: String) = File(dir(id), "source.pdf")
     fun source(id: String) = File(dir(id), "source.docx")
-    fun delete(id: String) = dir(id).deleteRecursively()
+    fun delete(id: String): Boolean { AudioStore.forget(id); return dir(id).deleteRecursively() }
 
     /** كتابة آمنة: ملف مؤقت ثم إعادة تسمية، فلا يتلف المستند إن أُغلق التطبيق فجأة. */
     @Synchronized private fun write(f: File, s: String) { f.parentFile?.mkdirs(); val t = File(f.path + ".tmp"); t.writeText(s); if (!t.renameTo(f)) { f.delete(); t.renameTo(f) } }

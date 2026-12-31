@@ -11,18 +11,18 @@ import android.os.*
 import androidx.core.app.ServiceCompat
 import com.fasih.core.*
 import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 
-data class ReaderState(val doc: DocMeta? = null, val texts: List<String> = emptyList(), val done: java.util.BitSet = java.util.BitSet(), val more: Boolean = false, val slow: Boolean = false, val items: List<Utterance> = emptyList(), val index: Int = 0, val playing: Boolean = false, val loading: Boolean = false, val voice: Voice = VOICES[0], val speed: Float = 1f, val error: String? = null)
+data class ReaderState(val doc: DocMeta? = null, val texts: List<String> = emptyList(), val done: java.util.BitSet = java.util.BitSet(), val more: Boolean = false, val items: List<Utterance> = emptyList(), val index: Int = 0, val playing: Boolean = false, val loading: Boolean = false, val voice: Voice = VOICES[0], val preview: Voice? = null, val speed: Float = 1f, val error: String? = null)
 
-/** قارئ واحد للتطبيق كله: يولّد الجمل مسبقا في الخلفية ويشغّلها متصلة. */
+/** قارئ واحد للتطبيق كله: يشغّل الصوت المحفوظ جملة جملة، وإن وصل إلى جملة لم تجهز انتظرها. */
 object Reader {
     val state = MutableStateFlow(ReaderState())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private lateinit var app: Context; private lateinit var prefs: SharedPreferences
     private var job: Job? = null; private var focus: AudioFocusRequest? = null
-    private val cache = object : LinkedHashMap<String, Pcm>(16, .75f, true) { override fun removeEldestEntry(e: Map.Entry<String, Pcm>) = size > 8 }
+    /** شدة الصوت المسموع الآن (0..1)، لرسم الموجة. */
+    @Volatile var level = 0f; private set
     private val audio get() = app.getSystemService(AudioManager::class.java)
     private val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
 
@@ -33,8 +33,8 @@ object Reader {
 
     /** [items] تقسيم النص. [done] الفقرات المشكولة، و[more] هل بقيت صفحات تُستخرج. */
     fun open(d: DocMeta, t: List<String>, items: List<Utterance> = SpeechText.split(t), done: java.util.BitSet = java.util.BitSet().apply { set(0, t.size) }, more: Boolean = false) {
-        pause(); synchronized(cache) { cache.clear() }
-        state.update { s -> s.copy(doc = d, texts = t, done = done, more = more, items = items, index = d.pos.coerceIn(0, maxOf(0, items.size - 1)), error = null) }
+        pause(); Maker.stop()
+        state.update { s -> s.copy(doc = d, voice = VOICES.firstOrNull { it.id == d.voice } ?: s.voice, texts = t, done = done, more = more, items = items, index = d.pos.coerceIn(0, maxOf(0, items.size - 1)), error = null) }
     }
 
     /** نص تغيّر أثناء القراءة (اكتمل تشكيل فقرات، أو أُضيفت صفحات، أو عُدّلت كلمة). الحركات لا تغيّر عدد الجمل فيبقى الموضع صحيحا. */
@@ -53,22 +53,16 @@ object Reader {
     }
 
     fun toggle() = if (state.value.playing) pause() else play()
-    fun seek(i: Int) { val p = state.value.playing; stopJob(); state.update { it.copy(index = i.coerceIn(0, maxOf(0, it.items.size - 1))) }; persist(); if (p) play() }
-    fun voice(v: Voice) { prefs.edit().putString("voice", v.id).apply(); restart { it.copy(voice = v, slow = v.sid >= 0 && Synth.slow) }; if (!state.value.playing) scope.launch(Dispatchers.IO) { Synth.warm(app, v) } }
-    fun speed(f: Float) { prefs.edit().putFloat("speed", f).apply(); restart { it.copy(speed = f) } }
+    fun seek(i: Int) { val p = state.value.playing; stopJob(); state.update { it.copy(index = i.coerceIn(0, maxOf(0, it.items.size - 1))) }; Maker.want = state.value.index; persist(); if (p) play() }
+    fun voice(v: Voice) { prefs.edit().putString("voice", v.id).apply(); if (v != state.value.voice) restart { it.copy(voice = v) }; Maker.attach(); if (!state.value.playing) scope.launch(Dispatchers.IO) { Synth.warm(app, v) } }
+    fun speed(f: Float) { prefs.edit().putFloat("speed", f).apply(); state.update { it.copy(speed = f) }; track?.let { tune(it) } }
     private fun restart(f: (ReaderState) -> ReaderState) { val p = state.value.playing; stopJob(); state.update(f); if (p) play() }
 
-    fun pause() { stopJob(); state.update { it.copy(playing = false, loading = false) }; focus?.let { audio.abandonAudioFocusRequest(it) }; focus = null; if (state.value.doc != null) persist() }
-    fun close() { pause(); state.update { it.copy(doc = null, items = emptyList(), index = 0) } }
+    fun pause() { stopJob(); state.update { it.copy(playing = false, loading = false, preview = null) }; level = 0f; focus?.let { audio.abandonAudioFocusRequest(it) }; focus = null; if (state.value.doc != null) persist() }
+    fun close() { pause(); Maker.stop(); Maker.state.value = Maker.State(); state.update { it.copy(doc = null, items = emptyList(), index = 0) } }
     private fun stopJob() { job?.cancel(); job = null }
     private fun persist() { val s = state.value; val d = s.doc ?: return; val lib = (app as FasihApp).library
         scope.launch(Dispatchers.IO) { lib.edit(d.id) { it.copy(pos = s.index, total = s.items.size) } } }
-
-    private fun speak(text: String, par: Int, s: ReaderState): Pcm {
-        val t = if (s.done[par]) text else Tashkeel.get(app).diacritize(text)        // لم يصلها التشكيل بعد: نشكّل هذه الجملة وحدها الآن
-        return Synth.speak(app, SpeechText.prepare(t, s.voice.sid < 0), s.voice, s.speed)
-    }
-    private class Part(val i: Int, val pcm: Pcm, val last: Boolean)
 
     fun play() {
         val s = state.value; if (s.items.isEmpty()) return
@@ -76,54 +70,52 @@ object Reader {
         val r = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attrs).setOnAudioFocusChangeListener { if (it < 0) pause() }.build()
         if (focus == null) { if (audio.requestAudioFocus(r) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return; focus = r }
         state.update { it.copy(playing = true, loading = true, index = start, error = null) }
+        Maker.want = start
         runCatching { app.startForegroundService(Intent(app, ReaderService::class.java)) }
         job = scope.launch(Dispatchers.IO) {
-            var track: AudioTrack? = null; val ch = Channel<Part>(3)
+            var tr: AudioTrack? = null; var i = start
             try {
-                launch { var i = start
+                val store = Maker.store(s.doc!!.id, s.voice)
+                while (true) {
+                    ensureActive(); val now = state.value; if (i >= now.items.size) { if (!now.more) break; wait(); continue }
+                    Maker.want = i; Book.focus = now.items[i].paragraph; var k = 0
                     while (true) {
-                        ensureActive(); val now = state.value
-                        if (i >= now.items.size) { if (!now.more) break; delay(100); continue }
-                        val u = now.items[i]; val key = "${s.voice.id}|${s.speed}|$i|${now.texts[u.paragraph].substring(u.start, u.end).let(Arabic::strip).hashCode()}"
-                        val hit = synchronized(cache) { cache[key] }
-                        if (hit != null) ch.send(Part(i, hit, true)) else {
-                            val text = now.texts[u.paragraph].substring(u.start, u.end); val parts = if (i == start) SpeechText.quickStart(text).filter { x -> x.any(Char::isLetterOrDigit) } else listOf(text)
-                            parts.forEachIndexed { k, x -> ensureActive(); val p = speak(x, u.paragraph, now.copy(voice = s.voice, speed = s.speed))
-                                if (parts.size == 1) synchronized(cache) { cache[key] = p }; ch.send(Part(i, p, k == parts.lastIndex)) }
-                        }
-                        state.update { it.copy(slow = s.voice.sid >= 0 && Synth.slow) }; i++
+                        val x = store.read(i, k)
+                        if (x == null) { if (store.has(i)) break; Maker.state.value.let { m -> if (!m.running) { m.error?.let { e -> Maker.state.update { it.copy(error = null) }; throw UserError(e) }; Maker.start() } }; wait(); continue }
+                        val t = tr ?: newTrack(Adpcm.RATE).also { tr = it; track = it; tune(it); it.play() }
+                        if (state.value.index != i || state.value.loading) state.update { it.copy(index = i, loading = false) }
+                        write(t, x); k++
                     }
-                    ch.close() }
-                for (x in ch) {
-                    val i = x.i; val p = x.pcm; val tr = track ?: newTrack(p.rate).also { track = it; it.play() }
-                    ensureActive(); if (state.value.index != i || state.value.loading) state.update { it.copy(index = i, loading = false) }; Book.focus = state.value.items.getOrNull(i)?.paragraph ?: 0; if (i % 5 == 0) persist()
-                    write(tr, p.samples); if (x.last) write(tr, FloatArray((p.rate * (state.value.items.getOrNull(i)?.pauseMs ?: 0) / 1000 / s.speed).toInt()))
-                    if (ch.isEmpty && (i < state.value.items.size - 1 || !x.last)) state.update { it.copy(loading = true) }
+                    if (state.value.index != i) state.update { it.copy(index = i) }
+                    tr?.let { write(it, FloatArray(Adpcm.RATE * (state.value.items.getOrNull(i)?.pauseMs ?: 0) / 1000)) }
+                    if (++i % 5 == 0) persist()
                 }
-                track?.let { it.stop(); delay(500) }
-                finished = true; withContext(NonCancellable) { state.update { it.copy(playing = false, loading = false) }; persist() }
+                tr?.let { it.stop(); delay(600) }
+                finished = true; level = 0f; withContext(NonCancellable) { state.update { it.copy(playing = false, loading = false) }; persist() }
             } catch (e: CancellationException) { throw e }
-            catch (e: Throwable) { android.util.Log.e("Fasih", "tts", e); state.update { it.copy(playing = false, loading = false, error = "تعذر توليد الصوت: ${e.message ?: "ذاكرة الجهاز غير كافية"}") } }
-            finally { track?.let { runCatching { it.pause(); it.flush() }; it.release() } }
+            catch (e: Throwable) { android.util.Log.e("Fasih", "tts", e); state.update { it.copy(playing = false, loading = false, error = (e as? UserError)?.message ?: "تعذر تشغيل الصوت: ${e.message}") } }
+            finally { if (track === tr) track = null; tr?.let { runCatching { it.pause(); it.flush() }; it.release() } }
         }
     }
-    @Volatile private var finished = false
+    @Volatile private var finished = false; @Volatile private var track: AudioTrack? = null
+    private suspend fun wait() { if (!state.value.loading) state.update { it.copy(loading = true) }; level = 0f; delay(40) }
+    /** السرعة تُغيَّر عند التشغيل دون تغيير طبقة الصوت، فلا يُعاد تجهيز شيء. */
+    private fun tune(t: AudioTrack) { runCatching { t.playbackParams = PlaybackParams().setSpeed(state.value.speed).setPitch(1f) } }
 
     private fun newTrack(rate: Int) = AudioTrack.Builder().setAudioAttributes(attrs)
         .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-        .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT), rate) / 4 * 4 + 4).build()   // لا بد أن يقبل القسمة على 4
+        .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT) * 2, rate) / 4 * 4 + 4).build()   // لا بد أن يقبل القسمة على 4
 
-    private suspend fun write(t: AudioTrack, x: FloatArray) { var p = 0; while (p < x.size) { currentCoroutineContext().ensureActive(); val n = t.write(x, p, minOf(2048, x.size - p), AudioTrack.WRITE_BLOCKING); if (n <= 0) return; p += n } }
+    private suspend fun write(t: AudioTrack, x: FloatArray) { var p = 0
+        while (p < x.size) { currentCoroutineContext().ensureActive(); val m = minOf(1024, x.size - p); var e = 0f; for (q in p until p + m step 4) e += x[q] * x[q]
+            val n = t.write(x, p, m, AudioTrack.WRITE_BLOCKING); if (n < 0) error("audio $n"); if (n == 0) return; p += n; level = level * .55f + (kotlin.math.sqrt(e * 4 / m) * 4f).coerceAtMost(1f) * .45f } }
 
-    /** عينة قصيرة لصوت معين. */
-    fun preview(v: Voice) { pause(); job = scope.launch(Dispatchers.IO) {
-        state.update { it.copy(voice = v, loading = true) }; prefs.edit().putString("voice", v.id).apply()
+    /** عينة مسجلة لكل صوت داخل التطبيق، فتُسمع فورا. */
+    fun preview(v: Voice) { pause(); state.update { it.copy(preview = v) }; job = scope.launch(Dispatchers.IO) {
         var t: AudioTrack? = null
-        try { val p = Synth.speak(app, SpeechText.prepare("مَرْحَبًا، أَنَا ${NAMES[v.id]}. يَسُرُّنِي أَنْ أَقْرَأَ لَكَ كُتُبَكَ.", v.sid < 0), v, 1f); ensureActive(); state.update { it.copy(loading = false) }
-            t = newTrack(p.rate); t.play(); write(t, p.samples); t.stop(); delay(600) }
-        catch (e: CancellationException) { throw e } catch (e: Throwable) { state.update { it.copy(error = "تعذر توليد الصوت: ${e.message}") } }
-        finally { t?.release(); if (!state.value.playing) state.update { it.copy(loading = false) } } } }
-    private val NAMES = mapOf("kareem" to "كَرِيمٌ", "salma" to "سَلْمَى", "noor" to "نُورٌ", "layla" to "لَيْلَى", "yusuf" to "يُوسُفُ", "omar" to "عُمَرُ", "saleem" to "سَلِيمٌ")
+        try { val b = app.assets.open("previews/${v.id}.bin").use { it.readBytes() }; t = newTrack(Adpcm.RATE); t.play(); write(t, Adpcm.decode(b, b.size * 2)); t.stop(); delay(400) }
+        catch (e: CancellationException) { throw e } catch (e: Throwable) { android.util.Log.e("Fasih", "preview", e) }
+        finally { t?.release(); level = 0f; state.update { if (it.preview == v) it.copy(preview = null) else it } } } }
 }
 
 /** يبقي القراءة تعمل والشاشة مطفأة، مع أزرار التحكم في الإشعار والسماعة. */
