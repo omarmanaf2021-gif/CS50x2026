@@ -118,7 +118,8 @@ for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, e => { if
 const keys = {}; addEventListener('keydown', e => { keys[e.code] = 1; if (UI.screen === 'play' && !UI.modal) { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) G.bomb(); } if (e.code === 'KeyP') pause(); } if (e.code === 'Escape') window.onAndroidBack(); }); addEventListener('keyup', e => { keys[e.code] = 0; });
 addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Sfx.ac?.suspend(); } else Sfx.ac?.resume(); });
 // زر الرجوع في أندرويد: true يعني أن اللعبة تعاملت معه
-window.onAndroidBack = () => { if (UI.modal === 'pause') { UI.paused = false; closeModal(); return true; } if (UI.modal === 'end') return true; if (UI.modal) { UI.screen === 'play' ? show('map') : closeModal(); return true; } if (UI.screen === 'play') { pause(); return true; } if (UI.screen !== 'title') { show('title'); return true; } return false; };
+window.onAndroidBack = () => { if (UI.modal === 'pause') { UI.paused = false; closeModal(); return true; } if (UI.modal === 'end') return true; if (UI.modal) { UI.screen === 'play' ? show('map') : closeModal(); return true; } if (UI.screen === 'play') { pause(); return true; } if (UI.screen !== 'title') { show('title'); return true; } location.href = '../index.html'; return true; };
+if (window.Droid && Droid.orient) Droid.orient(true);
 
 // ---------- الحلقة ----------
 function hud() {

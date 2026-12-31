@@ -10,7 +10,7 @@ export const TIMES = {
   dawn:   { el: 9, az: 60, sun: '#ffd0a0', si: 3, top: '#3f6ea6', mid: '#a9bfd0', hor: '#f3c9a0', amb: '#9fb2c9', gr: '#7a6a58', ai: 1.15, cloud: .5, cl: '#ffe3cc', cd: '#8d8ba0', fog: 1.05, exp: 1 },
   noon:   { el: 52, az: 35, sun: '#fff3df', si: 3.7, top: '#1f5fae', mid: '#6ba3d6', hor: '#c3d9e6', amb: '#b9d2ea', gr: '#8f8570', ai: 1.2, cloud: .42, cl: '#ffffff', cd: '#9fb0c2', fog: .8, exp: .8 },
   sunset: { el: 7, az: -40, sun: '#ff9c55', si: 3.3, top: '#2f3f78', mid: '#b0708a', hor: '#ff9a55', amb: '#a08fa8', gr: '#6d5148', ai: 1.1, cloud: .55, cl: '#ffb98a', cd: '#5d4a66', fog: 1.1, exp: 1 },
-  storm:  { el: 34, az: 20, sun: '#c9d3dc', si: 1.1, top: '#39434e', mid: '#5b6670', hor: '#8b959b', amb: '#9aa7b3', gr: '#5f5d58', ai: 1.55, cloud: .92, cl: '#98a2aa', cd: '#343c45', fog: 2, exp: 1.02 },
+  storm:  { el: 34, az: 20, sun: '#c9d3dc', si: 1.1, top: '#39434e', mid: '#5b6670', hor: '#8b959b', amb: '#9aa7b3', gr: '#5f5d58', ai: 1.55, cloud: .92, cl: '#98a2aa', cd: '#343c45', fog: 1.7, exp: 1.25 },
   night:  { el: 30, az: -60, sun: '#9db9ee', si: 1.15, top: '#060b1a', mid: '#111d38', hor: '#25385a', amb: '#5672a8', gr: '#23283a', ai: 1.2, cloud: .45, cl: '#5a6c92', cd: '#0c1220', fog: 1.2, exp: 1.3, night: 1 },
   hell:   { el: 14, az: 15, sun: '#ff7a45', si: 2.3, top: '#1c1014', mid: '#4d211c', hor: '#c24a22', amb: '#a06a58', gr: '#4a2018', ai: 1.3, cloud: .85, cl: '#a4482c', cd: '#1a0d0f', fog: 1.8, exp: 1.08 },
   dust:   { el: 28, az: 50, sun: '#ffdca8', si: 2, top: '#a98c62', mid: '#c4a575', hor: '#d9bd8c', amb: '#d1b88f', gr: '#957a53', ai: 1.4, cloud: .3, cl: '#e2c99c', cd: '#a98a5f', fog: 3.2, exp: .98 }

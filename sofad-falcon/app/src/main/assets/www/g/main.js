@@ -10,6 +10,7 @@ Q.lvl = P.has('q') ? +P.get('q') : Save.d.q >= 0 ? Save.d.q : mob ? (mem >= 6 &&
 await new Promise(r => setTimeout(r, 30));
 let G; try { G = new Game($('#gl')); initWorld(); G.ready(); } catch (e) { console.error(e); bootFail(); throw e; }
 const ui = new UI(G); G.ui = ui;
+if (window.Droid && Droid.orient) Droid.orient(false);
 const code = (P.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 if (code) { ui.war.code = code; history.replaceState(null, '', location.pathname); }
 const web = !window.Droid && location.protocol.startsWith('http') && /netlify\.app$/.test(location.hostname);
@@ -17,6 +18,7 @@ let last = 0, slow = 0, fast = 0; const adapt = dt => { if (P.has('q') || !G.on 
 const frame = dt => { if (G.on && !G.hold) { ui.hud.pre(dt); G.tick(dt); if (G.on) ui.hud.draw(); } else if (G.demo && G.cine) { G.cine.tick(Math.min(dt, .05)); ui.hud.c.clearRect(0, 0, 9e3, 9e3); } if ((G.on || G.demo) && !G.hold && G.w.o) G.render(Math.min(dt, .05)); };
 G.step = frame; G.r.compileAsync = null;
 const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.1, (t - last) / 1000 || .016); last = t; if (window.manual) return; adapt(dt); frame(dt); $('#apk').hidden = !(web && /Android/i.test(navigator.userAgent) && ui.pg === 'home'); };
+addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') setTimeout(() => e.target.scrollIntoView({ block: 'center' }), 350); });
 addEventListener('resize', () => { G.size(); ui.hud.size(); }); addEventListener('pointerdown', () => Sfx.init()); addEventListener('contextmenu', e => e.preventDefault());
 $('#gl').addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
 if (code) ui.war.open(); else ui.home();

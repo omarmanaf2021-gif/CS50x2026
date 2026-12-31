@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const out = process.argv[2] || '.';
 (async () => {
   const b = await chromium.launch(), errs = [];
-  const page = async () => { const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); p.on('pageerror', e => errs.push(e.stack)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); if (process.env.OLD) await p.addInitScript(() => { delete CanvasRenderingContext2D.prototype.roundRect; const o = CSS.supports.bind(CSS); CSS.supports = (a, b) => a === 'inset' ? false : o(a, b); }); await p.goto('http://localhost:8123/'); await p.waitForFunction(() => window.G); return p; };
+  const page = async () => { const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); p.on('pageerror', e => errs.push(e.stack)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); if (process.env.OLD) await p.addInitScript(() => { delete CanvasRenderingContext2D.prototype.roundRect; const o = CSS.supports.bind(CSS); CSS.supports = (a, b) => a === 'inset' ? false : o(a, b); }); await p.goto('http://localhost:8123/classic/'); await p.waitForFunction(() => window.G); return p; };
   const shot = (p, n) => p.screenshot({ path: `${out}/${n}.png` });
   const jobs = [
     async () => { const p = await page(); await p.waitForTimeout(900); await shot(p, 'title'); await p.tap('#bPlay'); await p.waitForTimeout(200); await shot(p, 'story'); await p.tap('#go'); await p.waitForTimeout(200); await shot(p, 'brief'); await p.tap('#go'); await p.waitForTimeout(2500); await shot(p, 'play1'); await p.tap('#bPause'); await p.waitForTimeout(200); await shot(p, 'pause'); },
