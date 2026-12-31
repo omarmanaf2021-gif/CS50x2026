@@ -33,7 +33,7 @@ object Reader {
 
     /** [items] تقسيم النص. [done] الفقرات المشكولة، و[more] هل بقيت صفحات تُستخرج. */
     fun open(d: DocMeta, t: List<String>, items: List<Utterance> = SpeechText.split(t), done: java.util.BitSet = java.util.BitSet().apply { set(0, t.size) }, more: Boolean = false) {
-        pause(); Maker.stop()
+        pause(); Maker.stop(); finished = !more && items.size > 1 && d.pos >= items.size - 1      // كتاب خُتم من قبل يبدأ من أوله
         state.update { s -> s.copy(doc = d, voice = VOICES.firstOrNull { it.id == d.voice } ?: s.voice, texts = t, done = done, more = more, items = items, index = d.pos.coerceIn(0, maxOf(0, items.size - 1)), error = null) }
     }
 
@@ -53,7 +53,7 @@ object Reader {
     }
 
     fun toggle() = if (state.value.playing) pause() else play()
-    fun seek(i: Int) { val p = state.value.playing; stopJob(); state.update { it.copy(index = i.coerceIn(0, maxOf(0, it.items.size - 1))) }; Maker.want = state.value.index; persist(); if (p) play() }
+    fun seek(i: Int) { val p = state.value.playing; stopJob(); finished = false; state.update { it.copy(index = i.coerceIn(0, maxOf(0, it.items.size - 1))) }; Maker.want = state.value.index; persist(); if (p) play() }
     fun voice(v: Voice) { prefs.edit().putString("voice", v.id).apply(); if (v != state.value.voice) restart { it.copy(voice = v) }; Maker.attach(); if (!state.value.playing) scope.launch(Dispatchers.IO) { Synth.warm(app, v) } }
     fun speed(f: Float) { prefs.edit().putFloat("speed", f).apply(); state.update { it.copy(speed = f) }; track?.let { tune(it) } }
     private fun restart(f: (ReaderState) -> ReaderState) { val p = state.value.playing; stopJob(); state.update(f); if (p) play() }

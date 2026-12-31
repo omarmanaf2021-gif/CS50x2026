@@ -78,6 +78,9 @@ class AppTest {
             Reader.play(); await { !Reader.state.value.playing }; assertNull(Reader.state.value.error); assertEquals(2, Reader.state.value.index); assertEquals("لا توليد عند السماع", 3, said.size)
             vm.editWord(1, 0, 6, "ذُهِبَ", false); await { said.size == 4 && Maker.state.value.done }; assertTrue(said[3].startsWith("ذ"))
             vm.prepare(VOICES[0]); await { said.size == 7 && Maker.state.value.done }; vm.prepare(VOICES[1]); assertEquals(Step.READ, vm.stage); assertEquals(7, said.size)
+            // ختم الكتاب ثم أُعيد فتح التطبيق: تبدأ القراءة من أوله، ولمس الجملة الأخيرة يقرؤها هي
+            app.library.edit(d.id) { it.copy(pos = 2) }; Reader.close(); kotlinx.coroutines.runBlocking { Book.close(d.id); Book.open(d.id) }; assertEquals(2, Reader.state.value.index); Reader.play(); assertEquals(0, Reader.state.value.index); await { !Reader.state.value.playing }
+            Reader.seek(2); Reader.play(); assertEquals(2, Reader.state.value.index); Reader.pause()
             vm.delete(d); await { !app.library.audio(d.id).exists() }
         } finally { Synth.fake = null }
     }
