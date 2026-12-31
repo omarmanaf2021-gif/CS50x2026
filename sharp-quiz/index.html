@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار ICDL | أكاديمية شارب</title>
+<meta name="description" content="اختبار تفاعلي من 20 سؤالًا في ويندوز ووورد من أكاديمية شارب.">
+<meta name="theme-color" content="#061024">
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Cairo;src:url(assets/cairo-arabic-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Cairo;src:url(assets/cairo-latin-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+:root{--navy:#061024;--panel:#0e1c3a;--panel2:#152748;--line:#2b4069;--gold:#f3b52f;--gold-d:#a86a05;--white:#f6f8fd;--soft:#b9c6df;--ok:#43d19a;--bad:#ff8379;--ease:cubic-bezier(.2,.9,.25,1)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{color-scheme:dark;background:var(--navy)}
+body{font:500 1.0625rem/1.7 Cairo,Tahoma,sans-serif;color:var(--white);min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;background:radial-gradient(90vmax 70vmax at 15% 0,#12295a 0,transparent 65%),var(--navy)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus,h2:focus{outline:none}
+main{flex:1;display:grid;align-items:center;width:min(1080px,100%);margin:auto;padding:24px 20px}
+main>*{grid-area:1/1;min-width:0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+
+/* مفتاح لوحة المفاتيح: العنصر المتكرر في الموقع */
+.key{font-family:inherit;display:inline-grid;place-items:center;min-width:2.7em;height:2.5em;padding:0 .7em;border-radius:.5em;background:linear-gradient(#fff,#dce3f1);color:#0b1733;font-weight:800;direction:ltr;box-shadow:0 .32em 0 #8391b0,0 .6em 1em #0007}
+.btn{border:0;border-radius:14px;padding:.6em 1.7em;font-weight:800;font-size:1.15rem;color:#241500;background:linear-gradient(#ffd56b,var(--gold));box-shadow:0 6px 0 var(--gold-d),0 14px 26px #0006;transition:transform .12s,box-shadow .12s,filter .2s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--gold-d)}
+.btn.alt{background:linear-gradient(#22375f,#1a2c50);color:var(--white);box-shadow:0 6px 0 #0a1530}
+.btn.alt:active{box-shadow:0 1px 0 #0a1530}
+
+/* الترحيب */
+#welcome{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+#welcome h1{font-size:clamp(2.1rem,5vw,3.6rem);font-weight:900;line-height:1.3;text-wrap:balance}
+#welcome h1 b{color:var(--gold);font-weight:900}
+.lead{color:var(--soft);font-size:1.15rem;margin:12px 0 22px;max-width:32em}
+.lecs{list-style:none;padding:0;display:grid;gap:10px;margin-bottom:24px}
+.lecs li{display:flex;align-items:center;gap:14px}
+.lecs .key{font-size:.95rem}
+.lecs span:last-child{color:var(--soft)}
+.lecs strong{color:var(--white);display:block;line-height:1.4}
+.start{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+.start label{flex:1 1 210px;font-size:.95rem;color:var(--soft)}
+.start input{display:block;width:100%;margin-top:4px;padding:.55em .9em;border-radius:12px;border:2px solid var(--line);background:#081530;color:var(--white)}
+.start input::placeholder{color:#8f9fbf}
+.brand{text-align:center}
+.orbit{position:relative;width:min(400px,78vw);margin:auto;perspective:900px}
+.orbit img{display:block;width:100%;height:auto;border-radius:50%;box-shadow:0 24px 70px #000a;animation:coin 1.3s var(--ease) both}
+.shine{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none}
+.shine::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 44%,#fff7 50%,transparent 56%);transform:translateX(-90%);animation:shine 5.5s 1.4s ease-in-out infinite}
+.orbit .key{position:absolute;font-size:1.1rem;animation:pop .6s var(--ease) both,bob 4.5s ease-in-out infinite}
+.orbit .key:nth-of-type(1){top:3%;right:0;--r:10deg;animation-delay:.9s,1.5s}
+.orbit .key:nth-of-type(2){top:12%;left:-2%;--r:-12deg;animation-delay:1.05s,2.1s}
+.orbit .key:nth-of-type(3){bottom:7%;left:3%;--r:9deg;animation-delay:1.2s,1.8s}
+.orbit .key:nth-of-type(4){bottom:5%;right:2%;--r:-8deg;animation-delay:1.35s,2.4s}
+.credit{margin-top:20px;font-size:1.1rem;color:var(--soft)}
+.credit b{display:block;color:var(--gold);font-size:1.35rem;font-weight:800;line-height:1.5}
+.rise>*{animation:rise .7s var(--ease) both}
+.rise>:nth-child(2){animation-delay:.1s}.rise>:nth-child(3){animation-delay:.2s}.rise>:nth-child(4){animation-delay:.3s}
+
+/* الاختبار */
+#quiz{width:min(780px,100%);margin:auto}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.top img{width:56px;height:56px}
+.top div{flex:1;line-height:1.45}
+.top strong{display:block}
+.top small{color:var(--soft);font-size:.95rem}
+.score{font-weight:800;color:var(--gold);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.score.bump{animation:bump .5s}
+.mute{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:none;display:grid;place-items:center}
+.mute svg{width:22px}
+.mute[aria-pressed=true] .wave{display:none}
+.mute[aria-pressed=false] .off{display:none}
+.bar{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-bottom:22px}
+.bar i{height:9px;border-radius:4px;background:#223459;transition:background .4s,transform .4s}
+.bar i.now{background:#fff;transform:scaleY(1.4)}
+.bar i.ok{background:var(--ok)}.bar i.bad{background:var(--bad)}
+.card{background:var(--panel);border-radius:24px;padding:clamp(20px,4vw,38px);box-shadow:0 24px 60px #0006}
+.card.in{animation:slidein .5s var(--ease) both}
+.card.out{animation:slideout .22s ease-in both}
+.keys{display:flex;justify-content:center;align-items:center;gap:14px;direction:ltr;font-size:1.5rem;margin:4px 0 26px}
+.keys .key{animation:press 2.6s .5s ease-in-out infinite}
+.card h2{font-size:clamp(1.3rem,3.2vw,1.75rem);font-weight:800;line-height:1.6;text-wrap:balance;margin-bottom:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;padding:13px 15px;min-height:66px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);font-weight:600;line-height:1.5;transition:border-color .15s,background .15s,transform .15s,opacity .3s;animation:rise .45s var(--ease) backwards;animation-delay:calc(.12s + var(--i)*.07s)}
+.opt i{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#0a1734;color:var(--gold);font-style:normal;font-weight:800}
+@media(hover:hover){.opt:not(:disabled):hover{border-color:var(--gold);transform:translateY(-3px)}}
+.opt:disabled{cursor:default;opacity:.5}
+.opt.ok{opacity:1;border-color:var(--ok);background:#0f3d3a}
+.opt.ok i{background:var(--ok);color:#04231a}
+.opt.bad{opacity:1;border-color:var(--bad);background:#47212f;animation:shake .45s}
+.opt.bad i{background:var(--bad);color:#33060a}
+.opt.ok.picked{animation:bump .45s}
+.after{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.after.open{grid-template-rows:1fr}
+.after>div{overflow:hidden;visibility:hidden}
+.after.open>div{visibility:visible;overflow:visible}
+.why{display:flex;align-items:center;gap:20px;padding-top:22px}
+.why p{flex:1;color:var(--soft)}
+.why strong{display:block;font-size:1.2rem}
+.why .g{color:var(--ok)}.why .b{color:var(--bad)}
+
+/* النتيجة */
+#result{width:min(780px,100%);margin:auto;text-align:center}
+.medal{position:relative;width:230px;height:230px;margin:auto}
+.medal svg{width:100%;height:100%;transform:rotate(-90deg)}
+.medal circle{fill:none;stroke-width:9;stroke:#223459}
+.medal .arc{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.6s var(--ease)}
+.medal img{position:absolute;inset:26px;width:178px;height:178px;animation:coin 1.3s var(--ease) both}
+.num{font-size:3.2rem;font-weight:900;line-height:1.35;color:var(--gold);font-variant-numeric:tabular-nums}
+#result h2{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:900;line-height:1.5;overflow-wrap:anywhere}
+#result .lead{margin-inline:auto}
+.split{display:grid;gap:14px;text-align:start;margin:0 auto 26px;max-width:520px}
+.split div{display:flex;justify-content:space-between}
+.split .track{display:block;height:10px;border-radius:5px;background:#223459;overflow:hidden;margin-top:4px}
+.split .track i{display:block;height:100%;width:0;border-radius:5px;background:var(--gold);transition:width 1.3s .4s var(--ease)}
+.acts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+#review{list-style:none;padding:0;margin-top:32px;text-align:start;display:grid;gap:10px}
+#review li{background:var(--panel);border-radius:14px;padding:14px 18px}
+#review strong{display:block}
+#review .g{color:var(--ok)}#review .b{color:var(--bad)}
+#review p{color:var(--soft)}
+#foot{text-align:center;color:var(--soft);padding:10px 20px 20px;font-size:.98rem}
+#foot b{color:var(--gold)}
+
+@keyframes coin{from{transform:rotateY(200deg) scale(.4);opacity:0}}
+@keyframes shine{0%{transform:translateX(-90%)}35%,100%{transform:translateX(90%)}}
+@keyframes pop{from{opacity:0;scale:0}}
+@keyframes bob{0%,100%{transform:rotate(var(--r))}50%{transform:translateY(-12px) rotate(var(--r))}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes bump{40%{transform:scale(1.06)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-60px) rotate(-1.5deg)}}
+@keyframes slideout{to{opacity:0;transform:translateX(60px) rotate(1.5deg)}}
+@keyframes press{0%,30%,100%{transform:none;box-shadow:0 .32em 0 #8391b0,0 .6em 1em #0007}12%,20%{transform:translateY(.25em);box-shadow:0 .07em 0 #8391b0,0 .2em .4em #0007}}
+@media(max-width:820px){
+ #welcome{grid-template-columns:1fr;gap:16px;max-width:540px;margin:auto}
+ .brand{order:-1}.orbit{width:min(200px,52vw)}.orbit .key{font-size:.85rem}
+ .credit{margin-top:14px;font-size:1rem}.credit b{font-size:1.2rem}
+}
+@media(max-width:560px){
+ main{padding:16px 14px}
+ .opts{grid-template-columns:1fr;gap:10px}.opts.tf{grid-template-columns:1fr 1fr}
+ .opt{min-height:56px;padding:9px 12px}
+ .bar{gap:2px}.why{flex-direction:column;align-items:stretch;gap:14px}
+ .start .btn{width:100%}.top{gap:10px}.top img{width:46px;height:46px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.shine{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="welcome">
+    <div class="rise">
+      <h1>أهلًا بك في اختبار <b>ICDL</b></h1>
+      <p class="lead">20 سؤالًا في موضوعي المحاضرتين الأولى والثانية، ومع كل إجابة شرح قصير.</p>
+      <ul class="lecs">
+        <li><span class="key" aria-hidden="true">⊞</span><span><strong>نظام التشغيل ويندوز</strong>المحاضرة الأولى، 10 أسئلة</span></li>
+        <li><span class="key" aria-hidden="true">W</span><span><strong>برنامج وورد، الجزء الأول</strong>المحاضرة الثانية، 10 أسئلة</span></li>
+      </ul>
+      <form class="start" id="form">
+        <label>اسمك (اختياري)<input id="name" maxlength="40" autocomplete="name" placeholder="اكتب اسمك هنا"></label>
+        <button class="btn">ابدأ الاختبار</button>
+      </form>
+    </div>
+    <div class="brand">
+      <div class="orbit">
+        <img src="assets/logo.webp" width="880" height="880" alt="شعار أكاديمية شارب">
+        <div class="shine"></div>
+        <span class="key" aria-hidden="true">Ctrl</span><span class="key" aria-hidden="true">⊞</span><span class="key" aria-hidden="true">B</span><span class="key" aria-hidden="true">Alt</span>
+      </div>
+      <p class="credit">برمجة وتطوير الأستاذ: <b>عمر الأسطل</b></p>
+    </div>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="top">
+      <img src="assets/logo.webp" width="56" height="56" alt="أكاديمية شارب">
+      <div><strong id="count"></strong><small id="lec"></small></div>
+      <span class="score" id="score"></span>
+      <button class="mute" id="mute" aria-pressed="false" aria-label="كتم الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+    </div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="card" id="card">
+      <div class="keys" id="keys"></div>
+      <h2 id="q" tabindex="-1"></h2>
+      <div class="opts" id="opts"></div>
+      <div class="after" id="after"><div><div class="why"><p id="why" aria-live="polite"></p><button class="btn" id="next">التالي</button></div></div></div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="medal"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="arc" id="arc" cx="60" cy="60" r="54" pathLength="100"/></svg><img src="assets/logo.webp" width="178" height="178" alt="أكاديمية شارب"></div>
+    <div class="num" id="num"></div>
+    <h2 id="msg" tabindex="-1"></h2>
+    <p class="lead" id="sub"></p>
+    <div class="split" id="split"></div>
+    <div class="acts"><button class="btn" id="again">أعد الاختبار</button><button class="btn alt" id="show" aria-expanded="false" aria-controls="review">راجع إجاباتك</button></div>
+    <ol id="review" hidden></ol>
+  </section>
+</main>
+<footer id="foot" hidden>أكاديمية شارب، برمجة وتطوير الأستاذ: <b>عمر الأسطل</b></footer>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="questions.js"></script>
+<script>
+const $=id=>document.getElementById(id), Q=window.QUESTIONS, N=Q.length;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const LEC={1:'المحاضرة الأولى: ويندوز',2:'المحاضرة الثانية: وورد'};
+const LETTERS=['أ','ب','ج','د'];
+let at=0,right=0,log=[],order=[],locked=true,muted=false,ac;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const correct=q=>q.tf?q.ok:0;
+
+function tone(notes){
+  if(muted)return;
+  try{ac??=new AudioContext();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}
+}
+function view(id){for(const s of['welcome','quiz','result'])$(s).hidden=s!==id;$('foot').hidden=id==='welcome';scrollTo(0,0)}
+
+function begin(){at=0;right=0;log=[];$('bar').replaceChildren(...Q.map(()=>el('i')));view('quiz');draw()}
+function draw(){
+  const q=Q[at];locked=false;
+  $('count').textContent=`السؤال ${at+1} من ${N}`;$('lec').textContent=LEC[q.lec];$('score').textContent=`النقاط ${right}`;
+  $('bar').children[at].className='now';
+  $('keys').hidden=!q.keys;
+  $('keys').replaceChildren(...(q.keys||[]).flatMap((k,i)=>[...(i?[el('span','','+')]:[]),el('kbd','key',k)]));
+  $('q').textContent=q.q;
+  order=q.a.map((_,i)=>i);if(!q.tf)shuffle(order);
+  $('opts').className='opts'+(q.tf?' tf':'');
+  $('opts').replaceChildren(...order.map((k,i)=>{const b=el('button','opt');b.type='button';b.style.setProperty('--i',i);b.append(el('i','',LETTERS[i]),el('bdi','',q.a[k]));b.onclick=()=>pick(i);return b}));
+  $('after').className='after';$('why').replaceChildren();
+  $('next').textContent=at===N-1?'اعرض نتيجتي':'التالي';
+  $('card').className='card in';$('q').focus({preventScroll:true});
+}
+function pick(i){
+  if(locked)return;locked=true;
+  const q=Q[at],ok=order[i]===correct(q),bs=[...$('opts').children];
+  bs.forEach((b,k)=>{b.disabled=true;if(order[k]===correct(q)){b.classList.add('ok');b.firstChild.textContent='✓'}});
+  bs[i].classList.add('picked');
+  if(!ok){bs[i].classList.add('bad');bs[i].firstChild.textContent='✕'}
+  log.push({ok,chosen:order[i]});$('bar').children[at].className=ok?'ok':'bad';
+  if(ok){right++;$('score').textContent=`النقاط ${right}`;$('score').classList.remove('bump');void $('score').offsetWidth;$('score').classList.add('bump');
+    const r=bs[i].getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,36);tone([523,659,784])}
+  else tone([247,196]);
+  $('why').replaceChildren(el('strong',ok?'g':'b',ok?'إجابة صحيحة':'إجابة غير صحيحة'),document.createTextNode(q.why));
+  $('after').classList.add('open');$('next').focus({preventScroll:true});
+  setTimeout(()=>$('after').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'}),420);
+}
+let moving=false;
+$('next').onclick=()=>{
+  if(moving||!locked)return;moving=true;$('card').className='card out';
+  setTimeout(()=>{moving=false;at++;if(at<N){draw();scrollTo(0,0)}else finish()},calm.matches?0:220);
+};
+function finish(){
+  view('result');const p=right/N,name=$('name').value.trim();
+  const m=p===1?['علامة كاملة','أجبت عن كل الأسئلة إجابة صحيحة.']:p>=.8?['أداء ممتاز','راجع ما فاتك لتصل إلى العلامة الكاملة.']:p>=.6?['أداء جيد','راجع إجاباتك ثم حاول مرة أخرى.']:['تحتاج إلى مراجعة','شاهد المحاضرتين مرة أخرى، ثم أعد الاختبار.'];
+  $('msg').textContent=name?`${m[0]}، ${name}`:m[0];$('sub').textContent=m[1];
+  $('split').replaceChildren(...[1,2].map(l=>{const ids=Q.map((q,i)=>i).filter(i=>Q[i].lec===l),g=ids.filter(i=>log[i].ok).length,w=el('section'),d=el('div'),t=el('span','track'),f=el('i');d.append(el('span','',LEC[l]),el('strong','',`${g} من ${ids.length}`));t.append(f);w.append(d,t);setTimeout(()=>f.style.width=g/ids.length*100+'%',60);return w}));
+  $('review').replaceChildren(...Q.map((q,i)=>{const li=el('li'),r=log[i];li.append(el('strong','',`${i+1}. ${q.keys?q.keys.map(k=>k==='⊞'?'Windows':k).join(' + ')+': ':''}${q.q}`));if(!r.ok)li.append(el('div','b',`إجابتك: ${q.a[r.chosen]}`));li.append(el('div','g',`الإجابة الصحيحة: ${q.a[correct(q)]}`),el('p','',q.why));return li}));
+  $('review').hidden=true;$('show').setAttribute('aria-expanded','false');$('show').textContent='راجع إجاباتك';
+  $('arc').style.strokeDashoffset=100;void $('arc').getBoundingClientRect();$('arc').style.strokeDashoffset=100-p*100;$('arc').style.opacity=right?1:0;
+  const t0=performance.now(),dur=calm.matches?1:1300;
+  (function tick(t){const k=Math.min(1,Math.max(0,(t-t0)/dur));$('num').textContent=`${Math.round(right*(1-(1-k)**3))} / ${N}`;$('num').dir='ltr';if(k<1)requestAnimationFrame(tick)})(t0);
+  $('msg').focus({preventScroll:true});
+  if(p>=.6){tone([523,659,784,1047]);for(let i=0;i<5;i++)setTimeout(()=>burst(innerWidth*(.15+.7*Math.random()),innerHeight*(.15+.3*Math.random()),60),i*260)}
+}
+$('form').onsubmit=e=>{e.preventDefault();begin()};
+$('again').onclick=begin;
+$('show').onclick=()=>{const o=$('review').hidden;$('review').hidden=!o;$('show').setAttribute('aria-expanded',o);$('show').textContent=o?'أخفِ الإجابات':'راجع إجاباتك';if(o)$('review').scrollIntoView({behavior:calm.matches?'auto':'smooth'})};
+$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted)};
+addEventListener('keydown',e=>{if($('quiz').hidden||e.ctrlKey||e.altKey||e.metaKey)return;const n=+e.key;if(n>=1&&n<=$('opts').children.length)pick(n-1)});
+
+/* قصاصات احتفال */
+const cv=$('fx'),cx=cv.getContext('2d');let bits=[],run=false;
+function burst(x,y,n){if(calm.matches)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=3+Math.random()*8;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,r:Math.random()*6,w:5+Math.random()*7,l:1,c:['#f3b52f','#ffe08a','#fff','#43d19a'][i%4]})}if(!run){run=true;requestAnimationFrame(frame)}}
+function frame(){const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.scale(d,d);bits=bits.filter(b=>b.l>0);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vx*=.97;b.vy+=.28;b.r+=.14;b.l-=.014;cx.save();cx.globalAlpha=Math.max(0,Math.min(1,b.l*2));cx.translate(b.x,b.y);cx.rotate(b.r);cx.fillStyle=b.c;cx.fillRect(-b.w/2,-b.w/4,b.w,b.w/2);cx.restore()}if(bits.length)requestAnimationFrame(frame);else run=false}
+</script>
+</body>
+</html>
