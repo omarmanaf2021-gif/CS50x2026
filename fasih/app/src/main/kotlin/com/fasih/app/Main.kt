@@ -82,14 +82,15 @@ class MainModel(app: Application) : AndroidViewModel(app) {
     }
     fun cancel() { job?.cancel() }
 
-    fun import(uri: Uri, tab: Int) = work("أفتح الملف…") { process(tab) { lib.import(uri) } }
-    fun paste(t: String, tab: Int) = work("أجهّز النص…") { process(tab) {
+    fun import(uri: Uri, tab: Int, raw: Boolean = false) = work("أفتح الملف…") { process(tab) { lib.import(uri, raw) } }
+    fun paste(t: String, tab: Int, raw: Boolean = false) = work("أجهّز النص…") { process(tab) {
         if (!Arabic.hasArabic(t)) throw UserError("اكتب نصا عربيا أولا.")
         val p = t.replace("\r", "").split('\n')
-        lib.add(Arabic.strip(t).trim().split(Regex("\\s+")).take(5).joinToString(" "), "نص", Stored(p, java.util.BitSet().plus(0, p)), null) } }
+        lib.add(Arabic.strip(t).trim().split(Regex("\\s+")).take(5).joinToString(" "), "نص", Stored(p, java.util.BitSet().plus(0, p, raw)), null, raw) } }
 
     /** يُفتح المستند حالا، وللاستماع يُسأل أولا عن الصوت. */
-    private suspend fun process(tab: Int, add: () -> DocMeta) { val d = withContext(Dispatchers.Default) { add() }; enter(d, tab); refresh() }
+    private suspend fun process(tab: Int, add: () -> DocMeta) { val d = withContext(Dispatchers.Default) { add() }; enter(d, tab); refresh()
+        if (d.raw && Arabic.markRatio(texts.joinToString(" ")) < .25f) message = "هذا الملف قليل الحركات أو بلا تشكيل، وستنطقه الأصوات كما هو فتخطئ في كلمات كثيرة. إن أردت أن يشكّله التطبيق فاحذفه وافتحه من «استمع إلى ملف»." }
 
     private suspend fun enter(d: DocMeta, tab: Int) { Book.open(d.id); Maker.attach(); stage = Maker.state.value.let { m -> if (m.done || m.ready > 0 && d.pos > 0) Step.READ else if (m.ready > 0 || m.running) Step.MAKE else Step.PICK }; this.tab = tab; mode = TashkeelMode.FULL; doc = d; texts = Book.state.value.texts; show(Book.state.value) }
 
@@ -110,12 +111,12 @@ class MainModel(app: Application) : AndroidViewModel(app) {
         val d = doc ?: return; val mode = mode; if (pending != null) Reader.pause()
         work(if (kind == "m4a") "أجهّز الكتاب الصوتي" else "أحفظ الملف…") {
             val me = coroutineContext.job; val app = getApplication<Application>()
-            Book.finish { busy = Busy("أكمل التشكيل أولا…", it) }; val full = Book.state.value.texts; if (kind == "m4a") Maker.finish { busy = Busy("أجهّز الصوت كاملا بصوت ${voice.name}", it) }
+            Book.finish { busy = Busy(if (d.raw) "أفتح بقية الصفحات…" else "أكمل التشكيل أولا…", it) }; val full = Book.state.value.texts; if (kind == "m4a") Maker.finish { busy = Busy("أجهّز الصوت كاملا بصوت ${voice.name}", it) }
             saved = withContext(Dispatchers.IO) {
                 val t = if (kind == "m4a") full else full.map { Arabic.applyMode(it, mode) }
                 val dir = File(app.cacheDir, "out").apply { deleteRecursively(); mkdirs() }
                 val name = d.title.replace(Regex("[\\\\/:*?\"<>|\n]"), " ").take(60).trim().ifEmpty { "مستند" }
-                val f = File(dir, if (kind == "m4a") "$name - ${voice.name}.m4a" else "$name - مشكول.$kind")
+                val f = File(dir, if (kind == "m4a") "$name - ${voice.name}.m4a" else if (d.raw) "$name - فصيح.$kind" else "$name - مشكول.$kind")
                 val mime = when (kind) {
                     "docx" -> { f.outputStream().use { Export.docx(lib, d.id, t, it) }; "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }
                     "pdf" -> { f.outputStream().use { Export.pdf(app, d.title, t, it) }; "application/pdf" }

@@ -79,26 +79,27 @@ private fun Int.ar() = String.format(java.util.Locale.US, "%,d", this)
 }
 
 @Composable private fun Home(vm: MainModel) {
-    var target by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }; var paste by remember { mutableStateOf(false) }; var del by remember { mutableStateOf<DocMeta?>(null) }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { u -> vm.import(u, target) } }
-    val pick2 = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { it?.let { u -> vm.import(u, target) } }
+    var target by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }; var raw by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }; var paste by remember { mutableStateOf(false) }; var del by remember { mutableStateOf<DocMeta?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { u -> vm.import(u, target, raw) } }
+    val pick2 = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { it?.let { u -> vm.import(u, target, raw) } }
     // بعض الهواتف بلا منتقي المستندات القياسي أو عُطّل فيها
-    val choose = { tab: Int -> target = tab; try { pick.launch(MIMES) } catch (e: android.content.ActivityNotFoundException) { try { pick2.launch("*/*") } catch (e: android.content.ActivityNotFoundException) { vm.message = "لا يوجد في هاتفك تطبيق لاختيار الملفات. افتح الملف من مدير الملفات واختر «فصيح»." } } }
+    val choose = { tab: Int, asIs: Boolean -> target = tab; raw = asIs; try { pick.launch(MIMES) } catch (e: android.content.ActivityNotFoundException) { try { pick2.launch("*/*") } catch (e: android.content.ActivityNotFoundException) { vm.message = "لا يوجد في هاتفك تطبيق لاختيار الملفات. افتح الملف من مدير الملفات واختر «فصيح»." } } }
     val m by Maker.state.collectAsState(); val rs by Reader.state.collectAsState(); val cs = MaterialTheme.colorScheme
     LazyColumn(Modifier.fillMaxSize(), contentPadding = WindowInsets.systemBars.asPaddingValues()) {
         item { Column(Modifier.padding(horizontal = 20.dp)) {
             Marked("فَصِيحٌ", TextStyle(fontFamily = Amiri, fontSize = 60.sp, lineHeight = 122.sp), cs.primary, Saffron, Modifier.padding(top = 14.dp), wait = 250, ms = 1300)
             Text("اختر ملفا وصوتا، واستمع إليه متى شئت دون إنترنت", Modifier.rise(1), style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
-            Spacer(Modifier.height(24.dp)); Hero(Modifier.rise(2)) { choose(1) }; Spacer(Modifier.height(12.dp))
-            Row(Modifier.height(IntrinsicSize.Min).rise(3), Arrangement.spacedBy(12.dp)) { Tile("تشكيل ملف", "Word أو PDF أو نص", { Text("ضَ", fontFamily = Amiri, fontSize = 30.sp, lineHeight = 44.sp, color = cs.secondary) }, Modifier.weight(1f)) { choose(0) }
+            Spacer(Modifier.height(24.dp)); Hero(Modifier.rise(2)) { choose(1, false) }; Spacer(Modifier.height(12.dp))
+            AsIs(Modifier.rise(3)) { choose(1, true) }; Spacer(Modifier.height(12.dp))
+            Row(Modifier.height(IntrinsicSize.Min).rise(4), Arrangement.spacedBy(12.dp)) { Tile("تشكيل ملف", "Word أو PDF أو نص", { Text("ضَ", fontFamily = Amiri, fontSize = 30.sp, lineHeight = 44.sp, color = cs.secondary) }, Modifier.weight(1f)) { choose(0, false) }
                 Tile("كتابة نص", "اكتبه أو الصقه", { Icon(Icons.Rounded.EditNote, null, Modifier.size(32.dp), tint = cs.secondary) }, Modifier.weight(1f)) { paste = true } }
         } }
-        if (vm.docs.isNotEmpty()) item { Text("مكتبتي", Modifier.padding(20.dp, 28.dp, 20.dp, 8.dp).rise(4), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        if (vm.docs.isNotEmpty()) item { Text("مكتبتي", Modifier.padding(20.dp, 28.dp, 20.dp, 8.dp).rise(5), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         itemsIndexed(vm.docs, { _, d -> d.id }) { i, d -> Book(d, m.takeIf { it.doc == d.id && (it.ready > 0 || it.running) }, rs.playing && rs.doc?.id == d.id, Modifier.animateItem().rise(minOf(i, 6) + 5), { vm.open(d, if (d.voice != null) 1 else 0) }) { del = d } }
         item { Spacer(Modifier.height(24.dp)) }
     }
     del?.let { d -> AlertDialog({ del = null }, { TextButton({ vm.delete(d); del = null }) { Text("حذف") } }, dismissButton = { TextButton({ del = null }) { Text("إبقاء") } }, title = { Text("حذف «${d.title}» من المكتبة؟") }, text = { Text("يُحذف الصوت المحفوظ والنسخة المشكولة وتعديلاتك عليها. ملفك الأصلي لا يتأثر.") }) }
-    if (paste) PasteDialog({ paste = false }) { t, tab -> paste = false; vm.paste(t, tab) }
+    if (paste) PasteDialog({ paste = false }) { t, tab, asIs -> paste = false; vm.paste(t, tab, asIs) }
 }
 
 /** المدخل الرئيس: موجات بألوان الأصوات السبعة. */
@@ -110,22 +111,29 @@ private fun Int.ar() = String.format(java.util.Locale.US, "%,d", this)
         Column(Modifier.padding(24.dp, 22.dp)) { Text("استمع إلى ملف", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold); Spacer(Modifier.height(6.dp)); Text("سبعة أصوات عربية، تُحفظ على هاتفك", style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = .85f)) }
     } } }
 
+/** قسم الملفات المشكولة: نص المؤلف وحركاته كما هي. */
+@Composable private fun AsIs(modifier: Modifier, onClick: () -> Unit) { val cs = MaterialTheme.colorScheme
+    Press(onClick, modifier.fillMaxWidth(), RoundedCornerShape(24.dp), cs.secondaryContainer, cs.onSecondaryContainer) { Row(Modifier.padding(20.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) { Text("قراءة بلا تشكيل", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Spacer(Modifier.height(2.dp)); Text("لملف مشكول أصلا، يُقرأ بحركاته كما هي", style = MaterialTheme.typography.bodyMedium) }
+        Spacer(Modifier.width(12.dp)); Marked("نَصٌّ", TextStyle(fontFamily = Amiri, fontSize = 32.sp, lineHeight = 60.sp), cs.onSecondaryContainer, if (dark()) Saffron else Color(0xFFB4530A), wait = 900) } } }
+
 @Composable private fun Tile(title: String, sub: String, icon: @Composable () -> Unit, modifier: Modifier, onClick: () -> Unit) = Press(onClick, modifier.fillMaxHeight(), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurface) { Column(Modifier.padding(18.dp, 14.dp)) {
     Box(Modifier.height(44.dp), Alignment.Center) { icon() }; Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
 
 /** كتاب في المكتبة: الحلقة حول غلافه نسبة ما جُهّز من صوته. */
 @Composable private fun Book(d: DocMeta, m: Maker.State?, playing: Boolean, modifier: Modifier, open: () -> Unit, del: () -> Unit) { val cs = MaterialTheme.colorScheme; val v = m?.voice ?: VOICES.firstOrNull { it.id == d.voice }
     val share by animateFloatAsState(m?.let { if (it.done) 1f else it.progress } ?: (d.ready / 100f), tween(700), label = "share"); val pc = (share * 100).toInt()
-    val a11y = "${d.words.ar()} كلمة"; val state = when { v == null -> a11y; playing -> "يُقرأ الآن بصوت ${v.name}"; m?.running == true -> "يُجهّز بصوت ${v.name}، $pc٪"; pc >= 100 -> "جاهز بصوت ${v.name}" + if (d.total > 1 && d.pos > 0) "، سمعت ${d.pos * 100 / (d.total - 1)}٪" else ""; pc > 0 -> "توقف عند $pc٪ بصوت ${v.name}"; else -> a11y }
+    val a11y = "${d.words.ar()} كلمة" + if (d.raw) "، بتشكيلك" else ""; val state = when { v == null -> a11y; playing -> "يُقرأ الآن بصوت ${v.name}"; m?.running == true -> "يُجهّز بصوت ${v.name}، $pc٪"; pc >= 100 -> "جاهز بصوت ${v.name}" + if (d.total > 1 && d.pos > 0) "، سمعت ${d.pos * 100 / (d.total - 1)}٪" else ""; pc > 0 -> "توقف عند $pc٪ بصوت ${v.name}"; else -> a11y }
     Press(open, modifier.fillMaxWidth().padding(16.dp, 5.dp), RoundedCornerShape(22.dp), cs.surfaceContainer, cs.onSurface) { Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(56.dp), Alignment.Center) { if (v != null) { Orb(v, Modifier.size(50.dp), playing || m?.running == true); CircularProgressIndicator({ share }, Modifier.fillMaxSize(), Color(if (dark()) v.tint.second else v.tint.first), 3.dp, cs.surfaceContainerHighest) } else Box(Modifier.size(50.dp).clip(CircleShape).background(cs.primaryContainer), Alignment.Center) { Text(d.kind, style = MaterialTheme.typography.labelMedium, color = cs.onPrimaryContainer) } }
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(d.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium); Text(state, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }
         IconButton(del) { Icon(Icons.Rounded.DeleteOutline, "حذف ${d.title}", tint = cs.onSurfaceVariant) } } } }
 
-@Composable private fun PasteDialog(close: () -> Unit, go: (String, Int) -> Unit) {
-    var t by remember { mutableStateOf("") }
-    AlertDialog(close, { Row { TextButton({ go(t, 1) }, enabled = t.isNotBlank()) { Text("قراءة") }; TextButton({ go(t, 0) }, enabled = t.isNotBlank()) { Text("تشكيل") } } }, dismissButton = { TextButton(close) { Text("إلغاء") } },
-        text = { OutlinedTextField(t, { t = it }, Modifier.fillMaxWidth().height(220.dp), placeholder = { Text("النص العربي") }, textStyle = TextStyle(fontFamily = Amiri, fontSize = 19.sp, lineHeight = 34.sp, textDirection = TextDirection.Rtl)) })
+@Composable private fun PasteDialog(close: () -> Unit, go: (String, Int, Boolean) -> Unit) {
+    var t by remember { mutableStateOf("") }; var asIs by remember { mutableStateOf(false) }
+    AlertDialog(close, { Row { TextButton({ go(t, 1, asIs) }, enabled = t.isNotBlank()) { Text("قراءة") }; TextButton({ go(t, 0, false) }, enabled = t.isNotBlank() && !asIs) { Text("تشكيل") } } }, dismissButton = { TextButton(close) { Text("إلغاء") } },
+        text = { Column { OutlinedTextField(t, { t = it }, Modifier.fillMaxWidth().height(220.dp), placeholder = { Text("النص العربي") }, textStyle = TextStyle(fontFamily = Amiri, fontSize = 19.sp, lineHeight = 34.sp, textDirection = TextDirection.Rtl))
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { asIs = !asIs }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) { Checkbox(asIs, null); Spacer(Modifier.width(10.dp)); Text("النص مشكول، اقرأه كما هو") } } })
 }
 
 private class Sel(val par: Int, val start: Int, val end: Int, val word: String)
@@ -146,9 +154,9 @@ private class Sel(val par: Int, val start: Int, val end: Int, val word: String)
     LaunchedEffect(cur?.paragraph, vm.tab) { cur?.let { c -> val i = rows.indexOf(c.paragraph); if (i >= 0) list.animateScrollToItem(i, -160) } }
     Scaffold(topBar = { Column { TopAppBar({ Text(d.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { IconButton(vm::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع") } },
             actions = { IconButton({ size = if (size >= 34f) 18f else size + 4f }) { Icon(Icons.Rounded.FormatSize, "حجم الخط") }; IconButton({ exp = true }) { Icon(Icons.Rounded.IosShare, "حفظ ومشاركة") } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
-            PrimaryTabRow(vm.tab, containerColor = MaterialTheme.colorScheme.background) { listOf("التشكيل", "القراءة").forEachIndexed { i, t -> Tab(vm.tab == i, { vm.tab = i }, text = { Text(t, style = MaterialTheme.typography.titleMedium) }) } }
-            vm.pending?.let { p -> Row(Modifier.fillMaxWidth().padding(20.dp, 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Text("التشكيل يكتمل في الخلفية", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant); LinearProgressIndicator({ p }, Modifier.weight(1f)); Text("${(p * 100).toInt()}٪", style = MaterialTheme.typography.bodySmall) } } } },
-        bottomBar = { if (vm.tab == 1) Player(vm, rs, m) else Modes(vm) }) { pad ->
+            PrimaryTabRow(vm.tab, containerColor = MaterialTheme.colorScheme.background) { listOf(if (d.raw) "النص" else "التشكيل", "القراءة").forEachIndexed { i, t -> Tab(vm.tab == i, { vm.tab = i }, text = { Text(t, style = MaterialTheme.typography.titleMedium) }) } }
+            vm.pending?.let { p -> Row(Modifier.fillMaxWidth().padding(20.dp, 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Text(if (d.raw) "تُفتح بقية الصفحات" else "التشكيل يكتمل في الخلفية", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant); LinearProgressIndicator({ p }, Modifier.weight(1f)); Text("${(p * 100).toInt()}٪", style = MaterialTheme.typography.bodySmall) } } } },
+        bottomBar = { if (vm.tab == 1) Player(vm, rs, m) else if (d.raw) RawNote() else Modes(vm) }) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), list, contentPadding = PaddingValues(20.dp, 16.dp)) {
             items(rows, { it }) { i ->
                 val full = vm.texts[i]; val text = remember(full, vm.mode, vm.tab) { if (vm.tab == 0) Arabic.applyMode(full, vm.mode) else full }; var lay by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -177,6 +185,8 @@ private class Sel(val par: Int, val start: Int, val end: Int, val word: String)
     } }
 }
 @Composable private fun rememberSaveableFloat(v: Float) = androidx.compose.runtime.saveable.rememberSaveable { mutableFloatStateOf(v) }
+
+@Composable private fun RawNote() = Surface(color = MaterialTheme.colorScheme.surfaceContainer) { Text("هذا نصك كما كتبته، لم يغيّر التطبيق فيه حركة. المس كلمة إن أردت تعديلها.", Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp, 14.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
 @Composable private fun Modes(vm: MainModel) = Surface(color = MaterialTheme.colorScheme.surfaceContainer) { Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp, 10.dp)) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(TashkeelMode.FULL to "تام", TashkeelMode.NO_ENDINGS to "بلا أواخر", TashkeelMode.ENDINGS_ONLY to "الإعراب فقط").forEach { (m, t) -> FilterChip(vm.mode == m, { vm.mode = m }, { Text(t) }) } }

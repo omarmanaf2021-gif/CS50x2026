@@ -47,7 +47,7 @@ object Book {
                 ensureActive(); yieldToVoice()
                 if (pdf != null && next >= 0) {
                     val add = pdf.read(next, next + 2); next += 2; if (next >= pdf.pages) next = -1; carry = pdf.carry
-                    val s = state.updateAndGet { it.with(it.texts + add, it.done.plus(it.texts.size, add), next >= 0, pdf.pages) }
+                    val s = state.updateAndGet { it.with(it.texts + add, it.done.plus(it.texts.size, add, it.doc?.raw == true), next >= 0, pdf.pages) }
                     Reader.sync(emptyList(), s)
                 }
                 val s = state.value; val batch = pick(s, size)
@@ -93,5 +93,5 @@ object Book {
     fun count(t: List<String>) = t.sumOf { x -> x.split(' ', '\n').count { it.isNotBlank() } }
 }
 
-/** فقرات بلا حروف عربية لا تحتاج تشكيلا. */
-fun BitSet.plus(at: Int, t: List<String>): BitSet = (clone() as BitSet).also { b -> t.forEachIndexed { i, x -> if (!Arabic.hasArabic(x)) b.set(at + i) } }
+/** فقرات بلا حروف عربية لا تحتاج تشكيلا، ولا يُشكَّل شيء إن كان النص يُقرأ كما هو ([raw]). */
+fun BitSet.plus(at: Int, t: List<String>, raw: Boolean = false): BitSet = (clone() as BitSet).also { b -> t.forEachIndexed { i, x -> if (raw || !Arabic.hasArabic(x)) b.set(at + i) } }

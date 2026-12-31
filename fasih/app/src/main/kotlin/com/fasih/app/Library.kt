@@ -5,8 +5,13 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.fasih.core.Arabic
 import com.fasih.core.Docx
+import com.fasih.core.Glyph
+import com.fasih.core.PdfLines
 import com.fasih.core.TashkeelEngine
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.contentstream.operator.markedcontent.*
+import com.tom_roush.pdfbox.cos.COSDictionary
+import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -17,7 +22,7 @@ import java.io.File
 import java.io.InputStream
 import java.util.BitSet
 
-data class DocMeta(val id: String, val title: String, val kind: String, val words: Int, val pos: Int, val total: Int, val time: Long, val voice: String? = null, val ready: Int = 0)
+data class DocMeta(val id: String, val title: String, val kind: String, val words: Int, val pos: Int, val total: Int, val time: Long, val voice: String? = null, val ready: Int = 0, /** نص صاحبه مشكول: يُعرض ويُقرأ كما هو، ولا يمسه نموذج التشكيل. */ val raw: Boolean = false)
 
 /** نص الكتاب وما شُكّل منه. next: أول صفحة PDF لم تُستخرج بعد، أو -1. */
 class Stored(val texts: List<String>, val done: BitSet, val next: Int = -1, val carry: String = "")
@@ -33,9 +38,9 @@ class Library(private val ctx: Context) {
     fun list(): List<DocMeta> = root.listFiles().orEmpty().mapNotNull { runCatching { meta(it.name) }.getOrNull() }.sortedByDescending { it.time }
 
     fun meta(id: String) = JSONObject(File(dir(id), "meta.json").readText()).run {
-        DocMeta(id, getString("title"), getString("kind"), getInt("words"), optInt("pos"), optInt("total"), getLong("time"), optString("voice").ifEmpty { null }, optInt("ready")) }
+        DocMeta(id, getString("title"), getString("kind"), getInt("words"), optInt("pos"), optInt("total"), getLong("time"), optString("voice").ifEmpty { null }, optInt("ready"), optBoolean("raw")) }
 
-    fun save(m: DocMeta) = write(File(dir(m.id), "meta.json"), JSONObject().put("title", m.title).put("kind", m.kind).put("words", m.words).put("pos", m.pos).put("total", m.total).put("time", m.time).put("voice", m.voice ?: "").put("ready", m.ready).toString())
+    fun save(m: DocMeta) = write(File(dir(m.id), "meta.json"), JSONObject().put("title", m.title).put("kind", m.kind).put("words", m.words).put("pos", m.pos).put("total", m.total).put("time", m.time).put("voice", m.voice ?: "").put("ready", m.ready).put("raw", m.raw).toString())
 
     @Synchronized fun edit(id: String, f: (DocMeta) -> DocMeta) { runCatching { save(f(meta(id))) } }
 
@@ -56,21 +61,21 @@ class Library(private val ctx: Context) {
 
     /** نص مشكول جاهز. */
     fun add(title: String, kind: String, texts: List<String>, docx: ByteArray?) = add(title, kind, Stored(texts, all(texts.size)), docx)
-    fun add(title: String, kind: String, s: Stored, docx: ByteArray?): DocMeta {
-        val m = DocMeta(java.util.UUID.randomUUID().toString(), title, kind, Book.count(s.texts), 0, 0, System.currentTimeMillis())
+    fun add(title: String, kind: String, s: Stored, docx: ByteArray?, raw: Boolean = false): DocMeta {
+        val m = DocMeta(java.util.UUID.randomUUID().toString(), title, kind, Book.count(s.texts), 0, 0, System.currentTimeMillis(), raw = raw)
         dir(m.id).mkdirs(); store(m.id, s); if (docx != null) source(m.id).writeBytes(docx); save(m); return m
     }
 
     class Imported(val title: String, val kind: String, val paragraphs: List<String>, val docx: ByteArray?)
 
     /** يضيف الملف إلى المكتبة فورا دون انتظار تشكيله؛ ومن PDF يكتفي بأول صفحات فيها نص. */
-    fun import(uri: Uri): DocMeta { val (name, data) = read(uri); return import(name, data) }
-    fun import(name: String, data: ByteArray): DocMeta {
-        if (!isPdf(data)) return parse(name, data.inputStream()).let { add(it.title, it.kind, Stored(it.paragraphs, BitSet().plus(0, it.paragraphs)), it.docx) }
+    fun import(uri: Uri, raw: Boolean = false): DocMeta { val (name, data) = read(uri); return import(name, data, raw) }
+    fun import(name: String, data: ByteArray, raw: Boolean = false): DocMeta {
+        if (!isPdf(data)) return parse(name, data.inputStream()).let { add(it.title, it.kind, Stored(it.paragraphs, BitSet().plus(0, it.paragraphs, raw)), it.docx, raw) }
         PdfText(ctx, data).use { p -> var n = 0; val t = ArrayList<String>()
             while (n < p.pages && t.none(Arabic::hasArabic)) { t += p.read(n, n + 2); n += 2 }
             if (t.none(Arabic::hasArabic)) throw UserError(SCANNED)
-            val more = n < p.pages; val m = add(name.substringBeforeLast('.'), "PDF", Stored(t, BitSet().plus(0, t), if (more) n else -1, p.carry), null)
+            val more = n < p.pages; val m = add(name.substringBeforeLast('.'), "PDF", Stored(t, BitSet().plus(0, t, raw), if (more) n else -1, p.carry), null, raw)
             if (more) pdf(m.id).writeBytes(data); return m }
     }
     private fun isPdf(d: ByteArray) = d.size > 4 && String(d, 0, 4, Charsets.ISO_8859_1) == "%PDF"
@@ -113,9 +118,10 @@ class PdfText(ctx: Context, b: ByteArray, var carry: String = "") : java.io.Clos
         catch (e: com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException) { throw UserError("هذا الـ PDF محمي بكلمة مرور.") } }
     val pages get() = doc.numberOfPages
     fun read(from: Int, until: Int): List<String> {
-        val raw = ArabicStripper().apply { sortByPosition = true; startPage = from + 1; endPage = minOf(until, pages) }.getText(doc)
-        if (!reversed) reversed = Arabic.looksReversed(Arabic.cleanExtracted(raw).let { if (Arabic.looksReversed(raw)) raw else it })
-        val t = Arabic.mergeLines(Arabic.cleanExtracted(raw, reversed)).toMutableList()
+        val st = ArabicStripper().apply { sortByPosition = true; startPage = from + 1; endPage = minOf(until, pages) }; val raw = st.getText(doc)
+        val marked = PdfLines.ratio(st.glyphs.flatten()) > .1f
+        if (!marked && !reversed) reversed = Arabic.looksReversed(Arabic.cleanExtracted(raw).let { if (Arabic.looksReversed(raw)) raw else it })
+        val t = Arabic.mergeLines(if (marked) st.glyphs.joinToString("\n") { PdfLines.lines(it) } else Arabic.cleanExtracted(raw, reversed)).toMutableList()
         if (carry.isNotEmpty()) { if (t.isEmpty()) t.add(carry) else t[0] = carry + " " + t[0]; carry = "" }
         if (until < pages && t.isNotEmpty() && t.last().length > 40 && t.last().last() !in ".؟?!:") carry = t.removeAt(t.lastIndex)
         return t
@@ -128,6 +134,17 @@ class PdfText(ctx: Context, b: ByteArray, var carry: String = "") : java.io.Clos
  * نعكس حروف المحرف مسبقا ليعيدها عكسُ السطر إلى ترتيبها الصحيح.
  */
 private class ArabicStripper : PDFTextStripper() {
+    /** محارف كل صفحة كما رُسمت، ومعها النص الأصلي الذي تحفظه البرامج للمحارف المركبة (ActualText). */
+    val glyphs = ArrayList<ArrayList<Glyph>>(); private var span: Span? = null; private var depth = 0
+    private class Span(val text: String, val depth: Int) { val gs = ArrayList<Glyph>() }
+    init { addOperator(BeginMarkedContentSequence()); addOperator(BeginMarkedContentSequenceWithProperties()); addOperator(EndMarkedContentSequence()) }
+    override fun startPage(p: com.tom_roush.pdfbox.pdmodel.PDPage) { glyphs.add(ArrayList()); span = null; depth = 0; super.startPage(p) }
+    override fun beginMarkedContentSequence(tag: COSName?, d: COSDictionary?) { depth++; val t = d?.getString(COSName.ACTUAL_TEXT); if (t != null && span == null) span = Span(t, depth); super.beginMarkedContentSequence(tag, d) }
+    override fun endMarkedContentSequence() { span?.let { s -> if (s.depth == depth) { span = null; val g = s.gs; if (g.isNotEmpty()) {
+        if (g.any { kotlin.math.abs(it.y - g[0].y) > 1.5f * g[0].size }) glyphs.last().addAll(g)                       // نص يمتد على أسطر: مواضع المحارف أصدق
+        else { val a = g.minOf { it.x }; val b = g.maxByOrNull { it.w }!!; glyphs.last().add(Glyph(s.text, a, g.maxOf { it.x + it.w } - a, b.y, b.size)) } } } }; depth--; super.endMarkedContentSequence() }
+    override fun showGlyph(m: com.tom_roush.pdfbox.util.Matrix, f: com.tom_roush.pdfbox.pdmodel.font.PDFont, code: Int, u: String?, d: com.tom_roush.pdfbox.util.Vector) {
+        val g = Glyph(u ?: "", m.translateX, d.x * m.scalingFactorX, m.translateY, m.scalingFactorY); (span?.gs ?: glyphs.last()).add(g); super.showGlyph(m, f, code, u, d) }
     override fun processTextPosition(t: TextPosition) {
         var u = t.unicode ?: return super.processTextPosition(t)
         if (u.length == 1 && u[0] in '\uFEF5'..'\uFEFC') u = java.text.Normalizer.normalize(u, java.text.Normalizer.Form.NFKC)

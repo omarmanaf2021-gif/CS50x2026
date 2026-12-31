@@ -56,6 +56,16 @@ class CoreTest {
         val q = SpeechText.quickStart(raw.maxBy { it.length }); assertEquals(2, q.size); assertTrue(q[0].length < 75)
     }
 
+    @Test fun authorSpelling() {
+        assertEquals(PdfLines.tidy("هَاذَا ذَالِكَ عَلَى الرَّحْمَان."), SpeechText.prepare("هٰذَا ذٰلِكَ عَلَىٰ الرَّحْمَٰنِ", true)); assertEquals(PdfLines.tidy("مُعَلِّمٌ كِتَاب."), SpeechText.prepare("مُعَلِّمٌ كِتَـابٌ", true)); assertEquals(PdfLines.tidy("إِنَّ الَّذِي."), SpeechText.prepare("إِنَّ ٱلَّذِي", true))
+    }
+    @Test fun rebuildsMarkedLines() {
+        // سطر «قَلَّ 12 كَمْ» بلا نصوص مساعدة: مرة تسبق الحركة حرفها (رسم من اليسار)، ومرة تتبعه (ترتيب القراءة)
+        val w = 10f; val word = listOf("ق" to "َ", "ل" to "ّ|َ", " " to "", "1" to "", "2" to "", " " to "", "ك" to "َ", "م" to "ْ"); val slot = listOf(7, 6, 5, 3, 4, 2, 1, 0)          // موضع كل حرف من اليسار
+        val cells = word.mapIndexed { i, (b, m) -> slot[i] to (listOf(Glyph(b, slot[i] * w, w, 100f, 12f)) to m.split("|").filter { it.isNotEmpty() }.map { Glyph(it, slot[i] * w + 3, 0f, 100f, 12f) }) }
+        val visual = cells.sortedBy { it.first }.flatMap { (_, c) -> c.second.reversed() + c.first }; val logical = cells.flatMap { (_, c) -> c.first + c.second }
+        assertEquals(PdfLines.tidy("قَلَّ 12 كَمْ"), PdfLines.lines(visual)); assertEquals(PdfLines.tidy("قَلَّ 12 كَمْ"), PdfLines.lines(logical)); assertTrue(PdfLines.ratio(visual) > .5f)
+    }
     @Test fun speech() {
         val p = listOf("ذَهَبَ الْوَلَدُ إِلَى الْبَيْتِ. ثُمَّ نَامَ!", "", "كلمة ".repeat(120))
         val u = SpeechText.split(p); assertEquals("ذَهَبَ الْوَلَدُ إِلَى الْبَيْتِ.", p[0].substring(u[0].start, u[0].end)); assertTrue(u.filter { it.paragraph == 2 }.size >= 3); assertTrue(u.all { it.end - it.start < 400 })

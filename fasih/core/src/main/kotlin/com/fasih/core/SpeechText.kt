@@ -50,14 +50,20 @@ object SpeechText {
     private val waqf = Regex("(\u0651?)[\u064C-\u0650\u0652]+(?=\\s*(?:[.،,؟?!:؛»)\\]\"]|$))")
     private val hamza = Regex("([أإءؤئ])[\u064B-\u0650\u0652]")
     private val num = Regex("[0-9\u0660-\u0669]+(?:[.,٫][0-9\u0660-\u0669]+)?")
-    private val junk = Regex("https?://\\S+|[*_#=~|<>{}\\\\^•●▪]+|[\u0640\u0670]")
+    private val junk = Regex("https?://\\S+|[*_#=~|<>{}\\\\^•●▪]+")
+    private val vowelFirst = Regex("([\u064B-\u0650\u0652])\u0651")
+    private val dagger = Regex("([\u0621-\u064A])(\u0651?)\u064E?\u0670")
+    private val quran = Regex("[\u0640\u0670\u06D6-\u06ED\u0653-\u065F]")
+
+    /** رسم المؤلف كما ينطقه المحرك: «هٰذا» ← «هَاذا»، و«عَلَىٰ» ← «عَلَى»، والشدة قبل حركتها، دون تغيير أي حركة. */
+    private fun spelling(s: String) = s.replace("ا\u0653", "آ").replace("\u064E\u0670", "\u0670").replace("ى\u0670", "ى").replace('\u0671', 'ا').let { vowelFirst.replace(it, "\u0651$1") }.let { dagger.replace(it, "$1$2\u064Eا") }.let { quran.replace(it, "") }
 
     /**
      * @param full محرك «كريم» صوتياته مبنية على التشكيل فنعطيه إياه كاملا؛
      * أما المحرك الثاني فيلتبس عليه تشكيل الهمزة فنحذفه منها وحدها (قيس ذلك بالتجربة).
      */
     fun prepare(s: String, full: Boolean): String {
-        var t = junk.replace(s, " ")
+        var t = junk.replace(spelling(s), " ")
         t = num.replace(t) { ArabicNumbers.read(it.value) }.replace("%", " بِالْمِئَةِ").replace("٪", " بِالْمِئَةِ")
         t = t.replace(Regex("[«»\"“”()\\[\\]]"), " ").replace("…", "،").replace(Regex("\\s+"), " ").trim()
         t = waqf.replace(t, "$1")

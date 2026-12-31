@@ -58,6 +58,22 @@ class AppTest {
         } finally { hold.set(1000); Synth.fake = null; Maker.stop() }
     }
     private fun frames(ms: Int) { rule.mainClock.autoAdvance = false; repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); org.robolectric.shadows.ShadowLooper.idleMainLooper() }; rule.mainClock.autoAdvance = true }
+    private fun norm(s: String) = PdfLines.tidy(s).replace(Regex("\\s+"), " ").trim()
+    @Test fun markedPdfKeepsEveryMark() { val want = norm(javaClass.getResource("/marked.txt")!!.readText())
+        for (n in listOf("marked-web", "marked-office")) assertEquals(n, want, norm(app.library.parse("$n.pdf", javaClass.getResourceAsStream("/$n.pdf")!!).paragraphs.joinToString(" "))) }
+    @Test fun readsMarkedFileAsIs() {
+        val said = java.util.Collections.synchronizedList(ArrayList<String>()); Synth.fake = { said.add(it); Pcm(FloatArray(300) { .1f }, 22050) }
+        try { val vm = MainModel(app); rule.setContent { FasihTheme(false) { Root(vm) } }; frames(2500); rule.onNodeWithText("قراءة بلا تشكيل").assertExists(); shot("10-home-raw")
+            // تشكيل مقصود يخالف المعتاد، وكلمة تُركت بلا حركات: لا يُزاد ولا يُنقص
+            val own = "ضُرِبَ زَيْدًا عَمْرٌو، وَهٰذَا مثال مَتْروك.\nقَالَتْ: ذٰلِكَ الرَّجُلُ."
+            vm.paste(own, 1, true); await { vm.doc != null && vm.busy == null }; assertTrue(vm.doc!!.raw); assertNull(vm.pending); assertEquals(own.split("\n"), vm.texts); assertNull(vm.message)
+            vm.prepare(VOICES[0]); await { Maker.state.value.done }; assertEquals("ضُرِبَ زَيْدًا عَمْرٌو، وَهَاذَا مثال مَتْروك.", said[0]); assertTrue(said.any { PdfLines.tidy("ذَالِكَ الرَّجُل") in it })
+            vm.tab = 0; frames(900); shot("11-raw-text"); assertEquals(own.split("\n"), app.library.load(vm.doc!!.id).texts); assertTrue(app.library.meta(vm.doc!!.id).raw)
+            // PDF طويل: تُستخرج بقية صفحاته دون أن يمر عليها النموذج
+            val data = javaClass.getResourceAsStream("/long.pdf")!!.readBytes(); val full = app.library.parse("long.pdf", data.inputStream()).paragraphs; val d = app.library.import("long.pdf", data, true)
+            kotlinx.coroutines.runBlocking { Book.open(d.id); Book.finish {} }; assertEquals(full, Book.state.value.texts)
+        } finally { Synth.fake = null; Maker.stop() }
+    }
     @Test fun audioCodecIsFaithful() {
         val r = java.util.Random(1); val x = FloatArray(22050) { i -> (.4 * Math.sin(i * .05) + .2 * Math.sin(i * .31) + .02 * r.nextGaussian()).toFloat() }; val y = Adpcm.decode(Adpcm.encode(x), x.size)
         var s = 0.0; var e = 0.0; for (i in x.indices) { s += x[i] * x[i]; e += (x[i] - y[i]) * (x[i] - y[i]) }; val db = 10 * Math.log10(s / e); println("ADPCM: $db dB"); assertTrue(db > 25)

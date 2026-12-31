@@ -3,7 +3,7 @@ android {
     namespace = "com.fasih.app"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.fasih.app"; minSdk = 26; targetSdk = 35; versionCode = 4; versionName = "2.0"
+        applicationId = "com.fasih.app"; minSdk = 26; targetSdk = 35; versionCode = 5; versionName = "2.1"
         ndk { abiFilters += (project.findProperty("abis") as String? ?: "arm64-v8a,armeabi-v7a").split(",") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
