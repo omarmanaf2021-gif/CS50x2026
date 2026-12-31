@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صقر سوفاد</title>
+<meta name="claude:search" content="لعبة طائرات حربية عمودية من 150 مرحلة. تقود طائرة سوفاد بالسحب بالإصبع، تدمر طائرات ودبابات دوركا، تطور طائرتك في الحظيرة، وتواجه الوحش الأعظم في المرحلة الأخيرة. Arabic vertical shooter (shmup) arcade game with campaign map, upgrades and boss fights.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8-2.4-2.4L12.2 12 6.6 6.400z"/></symbol>
+  <symbol id="i-bomb" viewBox="0 0 24 24"><path d="M12 2l3 4v7l4 4v4l-5-2h-4l-5 2v-4l4-4V6z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.800L18.3 21 12 17.5 5.7 21l1.5-6.800L2 9.400l7-.8z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0112 0v2h2v12H4V10zm3 0h6V8a3 3 0 00-6 0z"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a9 9 0 00-9 9c0 3 1.5 5 3.5 6.500V21h2.700v-2h1.500v2h2.600v-2h1.500v2h2.700v-3.500C19.5 16 21 14 21 11a9 9 0 00-9-9zM8.3 9.500a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.400zm7.4 0a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.400zM12 13.500l1.4 2.600h-2.800z"/></symbol>
+  <symbol id="i-aim" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11 1h2v3.100A8 8 0 0119.9 11H23v2h-3.100A8 8 0 0113 19.900V23h-2v-3.100A8 8 0 014.1 13H1v-2h3.100A8 8 0 0111 4.100zM12 6.500a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM12 9.500a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8.500a5 5 0 010 7M18.5 5.500a9 9 0 010 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 3l11-2v14.500a3.5 3 0 11-2.5-2.900V6.500L11.5 7.600v11a3.5 3 0 11-2.5-2.900z"/></symbol>
+  <symbol id="i-vibe" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM2 8h2v8H2zM20 8h2v8h-2z"/></symbol>
+</defs></svg>
+
+<main id="stage">
+  <canvas id="cv"></canvas>
+
+  <section id="hud" hidden>
+    <div class="top">
+      <button id="bPause" aria-label="إيقاف مؤقت"><svg><use href="#i-pause"/></svg></button>
+      <div class="mid"><div id="hp"><i></i><b></b><span></span></div><div id="prog"><i></i></div></div>
+      <div id="coins"><em class="coin"></em><span>0</span></div>
+    </div>
+    <div id="bossbar" hidden><span></span><div><i></i></div></div>
+    <div id="chip" hidden></div>
+    <button id="bBomb" aria-label="ضربة جوية"><svg><use href="#i-bomb"/></svg><b>2</b></button>
+    <div id="combo"></div>
+  </section>
+  <div id="say" role="status"></div>
+  <div id="warn" hidden><p>تحذير</p><h2></h2></div>
+
+  <section id="title" class="scr">
+    <div class="logo"><h1>صقر سوفاد</h1><p>150 مرحلة بينك وبين الوحش الأعظم</p></div>
+    <div class="menu">
+      <button id="bPlay" class="btn gold"><span>ابدأ القتال</span><small></small></button>
+      <div class="two"><button id="bMap" class="btn">خريطة الحرب</button><button id="bHangar" class="btn">الحظيرة<i class="dot" hidden></i></button></div>
+      <div class="tog"><button data-k="sound" aria-label="المؤثرات الصوتية"><svg><use href="#i-sound"/></svg></button><button data-k="music" aria-label="الموسيقى"><svg><use href="#i-music"/></svg></button><button data-k="vibe" aria-label="الاهتزاز"><svg><use href="#i-vibe"/></svg></button></div>
+      <button id="ver">الإصدار 1.0</button>
+    </div>
+  </section>
+
+  <section id="map" class="scr" hidden><header class="bar"><button class="back" aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2>خريطة الحرب</h2><div class="purse"><em class="coin"></em><span></span></div></header><div id="mapScroll"></div></section>
+  <section id="hangar" class="scr" hidden><header class="bar"><button class="back" aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h2>الحظيرة</h2><div class="purse"><em class="coin"></em><span></span></div></header><div class="body"><div id="jets"></div><div id="ups"></div></div></section>
+
+  <section id="modal" class="scr shade" hidden><div id="card"></div></section>
+</main>
+<script src="js/util.js"></script><script src="js/data.js"></script><script src="js/audio.js"></script><script src="js/art.js"></script><script src="js/terrain.js"></script><script src="js/boss.js"></script><script src="js/game.js"></script><script src="js/render.js"></script><script src="js/ui.js"></script>
+</body>
+</html>

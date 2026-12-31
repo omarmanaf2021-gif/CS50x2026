@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">صقر سوفاد</string>
+    <color name="deep">#08332F</color>
+    <color name="icon_bg">#0C4A43</color>
+    <style name="Game" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/deep</item>
+        <item name="android:colorPrimary">@color/icon_bg</item>
+    </style>
+</resources>
