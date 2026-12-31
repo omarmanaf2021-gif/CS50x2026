@@ -1,10 +1,11 @@
 // مجسمات واقعية مبنية بالكود: طائرات، دبابات، مسيّرات، مروحيات، جنود، مبانٍ
-import { T, TAU, clamp, lerp, smooth, RNG, fbm, noise, loft, tube, at, cbox, cyl, ball, slab, wing, both, mirror, tint, bone, merge, boxUV, canvas, tex, normalMap, pixels, tileNoise, hex, mixc, crisp } from './geo.js';
+import { T, Tex, TAU, clamp, lerp, smooth, RNG, fbm, noise, loft, tube, at, cbox, cyl, ball, slab, wing, both, mirror, tint, bone, merge, boxUV, canvas, tex, normalMap, pixels, tileNoise, hex, mixc, crisp } from './geo.js';
 
 // ---------- الخامات ----------
 export const M = {};
 const DK = '#1c1e20', GUN = '#2b2e31', RUB = '#141414', GLASS = '#3a4650';
 export function surf(map, normalMap, o = {}) { // خامة واحدة لكل مجسم: دهان + معدن + زجاج + مضيء
+  if (Tex.q === 0 || Tex.q === 1 && (o.lite || (o.metal ?? .18) === 0)) { const m = new T.MeshLambertMaterial({ map, vertexColors: true, side: o.side || T.FrontSide }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n vec4 tx=texture2D(map,vMapUv); float gl=step(1.5,vColor.a)*step(vColor.a,2.5), pk=vColor.a>1.5?0.:vColor.a; diffuseColor.rgb*=mix(vec3(1.),tx.rgb,pk)*(1.+gl*.8);\n#endif').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(2.5,vColor.a)*3.;'); }; m.customProgramCacheKey = () => 'surfL'; return m; }
   const m = new T.MeshStandardMaterial({ map, normalMap, vertexColors: true, roughness: o.rough ?? .62, metalness: o.metal ?? .18, normalScale: new T.Vector2(o.ns ?? .7, o.ns ?? .7), side: o.side || T.FrontSide });
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader
     .replace('#include <map_fragment>', '#ifdef USE_MAP\n vec4 tx=texture2D(map,vMapUv); float pk=vColor.a>1.5?0.:vColor.a; diffuseColor.rgb*=mix(vec3(1.),tx.rgb,pk);\n#endif')
@@ -44,6 +45,8 @@ export function initMaterials() {
 }
 const fin = (list, s = .1) => { const g = merge(list); boxUV(g, s); g.computeBoundingSphere(); g.computeBoundingBox(); return g; };
 const cache = {}; const once = (k, f) => cache[k] || (cache[k] = f());
+// نسخة خفيفة من أي مجسم: دمج الرؤوس في شبكة حتى نصل لعدد المثلثات المطلوب
+const LOD = new WeakMap; export function lod(g) { let r = LOD.get(g); if (r) return r; const idx = g.index ? g.index.array : null, P = g.attributes.position, n = idx ? idx.length : P.count, tris = n / 3, goal = Math.max(160, Math.min(900, tris * .14)); if (tris < 420) { LOD.set(g, g); return g; } g.boundingSphere || g.computeBoundingSphere(); let c = g.boundingSphere.radius / 30, keep, cl; const A3 = P.array; for (let k = 0; k < 12; k++, c *= 1.38) { cl = new Map; const id = new Int32Array(P.count), sum = []; for (let i = 0; i < P.count; i++) { const key = ((Math.round(A3[i * 3] / c) + 512) * 1024 + Math.round(A3[i * 3 + 1] / c) + 512) * 1024 + Math.round(A3[i * 3 + 2] / c) + 512; let q = cl.get(key); if (q === undefined) { q = sum.length; cl.set(key, q); sum.push([0, 0, 0, 0]); } const s = sum[q]; s[0] += A3[i * 3]; s[1] += A3[i * 3 + 1]; s[2] += A3[i * 3 + 2]; s[3]++; id[i] = q; } keep = []; const seen = new Set; for (let i = 0; i < n; i += 3) { const a = idx ? idx[i] : i, b = idx ? idx[i + 1] : i + 1, d = idx ? idx[i + 2] : i + 2, A = id[a], B = id[b], D = id[d]; if (A === B || B === D || A === D) continue; const lo = Math.min(A, B, D), hi = Math.max(A, B, D), key = (lo * 30000 + (A + B + D - lo - hi)) * 30000 + hi; if (seen.has(key)) continue; seen.add(key); keep.push(a, b, d); } cl = { id, sum }; if (keep.length / 3 <= goal) break; } r = new T.BufferGeometry; for (const k in g.attributes) { const A = g.attributes[k], z = A.itemSize, o = new A.array.constructor(keep.length * z); for (let i = 0; i < keep.length; i++) { for (let j = 0; j < z; j++) o[i * z + j] = A.array[keep[i] * z + j]; if (k === 'position') { const s = cl.sum[cl.id[keep[i]]]; o[i * 3] = s[0] / s[3]; o[i * 3 + 1] = s[1] / s[3]; o[i * 3 + 2] = s[2] / s[3]; } } r.setAttribute(k, new T.BufferAttribute(o, z, A.normalized)); } r.boundingSphere = g.boundingSphere; LOD.set(g, r); LOD.set(r, r); return r; }
 export const mesh = (g, m, sh = true) => { const q = new T.Mesh(g, m); q.castShadow = sh; q.receiveShadow = true; return q; };
 
 // ---------- شعارات ----------
@@ -195,6 +198,7 @@ export function makeSoldier(kind, mat) {
 }
 // speed م/ث، aim 0..1، pitch ميل التصويب، twist التفاف الجذع، crouch، chute، dead
 export function pose(g, dt, o) {
+  if (g.u.far && !o.dead) { g.u.acc = (g.u.acc || 0) + dt; if ((g.u.fn = (g.u.fn || 0) + 1) % 4) return; dt = g.u.acc; g.u.acc = 0; }
   const u = g.u, b = u.bs, P = poses(), v = o.speed || 0, run = u.run = lerp(u.run, clamp((v - 1.5) / 3.5, 0, 1), Math.min(1, dt * 8) || 0), mv = clamp(v / 1.2, 0, 1), k = Math.min(1, dt * 10) || 1; u.aim = lerp(u.aim, o.aim ? 1 : 0, k); u.cr = lerp(u.cr || 0, o.crouch ? 1 : 0, k);
   u.ph += dt * (v > .1 ? lerp(2.4 + v * 2.2, 4 + v * 1.45, run) : 0) * (o.back ? -1 : 1); const p = u.ph, s = Math.sin(p), c = Math.cos(p), t = performance.now() / 1000;
   if (o.dead) { u.die = Math.min(1, u.die + dt * 2.2); const e = u.die * u.die * (3 - 2 * u.die); g.rotation.x = 0; b[0].position.y = lerp(.95, .16, e); b[0].rotation.set(e * 1.45, 0, e * .25); b[1].rotation.set(-e * .1, e * .3, 0); b[3].rotation.set(e * .3, e * .5, 0); b[8].rotation.set(e * .5, 0, e * .2); b[9].rotation.set(-e * .9, 0, 0); b[11].rotation.set(e * .1, 0, -e * .3); b[12].rotation.set(-e * .2, 0, 0); b[4].rotation.set(e * .6, 0, e * 1.5); b[6].rotation.set(-e * .4, 0, -e * 1.2); return; }

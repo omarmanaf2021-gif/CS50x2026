@@ -1,5 +1,5 @@
 // أزرار التحكم وشاشة القتال
-import { T, clamp, lerp, TAU, angDiff } from './geo.js';
+import { T, Tex, clamp, lerp, TAU, angDiff } from './geo.js';
 import { Sfx } from './audio.js';
 import { Save } from './save.js';
 export const $ = (s, r = document) => r.querySelector(s);
@@ -16,7 +16,7 @@ const MODES = {
   chute: [] };
 export class Hud {
   constructor(G) { this.G = G; this.cv = $('#hud'); this.c = this.cv.getContext('2d'); this.v = new T.Vector3; this.tiltOn = false; this.t0 = null; this.raw = 0; this.kills = []; this.msgs = []; this.el = $('#ctl'); this.stick(); this.lookPad(); this.keys(); addEventListener('deviceorientation', e => this.tilt(e)); this.size(); }
-  size() { const d = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; this.cv.width = w * d; this.cv.height = h * d; this.d = d; this.W = w; this.H = h; }
+  size() { const d = Math.min(Tex.q < 2 ? 1.5 : 2, devicePixelRatio || 1), w = innerWidth, h = innerHeight; this.cv.width = w * d; this.cv.height = h * d; this.d = d; this.W = w; this.H = h; }
   tilt(e) { if (e.beta == null) return; const a = (screen.orientation ? screen.orientation.angle : window.orientation) || 0; const v = a === 90 ? e.beta : a === 270 || a === -90 ? -e.beta : a === 180 ? -e.gamma : e.gamma; this.raw = v; this.has = 1; if (this.t0 === null) this.t0 = v; }
   calib() { this.t0 = this.has ? this.raw : null; }
   stick() { const z = $('#stick'), k = $('#knob'), b = $('#base'); let id = null, ox = 0, oy = 0; const R = 52, I = this.G.inp; const mv = e => { let x = (e.clientX - ox) / R, y = (e.clientY - oy) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } k.style.transform = `translate(${x * R}px,${y * R}px)`; const dz = v => Math.abs(v) < .12 ? 0 : (v - Math.sign(v) * .12) / .88; I.x = dz(x); I.y = dz(-y); };
