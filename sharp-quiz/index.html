@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>اختبار ICDL | أكاديمية شارب</title>
-<meta name="description" content="اختبار تفاعلي من 20 سؤالًا في ويندوز ووورد من أكاديمية شارب.">
+<meta name="description" content="اختبار تفاعلي من 13 سؤالًا في ويندوز ووورد من أكاديمية شارب.">
 <meta name="theme-color" content="#061024">
 <link rel="icon" href="assets/icon.png">
 <link rel="preload" href="assets/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -74,7 +74,7 @@ main>*{grid-area:1/1;min-width:0}
 .mute svg{width:22px}
 .mute[aria-pressed=true] .wave{display:none}
 .mute[aria-pressed=false] .off{display:none}
-.bar{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-bottom:22px}
+.bar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-bottom:22px}
 .bar i{height:9px;border-radius:4px;background:#223459;transition:background .4s,transform .4s}
 .bar i.now{background:#fff;transform:scaleY(1.4)}
 .bar i.ok{background:var(--ok)}.bar i.bad{background:var(--bad)}
@@ -85,6 +85,7 @@ main>*{grid-area:1/1;min-width:0}
 .keys .key{animation:press 2.6s .5s ease-in-out infinite}
 .card h2{font-size:clamp(1.3rem,3.2vw,1.75rem);font-weight:800;line-height:1.6;text-wrap:balance;margin-bottom:20px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.three{grid-template-columns:1fr}
 .opt{display:flex;align-items:center;gap:12px;text-align:start;padding:13px 15px;min-height:66px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);font-weight:600;line-height:1.5;transition:border-color .15s,background .15s,transform .15s,opacity .3s;animation:rise .45s var(--ease) backwards;animation-delay:calc(.12s + var(--i)*.07s)}
 .opt i{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#0a1734;color:var(--gold);font-style:normal;font-weight:800}
 @media(hover:hover){.opt:not(:disabled):hover{border-color:var(--gold);transform:translateY(-3px)}}
@@ -156,10 +157,10 @@ main>*{grid-area:1/1;min-width:0}
   <section id="welcome">
     <div class="rise">
       <h1>أهلًا بك في اختبار <b>ICDL</b></h1>
-      <p class="lead">20 سؤالًا في موضوعي المحاضرتين الأولى والثانية، ومع كل إجابة شرح قصير.</p>
+      <p class="lead">13 سؤالًا من المحاضرتين الأولى والثانية، وتعرف الإجابة الصحيحة فورًا بعد كل سؤال.</p>
       <ul class="lecs">
-        <li><span class="key" aria-hidden="true">⊞</span><span><strong>نظام التشغيل ويندوز</strong>المحاضرة الأولى، 10 أسئلة</span></li>
-        <li><span class="key" aria-hidden="true">W</span><span><strong>برنامج وورد، الجزء الأول</strong>المحاضرة الثانية، 10 أسئلة</span></li>
+        <li><span class="key" aria-hidden="true">⊞</span><span><strong>نظام التشغيل ويندوز</strong>المحاضرة الأولى، 8 أسئلة</span></li>
+        <li><span class="key" aria-hidden="true">W</span><span><strong>برنامج وورد، الجزء الأول</strong>المحاضرة الثانية، 5 أسئلة</span></li>
       </ul>
       <form class="start" id="form">
         <label>اسمك (اختياري)<input id="name" maxlength="40" autocomplete="name" placeholder="اكتب اسمك هنا"></label>
@@ -230,7 +231,7 @@ function draw(){
   $('keys').replaceChildren(...(q.keys||[]).flatMap((k,i)=>[...(i?[el('span','','+')]:[]),el('kbd','key',k)]));
   $('q').textContent=q.q;
   order=q.a.map((_,i)=>i);if(!q.tf)shuffle(order);
-  $('opts').className='opts'+(q.tf?' tf':'');
+  $('opts').className='opts'+(q.tf?' tf':q.a.length===3?' three':'');
   $('opts').replaceChildren(...order.map((k,i)=>{const b=el('button','opt');b.type='button';b.style.setProperty('--i',i);b.append(el('i','',LETTERS[i]),el('bdi','',q.a[k]));b.onclick=()=>pick(i);return b}));
   $('after').className='after';$('why').replaceChildren();
   $('next').textContent=at===N-1?'اعرض نتيجتي':'التالي';
@@ -246,7 +247,7 @@ function pick(i){
   if(ok){right++;$('score').textContent=`النقاط ${right}`;$('score').classList.remove('bump');void $('score').offsetWidth;$('score').classList.add('bump');
     const r=bs[i].getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,36);tone([523,659,784])}
   else tone([247,196]);
-  $('why').replaceChildren(el('strong',ok?'g':'b',ok?'إجابة صحيحة':'إجابة غير صحيحة'),document.createTextNode(q.why));
+  $('why').replaceChildren(el('strong',ok?'g':'b',ok?'إجابة صحيحة':'إجابة غير صحيحة'),document.createTextNode(q.why||''));
   $('after').classList.add('open');$('next').focus({preventScroll:true});
   setTimeout(()=>$('after').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'}),420);
 }
@@ -260,7 +261,7 @@ function finish(){
   const m=p===1?['علامة كاملة','أجبت عن كل الأسئلة إجابة صحيحة.']:p>=.8?['أداء ممتاز','راجع ما فاتك لتصل إلى العلامة الكاملة.']:p>=.6?['أداء جيد','راجع إجاباتك ثم حاول مرة أخرى.']:['تحتاج إلى مراجعة','شاهد المحاضرتين مرة أخرى، ثم أعد الاختبار.'];
   $('msg').textContent=name?`${m[0]}، ${name}`:m[0];$('sub').textContent=m[1];
   $('split').replaceChildren(...[1,2].map(l=>{const ids=Q.map((q,i)=>i).filter(i=>Q[i].lec===l),g=ids.filter(i=>log[i].ok).length,w=el('section'),d=el('div'),t=el('span','track'),f=el('i');d.append(el('span','',LEC[l]),el('strong','',`${g} من ${ids.length}`));t.append(f);w.append(d,t);setTimeout(()=>f.style.width=g/ids.length*100+'%',60);return w}));
-  $('review').replaceChildren(...Q.map((q,i)=>{const li=el('li'),r=log[i];li.append(el('strong','',`${i+1}. ${q.keys?q.keys.map(k=>k==='⊞'?'Windows':k).join(' + ')+': ':''}${q.q}`));if(!r.ok)li.append(el('div','b',`إجابتك: ${q.a[r.chosen]}`));li.append(el('div','g',`الإجابة الصحيحة: ${q.a[correct(q)]}`),el('p','',q.why));return li}));
+  $('review').replaceChildren(...Q.map((q,i)=>{const li=el('li'),r=log[i];li.append(el('strong','',`${i+1}. ${q.q}`));if(!r.ok)li.append(el('div','b',`إجابتك: ${q.a[r.chosen]}`));li.append(el('div','g',`الإجابة الصحيحة: ${q.a[correct(q)]}`),...(q.why?[el('p','',q.why)]:[]));return li}));
   $('review').hidden=true;$('show').setAttribute('aria-expanded','false');$('show').textContent='راجع إجاباتك';
   $('arc').style.strokeDashoffset=100;void $('arc').getBoundingClientRect();$('arc').style.strokeDashoffset=100-p*100;$('arc').style.opacity=right?1:0;
   const t0=performance.now(),dur=calm.matches?1:1300;
