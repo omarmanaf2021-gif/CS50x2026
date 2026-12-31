@@ -206,7 +206,7 @@ class Beast extends Boss {
     else if (this.stage === 1 && !left('heart')) { this.stage = 2; this.phase = 2; this.parts[4].open = true; this.shift('تحطم درع الرأس! كل النيران على رأسه'); this.callAllies(); }
   }
   shift(msg) { G.clearBullets(); G.beams = []; this.cur = null; this.gap = 1.8; this.jaw = 1.6; G.shake = 16; Sfx.play('roar'); G.item(this.x, this.cy + 20, 'pHeal'); G.on.say?.(msg); }
-  get k() { return .92 + this.stage * .1; }
+  get k() { return .7 + this.stage * .17; }
   callAllies() { for (let i = 0; i < 7; i++) G.allies.push({ x: 40 + i * 47, y: G.H + 60 + Math.abs(i - 3) * 40, t: -1.4, j: i % 5 }); G.on.ally?.('كل صقور سوفاد معك!'); }
   pats() { return [['claws', 'fan', 'roar', 'claws', 'marks'], ['sweep', 'spiral', 'minions', 'wall', 'roar'], ['roar', 'sweep', 'missiles', 'spiral', 'marks', 'wall']][this.stage]; }
   step(dt) { super.step(dt); if (this.jaw > 0) this.jaw -= dt; if (this.live && this.stage > 0) { this.at = (this.at || 13) - dt; if (this.at <= 0) { this.at = 17; this.callAllies(); } } }
