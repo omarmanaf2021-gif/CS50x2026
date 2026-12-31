@@ -1,6 +1,12 @@
 'use strict';
 // أدوات عامة: رياضيات، عشوائية ببذرة ثابتة، حفظ التقدّم
 const TAU = Math.PI * 2;
+// دعم أجهزة أندرويد ذات WebView قديم (roundRect ظهرت في Chrome 99)
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  r = Math.max(0, Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+};
+if (!(window.CSS && CSS.supports('inset', '0'))) document.documentElement.classList.add('old');
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const angTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
