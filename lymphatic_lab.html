@@ -38,7 +38,7 @@ nav a:hover,nav a.on{background:#fff;color:var(--deep)}
 nav a .st{color:var(--gold)}
 /* ===== Layout ===== */
 main{max-width:1150px;margin:auto;padding:14px 12px 60px}
-.intro{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:-46px 0 18px;position:relative;z-index:2}
+.intro{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:18px 0 18px;position:relative;z-index:2}
 .mini{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);border-top:4px solid var(--red)}
 .mini b{color:var(--red)}
 section.exp{background:var(--card);border-radius:24px;box-shadow:var(--shadow);margin:22px 0;overflow:hidden;border:1px solid #f6c9cf}
@@ -137,6 +137,7 @@ select{flex:1;font-family:inherit;font-size:15px;padding:6px;border-radius:10px;
 #lb img{max-height:94vh;border-radius:10px;background:#fff}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 .done-btn{margin-top:14px}
+.legend i.o2{width:24px;height:24px;display:inline-grid;place-items:center;font-style:normal;font-size:10px;font-weight:900;color:#5a3d00;vertical-align:middle;background:radial-gradient(circle at 35% 35%,#fff,#ffe08a 45%,#f2c14e);box-shadow:0 0 6px #ffe08a}
 .gtxt{color:#1f9a3a;font-weight:900}
 .pill{display:inline-block;background:#e8f8ea;color:#1f7d35;border-radius:99px;padding:0 10px;font-size:13px;font-weight:700}
 @media(max-width:859px){#info3{position:sticky;bottom:8px;z-index:3;min-height:0;max-height:42vh;overflow:auto;box-shadow:0 -8px 24px -10px #7a0a1788}#info3 svg{width:70px;height:70px}#qz3{position:sticky;top:62px;z-index:3}.bodymap{max-width:300px}}
@@ -150,7 +151,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   <div class="in">
     <span class="badge">🔬 الدرس الرابع · مختبر تفاعلي</span>
     <h1>تجارب الجهاز الليمفي<small>LYMPHATIC SYSTEM LAB</small></h1>
-    <p>هل سبق أن أُصبت بالتهاب اللّوزتين؟ وهل شاهدت يوماً طحال خروف وتساءلت عن أهميته؟<br>ادخل المختبر، شغّل المحاكاة، جرّب بنفسك واكتشف الإجابة.</p>
+    <p>هل سبق أن أُصبت بالتهاب اللّوزتين؟<br>ادخل المختبر، شغّل المحاكاة، جرّب بنفسك واكتشف الإجابة.</p>
   </div>
   <svg class="wave" viewBox="0 0 1440 50" preserveAspectRatio="none"><path d="M0 30 C 240 60 480 0 720 22 S 1200 50 1440 18 V50 H0Z" fill="#fff6f7"/></svg>
 </header>
@@ -180,32 +181,26 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
       <div class="stage"><canvas id="cv1"></canvas></div>
       <div class="legend">
         <span><i style="background:#ff3d4f"></i>خلايا دم حمراء</span>
-        <span><i style="background:#ffe08a"></i>سائل بين خلوي + أكسجين ومغذيات</span>
+        <span><i class="o2">O₂</i>سائل بين خلوي + أكسجين ومغذيات</span>
         <span><i style="background:#9aa3b5"></i>سائل يحمل فضلات و CO₂</span>
         <span><i style="background:#7be05f"></i>ليمف</span>
-        <span><i style="background:linear-gradient(#7be05f,#2f9c3c);border-radius:4px;width:26px;height:10px"></i><b class="gtxt">وعاء ليمفي</b></span>
-        <span><i style="background:#f3c27a"></i>خلايا الجسم</span>
       </div>
       <div class="ctrl">
         <button class="btn" id="e1play">⏸ إيقاف</button>
         <button class="btn ghost" id="e1slow">🐢 تصوير بطيء</button>
-        <button class="btn ghost" id="e1block">🚫 أغلق <span class="gtxt">الوعاء الليمفي</span></button>
         <button class="btn ghost" id="e1reset">↺ إعادة</button>
       </div>
       <div class="stats">
-        <div class="stat"><b id="s1a">0</b><span>قطرة رشحت من الشعيرة</span></div>
+        <div class="stat"><b id="s1a">0</b><span>دقائق رشحت من الشعيرة الشريانية</span></div>
         <div class="stat"><b id="s1b">0</b><span>عادت للجانب الوريدي</span></div>
         <div class="stat"><b id="s1c">0</b><span>دخلت الشعيرة الليمفية</span></div>
         <div class="stat"><b id="s1d">0%</b><span>نسبة ما أصبح ليمفاً</span></div>
-        <div class="stat"><b id="s1e">0%</b><span>درجة انتفاخ النسيج</span></div>
       </div>
-      <div class="alert" id="e1alert">⚠️ لاحظ! عندما أُغلق الوعاء الليمفي تراكم السائل بين الخلايا وانتفخ النسيج… إذن للأوعية الليمفية دور مهم في إعادة السائل الزائد إلى الدم.</div>
       <h3>📝 أسجّل ملاحظاتي</h3>
       <div class="qa">
-        <div class="q"><button>من أي جانب من الشعيرة الدموية يرشح السائل بين الخلوي؟ وماذا يحمل معه؟</button><div class="a"><div>يرشح من <b>الشعيرات الدموية الشريانية</b>، حاملاً معه <b>الأكسجين والمغذيات</b> لتصل إلى جميع الخلايا.</div></div></div>
+        <div class="q"><button>من أي جانب يرشح السائل بين الخلوي؟ وماذا يحمل معه؟</button><div class="a"><div>يرشح من <b>الشعيرات الدموية الشريانية</b>، حاملاً معه <b>الأكسجين والمغذيات</b> لتصل إلى جميع الخلايا.</div></div></div>
         <div class="q"><button>كيف يتم تبادل المواد بالرغم من عدم مغادرة الدم للشعيرات الدموية؟</button><div class="a"><div>عن طريق <b>السائل بين الخلوي (البيني)</b>؛ يرشح من الشعيرات الشريانية فيوصل الأكسجين والمغذيات للخلايا، ثم يحمل منها الفضلات وثاني أكسيد الكربون ويعود معظمه إلى الجانب الوريدي من الشعيرات.</div></div></div>
-        <div class="q"><button>قارن بين عدد القطرات التي عادت للوريد والتي دخلت الشعيرة الليمفية. ماذا تستنتج؟</button><div class="a"><div><b>معظم</b> السائل يعود إلى الجانب الوريدي، أما <b>الجزء المتبقي</b> بين الخلايا فيسمّى <b>الليمف</b> ويعود عبر الشعيرات الليمفية فالأوعية الليمفية.</div></div></div>
-        <div class="q"><button>ماذا حدث للنسيج عند إغلاق الوعاء الليمفي؟ فسّر.</button><div class="a"><div>لم يدخل أي سائل إلى الوعاء الليمفي، فتراكم السائل بين الخلايا وانتفخ النسيج بوضوح؛ لأن الجزء المتبقي من السائل لم يجد طريقاً للعودة إلى الدم. هذا يوضّح أهمية الأوعية الليمفية في إعادة السائل إلى الدورة الدموية.</div></div></div>
+        <div class="q"><button>قارن بين عدد الدقائق التي عادت للوريد والتي دخلت الشعيرة الليمفية. ماذا تستنتج؟</button><div class="a"><div><b>معظم</b> السائل يعود إلى الجانب الوريدي، أما <b>الجزء المتبقي</b> بين الخلايا فيسمّى <b>الليمف</b> ويعود عبر الشعيرات الليمفية فالأوعية الليمفية.</div></div></div>
       </div>
       <button class="btn green done-btn" data-done="1">✔ أنهيت التجربة</button>
     </div>
@@ -232,7 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
       <div class="qa">
         <div class="q"><button>اذكر أنواع الأوعية الدموية الظاهرة في الشكل.</button><div class="a"><div><b>الشرايين</b> (باللون الأحمر)، <b>الأوردة</b> (باللون الأزرق)، و<b>الشعيرات الدموية</b> في الدورتين الرئوية والجهازية.</div></div></div>
         <div class="q"><button>ما اسم الأوعية الظاهرة باللون الأخضر؟</button><div class="a"><div><b>الأوعية الليمفية</b> والشعيرات الليمفية، وتنتشر عليها <b>العقد الليمفية</b>.</div></div></div>
-        <div class="q"><button>هل يختلف اتجاه سريان الدم في أوعية الجهاز الدوراني عن السائل المار في الأوعية الليمفية؟</button><div class="a"><div>نعم. الدم يسري في <b>دورة مغلقة</b>: يخرج من القلب في الشرايين ويعود إليه في الأوردة. أما الليمف فيسري في <b>اتجاه واحد</b>: من الشعيرات الليمفية في الأنسجة ← الأوعية الليمفية ← <b>الوريد الأجوف العلوي</b> ثم القلب، ولا يخرج من القلب.</div></div></div>
+        <div class="q"><button>هل يختلف اتجاه سريان الدم في أوعية الجهاز الدوراني عن السائل المار في الأوعية الليمفية؟</button><div class="a"><div>نعم. الدم يسري في <b>دورة مغلقة</b>: يخرج من القلب في الشرايين ويعود إليه في الأوردة. أما الليمف فيسري في <b>اتجاه واحد</b>: من الشعيرات الليمفية في الأنسجة ← الأوعية الليمفية ← <b>الوريد الأجوف العلوي</b> ثم القلب.</div></div></div>
         <div class="q"><button>أين يصبّ الليمف في النهاية؟</button><div class="a"><div>في <b>الوريد الأجوف العلوي</b>، فيعود بذلك إلى الدورة الدموية.</div></div></div>
       </div>
       <button class="btn green done-btn" data-done="2">✔ أنهيت التجربة</button>
@@ -459,10 +454,8 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#chips a').
     // keep at most 140 visible stuck drops (the fluid itself stays counted in acc)
     const stuck=D.filter(d=>d.state===5);if(stuck.length>140){const k=stuck[0];D.splice(D.indexOf(k),1)}
     swell+=(Math.min(1,acc/25)-swell)*dt*1.4;
-    $('#e1alert').classList.toggle('show',swell>.25);
     cells.forEach(cl=>cl.g=Math.max(0,cl.g-dt*1.5));
     $('#s1a').textContent=st.a;$('#s1b').textContent=st.b;$('#s1c').textContent=st.c;$('#s1d').textContent=st.a?Math.round(st.c/st.a*100)+'%':'0%';
-    $('#s1e').textContent=Math.round(swell*100)+'%';
   }
   function draw(t){const W=S.W,H=S.H;
     const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#3a0c12');bg.addColorStop(1,'#1d0508');c.fillStyle=bg;c.fillRect(0,0,W,H);
@@ -490,7 +483,7 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#chips a').
     R.forEach(r=>{const p=capPoint(r.s),pr=r.s/cap.L;rbc(c,p[0]+r.o*Math.sin(p[2]),p[1]+r.o*Math.cos(p[2]),13,p[2]+t);
       if(pr>.55){c.save();c.globalAlpha=(pr-.55)*1.2;c.beginPath();c.arc(p[0],p[1],11,0,TAU);c.fillStyle='rgba(60,70,200,.45)';c.fill();c.restore()}});
     D.forEach(d=>{drop(c,d.x,d.y,d.state===4?8:d.state===5?9:7,d.state===5?'#ffd76a':d.col,true);
-      if(d.state===0){c.beginPath();c.arc(d.x+5,d.y-4,2.6,0,TAU);c.fillStyle='#ff2a2a';c.fill()}
+      if(d.state===0){drop(c,d.x,d.y,12,'#ffe08a',true);c.save();c.fillStyle='#5a3d00';c.font='900 11px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('O₂',d.x,d.y+1);c.restore()}
       if(d.state===2){c.fillStyle='#ffffffaa';c.font='700 9px sans-serif';c.fillText('CO₂',d.x+7,d.y-6)}});
     // swelling outline + outward arrows
     if(swell>.08){c.save();const rx=240+swell*260,ry=140+swell*150,pulse=1+.03*Math.sin(t*4);
@@ -503,8 +496,10 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#chips a').
       c.restore();
       txt(c,'انتفاخ النسيج: تجمّع السوائل '+Math.round(swell*100)+'%',CX,CY+20,30*(.8+.3*swell),'#ffe14d');}
     // labels
-    txt(c,'شعيرة دموية شريانية',200,45,22,'#ff8f9b');txt(c,'شعيرة دموية وريدية',800,45,22,'#9db8ff');
-    txt(c,'شريان ↑',70,600,20,'#ffb3bb');txt(c,'↓ وريد',930,600,20,'#b9cbff');
+    const arw=(x1,y1,x2,y2,col)=>{c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);
+      c.beginPath();c.moveTo(x2+Math.cos(a)*4,y2+Math.sin(a)*4);c.lineTo(x2-Math.cos(a-.5)*16,y2-Math.sin(a-.5)*16);c.lineTo(x2-Math.cos(a+.5)*16,y2-Math.sin(a+.5)*16);c.closePath();c.fill();c.restore()};
+    txt(c,'شعيرة دموية شريانية',100,540,20,'#ffb3bb','left');arw(96,540,70,495,'#ffb3bb');
+    txt(c,'شعيرات دموية وريدية',900,540,20,'#b9cbff','right');arw(904,540,940,495,'#b9cbff');
     txt(c,blocked?'وعاء ليمفي مغلق ✖':'شعيرة ليمفية (مغلقة الطرف)',300,290,21,blocked?'#ff8a8a':'#b6ff9c');
     txt(c,'وعاء ليمفي ← الوريد الأجوف العلوي',700,615,20,'#7dff5a');
     if(swell<.1)txt(c,'خلايا الجسم والسائل بين الخلوي',500,215,20,'#ffe3a8');
@@ -512,115 +507,131 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#chips a').
   loop((dt,t)=>{if(!S.visible)return;if(run)update(dt);draw(t)});
   $('#e1play').onclick=e=>{run=!run;e.currentTarget.textContent=run?'⏸ إيقاف':'▶ تشغيل'};
   $('#e1slow').onclick=e=>{slow=!slow;e.currentTarget.classList.toggle('on',slow)};
-  $('#e1block').onclick=e=>{blocked=!blocked;const b=e.currentTarget;b.classList.toggle('on',blocked);
-    b.innerHTML=blocked?'✅ افتح <span class="gtxt">الوعاء الليمفي</span>':'🚫 أغلق <span class="gtxt">الوعاء الليمفي</span>';
-    if(!blocked){acc=0;D.forEach(d=>{if(d.state===5){d.state=2;d.toLymph=true;const s=rnd(0,lym.L*.7),p=at(lym,s);d.ls=s;d.tx=p[0];d.ty=p[1]}})}};
   $('#e1reset').onclick=reset;
 })();
 
-/* ================= EXP 2 : circulation loops (modelled on figure 1) ================= */
+/* ================= EXP 2 : circulation — traced from figure (1) of the pack ================= */
 (function(){
-  const S=setup($('#cv2'),1000/1350),c=S.ctx;let showB=true,showL=true,lab=true;
+  const S=setup($('#cv2'),1000/1414),c=S.ctx;let showB=true,showL=true,lab=true;
   const sm=(p,n=10)=>smooth(p,n);
-  // ---- blood circuit, segment by segment (each starts where the last ends)
-  const SEG=[
-    {k:'art', p:sm([[600,640],[700,660],[800,730],[840,860],[820,1000],[760,1100],[670,1140]])},   // systemic artery (oxygenated)
-    {k:'net1',p:sm([[670,1140],[610,1175],[560,1145],[500,1185],[440,1150],[390,1150]],8)},       // body capillaries
-    {k:'vein',p:sm([[390,1150],[330,1080],[300,950],[320,850],[400,780],[460,740]])},              // vein back to heart
-    {k:'hr',  p:sm([[460,740],[520,680],[555,610],[560,560]],6)},                                  // through right heart
-    {k:'part',p:sm([[560,560],[595,450],[565,330],[505,240],[450,195]])},                          // pulmonary artery
-    {k:'net2',p:sm([[450,195],[505,160],[555,210],[610,165],[660,190]],8)},                        // lung capillaries
-    {k:'pv',  p:sm([[660,190],[760,230],[800,340],[760,450],[670,540],[605,585]])},                // pulmonary vein
-    {k:'hl',  p:sm([[605,585],[620,610],[600,640]],4)}                                             // through left heart
-  ];
-  const all=[];const bounds=[];let acc=0;SEG.forEach(s=>{s.m=mkPath(s.p);bounds.push([acc,acc+s.m.L,s.k]);acc+=s.m.L;all.push(...s.p)});
-  const loopP=mkPath(all);
-  const segAt=s=>bounds.find(b=>s>=b[0]&&s<=b[1])||bounds[0];
-  // superior vena cava (T shape, like the figure) — lymph empties into its left branch
-  const svcL=mkPath(sm([[335,402],[385,405],[430,420]],5)),svcR=mkPath(sm([[525,395],[480,400],[430,420]],5)),svc=mkPath(sm([[430,420],[440,510],[452,610]],6));
-  // ---- lymph vessels (one-way, toward the SVC)
-  const LY=[
-    mkPath(sm([[650,1250],[520,1272],[400,1252],[300,1182],[240,1050],[214,900],[214,760],[236,620],[270,500],[305,428],[335,402]],12)),
-    mkPath(sm([[585,1215],[470,1232],[360,1170],[285,1045],[258,905],[252,780],[240,660]],10)),
-    mkPath(sm([[530,1110],[450,1100],[392,1060],[340,980],[300,880],[270,790],[250,700]],10)),
-    mkPath(sm([[640,118],[560,96],[470,110],[405,168],[362,258],[342,340],[335,402]],10)),
-    mkPath(sm([[630,262],[540,282],[455,250],[405,172]],8))
-  ];
-  // blind-ended lymph capillaries interwoven in the two capillary beds
-  const FING=[[[600,1250],[625,1195],[600,1160]],[[520,1270],[510,1210],[535,1175]],[[440,1255],[415,1200],[440,1165]],[[560,96],[575,150],[560,185]],[[480,108],[470,160],[500,200]],[[540,282],[545,235],[520,205]]].map(p=>sm(p,6));
-  const NODES=[[0,.42],[0,.55],[0,.68],[0,.8],[1,.6],[2,.55],[3,.5],[3,.72]].map(([i,f])=>at(LY[i],LY[i].L*f));
-  // ---- capillary nets (mesh, red on the arterial side → blue on the venous side)
-  function mesh(cx,cy,rx,ry,n,artRight){const P=[];for(let i=0;i<n;i++){const a=rnd(0,TAU),r=Math.sqrt(Math.random());P.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r])}
-    const E=[];P.forEach((p,i)=>P.forEach((q,j)=>{if(j>i&&Math.hypot(p[0]-q[0],p[1]-q[1])<44)E.push([p,q])}));return{E,cx,rx,artRight}}
-  const M1=mesh(530,1165,160,82,95,true),M2=mesh(555,185,125,85,85,true);
-  function drawMesh(M,t){c.save();c.lineCap='round';
-    M.E.forEach(([p,q])=>{const f=clamp(((p[0]+q[0])/2-(M.cx-M.rx))/(2*M.rx),0,1);const r=Math.round(60+f*190),b=Math.round(230-f*190),gC=Math.round(50+20*Math.sin(f*3));
-      c.strokeStyle=`rgba(${r},${gC},${b},.95)`;c.lineWidth=5;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke();
-      c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;c.stroke()});
+  const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f));
+  const RED=[226,28,48],BLUE=[40,78,214];
+  // ---------- capillary beds: many fine capillaries from the arteriole to the venule
+  function bed(A,V,cx,cy,rx,ry,n,entryRed){const caps=[];
+    for(let i=0;i<n;i++){const off=(i-(n-1)/2)/((n-1)/2);const y=cy+off*ry*.85;
+      const pts=[A,[A[0]+(cx-A[0])*.45,A[1]+(y-A[1])*.55],[cx+(A[0]>cx?1:-1)*rx*.35,y+rnd(-10,10)],[cx,y+rnd(-14,14)],[cx-(A[0]>cx?1:-1)*rx*.35,y+rnd(-10,10)],[V[0]+(cx-V[0])*.45,V[1]+(y-V[1])*.55],V];
+      caps.push(mkPath(sm(pts,9)))}
+    // cross-links make it look like a real network
+    const links=[];for(let i=0;i<n-1;i++)for(let k=0;k<3;k++){const f=rnd(.3,.7);const p=at(caps[i],caps[i].L*f),q=at(caps[i+1],caps[i+1].L*(f+rnd(-.05,.05)));links.push([p,q,f])}
+    return{A,V,caps,links,entryRed}}
+  const TOP=bed([400,235],[655,165],528,205,130,110,8,false);   // lungs: blue in (left) → red out (right)
+  const BOT=bed([655,1110],[398,1035],528,1110,135,125,9,true); // body: red in (right) → blue out (left)
+  function drawBed(B){c.save();c.lineCap='round';
+    const cA=B.entryRed?RED:BLUE,cV=B.entryRed?BLUE:RED;
+    B.links.forEach(([p,q,f])=>{const col=mix(cA,cV,f);c.strokeStyle=`rgba(${col},.85)`;c.lineWidth=4;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()});
+    B.caps.forEach(P=>{const pts=P.pts;for(let i=1;i<pts.length;i++){const f=i/pts.length;const col=mix(cA,cV,f);const w=3.5+9*Math.pow(Math.abs(f-.5)*2,3);
+        c.strokeStyle=`rgb(${col})`;c.lineWidth=w+2.5;c.globalAlpha=.35;c.beginPath();c.moveTo(pts[i-1][0],pts[i-1][1]);c.lineTo(pts[i][0],pts[i][1]);c.stroke();
+        c.globalAlpha=1;c.lineWidth=w;c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=w*.3;c.stroke()}});
     c.restore()}
-  // ---- realistic beating heart
-  function heart(t){const beat=Math.pow(Math.max(0,Math.sin(t*5)),8);const b=1+.05*beat;
-    c.save();c.translate(530,650);c.scale(b,b);
-    // aorta arch & pulmonary trunk behind
-    tube(c,sm([[40,-60],[30,-140],[90,-185],[150,-150],[150,-90]],8).map(p=>p),34,'#a50d22','#ff4a5c');
-    tube(c,[[20,-70],[30,-115]],30,'#1b3fa8','#4f86ff');
-    c.shadowColor='rgba(255,40,60,.65)';c.shadowBlur=45+beat*30;
-    c.beginPath();c.moveTo(-95,-60);c.bezierCurveTo(-130,10,-90,110,10,165);c.bezierCurveTo(80,120,140,40,120,-40);c.bezierCurveTo(105,-95,30,-100,0,-80);c.bezierCurveTo(-30,-100,-80,-95,-95,-60);c.closePath();
-    const g=c.createRadialGradient(-30,-30,10,10,30,180);g.addColorStop(0,'#ff6d6d');g.addColorStop(.45,'#c0122a');g.addColorStop(1,'#4c0410');c.fillStyle=g;c.fill();c.shadowBlur=0;
-    // right side darker (deoxygenated side)
-    c.save();c.clip();const rg=c.createLinearGradient(-110,0,20,0);rg.addColorStop(0,'rgba(40,60,170,.55)');rg.addColorStop(1,'rgba(40,60,170,0)');c.fillStyle=rg;c.fillRect(-140,-120,170,300);
-    // muscle texture
-    c.strokeStyle='rgba(90,0,15,.35)';c.lineWidth=2;for(let i=0;i<14;i++){c.beginPath();c.moveTo(-100+i*16,-60);c.quadraticCurveTo(-60+i*12,40,-10+i*6,160);c.stroke()}
+  // ---------- large vessels (coordinates traced from the figure, ×1.715)
+  const V={
+    art: mkPath(sm([[650,690],[760,705],[815,790],[815,900],[770,1010],[700,1080],[655,1110]])),  // systemic artery (red) – "مسار الدم"
+    vein:mkPath(sm([[398,1035],[300,960],[250,850],[270,760],[340,715],[405,705]])),             // systemic vein back to the heart (blue)
+    part:mkPath(sm([[470,520],[440,440],[395,385],[360,320],[370,265],[400,235]])),               // pulmonary artery (blue) up the left
+    pv:  mkPath(sm([[655,165],[715,220],[735,320],[715,430],[665,520],[610,560]]))                // pulmonary vein (red) down the right
+  };
+  const svcBar=sm([[285,372],[360,368],[430,372],[510,368],[585,374]],6),svcDown=mkPath(sm([[430,372],[432,440],[440,520]],5));
+  const svcL=mkPath(sm([[285,372],[360,368],[430,372]],5)),svcR=mkPath(sm([[585,374],[510,368],[430,372]],5));
+  // heart interior hops (hidden under the heart)
+  const HR=mkPath([[405,705],[450,620],[470,520]]),HL=mkPath([[610,560],[640,620],[650,690]]);
+  // ---------- lymph: blind-ended capillaries inside the beds → vessels with nodes → SVC (left end)
+  const LY=[
+    mkPath(sm([[590,1180],[560,1250],[470,1300],[350,1270],[255,1180],[205,1040],[192,890],[200,760],[222,640],[252,520],[276,430],[285,372]],12)),
+    mkPath(sm([[520,1195],[480,1245],[380,1245],[290,1165],[240,1030],[222,890],[222,760],[222,660]],10)),
+    mkPath(sm([[470,1090],[420,1150],[340,1130],[290,1050],[262,940],[250,830],[238,720]],10)),
+    mkPath(sm([[600,120],[540,85],[450,90],[380,140],[330,220],[298,300],[285,372]],10)),
+    mkPath(sm([[560,285],[500,320],[420,300],[370,240],[352,180]],8)),
+    mkPath(sm([[480,160],[430,175],[385,150]],6))
+  ];
+  const BEDOF=[BOT,BOT,BOT,TOP,TOP,TOP];
+  const NODES=[[0,.5],[0,.62],[0,.74],[0,.86],[1,.62],[2,.72],[3,.5],[3,.68],[4,.85]].map(([i,f])=>at(LY[i],LY[i].L*f));
+  // ---------- realistic beating heart
+  function heart(t,beat){c.save();c.translate(520,640);const b=1+.045*beat;c.scale(b,b);
+    // great vessels on top
+    tube(c,sm([[45,-120],[40,-200],[95,-250],[160,-225],[170,-160]],8),40,'#9c0c20','#ff4a5c','rgba(255,40,60,.4)');       // aortic arch
+    [[70,-240,60,-300],[105,-250,110,-310],[140,-240,160,-295]].forEach(([x1,y1,x2,y2])=>tube(c,[[x1,y1],[x2,y2]],13,'#9c0c20','#ff5a6a'));
+    tube(c,sm([[-40,-110],[-55,-160],[-50,-200]],5),36,'#17389b','#4f86ff');                                                   // pulmonary trunk
+    // body
+    c.shadowColor=`rgba(255,40,60,${.45+.4*beat})`;c.shadowBlur=45+beat*35;
+    const body=()=>{c.beginPath();c.moveTo(-135,-95);c.bezierCurveTo(-175,-20,-140,110,-40,200);c.bezierCurveTo(0,235,25,240,45,215);c.bezierCurveTo(140,130,180,20,155,-70);c.bezierCurveTo(140,-130,60,-140,20,-120);c.bezierCurveTo(-30,-140,-100,-140,-135,-95);c.closePath()};
+    body();const g=c.createRadialGradient(-20,-40,15,20,40,260);g.addColorStop(0,'#ff7b72');g.addColorStop(.4,'#c8182f');g.addColorStop(.85,'#6b0716');g.addColorStop(1,'#3d030b');c.fillStyle=g;c.fill();c.shadowBlur=0;
+    c.save();body();c.clip();
+    const rg=c.createLinearGradient(-170,0,10,0);rg.addColorStop(0,'rgba(50,70,190,.55)');rg.addColorStop(1,'rgba(50,70,190,0)');c.fillStyle=rg;c.fillRect(-190,-160,210,420);  // right side – deoxygenated
+    c.strokeStyle='rgba(80,0,12,.35)';c.lineWidth=2;for(let i=0;i<22;i++){c.beginPath();c.moveTo(-150+i*15,-110);c.bezierCurveTo(-120+i*12,0,-70+i*8,120,-20+i*4,240);c.stroke()} // muscle fibres
+    c.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<40;i++){c.beginPath();c.arc(Math.sin(i*7.1)*140,Math.cos(i*3.3)*170,6+(i%4)*3,0,TAU);c.fill()}
     c.restore();
-    // coronary vessels with yellow fat
-    c.lineCap='round';[[[-5,-70],[-25,0],[5,70],[10,150]],[[0,-60],[60,-20],[100,40]],[[-20,10],[-70,40]]].forEach(p=>{const q=sm(p,6);
-      c.strokeStyle='rgba(240,190,60,.75)';c.lineWidth=13;c.beginPath();q.forEach((v,i)=>i?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]));c.stroke();
-      c.strokeStyle='#b0101f';c.lineWidth=4;c.stroke()});
-    c.beginPath();c.ellipse(-50,-40,26,13,-.6,0,TAU);c.fillStyle='rgba(255,255,255,.3)';c.fill();
-    c.restore();}
-  function arrowsAlong(P,col,t,spd,n=4){for(let i=0;i<n;i++){const s=((i/n)+(t*spd/P.L))%1*P.L;const q=at(P,s);c.save();c.translate(q[0],q[1]);c.rotate(q[2]);c.fillStyle=col;c.beginPath();c.moveTo(9,0);c.lineTo(-6,-7);c.lineTo(-6,7);c.closePath();c.fill();c.restore()}}
+    // right atrium & left auricle
+    const ra=c.createRadialGradient(-150,-70,5,-140,-60,70);ra.addColorStop(0,'#6f86e8');ra.addColorStop(1,'#1d3088');c.save();c.globalAlpha=.85;c.beginPath();c.ellipse(-128,-55,40,58,-.35,0,TAU);c.fillStyle=ra;c.fill();c.restore();
+    const la=c.createRadialGradient(150,-85,5,150,-80,50);la.addColorStop(0,'#ff7d86');la.addColorStop(1,'#8e0b1d');c.beginPath();c.ellipse(150,-80,42,30,.4,0,TAU);c.fillStyle=la;c.fill();
+    // coronary vessels in yellow fat grooves
+    c.lineCap='round';[[[-10,-110],[-30,-10],[-5,100],[30,210]],[[-130,-30],[-60,-70],[40,-85],[140,-50]],[[40,-85],[100,10],[120,110]],[[-30,-10],[-100,60]]].forEach(p=>{const q=sm(p,8);
+      c.strokeStyle='rgba(246,200,70,.85)';c.lineWidth=18;c.beginPath();q.forEach((v,i)=>i?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]));c.stroke();
+      c.strokeStyle='#b8101f';c.lineWidth=5;c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.stroke()});
+    c.beginPath();c.ellipse(-60,-60,40,18,-.6,0,TAU);c.fillStyle='rgba(255,255,255,.28)';c.fill();
+    c.restore()}
+  function arrowsAlong(P,col,t,spd,n=3,sz=1){for(let i=0;i<n;i++){const s=((i/n)+(t*spd/P.L))%1*P.L;const q=at(P,s);c.save();c.translate(q[0],q[1]);c.rotate(q[2]);c.scale(sz,sz);c.fillStyle=col;c.beginPath();c.moveTo(10,0);c.lineTo(-7,-8);c.lineTo(-7,8);c.closePath();c.fill();c.restore()}}
   function label(s,side,y,px,py,col,size=19){const fs=size*(c.canvas._fs||1);c.save();c.font=`700 ${fs}px Cairo, Tahoma, sans-serif`;const w=c.measureText(s).width;c.restore();
     const x=side==='L'?14:986,edge=side==='L'?14+w+6:986-w-6;
-    if(px!=null){c.save();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;c.beginPath();c.moveTo(edge,y);c.lineTo(px,py);c.stroke();c.beginPath();c.arc(px,py,5,0,TAU);c.fillStyle='#fff';c.fill();c.restore()}
+    if(px!=null){c.save();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.beginPath();c.moveTo(edge,y);c.lineTo(px,py);c.stroke();c.beginPath();c.arc(px,py,5,0,TAU);c.fillStyle='#fff';c.fill();c.restore()}
     txt(c,s,x,y,size,col,side==='L'?'left':'right')}
-  // particles
-  const Bp=Array.from({length:70},(_,i)=>({s:i/70*loopP.L,o:rnd(-5,5)}));
-  const Lp=[];LY.forEach((P,i)=>{const n=Math.round(P.L/60);for(let k=0;k<n;k++)Lp.push({i,s:k/n*P.L})});
-  const Sv=Array.from({length:10},(_,i)=>({s:i/10,br:i%2}));let joins=[];
+  // ---------- particles
+  const ORDER=['art','bot','vein','hr','part','top','pv','hl'];
+  const pathOf=k=>k==='bot'?BOT.caps[Math.floor(Math.random()*BOT.caps.length)]:k==='top'?TOP.caps[Math.floor(Math.random()*TOP.caps.length)]:k==='hr'?HR:k==='hl'?HL:V[k];
+  const Bp=[];ORDER.forEach((k,ki)=>{const n=k==='hr'||k==='hl'?2:k==='bot'||k==='top'?14:9;for(let i=0;i<n;i++){const P=pathOf(k);Bp.push({k:ki,P,s:i/n*P.L,o:rnd(-5,5)})}});
+  const Sv=Array.from({length:10},(_,i)=>({s:i/10,br:i%2}));
+  let Lp=[],fluid=[],joins=[],spawn=0;
+  LY.forEach((P,i)=>{const n=Math.round(P.L/90);for(let k=0;k<n;k++)Lp.push({i,s:k/n*P.L})});
   loop((dt,t)=>{if(!S.visible)return;const W=S.W,H=S.H;
-    const bg=c.createRadialGradient(500,650,80,500,650,800);bg.addColorStop(0,'#3d0c14');bg.addColorStop(1,'#0e0206');c.fillStyle=bg;c.fillRect(0,0,W,H);
-    // capillary beds
-    drawMesh(M2,t);drawMesh(M1,t);
-    // lymph network (behind the blood vessels on the bed, in front on the left)
-    if(showL){FING.forEach(p=>tube(c,p,11,'#2a8a32','#8ae668'));FING.forEach(p=>{const e=p[0];c.beginPath();c.arc(e[0],e[1],6,0,TAU);c.fillStyle='#9cff6e';c.fill()});}
-    // blood vessels
-    const vessel=(k,w)=>{const s=SEG.find(x=>x.k===k);const red=k==='art'||k==='pv';tube(c,s.p,w,red?'#a50d22':'#17389b',red?'#ff4a5c':'#4f86ff',red?'rgba(255,40,60,.35)':'rgba(70,120,255,.3)')};
-    vessel('vein',30);vessel('part',26);vessel('art',30);vessel('pv',26);
-    tube(c,svc.pts,34,'#17389b','#4f86ff');tube(c,svcL.pts,26,'#17389b','#4f86ff');tube(c,svcR.pts,26,'#17389b','#4f86ff');
-    if(showL){LY.forEach((P,i)=>tube(c,P.pts,i<3?14:12,'#2a8a32','#79dd57','rgba(120,230,90,.45)'));
-      NODES.forEach(n=>{c.save();c.translate(n[0],n[1]);c.rotate(n[2]);c.shadowColor='rgba(150,255,100,.7)';c.shadowBlur=14;const g=c.createRadialGradient(-6,-5,2,0,0,22);g.addColorStop(0,'#e4ffb0');g.addColorStop(.6,'#6cc243');g.addColorStop(1,'#2d7a22');
-        c.beginPath();c.ellipse(0,0,23,15,0,0,TAU);c.fillStyle=g;c.fill();c.restore()});}
-    heart(t);
-    // blood particles
-    if(showB){Bp.forEach(p=>{p.s=(p.s+170*dt)%loopP.L;const b=segAt(p.s);if(b[2]==='hr'||b[2]==='hl')return;const q=at(loopP,p.s);
-        let ox=(b[2]==='art'||b[2]==='pv')?1:0;const f=(p.s-b[0])/(b[1]-b[0]);if(b[2]==='net1')ox=1-f;if(b[2]==='net2')ox=f;
-        rbc(c,q[0]+p.o*Math.sin(q[2]),q[1]-p.o*Math.cos(q[2]),9.5,q[2]+t);if(ox<1){c.beginPath();c.arc(q[0]+p.o*Math.sin(q[2]),q[1]-p.o*Math.cos(q[2]),9,0,TAU);c.fillStyle=`rgba(40,70,230,${.6*(1-ox)})`;c.fill()}});
-      Sv.forEach(p=>{p.s+=dt*.35;if(p.s>1){p.s=0;p.br=1-p.br}const P1=p.br?svcR:svcL,tot=P1.L+svc.L,d=p.s*tot;const q=d<P1.L?at(P1,d):at(svc,d-P1.L);rbc(c,q[0],q[1],9,q[2]);c.beginPath();c.arc(q[0],q[1],8.5,0,TAU);c.fillStyle='rgba(40,70,230,.6)';c.fill()});
-      SEG.forEach(s=>{if(s.k==='art'||s.k==='pv'||s.k==='vein'||s.k==='part')arrowsAlong(s.m,'rgba(255,255,255,.85)',t,170,3)});}
-    // lymph particles — one direction only, ending in the SVC
-    if(showL){Lp.forEach(p=>{const P=LY[p.i];p.s+=75*dt;if(p.s>=P.L){p.s=0;if(p.i===0||p.i===3)joins.push({s:0})}const q=at(P,p.s);drop(c,q[0],q[1],6.5,'#a8ff78',true)});
-      joins.forEach(j=>{j.s+=dt*.5;const tot=svcL.L+svc.L,d=j.s*tot;const q=d<svcL.L?at(svcL,d):at(svc,d-svcL.L);c.save();c.globalAlpha=Math.max(0,1-j.s*1.2);drop(c,q[0],q[1],7,'#a8ff78',true);c.restore()});
+    const beat=Math.pow(Math.max(0,Math.sin(t*4.4)),10);
+    const bg=c.createRadialGradient(520,640,60,520,640,900);bg.addColorStop(0,'#3e0d15');bg.addColorStop(.6,'#1c0509');bg.addColorStop(1,'#0b0205');c.fillStyle=bg;c.fillRect(0,0,W,H);
+    // soft tissue glow behind the beds
+    [[528,205],[528,1110]].forEach(([x,y])=>{const g=c.createRadialGradient(x,y,10,x,y,210);g.addColorStop(0,'rgba(255,190,140,.16)');g.addColorStop(1,'rgba(255,190,140,0)');c.fillStyle=g;c.fillRect(x-220,y-220,440,440)});
+    drawBed(TOP);drawBed(BOT);
+    // big vessels
+    const vt=(P,red,w)=>tube(c,P.pts,w,red?'#9c0c20':'#16368f',red?'#ff4a5c':'#4f86ff',red?`rgba(255,40,60,${.25+.35*beat})`:'rgba(70,120,255,.3)');
+    vt(V.vein,false,30);vt(V.part,false,28);vt(V.art,true,32);vt(V.pv,true,28);
+    tube(c,svcDown.pts,38,'#16368f','#4f86ff');tube(c,svcBar,30,'#16368f','#4f86ff');
+    // lymph network
+    if(showL){LY.forEach((P,i)=>{tube(c,P.pts,i===0||i===3?16:12,'#25802d','#7fe05c','rgba(120,230,90,.45)');const e=P.pts[0];c.beginPath();c.arc(e[0],e[1],i===0||i===3?8:6,0,TAU);c.fillStyle='#a6ff7a';c.fill()});
+      NODES.forEach(n=>{c.save();c.translate(n[0],n[1]);c.rotate(n[2]);c.shadowColor='rgba(160,255,110,.75)';c.shadowBlur=16;const g=c.createRadialGradient(-7,-6,2,0,0,26);g.addColorStop(0,'#eaffb8');g.addColorStop(.55,'#6fc646');g.addColorStop(1,'#2a7420');
+        c.beginPath();c.ellipse(0,0,26,17,0,0,TAU);c.fillStyle=g;c.fill();c.shadowBlur=0;c.strokeStyle='rgba(30,90,20,.6)';c.lineWidth=2;c.beginPath();c.ellipse(-4,0,10,6,0,0,TAU);c.stroke();c.restore()});}
+    heart(t,beat);
+    // blood: every red cell runs the closed double circuit; slower in capillaries
+    if(showB){Bp.forEach(p=>{const k=ORDER[p.k];p.s+=(k==='bot'||k==='top'?85:180)*dt;if(p.s>=p.P.L){p.s-=p.P.L;p.k=(p.k+1)%ORDER.length;p.P=pathOf(ORDER[p.k])}
+        if(k==='hr'||k==='hl')return;const q=at(p.P,p.s);let ox=(k==='art'||k==='pv')?1:0;const f=p.s/p.P.L;if(k==='bot')ox=1-f;if(k==='top')ox=f;
+        const off=(k==='bot'||k==='top')?0:p.o,x=q[0]+off*Math.sin(q[2]),y=q[1]-off*Math.cos(q[2]),r=(k==='bot'||k==='top')?6.5:9.5;
+        rbc(c,x,y,r,q[2]+t);if(ox<1){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=`rgba(40,70,230,${.6*(1-ox)})`;c.fill()}});
+      Sv.forEach(p=>{p.s+=dt*.32;if(p.s>1){p.s=0;p.br=1-p.br}const P1=p.br?svcR:svcL,tot=P1.L+svcDown.L,d=p.s*tot;const q=d<P1.L?at(P1,d):at(svcDown,d-P1.L);rbc(c,q[0],q[1],9,q[2]);c.beginPath();c.arc(q[0],q[1],9,0,TAU);c.fillStyle='rgba(40,70,230,.6)';c.fill()});
+      [V.art,V.pv,V.vein,V.part].forEach(P=>arrowsAlong(P,'rgba(255,255,255,.9)',t,180,3,1.2));}
+    // lymph: fluid leaves the capillaries, enters the blind lymph capillaries, flows one way to the SVC
+    if(showL){spawn+=dt;if(spawn>.12){spawn=0;const li=Math.floor(Math.random()*LY.length),B=BEDOF[li],cp=B.caps[Math.floor(Math.random()*B.caps.length)],q=at(cp,cp.L*rnd(.25,.75));fluid.push({x:q[0],y:q[1],li,t:0})}
+      fluid.forEach(f=>{const e=LY[f.li].pts[0],dx=e[0]-f.x,dy=e[1]-f.y,d=Math.hypot(dx,dy);f.t+=dt;if(d<6){f.done=1;Lp.push({i:f.li,s:0})}else{f.x+=dx/d*60*dt+Math.sin(f.t*6)*.5;f.y+=dy/d*60*dt}
+        c.beginPath();c.arc(f.x,f.y,3.6,0,TAU);c.fillStyle='rgba(255,232,150,.9)';c.fill()});
+      fluid=fluid.filter(f=>!f.done);
+      Lp.forEach(p=>{const P=LY[p.i];p.s+=70*dt;if(p.s>=P.L){p.dead=1;if(p.i===0||p.i===3)joins.push({s:0})}const q=at(P,Math.min(p.s,P.L));drop(c,q[0],q[1],6.5,'#a8ff78',true)});
+      Lp=Lp.filter(p=>!p.dead);if(Lp.length>160)Lp.splice(0,Lp.length-160);
+      joins.forEach(j=>{j.s+=dt*.45;const tot=svcL.L+svcDown.L,d=j.s*tot;const q=d<svcL.L?at(svcL,d):at(svcDown,d-svcL.L);c.save();c.globalAlpha=Math.max(0,1-j.s*1.3);drop(c,q[0],q[1],7,'#a8ff78',true);c.restore()});
       joins=joins.filter(j=>j.s<1);
-      const pulse=10+Math.sin(t*6)*4;c.save();c.strokeStyle='rgba(168,255,120,.9)';c.lineWidth=3;c.beginPath();c.arc(335,402,pulse+8,0,TAU);c.stroke();c.restore();
-      LY.forEach(P=>arrowsAlong(P,'#eaffd8',t,75,3));}
+      c.save();c.strokeStyle='rgba(168,255,120,.9)';c.lineWidth=3;c.beginPath();c.arc(285,372,16+Math.sin(t*6)*5,0,TAU);c.stroke();c.restore();
+      [LY[0],LY[1],LY[2],LY[3]].forEach(P=>arrowsAlong(P,'#f0ffe0',t,70,3,1));}
     if(lab){
-      label('الدورة الدموية الرئوية','R',60,650,150,'#ffd0d6',20);
-      label('الدورة الدموية الجهازية','R',1300,660,1200,'#ffd0d6',20);
-      label('الوريد الأجوف العلوي','L',330,425,440,'#a8c4ff',18);
-      if(showL){label('شعيرات ليمفية','L',50,470,110,'#b6ff9c',19);label('عقد ليمفية','L',200,NODES[6][0],NODES[6][1],'#d8ff9a',19);
-        label('أوعية ليمفية','L',560,236,620,'#b6ff9c',19);label('↑ مسار الليمف','L',960,null,null,'#b6ff9c',19);label('شعيرات ليمفية','L',1300,440,1255,'#b6ff9c',19)}
-      if(showB)label('مسار الدم ↓','R',780,null,null,'#ffb3bb',19);
-      txt(c,'القلب',545,700,24,'#fff');}
+      label('الدورة الدموية الرئوية','R',55,650,170,'#ffd0d6',20);
+      label('الوريد الأجوف العلوي','R',470,434,430,'#a8c4ff',19);
+      if(showB)label('مسار الدم ↓','R',900,818,900,'#ffb3bb',19);
+      label('الدورة الدموية الجهازية','R',1360,640,1210,'#ffd0d6',20);
+      if(showL){label('شعيرات ليمفية','L',45,455,92,'#b6ff9c',19);label('عقد ليمفية','L',215,NODES[6][0],NODES[6][1],'#d8ff9a',19);
+        label('أوعية ليمفية','L',600,222,640,'#b6ff9c',19);label('↑ مسار الليمف','L',980,null,null,'#b6ff9c',19);label('شعيرات ليمفية','L',1365,520,1195,'#b6ff9c',19)}
+    }
   });
   const tg=(id,fn)=>$(id).onclick=e=>{const v=fn();e.currentTarget.classList.toggle('on',v)};
   tg('#e2blood',()=>showB=!showB);tg('#e2lymph',()=>showL=!showL);tg('#e2lab',()=>lab=!lab);$('#e2lab').classList.add('on');
@@ -643,14 +654,14 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#chips a').
     {id:'node',x:47,y:22.1,n:'عقد ليمفاوية في العنق',k:'العنق',d:'مجموعة من العقد الليمفاوية في <b>العنق</b> تنقّي الليمف القادم من الرأس. قد تتضخّم وتؤلم عند الإصابة بالتهاب الحلق.'},
     {id:'vessel',x:90.5,y:44.3,n:'الأوعية الليمفية',k:'أوعية',d:'تنتشر في <b>جميع أنحاء الجسم</b>، تنقل الليمف في <b>اتجاه واحد</b> من الأنسجة نحو القلب لتصبّ في <b>الوريد الأجوف العلوي</b>.'},
     {id:'spleen',x:69.5,y:52.0,n:'الطحال',k:'عضو',d:'يقع في <b>الجانب الأيسر</b> من البطن خلف المعدة، غني بالدم، ويحتوي <b>خلايا ليمفية</b> تحارب مسببات الأمراض.'},
-    {id:'marrow',x:71,y:81.4,n:'نخاع العظم الأحمر',k:'داخل العظام',d:'يوجد داخل العظام، وفيه <b>تُصنع خلايا الدم</b> ومنها الخلايا الليمفية؛ لذلك يعدّ جزءاً من الجهاز الليمفي.'},
+    {id:'marrow',x:74.3,y:72.8,n:'نخاع العظم الأحمر',k:'داخل العظام',d:'يوجد داخل العظام، وفيه <b>تُصنع خلايا الدم</b> ومنها الخلايا الليمفية؛ لذلك يعدّ جزءاً من الجهاز الليمفي.'},
     {id:'node',x:43,y:74.3,n:'عقد ليمفاوية في أعلى الفخذ',k:'الأُربية',d:'عقد ليمفاوية في <b>أعلى الفخذين</b> تنقّي الليمف القادم من الساقين.'}
   ];
   const map=$('#bmap'),info=$('#info3');let seen=new Set(),mode='ex',target=null,qs=[],score=0;
   P.forEach((p,i)=>{const b=document.createElement('button');b.className='hs';b.style.left=p.x+'%';b.style.top=p.y+'%';b.title=p.n;b.setAttribute('aria-label',p.n);
     b.onclick=()=>pick(i,b);map.appendChild(b);p.el=b});
   const kinds=['tonsil','thymus','node','vessel','spleen','marrow'];
-  function show(p){info.innerHTML=ICON[p.id]+`<span class="tag">${p.k}</span><h3>${p.n}</h3><p>${p.d}</p>`;info.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:350})}
+  function show(p){info.innerHTML=(p.id==='marrow'?'':ICON[p.id])+`<span class="tag">${p.k}</span><h3>${p.n}</h3><p>${p.d}</p>`;info.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:350})}
   function pick(i,b){const p=P[i];$$('.hs').forEach(h=>h.classList.remove('sel'));b.classList.add('sel');
     if(mode==='ex'){show(p);seen.add(p.n);b.classList.add('done');$('#cnt3')&&($('#cnt3').textContent=Math.min(7,seen.size));}
     else{if(p.id===target.id){score++;b.classList.add('done');show(p);info.insertAdjacentHTML('afterbegin','<p class="pill">✔ إجابة صحيحة</p>');nextQ()}else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400);$('#qz3').animate([{background:'#ffd6dc'},{background:'#fff7e6'}],{duration:500})}}}
