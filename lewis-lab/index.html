@@ -848,7 +848,6 @@ const MOLS = {
   HCl: { m: diatomic("H", "Cl", 1), f: "HCl", ar: "كلوريد الهيدروجين", note: "يتشارك الهيدروجين بإلكترونه الوحيد مع إلكترون من الكلور ⟵ رابطة تساهمية أحادية <span class='ltr'>H−Cl</span>." },
   CH4: { m: mol("C", "H", 4, 1), f: "CH4", ar: "الميثان", note: "<span class='ltr'>C + 2H<sub>2</sub> ⟶ CH<sub>4</sub></span>: ذرة الكربون (4 إلكترونات تكافؤ) تتشارك مع 4 ذرات هيدروجين ⟵ 4 روابط تساهمية أحادية." },
   CO2: { m: mol("C", "O", 2, 2), f: "CO2", ar: "ثاني أكسيد الكربون", note: "تتشارك ذرة الكربون مع كل ذرة أكسجين بزوجين من الإلكترونات ⟵ <b>رابطتان تساهميتان ثنائيتان</b> <span class='ltr'>O=C=O</span>." },
-  N2: { m: diatomic("N", "N", 3), f: "N2", ar: "جزيء النيتروجين", note: "كل ذرة نيتروجين تحتاج 3 إلكترونات؛ فتتشارك الذرتان بثلاثة أزواج ⟵ <b>رابطة تساهمية ثلاثية</b> <span class='ltr'>N≡N</span>." },
 };
 
 /* ---- covalent Bohr ---- */
@@ -1119,6 +1118,7 @@ function react(a, b) {
   }
   // both nonmetals / semi / H
   if (a === b) {
+    if (a === "N") return { type: "none", msg: "اختر عنصرين مختلفين لتجربة تفاعلهما." };
     const ord = { H: 1, N: 3, O: 2, F: 1, Cl: 1, Br: 1, I: 1 }[a];
     if (!ord) return { type: "none", msg: `ذرات ${A.ar} ترتبط ببعضها في تراكيب كبيرة، وليست جزيئات ثنائية بسيطة (خارج حدود الدرس).` };
     return { type: "cov", f: a + "2", M: diatomic(a, a, ord), name: `جزيء ${A.ar}`, order: ord };
@@ -1176,7 +1176,7 @@ function initS2() {
   $$(".el", T).forEach(b => { const s = b.dataset.s; const v = lose[s] || gain[s]; if (v) b.querySelector(".shade").style.boxShadow = `inset 0 0 0 ${Math.round(v * 5)}px rgba(0,0,0,${v * .25})`; });
   $$("#tblMode button").forEach(b => b.onclick = () => { $$("#tblMode button").forEach(x => x.classList.toggle("on", x === b)); tblMode = b.dataset.m; if (tblMode === "mix") { $("#mixer").scrollIntoView({ behavior: "smooth", block: "nearest" }); toast("اختر عنصرين من الجدول"); } });
   // presets
-  const P = [["Na", "Cl"], ["Mg", "O"], ["Ca", "Cl"], ["Al", "O"], ["K", "O"], ["N", "F"], ["H", "O"], ["C", "O"], ["N", "N"], ["C", "F"]];
+  const P = [["Na", "Cl"], ["Mg", "O"], ["Ca", "Cl"], ["Al", "O"], ["K", "O"], ["N", "F"], ["H", "O"], ["C", "O"], ["C", "F"]];
   P.forEach(([a, b]) => { const btn = document.createElement("button"); btn.className = "btn w sm ltr"; btn.textContent = `${a} + ${b}`; btn.onclick = () => setMix(a, b); $("#presets").appendChild(btn); });
   $("#mixClear").onclick = () => setMix();
   $("#mixPlay").onclick = () => mixScene && mixScene.play && mixScene.play();
@@ -1263,7 +1263,7 @@ function initS3() {
     const plan = val.map((e, i) => { e.mode = "fly"; return { e, x0: e.x, y0: e.y, t: pts[i] }; });
     await tween(1300, p => plan.forEach(q => { q.e.x = lerp(q.x0, q.t[0], p); q.e.y = lerp(q.y0, q.t[1], p); }), B.tok);
     plan.forEach(q => { q.e.mode = "pin"; q.e.atom = a; q.e.px = q.t[0] - 400; q.e.py = q.t[1] - 180; });
-    B.st.say(`تمثيل لويس لذرة ${E[s].ar}: الرمز ${s} + ${E[s].v} ${E[s].v > 2 ? "نقاط" : "نقطة"}`);
+    B.st.say("");
     $("#lbIon").disabled = false; B.plan = plan; stage = 2;
   };
   $("#lbIon").onclick = async () => {
