@@ -156,12 +156,12 @@ input[type=range]{width:100%;accent-color:var(--y5);height:28px}
 /* ---------- MENDELEEV ---------- */
 .mcards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:70px}
 .mcard{width:66px;height:76px;border-radius:10px;background:linear-gradient(160deg,#FFFDF2,#F3E3B5);border:2px solid #C9A64A;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-weight:900;font-family:Georgia,serif;box-shadow:0 4px 0 #B08A2E,0 6px 12px rgba(0,0,0,.2);transition:.3s;cursor:pointer;direction:ltr}
+  font-weight:900;font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-variant-numeric:lining-nums tabular-nums;box-shadow:0 4px 0 #B08A2E,0 6px 12px rgba(0,0,0,.2);transition:.3s;cursor:pointer;direction:ltr}
 .mcard .s,.mcard .m{font-size:20px;line-height:1.15}.mcard .m{color:#7A5200}
 .mcard.used{opacity:0;transform:scale(.4);pointer-events:none}
 .mcard.wrong{animation:shake .4s;border-color:var(--bad)}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;direction:ltr;max-width:560px;margin:10px auto}
-.mslot{aspect-ratio:1/1.1;border-radius:10px;border:2px dashed #D6B45A;background:rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-family:Georgia,serif;transition:.3s}
+.mslot{aspect-ratio:1/1.1;border-radius:10px;border:2px dashed #D6B45A;background:rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-variant-numeric:lining-nums tabular-nums;transition:.3s}
 .mslot.f{border-style:solid;background:linear-gradient(160deg,#FFFDF2,#F3E3B5);animation:drop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes drop{from{transform:translateY(-40px) scale(1.3);opacity:0}}
 .mslot.hl{background:#FFE15A!important;box-shadow:0 0 0 3px #F59E00}
@@ -343,9 +343,9 @@ footer{text-align:center;padding:20px;color:#8A6A10;font-size:13px;font-weight:6
           <div class="qt">✍️ ما الصيغة الكيميائية للمركب الناتج؟</div>
           <div class="select-row" id="ch2">
             <button class="chip mono" data-a="0">NaO</button>
-            <button class="chip mono" data-a="1">Na₂O</button>
-            <button class="chip mono" data-a="0">NaO₂</button>
-            <button class="chip mono" data-a="0">Na₂O₂</button>
+            <button class="chip mono" data-a="1">Na<sub>2</sub>O</button>
+            <button class="chip mono" data-a="0">NaO<sub>2</sub></button>
+            <button class="chip mono" data-a="0">Na<sub>2</sub>O<sub>2</sub></button>
           </div>
           <div class="fb" id="ch2fb"></div>
         </div>
@@ -735,7 +735,7 @@ function lab1(){
   $("#resetE").onclick=()=>{clearInterval(fillT);bn=0;bRender()};
   bRender();
   choice("#ch1","#ch1fb","صحيح! 3 مستويات ⇐ الدورة 3، وإلكترون تكافؤ واحد ⇐ المجموعة IA.","راجع عدد المستويات وعدد إلكترونات المستوى الأخير.","q1");
-  choice("#ch2","#ch2fb","أحسنت! ذرتا صوديوم تفقد كل منهما إلكتروناً واحداً، وذرة أكسجين تكسبهما: Na₂O (أكسيد الصوديوم).","فكّر: كل ذرة Na تعطي إلكتروناً واحداً فقط، والأكسجين يحتاج إلكترونين.","q2");
+  choice("#ch2","#ch2fb","أحسنت! ذرتا صوديوم تفقد كل منهما إلكتروناً واحداً، وذرة أكسجين تكسبهما: <span class=\"ltr\">Na<sub>2</sub>O</span> (أكسيد الصوديوم).","فكّر: كل ذرة Na تعطي إلكتروناً واحداً فقط، والأكسجين يحتاج إلكترونين.","q2");
   choice("#ch3","#ch3fb","صحيح: 2+8+5 = 15 إلكتروناً = 15 بروتوناً.","اجمع إلكترونات المستويات: 2 + 8 + 5","q3");
   choice("#ch4","#ch4fb","ممتاز: العدد الكتلي = البروتونات + النيوترونات = 15 + 16 = 31.","العدد الكتلي = عدد البروتونات + عدد النيوترونات.","q4");
   const ps=$("#pSvg");drawAtom(ps,15,15,{neutrons:16});
@@ -783,12 +783,14 @@ function reactRun(){
     fly(e2,na2,-1,200,()=>{
       // fade outer ring of Na
       [na1,na2].forEach(a=>{const r=a.g.querySelectorAll(".shell-ring");r[r.length-1].animate([{opacity:1},{opacity:0}],{duration:800,fill:"forwards"})});
-      const lbl=(x,t,c)=>{const tt=svgEl("text",{x,y:95,"text-anchor":"middle","font-size":30,"font-weight":900,fill:c,stroke:"#000","stroke-width":4,"paint-order":"stroke"},s);tt.textContent=t;
+      const lbl=(x,t,c)=>{const tt=svgEl("text",{x,y:95,"text-anchor":"middle","font-size":30,"font-weight":900,fill:c,stroke:"#000","stroke-width":4,"paint-order":"stroke","font-family":"Arial, sans-serif",direction:"ltr"},s);
+        tt.innerHTML=`<tspan>${t[0]}</tspan><tspan dy="-13" font-size="19">${t[1]}</tspan>`;
         tt.animate([{opacity:0,transform:"translateY(20px)"},{opacity:1,transform:"none"}],{duration:600,fill:"forwards"})};
-      lbl(120,"Na⁺","#FFB347");lbl(520,"Na⁺","#FFB347");lbl(320,"O²⁻","#7FE3FF");
-      const f=svgEl("text",{x:320,y:360,"text-anchor":"middle","font-size":40,"font-weight":900,fill:"#FFE14D",stroke:"#000","stroke-width":5,"paint-order":"stroke"},s);f.textContent="Na₂O";
+      lbl(120,["Na","+"],"#FFB347");lbl(520,["Na","+"],"#FFB347");lbl(320,["O","2−"],"#7FE3FF");
+      const f=svgEl("text",{x:320,y:360,"text-anchor":"middle","font-size":42,"font-weight":900,fill:"#FFE14D",stroke:"#000","stroke-width":5,"paint-order":"stroke","font-family":"Arial, sans-serif",direction:"ltr"},s);
+      f.innerHTML='<tspan>Na</tspan><tspan dy="12" font-size="26">2</tspan><tspan dy="-12">O</tspan>';
       f.animate([{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1)"}],{duration:800,easing:"cubic-bezier(.2,1.6,.4,1)",fill:"forwards"});f.style.transformOrigin="320px 350px";
-      steps.innerHTML+=`<div class="note">3️⃣ أصبح الصوديوم <b class="ltr">Na⁺</b> (شحنته <b>+1</b>) والأكسجين <b class="ltr">O²⁻</b> (شحنته <b>−2</b>) واكتمل مستواه الأخير بثمانية إلكترونات ⇐ المركب <b class="ltr">Na₂O</b> أكسيد الصوديوم.</div>`;
+      steps.innerHTML+=`<div class="note">3️⃣ أصبح الصوديوم <b class="ltr">Na<sup>+</sup></b> (شحنته <b>+1</b>) والأكسجين <b class="ltr">O<sup>2−</sup></b> (شحنته <b>−2</b>) واكتمل مستواه الأخير بثمانية إلكترونات ⇐ المركب <b class="ltr">Na<sub>2</sub>O</b> أكسيد الصوديوم.</div>`;
       star("react");confetti(30);
     });
   });
@@ -882,7 +884,7 @@ function lab3(){
       <div class="kv" style="grid-template-columns:1fr 1fr 1fr"><div><b>${sh.length}</b><span>المستويات</span></div><div><b>${sh.at(-1)}</b><span>التكافؤ</span></div><div><b style="font-size:16px">${groupLabel(z)}</b><span>المجموعة</span></div></div>`;
       box.appendChild(d);const sv=d.querySelector("svg");sv.id="cmp"+z;drawAtom(sv,z,z,{valence:true})});
     $("#cmpNote").innerHTML=set[0]==3?"🔎 <b>الاستنتاج:</b> لعناصر المجموعة الواحدة <b>العدد نفسه</b> من إلكترونات التكافؤ (1)، ورقم المجموعة = عدد إلكترونات التكافؤ؛ بينما يزداد عدد المستويات بالنزول (دورات مختلفة).":
-      "🔎 <b>الاستنتاج:</b> لعناصر الدورة الواحدة <b>العدد نفسه</b> من المستويات الرئيسة (3) فهي في <b>الدورة الثالثة</b>، بينما يزداد عدد إلكترونات التكافؤ بالانتقال يميناً.";};
+      "🔎 <b>الاستنتاج:</b> لعناصر الدورة الواحدة <b>العدد نفسه</b> من المستويات الرئيسة (3) فهي في <b>الدورة الثالثة</b>.";};
   $("#cmpA").onclick=()=>{$("#cmpA").classList.add("on");$("#cmpB").classList.remove("on");cmp([3,11,19])};
   $("#cmpB").onclick=()=>{$("#cmpB").classList.add("on");$("#cmpA").classList.remove("on");cmp([12,16,17]);star("cmp")};
   cmp([3,11,19]);
